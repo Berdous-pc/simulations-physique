@@ -276,7 +276,7 @@ var sim = {
   speedFactor: 1,
 
   showEquations:   false,
-  showElectrons:   false,
+  showElectrons:   true,
   showSpectateurs: false,
   showTemoin:      true,     // tube témoin de la solution initiale
 
