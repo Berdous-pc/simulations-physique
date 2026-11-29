@@ -480,9 +480,12 @@ function _vdVecteur(ctx, o, nom, couleur, X, Y, s, f, r) {
     ctx.stroke();
   }
   ctx.restore();
-  // Étiquette, écartée de la flèche du côté perpendiculaire
-  texteIndices(ctx, nom, p.x - 1.0 * f * cx - 0.95 * f * sy, p.y - 1.0 * f * sy + 0.95 * f * cx,
-               f * 0.9, couleur, 'center', true);
+  // Étiquette (nom surmonté d'une flèche) centrée sur le milieu du vecteur,
+  // écartée perpendiculairement, du côté du haut de l'écran
+  var nx = -sy, ny = cx;
+  if (ny > 0 || (ny === 0 && nx > 0)) { nx = -nx; ny = -ny; }
+  texteVecteur(ctx, nom, (x0 + p.x) / 2 + 1.05 * f * nx, (y0 + p.y) / 2 + 1.05 * f * ny,
+               f * 0.9, couleur, 'center', true, true);
 }
 
 // ══════════════════════════════════════════════════════════════════════

@@ -94,6 +94,32 @@ function texteIndices(ctx, str, x, y, taille, couleur, align, gras, halo) {
   return total;
 }
 
+// Nom de vecteur (v_{E}, c…) : texteIndices surmonté d'une petite flèche qui
+// couvre tout le libellé, indice compris. Mêmes arguments que texteIndices.
+function texteVecteur(ctx, str, x, y, taille, couleur, align, gras, halo) {
+  var total = texteIndices(ctx, str, x, y, taille, couleur, align, gras, halo);
+  var x0 = x;
+  if (align === 'center') x0 = x - total / 2;
+  else if (align === 'right') x0 = x - total;
+  x0 = borner(x0, 4, Math.max(4, ctx.canvas.clientWidth - 4 - total));
+  var ya = y - 0.42 * taille, t = 0.3 * taille;
+  var xa1 = x0 - 0.04 * taille, xa2 = x0 + total + 0.12 * taille;
+  ctx.save();
+  ctx.lineCap = 'round';
+  if (halo) {
+    ctx.strokeStyle = 'rgba(250,247,240,0.92)';
+    ctx.lineWidth = Math.max(1.4, taille * 0.08) + taille * 0.14;
+    ctx.beginPath(); ctx.moveTo(xa1, ya); ctx.lineTo(xa2, ya); ctx.stroke();
+  }
+  ctx.strokeStyle = couleur;
+  ctx.fillStyle = couleur;
+  ctx.lineWidth = Math.max(1.4, taille * 0.08);
+  ctx.beginPath(); ctx.moveTo(xa1, ya); ctx.lineTo(xa2 - 0.6 * t, ya); ctx.stroke();
+  _pointe(ctx, xa2, ya, 1, t);
+  ctx.restore();
+  return total;
+}
+
 // Pointe de flèche horizontale en (x, y), dirigée vers +x (dir = 1) ou −x (dir = −1)
 function _pointe(ctx, x, y, dir, t) {
   ctx.beginPath();
@@ -367,6 +393,13 @@ function dessinerProfil() {
     ctx.moveTo(X(xF), yLblT - 0.5 * f); ctx.lineTo(X(xF), yFond);
     ctx.stroke();
     texteIndices(ctx, 'front', X(xF) + 0.4 * f, yLblT, f * 0.85, COL_ONDE, 'left', true);
+    // Vecteur célérité du front, dans l'intervalle entre les deux bandes, à la
+    // même échelle (non proportionnelle) que v_E. Masqué s'il sort de la scène.
+    var lc = (0.8 + 2.4 * V_ONDE / VE_MAX) * f, yC = yB1 + 0.38 * f;
+    if (X(xF) + lc <= w - 0.3 * f) {
+      fleche(ctx, X(xF), X(xF) + lc, yC, { couleur: COL_ONDE, epais: 2.5, tete: 0.6 * f });
+      texteVecteur(ctx, 'c', X(xF) + lc / 2, yC - 1.0 * f, f * 0.85, COL_ONDE, 'center', true, true);
+    }
   }
   // Début du motif 2 (bande mobile) : étiquette au-dessus du gros point
   if (xC2 !== null && xC2 <= SCENE_L + 0.01 && t > TE + 1e-9) {
@@ -473,8 +506,8 @@ function dessinerProfil() {
     var lv = (0.8 + 2.4 * simD.vE / VE_MAX) * f, sg = simD.sens;
     fleche(ctx, X(xE) + sg * r, X(xE) + sg * (r + lv), yE,
            { couleur: COL_EMET, epais: 2.5, tete: 0.6 * f });
-    texteIndices(ctx, 'v_{E}', X(xE) + sg * (r + lv + 0.3 * f), yE, f * 0.85, COL_EMET,
-                 sg > 0 ? 'left' : 'right', true, true);
+    texteVecteur(ctx, 'v_{E}', X(xE) + sg * (r + lv / 2), yE - 1.0 * f, f * 0.85, COL_EMET,
+                 'center', true, true);
   }
   // Bande témoin : émetteur immobile ; son récepteur clignote au rythme T_E
   _pastille(ctx, X(xE0), yET, r, COL_EMET, 'E', 1);
