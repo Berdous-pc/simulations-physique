@@ -91,8 +91,12 @@ var D_APPROCHE  = 2.4;
 var D_DECALAGE  = 0.45;          // entre deux ions d'un même cycle
 var D_CONTACT   = 0.8;
 var D_TRANSFERT = 0.4;
-var D_TRANSFO   = 1.0;           // réduction de l'ion, après l'arrivée des électrons
-var D_OXYDATION = 0.4;           // atome → ion, dès que ses électrons l'ont quitté
+var D_TRANSFO   = 1.0;           // après le transfert : H₂ qui se forme, I⁻ qui s'écartent, pause
+// Chaque espèce change (atome ↔ ion) au moment où ses électrons la
+// quittent ou l'atteignent : de D_CHANGE avant le premier à D_CHANGE après
+// le dernier, au moins D_CHANGE_MIN (centré) ; jamais d'électron disparu
+// sans que la charge de l'espèce ait changé (cf. PL_D_CHANGE, onglet Pile)
+var D_CHANGE = 0.12, D_CHANGE_MIN = 0.3;
 var D_DEPART    = 1.6;           // court écart de l'ion formé vers la solution (comme l'onglet Pile)
 var D_REBOND    = 1.6;           // ion sans réaction qui retourne dans la solution
 var D_RAVIVE    = 0.9;           // ion de fond choisi par un cycle : il passe de l'aspect estompé à l'aspect plein
@@ -192,12 +196,16 @@ function resetLoupe() {
   for (i = 0; i < _nFondOx(); i++) _ajouterFond('ox', sim.solution, O.molecule ? R_MOL_OX : R_ION, 1);
   if (O.anion) for (i = 0; i < N_FOND_ANION; i++) _ajouterFond('anion', O.anion, R_ANION, 1);
 }
+// Lente rotation d'une espèce de la solution (visible pour la molécule
+// I₂ ; cf. onglet Pile)
+function _vRotation() { return (Math.random() - 0.5) * 0.8; }
 function _nFondOx() { return oxydant(sim.solution).nFond || N_FOND_OX; }
 var R_MOL_OX = 0.75;               // encombrement d'une molécule oxydante (I₂) dans le fond
 
 function _ajouterFond(type, sym, r, vis) {
   var pos = _positionLibre(r);
   var f = { u: pos.u, v: pos.v, vu: _gauss() * 0.5, vv: _gauss() * 0.5,
+            ang: Math.random() * Math.PI, va: _vRotation(),
             type: type, sym: sym, r: r, vis: vis, etat: vis < 1 ? 'entre' : '' };
   loupe.fond.push(f);
   return f;
@@ -272,7 +280,8 @@ function _oxEnRetour() {
 }
 // Ion oxydant qui retourne dans la solution, là où il est arrivé
 function _oxVersFond(io) {
-  loupe.fond.push({ u: io.u, v: io.v, vu: _gauss() * 0.3, vv: _gauss() * 0.3, type: 'ox', sym: sim.solution,
+  loupe.fond.push({ u: io.u, v: io.v, vu: _gauss() * 0.3, vv: _gauss() * 0.3, ang: io.ang, va: io.va || _vRotation(),
+                    type: 'ox', sym: sim.solution,
                     r: oxydant(sim.solution).molecule ? R_MOL_OX : R_ION, vis: 1, etat: '' });
 }
 
@@ -944,7 +953,7 @@ function _nouveauCycle() {
       retard: i * D_DECALAGE,
       arrivee: { u: pu + 1.6 * si.nu, v: pv + 1.6 * si.nv },
       fond: null,                     // ion de fond qui se réduit (sinon l'ion vient de l'extérieur)
-      u: 0, v: 0, alpha: 0
+      u: 0, v: 0, alpha: 0, ang0: Math.random() * Math.PI, ang: 0
     });
   }
   // Les ions se posent de haut en bas : leurs trajets ne se croisent pas
@@ -985,7 +994,7 @@ function _nouveauCycle() {
         var L = 0;
         for (k = 1; k < ch.length; k++) L += Math.hypot(ch[k].u - ch[k - 1].u, ch[k].v - ch[k - 1].v);
         Lmax = Math.max(Lmax, L);
-        cy.electrons.push({ chemin: ch, L: L, src: i, retard: 0, s: 0 });
+        cy.electrons.push({ chemin: ch, L: L, src: i, dst: Math.floor(n / a), retard: 0, s: 0 });
         n++;
       }
     }
@@ -995,14 +1004,22 @@ function _nouveauCycle() {
     var ecart = Lmax > 1.5 ? 0.08 : 0.03;
     for (i = 0; i < cy.electrons.length; i++) cy.electrons[i].retard = i * ecart;
     cy.dTransfert = Math.max(D_TRANSFERT, 0.1 + Lmax / V_ELECTRON + (cy.electrons.length - 1) * ecart);
-    // Instant (depuis le début du transfert) où le dernier électron de
-    // chaque atome en est sorti : l'atome devient ion à partir de là
-    var dureeE = _dureeElectrons(cy);
-    for (i = 0; i < cy.atomes.length; i++) cy.atomes[i].tOx = 0;
+    // Instants (depuis le début du transfert) où les électrons sortent de
+    // chaque atome et atteignent chaque ion (ils disparaissent alors) :
+    // l'atome devient ion, l'ion devient atome, à ces instants-là
+    var dureeE = _dureeElectrons(cy), tous = cy.atomes.concat(cy.ions);
+    for (i = 0; i < tous.length; i++) { tous[i].tE0 = 1e9; tous[i].tE1 = -1e9; }
     for (i = 0; i < cy.electrons.length; i++) {
-      var e = cy.electrons[i];
+      var e = cy.electrons[i], at0 = cy.atomes[e.src], io0 = cy.ions[e.dst];
       var sortie = e.retard + dureeE * _lisseInverse(Math.min(1, (R_ATOME + 0.05) / e.L));
-      cy.atomes[e.src].tOx = Math.max(cy.atomes[e.src].tOx, sortie);
+      var arrivee = e.retard + dureeE;
+      at0.tE0 = Math.min(at0.tE0, sortie);  at0.tE1 = Math.max(at0.tE1, sortie);
+      io0.tE0 = Math.min(io0.tE0, arrivee); io0.tE1 = Math.max(io0.tE1, arrivee);
+    }
+    cy.tFinChange = 0;
+    for (i = 0; i < tous.length; i++) {
+      _horaireChange(tous[i]);
+      cy.tFinChange = Math.max(cy.tFinChange, tous[i].t1);
     }
   }
   _majCycle(cy, 0);
@@ -1028,12 +1045,26 @@ function _lisseInverse(y) {
   return (a + b) / 2;
 }
 
-// Avancement 0 → 1 de l'oxydation d'un atome du cycle (atome → ion),
-// qui commence dès que ses électrons l'ont quitté. tTransfert : temps
-// écoulé depuis le début du transfert.
-function _kOx(cy, at, tTransfert) {
-  return Math.max(0, Math.min(1, (tTransfert - at.tOx) / D_OXYDATION));
+// Intervalle [t0, t1] du changement d'une espèce, autour des instants
+// [tE0, tE1] où ses électrons la quittent ou l'atteignent
+function _horaireChange(x) {
+  if (x.tE1 < x.tE0) { x.t0 = 0; x.t1 = D_CHANGE_MIN; return; }   // (sans électron : ne devrait pas arriver)
+  x.t0 = x.tE0 - D_CHANGE; x.t1 = x.tE1 + D_CHANGE;
+  if (x.t1 - x.t0 < D_CHANGE_MIN) {
+    var c = (x.tE0 + x.tE1) / 2;
+    x.t0 = c - D_CHANGE_MIN / 2; x.t1 = c + D_CHANGE_MIN / 2;
+  }
 }
+// Avancement 0 → 1 du changement d'une espèce du cycle (atome → ion pour
+// un atome de la lame, ion → atome ou forme réduite pour un ion oxydant).
+// tTransfert : temps écoulé depuis le début du transfert.
+function _kChange(x, tTransfert) {
+  return Math.max(0, Math.min(1, (tTransfert - x.t0) / (x.t1 - x.t0)));
+}
+function _kOx(cy, at, tTransfert) { return _kChange(at, tTransfert); }
+// Durée de la phase 'transfo' : changements achevés, H₂ formé, I⁻
+// écartés, puis courte pause avant le départ
+function _dureeTransfo(cy) { return Math.max(D_TRANSFO, (cy.tFinChange || 0) - cy.dTransfert + 0.3); }
 
 // Atome devenu ion : il ne fait plus partie de la lame (le dépôt qu'il
 // retenait peut se détacher aussitôt)
@@ -1057,12 +1088,16 @@ function _majCycle(cy, dt) {
           if (pf >= 0) loupe.fond.splice(pf, 1);
           io.chemin = [{ u: io.fond.u, v: io.fond.v }, io.arrivee, { u: io.pu, v: io.pv }];
           io.depart = ALPHA_FOND;
+          io.ang0 = io.fond.ang || 0;
           io.duFond = true;
           io.fond = null;
         }
         s = (cy.t - io.retard) / D_APPROCHE;
         var p = _bezier(io.chemin, _lisse(s));
         io.u = p.u; io.v = p.v;
+        // Molécule I₂ : elle pivote peu à peu pendant le trajet, pour se
+        // coucher contre la surface en arrivant
+        io.ang = _angVersSym(io.ang0, _angContact(io), _lisse(s));
         // Ion de la solution : il se détache peu à peu des ions de fond
         var a0 = io.depart || 0, dA = a0 ? D_RAVIVE : 0.35;
         io.alpha = a0 + (1 - a0) * Math.max(0, Math.min(1, (cy.t - io.retard) / dA));
@@ -1081,6 +1116,7 @@ function _majCycle(cy, dt) {
           var ec = 2.2 + Math.random() * 1.0;
           io.chemin = [{ u: io.pu, v: io.pv },
                        _pointEloigne(io.pu, io.pv, ec * (io.nu || 1), ec * (io.nv || 0) + (Math.random() - 0.5) * 1.6)];
+          io.va = _vRotation();
           _phase(cy, 'rebond');
         }
       }
@@ -1097,7 +1133,7 @@ function _majCycle(cy, dt) {
 
     case 'transfo':
       _libererAtomesOxydes(cy, cy.dTransfert + cy.t);
-      if (cy.t >= D_TRANSFO) {
+      if (cy.t >= _dureeTransfo(cy)) {
         // Les atomes formés restent là où les ions se sont collés ; acide :
         // les molécules de dihydrogène formées s'éloignent vers le haut
         _deposer(cy);
@@ -1152,6 +1188,7 @@ function _majCycle(cy, dt) {
       s = cy.t / D_REBOND;
       var w = _bezier(io.chemin, _lisse(s));
       io.u = w.u; io.v = w.v;
+      io.ang = _angContact(io) + io.va * cy.t;    // elle reprend sa lente rotation
       io.alpha = 1 - (1 - ALPHA_FOND) * _lisse((s - 0.35) / 0.65);
       if (cy.t >= D_REBOND) { _oxVersFond(io); _phase(cy, 'fini'); }
       break;
@@ -1254,9 +1291,11 @@ function _dessinerReduit(ctx, x, y, alpha) {
   if (R.k === 'anion') _dessinerAnion(ctx, x, y, R.sym, alpha);
   else _dessinerIon(ctx, x, y, R.sym, alpha, R_ION);
 }
-// Transformation sur place, k : 0 → 1 (Fe³⁺ → Fe²⁺ ; I₂ → 2 I⁻)
-function _dessinerTransfoReduit(ctx, io, k, dx, dy) {
-  var O = oxydant(sim.solution), P = _posReduits(io, k), s = _lisse(k), i;
+// Transformation sur place (Fe³⁺ → Fe²⁺ ; I₂ → 2 I⁻) : kM règle l'écart
+// des ions I⁻ (phase 'transfo'), k le changement d'aspect et de charge
+// (au moment où les électrons arrivent)
+function _dessinerTransfoReduit(ctx, io, kM, k, dx, dy) {
+  var O = oxydant(sim.solution), P = _posReduits(io, kM), s = _lisse(k), i;
   if (O.molecule) {
     // Atomes I qui deviennent ions iodure (couleur, étiquette)
     var rgbA = couleurRGB(PL_ATOMES_MOL.I.couleur), rgbI = couleurRGB(ANIONS.I.couleur);
@@ -1400,7 +1439,7 @@ function _interrompre() {
         io = cy.ions[k];
         if (io.fond) { io.fond.pris = false; io.fond.retour = false; }   // ion de fond jamais parti : il reste
         else if (cy.phase === 'rebond') _oxVersFond(io);                 // il retournait dans la solution
-        else if (io.alpha > 0) loupe.fantomes.push({ u: io.u, v: io.v, sym: sim.solution, alpha: io.alpha });
+        else if (io.alpha > 0) loupe.fantomes.push({ u: io.u, v: io.v, sym: sim.solution, alpha: io.alpha, ang: io.ang });
       }
       for (k = 0; k < cy.atomes.length; k++) {
         at = cy.atomes[k];
@@ -1537,6 +1576,7 @@ function _brownien(dt) {
     p.vv = p.vv * amort + bruit * _gauss();
     p.u += p.vu * dt;
     p.v += p.vv * dt;
+    if (p.va) p.ang += p.va * dt;
   }
   // Chocs entre ions de fond (les spectateurs masqués n'interviennent pas)
   for (i = 0; i < P.length; i++) {
@@ -1643,7 +1683,7 @@ function dessinerLoupe(ctx) {
     if (f.type === 'anion') {
       if (sim.showSpectateurs) _dessinerAnion(ctx, f.u, f.v, f.sym, ALPHA_ANION);
     } else if (f.type === 'ox') {
-      _dessinerOxydant(ctx, f.u, f.v, ALPHA_FOND * f.vis);
+      _dessinerOxydant(ctx, f.u, f.v, ALPHA_FOND * f.vis, f.ang);
     } else if (f.type === 'red') {
       _dessinerReduit(ctx, f.u, f.v, ALPHA_FOND * f.vis);
     } else {
@@ -1716,7 +1756,7 @@ function dessinerLoupe(ctx) {
 
   for (i = 0; i < loupe.fantomes.length; i++) {
     var g = loupe.fantomes[i];
-    if (g.sym === sim.solution) _dessinerOxydant(ctx, g.u, g.v, Math.max(0, g.alpha));
+    if (g.sym === sim.solution) _dessinerOxydant(ctx, g.u, g.v, Math.max(0, g.alpha), g.ang);
     else _dessinerIon(ctx, g.u, g.v, g.sym, Math.max(0, g.alpha), R_ION);
   }
 
@@ -1764,11 +1804,8 @@ function _dessinerCycle(ctx, cy) {
           else _dessinerAtome(ctx, at.u + dx, at.v + dy, sim.metal, 1);
         }
       }
-      for (i = 0; i < cy.ions.length; i++) {
-        io = cy.ions[i];
-        _halo(ctx, io.pu + dx, io.pv + dy, _rOx(), COUL_RED, 0.9, pulse);
-        _dessinerOxydant(ctx, io.pu + dx, io.pv + dy, 1, _angContact(io));
-      }
+      // Ions oxydants : ils changent au moment où leurs électrons arrivent
+      _dessinerIonsReduits(ctx, cy, cy.phase === 'transfert' ? cy.t : -1, 0, dx, dy, pulse);
       if (cy.phase === 'transfert' && sim.showElectrons) {
         for (i = 0; i < cy.electrons.length; i++) {
           var e = cy.electrons[i];
@@ -1786,24 +1823,7 @@ function _dessinerCycle(ctx, cy) {
         _halo(ctx, at.u + dx, at.v + dy, R_ATOME, COUL_OX, 0.9, 1);
         _dessinerTransition(ctx, at.u + dx, at.v + dy, sim.metal, _kOx(cy, at, cy.dTransfert + cy.t), true);
       }
-      if (sim.solution === 'H') {
-        // H⁺ → H, puis les deux atomes de chaque paire se lient en H₂
-        var P = _pairesH2(cy);
-        for (i = 0; i < P.length; i++) {
-          [P[i].a, P[i].b].forEach(function (ioH) {
-            var q = _posTransfoH(P[i], ioH, k);
-            _halo(ctx, q.u + dx, q.v + dy, R_ION, COUL_RED, 0.9 * (1 - k), 1);
-            _dessinerTransitionH(ctx, q.u + dx, q.v + dy, Math.min(1, 2 * k));
-          });
-        }
-        break;
-      }
-      for (i = 0; i < cy.ions.length; i++) {
-        io = cy.ions[i];
-        _halo(ctx, io.pu + dx, io.pv + dy, _rOx(), COUL_RED, 0.9 * (1 - k), 1);
-        if (formeReduite(sim.solution) === 'dissous') _dessinerTransfoReduit(ctx, io, k, dx, dy);
-        else _dessinerTransition(ctx, io.pu + dx, io.pv + dy, sim.solution, k, false);
-      }
+      _dessinerIonsReduits(ctx, cy, cy.dTransfert + cy.t, k, dx, dy, 1);
       break;
 
     case 'depart':
@@ -1826,10 +1846,39 @@ function _dessinerCycle(ctx, cy) {
     case 'rebond':
       io = cy.ions[0];
       if (io.alpha > 0) {
-        _halo(ctx, io.u, io.v, _rOx(), COUL_RED, io.alpha * Math.max(0, 1 - cy.t / 1.3), 0.5);
-        _dessinerOxydant(ctx, io.u, io.v, io.alpha);
+        _haloOx(ctx, io.u, io.v, io.ang, io.alpha * Math.max(0, 1 - cy.t / 1.3), 0.5);
+        _dessinerOxydant(ctx, io.u, io.v, io.alpha, io.ang);
       }
       break;
+  }
+}
+
+// Ions oxydants d'un cycle contre la surface. T : temps depuis le début du
+// transfert (négatif avant), qui règle leur changement (_kChange : au
+// moment où leurs électrons arrivent) ; kM : 0 → 1 au cours de la phase
+// 'transfo', qui règle les mouvements qui suivent (atomes H qui se lient
+// en H₂, ions I⁻ qui s'écartent).
+function _dessinerIonsReduits(ctx, cy, T, kM, dx, dy, pulse) {
+  var i, io, kR;
+  if (sim.solution === 'H') {
+    // H⁺ → H, puis les deux atomes de chaque paire se lient en H₂
+    var P = _pairesH2(cy);
+    for (i = 0; i < P.length; i++) {
+      [P[i].a, P[i].b].forEach(function (ioH) {
+        var q = _posTransfoH(P[i], ioH, kM), kH = T < 0 ? 0 : _kChange(ioH, T);
+        _halo(ctx, q.u + dx, q.v + dy, R_ION, COUL_RED, 0.9 * (1 - kH), kH > 0 ? 1 : pulse);
+        _dessinerTransitionH(ctx, q.u + dx, q.v + dy, kH);
+      });
+    }
+    return;
+  }
+  for (i = 0; i < cy.ions.length; i++) {
+    io = cy.ions[i];
+    kR = T < 0 ? 0 : _kChange(io, T);
+    _haloOx(ctx, io.pu + dx, io.pv + dy, _angContact(io), 0.9 * (1 - kR), kR > 0 ? 1 : pulse);
+    if (kR <= 0) _dessinerOxydant(ctx, io.pu + dx, io.pv + dy, 1, _angContact(io));
+    else if (formeReduite(sim.solution) === 'dissous') _dessinerTransfoReduit(ctx, io, kM, kR, dx, dy);
+    else _dessinerTransition(ctx, io.pu + dx, io.pv + dy, sim.solution, kR, false);
   }
 }
 
@@ -1839,13 +1888,49 @@ function _dessinerIonsApproche(ctx, cy, derriere) {
   for (var i = 0; i < cy.ions.length; i++) {
     var io = cy.ions[i];
     if (io.alpha <= 0 || !!io.derriere !== derriere) continue;
-    _halo(ctx, io.u, io.v, _rOx(), COUL_RED, io.alpha * 0.8, 0.5);
-    _dessinerOxydant(ctx, io.u, io.v, io.alpha);
+    _haloOx(ctx, io.u, io.v, io.ang, io.alpha * 0.8, 0.5);
+    _dessinerOxydant(ctx, io.u, io.v, io.alpha, io.ang);
   }
 }
 
-// Rayon du halo autour de l'oxydant (une molécule I₂ est plus longue)
-function _rOx() { return oxydant(sim.solution).molecule ? 0.85 : R_ION; }
+// Halo autour de l'oxydant : cercle autour d'un ion, ovale qui épouse la
+// molécule I₂ (ang : son orientation)
+function _haloOx(ctx, x, y, ang, alpha, pulse) {
+  if (!oxydant(sim.solution).molecule) { _halo(ctx, x, y, R_ION, COUL_RED, alpha, pulse); return; }
+  var rI = PL_ATOMES_MOL.I.r;
+  _haloAllonge(ctx, x, y, ang === undefined ? Math.PI / 2 : ang, ECART_I + rI, rI, COUL_RED, alpha, pulse);
+}
+
+// Halo ovale (molécule de deux atomes) : demi-axes a (le long de ang) et b,
+// même marge et même dégradé que _halo
+function _haloAllonge(ctx, x, y, ang, a, b, rgb, alpha, pulse) {
+  if (alpha <= 0) return;
+  var m = 0.1 + 0.07 * pulse, Ra = a + m, Rb = b + m, ext = 0.18;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang);
+  ctx.scale(1, (Rb + ext) / (Ra + ext));
+  var g = ctx.createRadialGradient(0, 0, a * 0.8, 0, 0, Ra + ext);
+  g.addColorStop(0, rgbCss(rgb, 0.45 * alpha));
+  g.addColorStop(1, rgbCss(rgb, 0));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, Ra + ext, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = rgbCss(rgb, 0.85 * alpha);
+  ctx.lineWidth = 0.06;
+  ctx.beginPath();
+  ctx.ellipse(x, y, Ra, Rb, ang, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+// Orientation d'une molécule symétrique (I₂) : de a vers b, à la fraction
+// s, par le plus court chemin (à un demi-tour près)
+function _angVersSym(a, b, s) {
+  var d = Math.atan2(Math.sin(2 * (b - a)), Math.cos(2 * (b - a))) / 2;
+  return a + d * s;
+}
 // Orientation de la molécule posée : couchée le long de la surface
 function _angContact(io) { return Math.atan2(io.nu || 1, -(io.nv || 0)); }
 

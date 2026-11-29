@@ -513,7 +513,7 @@ function _cycleAnode() {
   for (var k = 0; k < z; k++) cy.electrons.push({ chemin: ch, depart: k * PL_ECART_E, s: 0 });
   var L = _longueurChemin(ch);
   // L'atome devient ion pendant que ses électrons le quittent
-  _horaireTransfo(cy, 0, (z - 1) * PL_ECART_E + 0.6 / V_ELECTRON);
+  _horaireTransfo(cy, 0.6 / V_ELECTRON, (z - 1) * PL_ECART_E + 0.6 / V_ELECTRON);
   cy.dElectrons = (z - 1) * PL_ECART_E + L / V_ELECTRON;
   cy.du = 2.6 + Math.random() * 1.2;
   // (vers l'intérieur de la loupe depuis les lignes du haut et du bas)
@@ -549,11 +549,25 @@ function _cycleCathode(sym) {
 }
 
 // Début (tDeb) et durée (dTransfo) de la transformation, en temps compté
-// depuis le départ du premier électron (cy.te) ; tFin : dernier électron
-// parti de l'espèce oxydée ou arrivé sur l'espèce réduite
-function _horaireTransfo(cy, tDeb, tFin) {
-  cy.tDeb = tDeb;
-  cy.dTransfo = Math.max(PL_D_TRANSFO_MIN, tFin + PL_D_CHANGE - tDeb);
+// depuis le départ du premier électron (cy.te). tE0, tE1 : premier et
+// dernier électron qui quitte l'espèce oxydée ou atteint l'espèce réduite
+// (il disparaît alors). La transformation les encadre, de PL_D_CHANGE
+// avant le premier à PL_D_CHANGE après le dernier (au moins
+// PL_D_TRANSFO_MIN, centrée) : la charge de l'espèce change au moment où
+// ses électrons partent ou arrivent, jamais après.
+function _horaireTransfo(cy, tE0, tE1) {
+  cy.tDeb = tE0 - PL_D_CHANGE;
+  cy.dTransfo = tE1 + PL_D_CHANGE - cy.tDeb;
+  if (cy.dTransfo < PL_D_TRANSFO_MIN) {
+    cy.tDeb = (tE0 + tE1) / 2 - PL_D_TRANSFO_MIN / 2;
+    cy.dTransfo = PL_D_TRANSFO_MIN;
+  }
+}
+// Transformation ralentie (facteur L) autour du même milieu
+function _ralentirTransfo(cy, L) {
+  var c = cy.tDeb + cy.dTransfo / 2;
+  cy.dTransfo *= L;
+  cy.tDeb = c - cy.dTransfo / 2;
 }
 
 // Retire de la solution l'ion (type, sym) le plus proche de la cible.
@@ -954,9 +968,9 @@ function _creerEtape(cy, k) {
   if (D.n) {
     var L0 = _longueurChemin(st.electrons[0].chemin);
     st.dElectrons = (D.n - 1) * PL_ECART_E + L0 / V_ELECTRON;
-    if (cy.ox) _horaireTransfo(st, 0, (D.n - 1) * PL_ECART_E + 0.6 / V_ELECTRON);
+    if (cy.ox) _horaireTransfo(st, 0.6 / V_ELECTRON, (D.n - 1) * PL_ECART_E + 0.6 / V_ELECTRON);
     else _horaireTransfo(st, L0 / V_ELECTRON, st.dElectrons);
-    st.dTransfo *= L;
+    _ralentirTransfo(st, L);
   } else {
     st.dElectrons = 0; st.tDeb = 0; st.dTransfo = PL_D_REARR;
   }
@@ -965,6 +979,14 @@ function _creerEtape(cy, k) {
   st.retard = st.n && !st.ox && st.dA ? Math.max(0, st.tDeb - st.dA) : 0;
   st.fA = st.retard + st.dA;          // instant où les espèces sont arrivées
   return st;
+}
+
+// L'étape qui précède st sera-t-elle finie dans d secondes au plus ?
+function _precedenteFinieDans(cy, st, d) {
+  if (st.k <= cy.k) return true;
+  if (st.k > cy.k + 1) return false;
+  var p = cy.etapes[cy.k];
+  return p.phase === 'transfo' && p.dTransfo - p.t <= d;
 }
 
 // Direction unitaire de p vu depuis le centre le plus proche des espèces
@@ -1033,7 +1055,10 @@ function _majEtape(cy, st, dt, aMoi) {
       a.angC = _angVers(a.ang0, a.ang, s);
     }
     if (st.te === undefined) {
-      if (st.n && !st.ox) { if (st.tA >= st.fA - st.tDeb) st.te = 0; }
+      // (réduction : pas avant que l'étape précédente soit sur le point de
+      // finir, sinon ses électrons arriveraient sur une espèce qui ne peut
+      // pas encore se transformer)
+      if (st.n && !st.ox) { if (st.tA >= st.fA - st.tDeb && _precedenteFinieDans(cy, st, st.tDeb)) st.te = 0; }
       else if (aMoi && st.tA >= st.fA + (st.dA ? PL_D_SIGNAL_COURT * st.lent : 0.1)) st.te = 0;
     }
     if (aMoi && st.tA >= st.fA && st.te !== undefined && st.te >= st.tDeb) {
@@ -1230,7 +1255,7 @@ function _majCycleP(cy, dt) {
 
 // Réduction : les électrons partent du fil pendant l'approche, pour
 // arriver au moment où l'espèce atteint sa place (cy.tDeb : durée du
-// trajet du premier) ; oxydation (tDeb nul) : ils partent peu après
+// trajet du premier, moins PL_D_CHANGE) ; oxydation (tDeb négatif) : ils partent peu après
 // l'arrivée (étape « signal » courte)
 function _anticiperElectrons(cy) {
   if (cy.te === undefined && cy.tDeb > 0 && cy.t >= PL_D_APPROCHE - cy.tDeb) cy.te = 0;
@@ -1566,6 +1591,17 @@ function _rayonMotif(cle) {
   return r;
 }
 
+// Halo autour d'une espèce (x : abscisse dessinée) : ovale qui épouse une
+// molécule de deux atomes (I₂, H₂, O₂, Cl₂), cercle sinon
+function _haloMotif(ctx, x, y, cle, ang, rgb, alpha, pulse) {
+  var L = _atomesMotif(cle, ang || 0);
+  if (L.length !== 2) { _halo(ctx, x, y, _rayonMotif(cle) * 0.8, rgb, alpha, pulse); return; }
+  var sx = ploupe.zone === 'droite' ? -1 : 1, r = Math.max(L[0].r, L[1].r);
+  var du = sx * (L[1].du - L[0].du), dv = L[1].dv - L[0].dv;
+  _haloAllonge(ctx, x + sx * (L[0].du + L[1].du) / 2, y + (L[0].dv + L[1].dv) / 2,
+               Math.atan2(dv, du), Math.hypot(du, dv) / 2 + r, r, rgb, alpha, pulse);
+}
+
 // Cycle d'un couple gazeux ou de l'accumulateur : maille, espèces
 // accrochées, étapes en cours (espèces qui arrivent, atomes qui glissent
 // pendant la transformation), espèces formées qui partent, électrons.
@@ -1605,7 +1641,7 @@ function _dessinerCycleGaz(ctx, cy, pulse) {
     var A = cy.accroches[nom];
     var signale = cour && cour.n && cour.phase === 'approche' && cour.tA >= cour.fA &&
                   cour.def.avec && cour.def.avec.indexOf(nom) >= 0;
-    if (signale) _halo(ctx, _mx(A.pos.u), A.pos.v, _rayonMotif(A.cle) * 0.8, coul, 0.9, pulse);
+    if (signale) _haloMotif(ctx, _mx(A.pos.u), A.pos.v, A.cle, A.ang, coul, 0.9, pulse);
     _dessinerMotif(ctx, _mx(A.pos.u), A.pos.v, A.cle, A.ang, 1);
   }
 
@@ -1616,13 +1652,13 @@ function _dessinerCycleGaz(ctx, cy, pulse) {
       for (k = 0; k < st.arr.length; k++) {
         var a = st.arr[k];
         var al = a.fondu ? Math.min(1, (st.tA - st.retard) / 0.6) : 1;
-        if (st.n && st.tA >= st.fA) _halo(ctx, _mx(a.u), a.v, _rayonMotif(a.cle) * 0.8, coul, 0.9, pulse);
+        if (st.n && st.tA >= st.fA) _haloMotif(ctx, _mx(a.u), a.v, a.cle, a.angC, coul, 0.9, pulse);
         _dessinerMotif(ctx, _mx(a.u), a.v, a.cle, a.angC, al);
       }
     } else if (st.phase === 'transfo') {
       var kT = _lisse(Math.min(1, st.t / st.dTransfo)), R = st.avec.concat(st.arr), P = st.apres;
       if (st.n) {
-        for (k = 0; k < R.length; k++) _halo(ctx, _mx(R[k].pos.u), R[k].pos.v, _rayonMotif(R[k].cle) * 0.8, coul, 0.9 * (1 - kT), pulse);
+        for (k = 0; k < R.length; k++) _haloMotif(ctx, _mx(R[k].pos.u), R[k].pos.v, R[k].cle, R[k].ang, coul, 0.9 * (1 - kT), pulse);
       }
       // Atomes : de leur place dans les espèces qui réagissent à leur place
       // dans les espèces formées (ou depuis la maille, ou vers elle) ; un
