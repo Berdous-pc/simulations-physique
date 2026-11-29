@@ -11,19 +11,20 @@
 //  La loupe grossit la surface de la lame plongée. Elle déroule un CYCLE
 //  toujours identique, pour que l'élève sache où regarder :
 //
-//    1. approche    : l'ion oxydant (Cu²⁺), mis en avant, arrive par le
-//                     haut à droite et vient se coller contre la lame (Zn)
-//                     ou contre un grain du dépôt (Cu) ;
+//    1. approche    : l'ion oxydant (Cu²⁺), un ion de la solution, mis en
+//                     avant, vient se coller contre la lame (Zn) ou contre
+//                     un grain du dépôt (Cu) ;
 //    2. contact     : l'ion et l'atome qui va s'oxyder sont signalés ;
 //    3. transfert   : les électrons (visibles sur option) vont de l'atome
 //                     à l'ion à travers le métal : en ligne droite s'il le
 //                     touche, sinon par la lame puis d'atome en atome dans
 //                     le dépôt (lame et dépôt sont conducteurs) ;
 //    4. transformation : Cu²⁺ devient Cu, Zn devient Zn²⁺, sur place ;
-//    5. départ      : Zn²⁺ quitte la lame en glissant derrière le dépôt
-//                     (la scène est la projection d'un volume), puis part
-//                     en diagonale vers le bas à droite ; l'atome Cu reste
-//                     là où l'ion s'est collé (dépôt hors grille).
+//    5. départ      : Zn²⁺ s'écarte de la lame en ligne droite, derrière
+//                     le dépôt (la scène est la projection d'un volume), et
+//                     rejoint les ions de la solution (comme dans l'onglet
+//                     Pile) ; l'atome Cu reste là où l'ion s'est collé
+//                     (dépôt hors grille).
 //
 //  Un cycle correspond à l'équation de la réaction. Les ions se posent
 //  sur des SITES tirés au hasard parmi les places libres de la surface
@@ -43,7 +44,7 @@
 //
 //  Le cycle suivant commence dès le départ du précédent : au plus deux
 //  cycles visibles, légèrement décalés. Sans transformation possible,
-//  l'ion touche la lame puis repart sans échange. Quelques ions estompés
+//  l'ion touche la lame puis retourne dans la solution sans échange. Quelques ions estompés
 //  flottent en fond pour rappeler la solution.
 //
 //  Coordonnées : en « cases » (côté d'un atome), origine au coin haut
@@ -60,7 +61,7 @@ var NR = 11, NC = 11;            // lignes, colonnes du réseau
 var RC = 5.5;                    // rayon de la loupe
 var CU = 5.5, CV = 5.5;          // centre de la loupe
 var COL_INIT = 4;                // colonnes de métal au départ
-var U_COULOIR = 7.7;             // abscisse du couloir libre longé par les ions
+var U_COULOIR = 7.7;             // abscisse au-delà de laquelle la solution reste libre de dépôt
 var U_MAX_DEPOT = U_COULOIR - 1.4; // le dépôt ne pousse pas jusqu'au couloir
 
 // ── Tailles des particules (en cases) ─────────────────────────────────
@@ -92,8 +93,9 @@ var D_CONTACT   = 0.8;
 var D_TRANSFERT = 0.4;
 var D_TRANSFO   = 1.0;           // réduction de l'ion, après l'arrivée des électrons
 var D_OXYDATION = 0.4;           // atome → ion, dès que ses électrons l'ont quitté
-var D_DEPART    = 2.6;           // trajet de l'ion formé jusqu'au bord
-var D_REBOND    = 2.6;
+var D_DEPART    = 1.6;           // court écart de l'ion formé vers la solution (comme l'onglet Pile)
+var D_REBOND    = 1.6;           // ion sans réaction qui retourne dans la solution
+var D_RAVIVE    = 0.9;           // ion de fond choisi par un cycle : il passe de l'aspect estompé à l'aspect plein
 
 // ── Relief de la surface et dépôt en îlots ────────────────────────────
 // Une zone peut puiser jusqu'à TOL_RUGO couches sous la couche la plus
@@ -250,11 +252,28 @@ function _redEnRoute(sauf) {
   return n;
 }
 
-// Ions oxydants de fond déjà réservés par un cycle (ils vont se réduire)
+// Ions oxydants de fond déjà réservés par un cycle qui réagit (ils vont
+// se réduire)
 function _oxReserves() {
   var n = 0;
-  for (var i = 0; i < loupe.fond.length; i++) if (loupe.fond[i].pris) n++;
+  for (var i = 0; i < loupe.fond.length; i++) if (loupe.fond[i].pris && !loupe.fond[i].retour) n++;
   return n;
+}
+// Ions oxydants partis du fond vers la lame sans réaction : ils y
+// retourneront (phase 'rebond')
+function _oxEnRetour() {
+  var n = 0;
+  for (var i = 0; i < loupe.cycles.length; i++) {
+    var cy = loupe.cycles[i];
+    if (cy.reagit || cy.phase === 'fini') continue;
+    for (var k = 0; k < cy.ions.length; k++) if (cy.ions[k].duFond) n++;
+  }
+  return n;
+}
+// Ion oxydant qui retourne dans la solution, là où il est arrivé
+function _oxVersFond(io) {
+  loupe.fond.push({ u: io.u, v: io.v, vu: _gauss() * 0.3, vv: _gauss() * 0.3, type: 'ox', sym: sim.solution,
+                    r: oxydant(sim.solution).molecule ? R_MOL_OX : R_ION, vis: 1, etat: '' });
 }
 
 // Ajuste la population du fond à l'avancement : un ion oxydant consommé
@@ -268,7 +287,7 @@ function _majPopulation(dt) {
   // cycles prennent du retard. Les ions déjà réservés par un cycle ne
   // comptent plus dans le fond : ils sont déjà « consommés ».
   var retard = loupe.enPlace ? 2 : 1;
-  var excesOx = _compterFond('ox') - _oxReserves() - cible.ox;
+  var excesOx = _compterFond('ox') - _oxReserves() + _oxEnRetour() - cible.ox;
   if (excesOx >= retard) {
     var choisi = null;
     for (i = 0; i < loupe.fond.length; i++) {
@@ -276,11 +295,22 @@ function _majPopulation(dt) {
       if (f.type === 'ox' && f.etat === '' && !f.pris && (!choisi || f.u < choisi.u)) choisi = f;
     }
     if (choisi) choisi.etat = 'sort';
+  } else if (-excesOx >= retard) {
+    // Un ion pris par un cycle est remplacé par un autre, venu du reste
+    // de la solution : il apparaît contre le bord de la loupe
+    var O = oxydant(sim.solution), nv = _ajouterFond('ox', sim.solution, O.molecule ? R_MOL_OX : R_ION, 0);
+    var pb = _placeAuBord(nv.r);
+    nv.u = pb.u; nv.v = pb.v;
   }
+  // Les ions formés restent tous dans la loupe (comme dans l'onglet Pile) :
+  // en manque (ceux en route comptés d'avance), un ion apparaît en fondu ;
+  // en excès dans la solution même, le plus éloigné de la lame s'efface
   var nProd = _compterFond('prod') + _prodEnRoute(null);
   if (cible.prod - nProd >= retard) _ajouterFond('prod', sim.metal, R_ION, 0);
+  else if (_compterFond('prod') - cible.prod >= 1) _effacerLePlusLoin('prod');
   var nRed = _compterFond('red') + _redEnRoute(null);
   if (cible.red - nRed >= retard) _ajouterRed(null);
+  else if (_compterFond('red') - cible.red >= 1) _effacerLePlusLoin('red');
 
   for (i = loupe.fond.length - 1; i >= 0; i--) {
     f = loupe.fond[i];
@@ -292,6 +322,16 @@ function _majPopulation(dt) {
       if (f.vis <= 0) loupe.fond.splice(i, 1);
     }
   }
+}
+
+// Ion de fond d'un type, le plus éloigné de la lame, qui s'efface
+function _effacerLePlusLoin(type) {
+  var choisi = null;
+  for (var i = 0; i < loupe.fond.length; i++) {
+    var f = loupe.fond[i];
+    if (f.type === type && f.etat === '' && (!choisi || f.u > choisi.u)) choisi = f;
+  }
+  if (choisi) choisi.etat = 'sort';
 }
 
 // Un ion formé par un cycle rejoint les ions de fond, là où il est arrivé
@@ -325,6 +365,24 @@ function _positionLibre(r) {
     if (libre) return { u: u, v: v };
   }
   return { u: CU + 2, v: CV };
+}
+
+// Point d'arrivée d'une espèce qui s'éloigne de la lame (comme dans
+// l'onglet Pile) : court écart (du, dv) depuis (u, v), au-delà de la zone
+// du dépôt, ramené dans la loupe. Ensuite, le mouvement brownien prend le relais.
+function _pointEloigne(u, v, du, dv) {
+  var fu = Math.max(u + du, U_MAX_DEPOT + DIST_CONTACT);
+  var fv = Math.max(0.6, Math.min(2 * RC - 0.6, v + dv));
+  var dC = Math.hypot(fu - CU, fv - CV), dMax = RC - 1;
+  if (dC > dMax) { fu = CU + (fu - CU) * dMax / dC; fv = CV + (fv - CV) * dMax / dC; }
+  return { u: fu, v: fv };
+}
+
+// Place contre le bord droit de la loupe : un ion qui arrive du reste de
+// la solution y apparaît en fondu (comme dans l'onglet Pile)
+function _placeAuBord(r) {
+  var a = (Math.random() - 0.5) * 2.2, R = RC - r - 0.05;
+  return { u: CU + Math.cos(a) * R, v: CV + Math.sin(a) * R };
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -879,8 +937,8 @@ function _nouveauCycle() {
       hote: si.hote,                  // nœud du réseau conducteur contre lequel il se pose
       depotHote: zone.graphe.N[si.hote].lame ? null : loupe.depots[zone.graphe.N[si.hote].k],
       derriere: si.derriere,          // passe derrière le dépôt (dessiné dessous)
-      chemin: [_bord(-0.55 - 0.18 * i - Math.random() * 0.15, 0.9),
-               { u: U_COULOIR + 0.4, v: pv - 2.2 },
+      // (sans ion de la solution disponible, il entre par le bord droit)
+      chemin: [_bord((Math.random() - 0.5) * 1.6, 0.9),
                { u: pu + 1.6 * si.nu, v: pv + 1.6 * si.nv },
                { u: pu, v: pv }],
       retard: i * D_DECALAGE,
@@ -893,25 +951,23 @@ function _nouveauCycle() {
   cy.ions.sort(function (a, b) { return a.pv - b.pv; });
   for (i = 0; i < cy.ions.length; i++) cy.ions[i].retard = i * D_DECALAGE;
 
-  // Quand la réaction a lieu, l'ion qui se réduit est de préférence un ion
-  // oxydant de la solution (le plus proche de son site) ; s'il n'y en a
-  // plus, un ion arrive de l'extérieur : la réaction n'est jamais limitée.
-  // Le fond ne descend pas sous le nombre d'ions voulu par l'avancement
-  // (sinon, à 2 ions par cycle, Ag⁺ ou H⁺, il se vidait trop tôt).
-  if (reagit) {
-    var dispo = _compterFond('ox') - _oxReserves() - _ciblesFond().ox;
-    for (i = 0; i < cy.ions.length && i < dispo; i++) {
-      var meilleur = null, dm = 1e9;
-      for (k = 0; k < loupe.fond.length; k++) {
-        var fo = loupe.fond[k];
-        if (fo.type !== 'ox' || fo.etat !== '' || fo.pris) continue;
-        var dd = Math.hypot(fo.u - cy.ions[i].pu, fo.v - cy.ions[i].pv);
-        if (dd < dm) { dm = dd; meilleur = fo; }
-      }
-      if (!meilleur) break;
-      meilleur.pris = true;
-      cy.ions[i].fond = meilleur;
+  // L'ion qui vient sur la lame est un ion oxydant de la solution, le plus
+  // proche de son site (comme dans l'onglet Pile) ; s'il n'y en a plus, il
+  // arrive de l'extérieur : la réaction n'est jamais limitée. Un autre ion
+  // entre ensuite par le bord pour le remplacer, tant que l'avancement le
+  // veut (_majPopulation). Sans réaction, l'ion retourne dans la solution.
+  for (i = 0; i < cy.ions.length; i++) {
+    var meilleur = null, dm = 1e9;
+    for (k = 0; k < loupe.fond.length; k++) {
+      var fo = loupe.fond[k];
+      if (fo.type !== 'ox' || fo.etat !== '' || fo.pris) continue;
+      var dd = Math.hypot(fo.u - cy.ions[i].pu, fo.v - cy.ions[i].pv);
+      if (dd < dm) { dm = dd; meilleur = fo; }
     }
+    if (!meilleur) break;
+    meilleur.pris = true;
+    meilleur.retour = !reagit;
+    cy.ions[i].fond = meilleur;
   }
 
   if (reagit) {
@@ -1001,13 +1057,15 @@ function _majCycle(cy, dt) {
           if (pf >= 0) loupe.fond.splice(pf, 1);
           io.chemin = [{ u: io.fond.u, v: io.fond.v }, io.arrivee, { u: io.pu, v: io.pv }];
           io.depart = ALPHA_FOND;
+          io.duFond = true;
           io.fond = null;
         }
         s = (cy.t - io.retard) / D_APPROCHE;
         var p = _bezier(io.chemin, _lisse(s));
         io.u = p.u; io.v = p.v;
-        var a0 = io.depart || 0;
-        io.alpha = a0 + (1 - a0) * Math.max(0, Math.min(1, (cy.t - io.retard) / 0.35));
+        // Ion de la solution : il se détache peu à peu des ions de fond
+        var a0 = io.depart || 0, dA = a0 ? D_RAVIVE : 0.35;
+        io.alpha = a0 + (1 - a0) * Math.max(0, Math.min(1, (cy.t - io.retard) / dA));
         if (cy.t < io.retard && io.fond) { io.u = io.fond.u; io.v = io.fond.v; io.alpha = 0; }
       }
       if (cy.t >= _dureeApproche(cy)) _phase(cy, 'contact');
@@ -1017,10 +1075,12 @@ function _majCycle(cy, dt) {
       if (cy.t >= D_CONTACT) {
         if (cy.reagit) _phase(cy, 'transfert');
         else {
-          // Pas d'échange : l'ion repart, en diagonale vers le bas à droite
+          // Pas d'échange : l'ion s'écarte de la lame et retourne dans la
+          // solution (court trajet, puis mouvement brownien)
           io = cy.ions[0];
-          io.chemin = [{ u: io.pu, v: io.pv }, { u: io.pu + 1.4, v: io.pv },
-                       { u: U_COULOIR, v: io.pv + 0.8 }, _bord(0.65, 1.0)];
+          var ec = 2.2 + Math.random() * 1.0;
+          io.chemin = [{ u: io.pu, v: io.pv },
+                       _pointEloigne(io.pu, io.pv, ec * (io.nu || 1), ec * (io.nv || 0) + (Math.random() - 0.5) * 1.6)];
           _phase(cy, 'rebond');
         }
       }
@@ -1043,20 +1103,17 @@ function _majCycle(cy, dt) {
         _deposer(cy);
         if (sim.solution === 'H') _lancerH2(cy);
         if (formeReduite(sim.solution) === 'dissous') _lancerReduits(cy);
-        // Les ions formés quittent leur case : glissement vers la droite,
-        // derrière l'atome formé, puis diagonale vers le bas à droite.
-        // Tant que la solution en compte moins que ne le veut l'avancement,
-        // l'ion formé reste dans la loupe et rejoint les ions de fond (leur
-        // nombre augmente sous les yeux) ; sinon il sort de la loupe.
-        var manque = _ciblesFond().prod - _compterFond('prod') - _prodEnRoute(cy);
+        // Les ions formés quittent leur case comme dans l'onglet Pile :
+        // court écart en ligne droite vers la solution (derrière le dépôt,
+        // la scène étant la projection d'un volume), puis ils rejoignent
+        // les ions de fond là où ils sont arrivés. La population du fond
+        // est ensuite ajustée à l'avancement (_majPopulation).
         for (i = 0; i < cy.atomes.length; i++) {
           at = cy.atomes[i];
           loupe.grille[at.r][at.c] = '';
-          at.garder = i < manque;
-          var dest = at.garder ? _positionLibre(R_ION)
-                               : _bord(0.55 + 0.2 * i + Math.random() * 0.15, 1.0);
-          at.chemin = [{ u: at.u, v: at.v }, { u: at.u + 1.5, v: at.v + 0.35 },
-                       { u: U_COULOIR, v: at.v + 1.3 }, dest];
+          at.garder = true;
+          at.chemin = [{ u: at.u, v: at.v },
+                       _pointEloigne(at.u, at.v, 2.6 + Math.random() * 1.2, (Math.random() - 0.5) * 2.4)];
           at.retard = i * 0.3;
         }
         _phase(cy, 'depart');
@@ -1070,9 +1127,8 @@ function _majCycle(cy, dt) {
         s = (cy.t - at.retard) / D_DEPART;
         var q = _bezier(at.chemin, _lisse(s));
         at.u = q.u; at.v = q.v;
-        var estompe = Math.max(0, Math.min(1, (s - 0.8) / 0.2));
-        // Ion gardé : s'estompe jusqu'à l'aspect des ions de fond
-        at.alpha = at.garder ? 1 - (1 - ALPHA_FOND) * estompe : 1 - estompe;
+        // Il prend peu à peu l'aspect des ions de fond
+        at.alpha = 1 - (1 - ALPHA_FOND) * _lisse((s - 0.35) / 0.65);
         fin = Math.max(fin, at.retard + D_DEPART);
       }
       // Forme réduite dissoute : même trajet que les ions du métal
@@ -1080,8 +1136,7 @@ function _majCycle(cy, dt) {
         var rd = cy.reduits[i], sr = (cy.t - rd.retard) / D_DEPART;
         var qr = _bezier(rd.chemin, _lisse(sr));
         rd.u = qr.u; rd.v = qr.v;
-        var er = Math.max(0, Math.min(1, (sr - 0.8) / 0.2));
-        rd.alpha = rd.garder ? 1 - (1 - ALPHA_FOND) * er : 1 - er;
+        rd.alpha = 1 - (1 - ALPHA_FOND) * _lisse((sr - 0.35) / 0.65);
         fin = Math.max(fin, rd.retard + D_DEPART);
       }
       var h2Arrives = _majH2(cy, dt);
@@ -1097,8 +1152,8 @@ function _majCycle(cy, dt) {
       s = cy.t / D_REBOND;
       var w = _bezier(io.chemin, _lisse(s));
       io.u = w.u; io.v = w.v;
-      io.alpha = 1 - Math.max(0, Math.min(1, (s - 0.8) / 0.2));
-      if (cy.t >= D_REBOND) _phase(cy, 'fini');
+      io.alpha = 1 - (1 - ALPHA_FOND) * _lisse((s - 0.35) / 0.65);
+      if (cy.t >= D_REBOND) { _oxVersFond(io); _phase(cy, 'fini'); }
       break;
   }
 }
@@ -1171,16 +1226,14 @@ function _posReduits(io, k) {
   return [{ u: io.pu - e * tu, v: io.pv - e * tv }, { u: io.pu + e * tu, v: io.pv + e * tv }];
 }
 function _lancerReduits(cy) {
-  var manque = _ciblesFond().red - _compterFond('red') - _redEnRoute(cy), n = 0;
+  var n = 0;
   cy.reduits = [];
   for (var i = 0; i < cy.ions.length; i++) {
     var P = _posReduits(cy.ions[i], 1);
     for (var j = 0; j < P.length; j++, n++) {
-      var garder = n < manque;
-      var dest = garder ? _positionLibre(R_ION) : _bord(0.4 + 0.18 * n + Math.random() * 0.15, 1.0);
-      cy.reduits.push({ u: P[j].u, v: P[j].v, alpha: 1, garder: garder, retard: 0.15 + n * 0.25,
-                        chemin: [{ u: P[j].u, v: P[j].v }, { u: P[j].u + 1.4, v: P[j].v + 0.2 },
-                                 { u: U_COULOIR + 0.2, v: P[j].v + 1.2 }, dest] });
+      var dest = _pointEloigne(P[j].u, P[j].v, 2.6 + Math.random() * 1.2, (Math.random() - 0.5) * 2.4);
+      cy.reduits.push({ u: P[j].u, v: P[j].v, alpha: 1, garder: true, retard: 0.15 + n * 0.25,
+                        chemin: [{ u: P[j].u, v: P[j].v }, dest] });
     }
   }
 }
@@ -1345,7 +1398,8 @@ function _interrompre() {
     } else {
       for (k = 0; k < cy.ions.length; k++) {
         io = cy.ions[k];
-        if (io.fond) io.fond.pris = false;          // ion de fond jamais parti : il reste
+        if (io.fond) { io.fond.pris = false; io.fond.retour = false; }   // ion de fond jamais parti : il reste
+        else if (cy.phase === 'rebond') _oxVersFond(io);                 // il retournait dans la solution
         else if (io.alpha > 0) loupe.fantomes.push({ u: io.u, v: io.v, sym: sim.solution, alpha: io.alpha });
       }
       for (k = 0; k < cy.atomes.length; k++) {
