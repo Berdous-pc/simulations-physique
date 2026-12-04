@@ -168,8 +168,10 @@ main {
   text-align: center;
   border-bottom: 1.5px solid #c8c0b4;
   border-right: 1px solid #c8c0b4;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  overflow: hidden; white-space: normal; line-height: 1.2;
 }
+/* Morceaux d'en-tête (onglet Équilibrage) : passage à la ligne seulement entre eux */
+#reaction-table thead th .th-part { white-space: nowrap; }
 #reaction-table thead th:last-child { border-right: none; }
 #reaction-table thead th.col-reactif  { background: #e8f0fb; color: #2a6aaa; }
 #reaction-table thead th.col-produit  { background: #e8f5ee; color: #2a8a50; }

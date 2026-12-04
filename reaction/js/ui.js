@@ -60,16 +60,19 @@ function buildThead(mode) {
     if (!isActive) {
       th.className = 'col-inactive';
       th.textContent = isR ? `Réactif ${idx + 1}` : `Produit ${idx + 1}`;
-    } else if (isR) {
-      th.className = 'col-reactif' + (i === N_REACTIFS - 1 ? ' sep-rp' : '');
-      th.textContent = mode === 'eq'
-        ? `Réactif ${idx + 1} — ${formula}`
-        : formula;
     } else {
-      th.className = 'col-produit';
-      th.textContent = mode === 'eq'
-        ? `Produit ${idx + 1} — ${formula}`
-        : formula;
+      th.className = isR ? 'col-reactif' : 'col-produit';
+      if (mode === 'eq') {
+        // Deux morceaux insécables : si la colonne est trop étroite, le retour à la
+        // ligne se fait entre « Réactif 1 — » et la formule, jamais dans la formule.
+        const a = document.createElement('span'); a.className = 'th-part';
+        a.textContent = `${isR ? 'Réactif' : 'Produit'} ${idx + 1} —`;
+        const b = document.createElement('span'); b.className = 'th-part';
+        b.textContent = formula;
+        th.append(a, ' ', b);
+      } else {
+        th.textContent = formula;
+      }
     }
     if (i === N_REACTIFS - 1) th.classList.add('sep-rp');
     row.appendChild(th);
@@ -144,7 +147,7 @@ function buildTfoot(rxn) {
   const tdAdv = document.createElement('td');
   tdAdv.className = 'td-adv';
   tdAdv.style.width = '200px';
-  tdAdv.innerHTML = '<span class="foot-row-label">Avancement et quantités</span><span id="foot-avancement">x = 0 mol</span>';
+  tdAdv.innerHTML = '<span class="foot-row-label">Avancement et quantités</span><span id="foot-avancement">x = 0&nbsp;mol</span>';
   tr.appendChild(tdAdv);
 
   for (let i = 0; i < N_COLS; i++) {
@@ -158,8 +161,8 @@ function buildTfoot(rxn) {
       td.id = isR ? `foot-qty-r${idx}` : `foot-qty-p${idx}`;
       const mol = isR ? rxn.reactifs[idx] : rxn.produits[idx];
       td.textContent = isR
-        ? `n(${mol.formula}) = ${state.qtesLimInit[idx]} mol`
-        : `n(${mol.formula}) = 0 mol`;
+        ? `n(${mol.formula}) = ${state.qtesLimInit[idx]} mol`
+        : `n(${mol.formula}) = 0 mol`;
     }
     tr.appendChild(td);
   }
@@ -206,20 +209,20 @@ function updateTableFoot(avancement, qtesR, qtesP, xmax) {
   const tdAdv = document.getElementById('foot-avancement');
   if (tdAdv) {
     if (xmax !== null && xmax !== undefined) {
-      tdAdv.textContent = `xmax = ${xmax} mol`;
+      tdAdv.textContent = `xmax = ${xmax} mol`;
       tdAdv.classList.add('xmax');
     } else {
-      tdAdv.textContent = `x = ${avancement} mol`;
+      tdAdv.textContent = `x = ${avancement} mol`;
       tdAdv.classList.remove('xmax');
     }
   }
   rxn.reactifs.forEach((mol, i) => {
     const td = document.getElementById(`foot-qty-r${i}`);
-    if (td) td.textContent = `n(${mol.formula}) = ${qtesR[i] !== undefined ? qtesR[i] : state.qtesR[i]} mol`;
+    if (td) td.textContent = `n(${mol.formula}) = ${qtesR[i] !== undefined ? qtesR[i] : state.qtesR[i]} mol`;
   });
   rxn.produits.forEach((mol, j) => {
     const td = document.getElementById(`foot-qty-p${j}`);
-    if (td) td.textContent = `n(${mol.formula}) = ${qtesP[j] !== undefined ? qtesP[j] : 0} mol`;
+    if (td) td.textContent = `n(${mol.formula}) = ${qtesP[j] !== undefined ? qtesP[j] : 0} mol`;
   });
 }
 
@@ -1174,8 +1177,8 @@ function tickAnimLim(ts) {
       const nextR=rxn.reactifs.map((mol,i)=>anim.qtesR[i]-mol.coeff);
       const nextAdv=state.avancement+1;
       const tdAdv=document.getElementById('foot-avancement');
-      if (tdAdv) { tdAdv.textContent=`x = ${nextAdv} mol`; tdAdv.classList.remove('xmax'); }
-      rxn.reactifs.forEach((mol,i)=>{ const td=document.getElementById(`foot-qty-r${i}`); if(td) td.textContent=`n(${mol.formula}) = ${nextR[i]} mol`; });
+      if (tdAdv) { tdAdv.textContent=`x = ${nextAdv} mol`; tdAdv.classList.remove('xmax'); }
+      rxn.reactifs.forEach((mol,i)=>{ const td=document.getElementById(`foot-qty-r${i}`); if(td) td.textContent=`n(${mol.formula}) = ${nextR[i]} mol`; });
     }
     // Disparition progressive des liaisons des molécules consommées, pendant que leurs
     // atomes restent en place : l'équivalent de la sous-phase 'bonds' de l'onglet équilibrage.
@@ -1222,7 +1225,7 @@ function tickAnimLim(ts) {
     rxn.produits.forEach((mol,j)=>{anim.qtesP[j]+=mol.coeff;});
     anim.step++; state.avancement++;
     state.qtesR=anim.qtesR.slice(); state.qtesP=anim.qtesP.slice();
-    rxn.produits.forEach((mol,j)=>{ const td=document.getElementById(`foot-qty-p${j}`); if(td) td.textContent=`n(${mol.formula}) = ${anim.qtesP[j]} mol`; });
+    rxn.produits.forEach((mol,j)=>{ const td=document.getElementById(`foot-qty-p${j}`); if(td) td.textContent=`n(${mol.formula}) = ${anim.qtesP[j]} mol`; });
     anim.reactifsOpaques.clear();
     const tourSuivantPossible=state.avancement<(anim.nMaxTotal??anim.nMax);
     if (tourSuivantPossible) keysProchainTour(anim.qtesR).forEach(k=>anim.reactifsOpaques.add(k));
@@ -1409,7 +1412,7 @@ function buildCmpText(rxn,mode) {
     let html='';
     parts.forEach((p,i)=>{
       if(i>0){const op=parts[i-1].val>p.val?'>':parts[i-1].val<p.val?'<':'=';html+=` <strong>${op}</strong> `;}
-      html+=`nᵢ(${p.formula}) = ${p.val} mol`;
+      html+=`nᵢ(${p.formula}) = ${p.val} mol`;
     });
     return html;
   }
@@ -1418,7 +1421,7 @@ function buildCmpText(rxn,mode) {
   parts.forEach((p,i)=>{
     if(i>0){const op=parts[i-1].ratio>p.ratio?'>':parts[i-1].ratio<p.ratio?'<':'=';html+=` <strong>${op}</strong> `;}
     const ratioStr=Number.isInteger(p.ratio)?p.ratio:+p.ratio.toFixed(3);
-    html+=`<span class="cmp-frac"><span class="cmp-frac-num">nᵢ(${p.formula})</span><span class="cmp-frac-den">${p.coeff}</span></span> = ${ratioStr} mol`;
+    html+=`<span class="cmp-frac"><span class="cmp-frac-num">nᵢ(${p.formula})</span><span class="cmp-frac-den">${p.coeff}</span></span> = ${ratioStr} mol`;
   });
   const minRatio=Math.min(...parts.map(p=>p.ratio));
   const lims=parts.filter(p=>Math.abs(p.ratio-minRatio)<1e-9);
