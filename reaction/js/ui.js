@@ -339,6 +339,50 @@ function buildEquationUI(mode) {
     const f = document.createElement('span'); f.className='mol-formula produit'; f.innerHTML=mol.formula; grp.appendChild(f);
     row.appendChild(grp);
   });
+  ajusterEquation();
+}
+
+/* Taille de base de l'équation (toutes ses tailles sont en em de celle-ci) :
+   la plus grande qui la fait tenir sur une ligne dans la colonne centrale de
+   #equation-zone, sans dépasser l'ancienne taille clamp(28px, 4vw, 52px).
+   En dessous de EQ_FS_MIN, on garde ce minimum et on autorise le retour à la ligne. */
+const EQ_FS_MIN = 16;
+function ajusterEquation() {
+  const zone = document.getElementById('equation-zone');
+  const row  = document.getElementById('equation-row');
+  if (!zone || !row || !row.firstElementChild) return;
+  const cs  = getComputedStyle(zone);
+  const gap = parseFloat(cs.columnGap) || 0;
+  const bar = document.getElementById('test-progress-bar');
+  const barW = bar && bar.classList.contains('visible') ? bar.offsetWidth : 0;
+  // Deux espaces de colonne + colonne du score (la 3e colonne peut tomber à 0)
+  const dispo = zone.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2*gap - barW;
+  // Largeur réelle sur une ligne : du bord gauche du 1er élément au bord droit du dernier
+  const largeur = () => row.lastElementChild.getBoundingClientRect().right
+                      - row.firstElementChild.getBoundingClientRect().left;
+  row.classList.remove('eq-wrap');
+  let fs = Math.min(52, Math.max(28, 0.04*window.innerWidth));
+  row.style.fontSize = fs + 'px';
+  // Quelques itérations : bordures et flèches en px ne suivent pas la taille linéairement
+  for (let i = 0; i < 5 && fs > EQ_FS_MIN; i++) {
+    const w = largeur();
+    if (w <= dispo) break;
+    fs = Math.max(EQ_FS_MIN, Math.floor(fs * dispo / w * 0.995 * 10) / 10);
+    row.style.fontSize = fs + 'px';
+  }
+  if (largeur() > dispo) row.classList.add('eq-wrap');
+}
+// Recalcul quand la largeur de la zone change (fenêtre, panneau, barre de défilement)
+if (typeof ResizeObserver !== 'undefined') {
+  let lastEqW = 0;
+  const zoneEq = document.getElementById('equation-zone');
+  new ResizeObserver(() => {
+    if (zoneEq.clientWidth === lastEqW) return;   // le changement de hauteur qu'on provoque ne relance rien
+    lastEqW = zoneEq.clientWidth;
+    ajusterEquation();
+  }).observe(zoneEq);
+} else {
+  window.addEventListener('resize', ajusterEquation);
 }
 
 function onCoeffInput(e) {
@@ -1663,10 +1707,11 @@ function fermerPopupTest() {
 }
 function majBarreProgression() {
   const bar=document.getElementById('test-progress-bar');
-  if (!testState.actif) { bar.classList.remove('visible'); bar.innerHTML=''; return; }
+  if (!testState.actif) { bar.classList.remove('visible'); bar.innerHTML=''; ajusterEquation(); return; }
   const scoreAff=testState.score%1===0?testState.score:testState.score.toFixed(1);
   bar.innerHTML=`<div>Réaction : ${testState.questionIdx+1} / 5</div><div>Score : ${scoreAff} pt${testState.score>1?'s':''}</div>`;
   bar.classList.add('visible');
+  ajusterEquation();   // la colonne du score réduit la place de l'équation
 }
 
 function setTestUI(actif,mode) {
