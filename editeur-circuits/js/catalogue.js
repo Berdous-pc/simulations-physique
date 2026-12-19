@@ -59,6 +59,12 @@ const COULEURS_DEL = {
 };
 const ALIAS_DEL = { vert: 'verte', bleu: 'bleue', blanc: 'blanche' };
 
+// Lampes proposées dans la bulle de réglage (tension et intensité nominales)
+const LAMPES_USUELLES = [
+  { Un: 6,   In: 0.1 }, { Un: 6,   In: 0.3 }, { Un: 3.5, In: 0.2 },
+  { Un: 3.8, In: 0.3 }, { Un: 12,  In: 0.1 }, { Un: 2.5, In: 0.2 }
+];
+
 // Points d'un élément, dans l'ordre de ses bornes
 function bornesDe(el) {
   switch (el.type) {
@@ -83,6 +89,10 @@ function bornesDe(el) {
 //    ecrire(el, v)   : champs écrits après les points (v : écriture d'une
 //                      valeur, avec unité en forme lisible)
 //    defaut()        : valeurs d'un composant neuf (éditeur)
+//    reglages        : champs réglables dans la bulle de l'éditeur :
+//                      { cle, nom, borne (clé de BORNES_VALEURS), curseur? }
+//                      curseur : { min, max, log } (complément du champ)
+//    etiquette(el)   : valeur affichée à côté du symbole (« 100 Ω »)
 // ═══════════════════════════════════════════════════════════════════════
 const CATALOGUE = {
 
@@ -90,14 +100,18 @@ const CATALOGUE = {
     nom: 'Fil', prefixe: 'W', geometrie: 'fil',
     lire(ctx) { if (ctx.args.length) { ctx.err('un fil ne porte pas de valeur'); return false; } return true; },
     ecrire() { return []; },
-    defaut() { return {}; }
+    defaut() { return {}; },
+    reglages: [],
+    etiquette() { return ''; }
   },
 
   M: {
     nom: 'Masse', prefixe: 'M', geometrie: 'point',
     lire(ctx) { if (ctx.args.length) { ctx.err('une masse ne porte pas de valeur'); return false; } return true; },
     ecrire() { return []; },
-    defaut() { return {}; }
+    defaut() { return {}; },
+    reglages: [],
+    etiquette() { return ''; }
   },
 
   R: {
@@ -108,7 +122,9 @@ const CATALOGUE = {
       return el.val !== null;
     },
     ecrire(el, v) { return [v(el.val, 'Ω')]; },
-    defaut() { return { val: 100 }; }
+    defaut() { return { val: 100 }; },
+    reglages: [{ cle: 'val', nom: 'Résistance', borne: 'R', curseur: { min: 1, max: 1e6, log: true } }],
+    etiquette(el) { return fmtValeur(el.val, 'Ω', 3); }
   },
 
   LAMPE: {
@@ -121,7 +137,10 @@ const CATALOGUE = {
       return el.Un !== null && el.In !== null;
     },
     ecrire(el, v) { return [v(el.Un, 'V'), v(el.In, 'A')]; },
-    defaut() { return { Un: 6, In: 0.1 }; }
+    defaut() { return { Un: 6, In: 0.1 }; },
+    reglages: [{ cle: 'Un', nom: 'Tension nominale', borne: 'Un' }, { cle: 'In', nom: 'Intensité nominale', borne: 'In' }],
+    choixLampe: true,
+    etiquette(el) { return fmtValeur(el.Un, 'V', 3) + ' – ' + fmtValeur(el.In, 'A', 3); }
   },
 
   L: {
@@ -133,7 +152,9 @@ const CATALOGUE = {
       return el.val !== null && el.r !== null;
     },
     ecrire(el, v) { const c = [v(el.val, 'H')]; if (el.r) c.push('r=' + v(el.r)); return c; },
-    defaut() { return { val: 0.1, r: 0 }; }
+    defaut() { return { val: 0.1, r: 0 }; },
+    reglages: [{ cle: 'val', nom: 'Inductance', borne: 'L' }, { cle: 'r', nom: 'Résistance interne', borne: 'r' }],
+    etiquette(el) { return fmtValeur(el.val, 'H', 3) + (el.r ? ' ; ' + fmtValeur(el.r, 'Ω', 3) : ''); }
   },
 
   C: {
@@ -144,7 +165,9 @@ const CATALOGUE = {
       return el.val !== null;
     },
     ecrire(el, v) { return [v(el.val, 'F')]; },
-    defaut() { return { val: 1e-3 }; }
+    defaut() { return { val: 1e-3 }; },
+    reglages: [{ cle: 'val', nom: 'Capacité', borne: 'C' }],
+    etiquette(el) { return fmtValeur(el.val, 'F', 3); }
   },
 
   G: {
@@ -183,7 +206,9 @@ const CATALOGUE = {
       if (el.o) c.push('o=' + v(el.o));
       return c;
     },
-    defaut() { return { forme: 'continu', E: 6, f: 0, o: 0 }; }
+    defaut() { return { forme: 'continu', E: 6, f: 0, o: 0 }; },
+    reglages: [{ cle: 'E', nom: 'Tension E', borne: 'E', curseur: { min: 0, max: 24, pas: 0.1 } }],
+    etiquette(el) { return el.forme === 'continu' ? fmtValeur(el.E, 'V', 3) : el.forme + ' ' + fmtValeur(el.E, 'V', 3) + ' ' + fmtValeur(el.f, 'Hz', 3); }
   },
 
   PILE: {
@@ -196,7 +221,9 @@ const CATALOGUE = {
       return el.E !== null && el.r !== null;
     },
     ecrire(el, v) { return [v(el.E, 'V'), 'r=' + v(el.r)]; },
-    defaut() { return { E: 4.5, r: 1.5 }; }
+    defaut() { return { E: 4.5, r: 1.5 }; },
+    reglages: [{ cle: 'E', nom: 'Tension E', borne: 'E' }, { cle: 'r', nom: 'Résistance interne r', borne: 'r' }],
+    etiquette(el) { return fmtValeur(el.E, 'V', 3) + ' ; r = ' + fmtValeur(el.r, 'Ω', 3); }
   },
 
   K: {
@@ -215,7 +242,9 @@ const CATALOGUE = {
       return true;
     },
     ecrire(el) { return [el.c ? String(el.position) : (el.ferme ? 'ferme' : 'ouvert')]; },
-    defaut(inverseur) { return inverseur ? { position: 1 } : { ferme: false }; }
+    defaut(inverseur) { return inverseur ? { position: 1 } : { ferme: false }; },
+    reglages: [],
+    etiquette() { return ''; }
   },
 
   D: {
@@ -227,7 +256,9 @@ const CATALOGUE = {
       return el.Us !== null;
     },
     ecrire(el, v) { return el.Us === 0.6 ? [] : [v(el.Us, 'V')]; },
-    defaut() { return { Us: 0.6 }; }
+    defaut() { return { Us: 0.6 }; },
+    reglages: [{ cle: 'Us', nom: 'Tension de seuil', borne: 'Us' }],
+    etiquette(el) { return el.Us === 0.6 ? '' : fmtValeur(el.Us, 'V', 3); }
   },
 
   DEL: {
@@ -241,20 +272,27 @@ const CATALOGUE = {
       return true;
     },
     ecrire(el) { return [el.couleur]; },
-    defaut() { return { couleur: 'rouge' }; }
+    defaut() { return { couleur: 'rouge' }; },
+    reglages: [],
+    choixCouleur: true,
+    etiquette(el) { return el.couleur; }
   },
 
   A: {
     nom: 'Ampèremètre', prefixe: 'A', geometrie: 'dipole',
     lire(ctx) { if (ctx.args.length) { ctx.err('un ampèremètre ne porte pas de valeur'); return false; } return true; },
     ecrire() { return []; },
-    defaut() { return {}; }
+    defaut() { return {}; },
+    reglages: [],
+    etiquette() { return ''; }
   },
 
   V: {
     nom: 'Voltmètre', prefixe: 'V', geometrie: 'dipole',
     lire(ctx) { if (ctx.args.length) { ctx.err('un voltmètre ne porte pas de valeur'); return false; } return true; },
     ecrire() { return []; },
-    defaut() { return {}; }
+    defaut() { return {}; },
+    reglages: [],
+    etiquette() { return ''; }
   }
 };

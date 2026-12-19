@@ -354,6 +354,56 @@ essayer('préréglages', () => {
   verifier('Tous les préréglages se calculent', fautes.length === 0, fautes.join(', ') || Object.keys(PREREGLAGES).length + ' préréglages');
 });
 
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Édition (edition.js) : opérations de l'éditeur, sans interface
+// ═══════════════════════════════════════════════════════════════════════
+const courantLampe = c => { const m = creerMoteur(c); jouer(m, 0.05); return m.valide ? m.courant('L1') : NaN; };
+
+essayer('édition', () => {
+  // Circuit construit pièce par pièce : générateur, lampe, deux fils
+  const c = { version: 1, verrou: false, elements: [] };
+  const G = creerComposant('G', null, [2, 4], 3); G.id = idLibre(c, 'G'); c.elements.push(G);
+  const L = creerComposant('LAMPE', null, [6, 2], 0); L.id = idLibre(c, 'LAMPE'); c.elements.push(L);
+  ajouterFil(c, G.b, L.a, choisirCoude(c, G.b, L.a, 'h'));
+  ajouterFil(c, L.b, G.a, choisirCoude(c, L.b, G.a, 'h'));
+  normaliser(c);
+  verifier('Circuit construit pièce par pièce', Math.abs(courantLampe(c) - 0.1) < 1e-6, 'I = ' + courantLampe(c));
+
+  // Un fil qui part du milieu d'un fil crée un nœud de degré 3
+  const w = c.elements.find(e => e.type === 'W' && e.a[1] === e.b[1] && Math.abs(e.b[0] - e.a[0]) >= 2);
+  const P = [Math.min(w.a[0], w.b[0]) + 1, w.a[1]];
+  const c2 = copierCircuit(c);
+  ajouterFil(c2, P, [P[0], P[1] - 2], 'v');
+  normaliser(c2);
+  verifier('Fil depuis un fil : nœud créé', degresDesPoints(c2).get(cleDePoint(P)) === 3, 'degré ' + degresDesPoints(c2).get(cleDePoint(P)));
+
+  // Déplacer, pivoter : le circuit reste fermé et le courant inchangé
+  const fautes = [];
+  for (const [nom, op] of [['déplacer', x => deplacer(x, 'L1', 3, -1)], ['déplacer loin', x => deplacer(x, 'L1', -1, 5)],
+                           ['pivoter', x => pivoter(x, 'L1')], ['pivoter G', x => pivoter(x, 'G1')]]) {
+    const x = copierCircuit(c);
+    op(x);
+    const I = courantLampe(x);
+    if (!(Math.abs(Math.abs(I) - 0.1) < 1e-6) || construireNetlist(x).isoles.length) fautes.push(nom + ' : I = ' + I);
+  }
+  verifier('Déplacer et pivoter gardent les connexions', fautes.length === 0, fautes.join(' ; ') || '4 cas');
+
+  // Chevauchement refusé, suppression d'un composant
+  const autre = creerComposant('R', null, milieuDipole(L), 0);
+  const c3 = copierCircuit(c);
+  supprimer(c3, 'L1');
+  verifier('Chevauchement détecté, suppression', chevauche(c, autre) && !c3.elements.some(e => e.id === 'L1') && c3.elements.length === c.elements.length - 1);
+
+  // Préréglages centrés : dans la grille de la page, rien ne change électriquement
+  const horsGrille = [];
+  for (const cle of Object.keys(PREREGLAGES)) {
+    const x = normaliser(centrer(prereglage(cle), 20, 12));
+    if (!x.elements.every(e => dansGrille(e, 20, 12))) horsGrille.push(cle);
+  }
+  verifier('Préréglages centrés dans la grille 20 × 12', horsGrille.length === 0, horsGrille.join(', '));
+});
+
 essayer('performance', () => {
   const m = creerMoteur(prereglage('charge-decharge'));
   const t0 = performance.now();

@@ -3,9 +3,11 @@
 > Document de planification. À relire avant chaque palier ; à fondre dans
 > `ARCHITECTURE.md` une fois la page terminée.
 >
-> **État au 19 décembre 2026** : **palier 1 fait** (socle commun `editeur-circuits/`,
-> moteur, préréglages ; banc `circuits-continu/tests/tests.html`, 19 tests sur 19, cf. §9).
-> Prochaine étape : palier 2 (schéma et éditeur, sans physique).
+> **État au 19 décembre 2026** : **paliers 1 et 2 faits** (socle commun `editeur-circuits/`,
+> moteur, préréglages, symboles et éditeur ; page `circuits-continu/index.html`, sans
+> physique branchée ; banc `circuits-continu/tests/tests.html`, 24 tests sur 24, cf. §9).
+> Prochaine étape : essai de l'éditeur par l'auteur (écran, vidéoprojecteur, tablette),
+> puis palier 3 (branchement du moteur).
 >
 > Page sœur, plus simple, de la page « Circuits RLC » (niveau CPGE, branche locale
 > `circuits-rlc`, dossier `circuits/`, en pause). **L'éditeur doit servir aux deux
@@ -114,7 +116,7 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 
 ---
 
-## 3. Vue Schéma (`schema.js`)
+## 3. Vue Schéma (`editeur-circuits/js/symboles.js` et `editeur.js`)
 
 ### 3.1 Principes
 
@@ -169,7 +171,15 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 | Annuler / refaire | Ctrl+Z / Ctrl+Y et deux boutons ; pile d'états dont chaque état est une signature |
 
 - Pointeur unifié (`pointer*`) : souris et tactile.
-- Grille de 24 × 16 points environ, à confirmer à la maquette (§10, palier 2) ; zoom et défilement si elle ne tient pas sur petit écran (§12).
+- Grille de **20 × 12 pas** (21 × 13 points), choisie au palier 2 pour garder des symboles lisibles au vidéoprojecteur ; le pas suit la taille de la zone. Zoom et défilement sur petit écran : §12.
+- Détails réglés au palier 2 :
+  - priorité au toucher : **borne** (0,32 pas) > corps d'un composant (0,45 pas) > fil (0,22 pas) ; partir d'une borne ou d'un fil trace toujours un fil, saisir le corps déplace ;
+  - coude d'un fil : selon la première direction du geste, sauf si l'autre coude croise moins de composants, bornes ou fils (`choisirCoude`), pour ne pas raccorder ou court-circuiter un composant sans le vouloir ; même règle pour les fils qui suivent un composant déplacé ;
+  - clic sur un interrupteur ou un inverseur : il bascule **et** sa bulle s'ouvre (bouton Basculer / Ouvrir / Fermer) ;
+  - le circuit est **normalisé** après chaque geste (`normaliser`, dans `edition.js`) : un fil est coupé à chaque borne ou extrémité de fil posée sur son tracé, de sorte que toutes les jonctions sont explicites ; deux fils qui se croisent en leur milieu ne sont pas reliés ;
+  - pendant un déplacement, la dernière position valable (dans la grille, sans chevauchement) est gardée ; un composant ne peut pas être posé sur un autre (fantôme rouge) ;
+  - étiquettes : au-dessus d'un dipôle horizontal, du côté le moins encombré d'un dipôle vertical ; afficheur noir des appareils de mesure (« — — — » tant que le moteur n'est pas branché) ;
+  - bornes libres dessinées en rond blanc, nœuds (3 connexions ou plus) en point plein.
 
 ### 4.3 Bulle de réglage
 
@@ -319,27 +329,29 @@ editeur-circuits/            ← socle commun aux pages de circuits (cette page,
     ├── catalogue.js         ← types de composants : mot-clé, préfixe, bornes, valeurs (fait)
     ├── netlist.js           ← union-find, des positions aux nœuds (fait, repris du moteur RLC)
     ├── signature.js         ← lecture, écriture, validation, options par page (fait)
-    ├── symboles.js          ← dessin des symboles (palier 2)
-    └── editeur.js           ← palette, fils, sélection, déplacement, bulle, annuler (palier 2)
+    ├── edition.js           ← opérations pures sur un circuit : créer, fil, normaliser, déplacer, pivoter… (fait)
+    ├── symboles.js          ← dessin des symboles et des icônes de la palette (fait)
+    └── editeur.js           ← classe EditeurCircuit : palette, gestes, bulle, annuler, dessin (fait)
 
 circuits-continu/
 ├── index.html
 ├── ARCHITECTURE.md          ← à la fin
 ├── PLAN_CIRCUITS_CONTINU.md ← ce fichier
 ├── css/style.css
-├── tests/tests.html, tests.js ← banc du moteur et de la signature (fait)
+├── tests/tests.html, tests.js ← banc du moteur, de la signature et de l'édition (fait)
 └── js/
     ├── sim.js               ← état global ; options de la signature de la page (fait)
     ├── moteur.js            ← MNA, TR-BDF2, diodes, court-circuits (fait, repris et allégé)
     ├── prereglages.js       ← (fait)
-    ├── schema.js            ← dessin du circuit, lampes, DEL, afficheurs
     ├── ui.js                ← panneau, boucle d'animation, deep-linking (chargé en dernier)
     └── sections-repliables.js
 ```
 
-Ordre de chargement : `editeur-circuits/js/valeurs.js` → `catalogue.js` → `netlist.js` → `signature.js` → (`symboles.js` → `editeur.js`) → `circuits-continu/js/sim.js` → `moteur.js` → `prereglages.js` → `schema.js` → `ui.js` → `sections-repliables.js`.
+Ordre de chargement : `editeur-circuits/js/valeurs.js` → `catalogue.js` → `netlist.js` → `signature.js` → `edition.js` → `symboles.js` → `editeur.js` → `circuits-continu/js/sim.js` → `moteur.js` → `prereglages.js` → `ui.js` → `sections-repliables.js`.
 
-**Règle du socle commun** : il ne connaît aucune physique (ni moteur, ni valeurs calculées) ; l'éditeur rendra la main à la page par des rappels (circuit modifié, composant cliqué). Toute modification du socle doit garder la page RLC en tête : quand elle reprendra, elle remplacera ses copies de `sim.js` (valeurs), de `construireNetlist` et de `signature.js` par le socle (ses sondes et sa ligne DISPOSITION passant par `ligneSpeciale`).
+Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du circuit est dans l'éditeur commun, et la page lui passe l'état physique de chaque composant par le rappel `etatDe(id)` (éclat, grillé, charge, couleur, texte de l'afficheur, grisé).
+
+**Règle du socle commun** : il ne connaît aucune physique (ni moteur, ni valeurs calculées) ; l'éditeur rend la main à la page par des rappels : `quandModifie(circuit, {type: 'structure' | 'valeur' | 'bascule', id})`, `etatDe(id)`, `boutonsBulle(el)` (Décharger, Remplacer…). Toute modification du socle doit garder la page RLC en tête : quand elle reprendra, elle remplacera ses copies de `sim.js` (valeurs), de `construireNetlist` et de `signature.js` par le socle (ses sondes et sa ligne DISPOSITION passant par `ligneSpeciale`).
 
 ### 10.1 Deep-linking
 
@@ -350,7 +362,7 @@ Ordre de chargement : `editeur-circuits/js/valeurs.js` → `catalogue.js` → `n
 ## 11. Paliers
 
 1. ✅ **Moteur et signature** (sans interface, fait le 19 décembre) : socle commun `editeur-circuits/` (valeurs, catalogue, netlist, signature généralisée) ; copie allégée du moteur RLC, nouveaux timbres (lampe, pile, appareils, diodes à seuil), temps réel avec plafond de pas, court-circuits, conservation de la charge, grillage ; préréglages ; banc du §9, 19 / 19. Écarts au plan : ampèremètre de 1 µΩ au lieu d'une source nulle (§2.3), bornes des appareils a = A/V, b = COM (§5.1).
-2. **Schéma et éditeur, sans physique** : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, sélection, déplacement, rotation, suppression, bulle, annuler / refaire. **Essayé par l'auteur sur son écran et au vidéoprojecteur** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
+2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 5 tests d'édition (24 / 24) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
 3. **Branchement du moteur** : calcul en direct, boucle temps réel, lampes et DEL qui éclairent, afficheurs, interrupteurs au clic, grisé des composants isolés, court-circuits dessinés, grillage, Décharger. **Page montrable en classe.**
 4. **Import / export** : copier (avec repli), coller, enregistrer et ouvrir un `.txt`, verrou, lien.
 5. **Intégration** : bandeau Informations en mode d'emploi, option sens du courant, responsivité, `ARCHITECTURE.md`, carte d'accueil (thème Électricité, niveau Seconde), aperçu `.jpg`, `meta description`, `h1`, GoatCounter, sitemap, §8 et §9 de `CONTEXTE_PROJET.md`.

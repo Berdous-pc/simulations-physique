@@ -1,0 +1,773 @@
+// ═══════════════════════════════════════════════════════════════════════
+//  Simulation pédagogique — Physique-Chimie Lycée
+//  Auteur  : Mathieu Berdous
+//  Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+// ═══════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════
+//  editeur.js — Éditeur de circuits sur grille (socle commun des pages de
+//  circuits ; chargé après edition.js et symboles.js)
+//
+//  const ed = new EditeurCircuit({
+//    canvas, palette, conteneur,          // éléments du DOM
+//    items: [{ type: 'R' }, { type: 'K', variante: 'inverseur' }, …],
+//    grille: { x: 22, y: 14 },
+//    quandModifie(circuit, info),         // info.type : 'structure' | 'valeur' | 'bascule'
+//    etatDe(id),                          // état physique à dessiner (palier 3), ou null
+//    boutonsBulle(el),                    // boutons propres à la page dans la bulle
+//  });
+//  ed.charger(circuit) ; ed.circuit ; ed.annuler() ; ed.refaire()
+//  ed.affichage = { noms, valeurs } ; ed.demanderDessin()
+//
+//  Ne connaît aucune physique : la page reçoit chaque modification par
+//  quandModifie et fournit, si elle le veut, l'état à dessiner (éclat d'une
+//  lampe, lecture d'un appareil…) par etatDe.
+//
+//  Gestes (PLAN_CIRCUITS_CONTINU.md §4.2) :
+//  - poser : glisser un composant de la palette sur la grille, ou clic sur
+//    la palette puis clic sur la grille (R fait pivoter avant de poser) ;
+//  - fil : cliquer-glisser depuis une borne ; depuis un fil existant, le fil
+//    est coupé en deux (nouveau nœud) ;
+//  - clic sur un composant : sélection et bulle de réglage (un interrupteur
+//    bascule aussi) ; glisser un composant : déplacement, les fils suivent ;
+//  - R : pivoter, Suppr : supprimer, Échap : annuler le geste, Ctrl+Z / Ctrl+Y.
+// ═══════════════════════════════════════════════════════════════════════
+
+const EDITEUR = {
+  RAYON_BORNE: 0.32,    // pas : distance de prise d'une borne
+  RAYON_FIL: 0.22,      // pas : distance de prise d'un fil
+  RAYON_CORPS: 0.45,    // pas : distance de prise du corps d'un dipôle
+  SEUIL_GLISSER: 4,     // px : en dessous, c'est un clic
+  HISTORIQUE: 100
+};
+
+// Capture du pointeur, sans erreur si le pointeur n'est plus actif
+function _capturer(cible, id) { try { cible.setPointerCapture(id); } catch (e) { /* pointeur déjà relâché */ } }
+
+function _distSegment(p, a, b) {
+  const vx = b[0] - a[0], vy = b[1] - a[1];
+  const l2 = vx * vx + vy * vy;
+  const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2)) : 0;
+  return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy);
+}
+
+class EditeurCircuit {
+  constructor(opt) {
+    this.opt = opt;
+    this.canvas = opt.canvas;
+    this.ctx = this.canvas.getContext('2d');
+    this.conteneur = opt.conteneur;
+    this.grille = opt.grille || { x: 22, y: 14 };
+    this.affichage = { noms: true, valeurs: true };
+    this.circuit = { version: 1, verrou: false, elements: [] };
+    this.historique = []; this.futur = [];
+    this.selection = null;        // id sélectionné
+    this.survol = null;           // { genre: 'borne'|'el'|'fil', … }
+    this.pose = null;             // { item, orientation, point } : composant en cours de pose
+    this.geste = null;            // geste en cours (fil, déplacement)
+    this.apercu = null;           // circuit provisoire pendant un déplacement
+    this.vue = { pas: 30, ox: 0, oy: 0 };
+    this._sale = true;
+
+    this._construirePalette();
+    this._construireBulle();
+    this._ecouter();
+    this.redimensionner();
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Chargement, historique
+  // ─────────────────────────────────────────────────────────────────────
+  charger(circuit, garderHistorique) {
+    const c = normaliser(copierCircuit(circuit));
+    if (garderHistorique) this._memoriser(); else { this.historique = []; this.futur = []; }
+    this.circuit = c;
+    this.selection = null;
+    this._fermerBulle();
+    this._signaler({ type: 'structure' });
+  }
+
+  get verrou() { return !!this.circuit.verrou; }
+
+  _memoriser() {
+    this.historique.push(JSON.stringify(this.circuit));
+    if (this.historique.length > EDITEUR.HISTORIQUE) this.historique.shift();
+    this.futur = [];
+  }
+
+  peutAnnuler() { return this.historique.length > 0; }
+  peutRefaire() { return this.futur.length > 0; }
+
+  annuler() {
+    if (!this.historique.length) return;
+    this.futur.push(JSON.stringify(this.circuit));
+    this.circuit = JSON.parse(this.historique.pop());
+    this._apresRetour();
+  }
+
+  refaire() {
+    if (!this.futur.length) return;
+    this.historique.push(JSON.stringify(this.circuit));
+    this.circuit = JSON.parse(this.futur.pop());
+    this._apresRetour();
+  }
+
+  _apresRetour() {
+    if (this.selection && !this._el(this.selection)) this.selection = null;
+    this._fermerBulle();
+    this._signaler({ type: 'structure' });
+  }
+
+  _signaler(info) {
+    this.demanderDessin();
+    if (this.opt.quandModifie) this.opt.quandModifie(this.circuit, info);
+  }
+
+  _el(id) { return this.circuit.elements.find(e => e.id === id); }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Géométrie de la vue
+  // ─────────────────────────────────────────────────────────────────────
+  redimensionner() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    this.canvas.width = Math.max(1, Math.round(w * dpr));
+    this.canvas.height = Math.max(1, Math.round(h * dpr));
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.ctx._dpr = dpr;
+    const gx = this.grille.x, gy = this.grille.y;
+    const pas = Math.max(8, Math.min(w / (gx + 1.2), h / (gy + 1.2)));
+    this.vue = { pas, ox: (w - gx * pas) / 2, oy: (h - gy * pas) / 2 };
+    if (this.selection) this._placerBulle();
+    this.demanderDessin();
+  }
+
+  _versGrille(ev) {
+    const r = this.canvas.getBoundingClientRect();
+    return [(ev.clientX - r.left - this.vue.ox) / this.vue.pas, (ev.clientY - r.top - this.vue.oy) / this.vue.pas];
+  }
+  _arrondi(g) {
+    return [Math.max(0, Math.min(this.grille.x, Math.round(g[0]))), Math.max(0, Math.min(this.grille.y, Math.round(g[1])))];
+  }
+  _surCanvas(ev) {
+    const r = this.canvas.getBoundingClientRect();
+    return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+  }
+
+  // Ce qui se trouve sous le point g (coordonnées de grille, réelles) :
+  // borne d'abord (départ d'un fil), puis corps d'un composant, puis fil.
+  _toucher(g, circuit) {
+    const c = circuit || this.circuit;
+    let meilleur = null, dmin = EDITEUR.RAYON_BORNE;
+    for (const el of c.elements) {
+      for (const p of bornesDe(el)) {
+        const d = Math.hypot(g[0] - p[0], g[1] - p[1]);
+        if (d < dmin) { dmin = d; meilleur = { genre: 'borne', p: p.slice(), id: el.id }; }
+      }
+    }
+    if (meilleur) return meilleur;
+    for (const el of c.elements) {
+      if (!estComposant(el)) continue;
+      let d;
+      if (el.type === 'K' && el.c) d = Math.min(_distSegment(g, el.c, el.p1), _distSegment(g, el.c, el.p2));
+      else if (el.type === 'M') d = Math.hypot(g[0] - el.p[0], g[1] - el.p[1] - 0.3);
+      else d = _distSegment(g, el.a, el.b);
+      if (d < EDITEUR.RAYON_CORPS) return { genre: 'el', id: el.id };
+    }
+    for (const el of c.elements) {
+      if (el.type !== 'W') continue;
+      if (_distSegment(g, el.a, el.b) < EDITEUR.RAYON_FIL) {
+        // Point de grille du fil le plus proche (départ d'un nouveau fil)
+        const p = this._arrondi(g);
+        const q = el.a[0] === el.b[0] ? [el.a[0], p[1]] : [p[0], el.a[1]];
+        return { genre: 'fil', id: el.id, p: q };
+      }
+    }
+    return null;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Palette (HTML) : un bouton par item, icône dessinée par symboles.js
+  // ─────────────────────────────────────────────────────────────────────
+  _construirePalette() {
+    const pal = this.opt.palette;
+    if (!pal) return;
+    pal.innerHTML = '';
+    this._boutonsPalette = [];
+    for (const item of this.opt.items || []) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'palette-item';
+      const nom = item.variante === 'inverseur' ? 'Inverseur' : CATALOGUE[item.type].nom;
+      b.title = nom + ' : glisser sur la grille, ou cliquer puis cliquer sur la grille';
+      const cv = document.createElement('canvas');
+      cv.className = 'palette-icone';
+      const sp = document.createElement('span');
+      sp.textContent = nom;
+      b.append(cv, sp);
+      b.addEventListener('pointerdown', ev => this._paletteBas(ev, item, b));
+      pal.appendChild(b);
+      this._boutonsPalette.push({ b, cv, item });
+    }
+    this.dessinerPalette();
+  }
+
+  dessinerPalette() {
+    for (const { cv, item } of this._boutonsPalette || []) dessinerIcone(cv, item.type, item.variante);
+  }
+
+  _paletteBas(ev, item, bouton) {
+    if (this.verrou) return;
+    ev.preventDefault();
+    this.selection = null; this._fermerBulle();
+    this.pose = { item, orientation: 0, point: null, depuisPalette: true };
+    this._majPalette();
+    _capturer(bouton, ev.pointerId);
+    const bouge = e => {
+      if (!this.pose) return;
+      this.pose.point = this._surCanvas(e) ? this._arrondi(this._versGrille(e)) : null;
+      this.demanderDessin();
+    };
+    const fin = e => {
+      bouton.removeEventListener('pointermove', bouge);
+      bouton.removeEventListener('pointerup', fin);
+      bouton.removeEventListener('pointercancel', fin);
+      if (!this.pose) return;
+      this.pose.depuisPalette = false;
+      // Relâché sur la grille : on pose ; relâché ailleurs (simple clic) :
+      // le composant reste « en main » jusqu'au clic sur la grille.
+      if (e.type === 'pointerup' && this._surCanvas(e)) this._poser(this._arrondi(this._versGrille(e)));
+      this.demanderDessin();
+    };
+    bouton.addEventListener('pointermove', bouge);
+    bouton.addEventListener('pointerup', fin);
+    bouton.addEventListener('pointercancel', fin);
+  }
+
+  _majPalette() {
+    for (const { b, item } of this._boutonsPalette || []) {
+      b.classList.toggle('active', !!this.pose && this.pose.item === item);
+      b.disabled = this.verrou;
+    }
+  }
+
+  // Composant fantôme de la pose en cours, au point p
+  _composantPose(p) {
+    const { item, orientation } = this.pose;
+    const el = creerComposant(item.type, item.variante, p, orientation);
+    el.id = idLibre(this.circuit, item.type);
+    return el;
+  }
+
+  _posable(el) {
+    return dansGrille(el, this.grille.x, this.grille.y) && !chevauche(this.circuit, el);
+  }
+
+  _poser(p) {
+    const el = this._composantPose(p);
+    if (!this._posable(el)) return false;
+    this._memoriser();
+    this.circuit.elements.push(el);
+    normaliser(this.circuit);
+    this.pose = null;
+    this._majPalette();
+    this.selection = el.id;
+    this._signaler({ type: 'structure', id: el.id });
+    this._ouvrirBulle();
+    return true;
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Pointeur sur la grille
+  // ─────────────────────────────────────────────────────────────────────
+  _ecouter() {
+    const cv = this.canvas;
+    cv.addEventListener('pointerdown', e => this._bas(e));
+    cv.addEventListener('pointermove', e => this._bouge(e));
+    cv.addEventListener('pointerup', e => this._haut(e));
+    cv.addEventListener('pointercancel', () => this._annulerGeste());
+    cv.addEventListener('pointerleave', () => { if (!this.geste) { this.survol = null; if (this.pose && !this.pose.depuisPalette) this.pose.point = null; this.demanderDessin(); } });
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    window.addEventListener('keydown', e => this._clavier(e));
+  }
+
+  _bas(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const g = this._versGrille(e);
+    if (this.pose) { this._poser(this._arrondi(g)); return; }
+    const t = this._toucher(g);
+    _capturer(this.canvas, e.pointerId);
+    const x0 = e.clientX, y0 = e.clientY;
+    if (t && (t.genre === 'borne' || t.genre === 'fil') && !this.verrou) {
+      this.geste = { genre: 'fil', P: t.p, Q: t.p, coude: null, cible: t, x0, y0 };
+    } else if (t && t.genre === 'el') {
+      this.geste = { genre: 'el', id: t.id, g0: g, base: copierCircuit(this.circuit), bouge: false, x0, y0 };
+    } else if (t && (t.genre === 'borne' || t.genre === 'fil')) {
+      // Circuit verrouillé : un clic sur une borne sélectionne son composant
+      this.geste = { genre: 'clic', id: t.id, x0, y0 };
+    } else {
+      this.selection = null;
+      this._fermerBulle();
+      this.demanderDessin();
+    }
+  }
+
+  _bouge(e) {
+    const g = this._versGrille(e);
+    if (this.pose && !this.pose.depuisPalette) {
+      this.pose.point = this._arrondi(g);
+      this.demanderDessin();
+      return;
+    }
+    const geste = this.geste;
+    if (!geste) {
+      const t = this._toucher(g);
+      const avant = JSON.stringify(this.survol);
+      this.survol = t;
+      this.canvas.style.cursor = !t ? 'default' : (t.genre === 'el' ? (this.verrou ? 'pointer' : 'grab') : (this.verrou ? 'pointer' : 'crosshair'));
+      if (JSON.stringify(t) !== avant) this.demanderDessin();
+      return;
+    }
+    const loin = Math.hypot(e.clientX - geste.x0, e.clientY - geste.y0) > EDITEUR.SEUIL_GLISSER;
+    if (geste.genre === 'fil') {
+      const Q = this._arrondi(g);
+      if (!geste.coude && (Q[0] !== geste.P[0] || Q[1] !== geste.P[1])) {
+        geste.coude = Math.abs(g[0] - geste.P[0]) >= Math.abs(g[1] - geste.P[1]) ? 'h' : 'v';
+      }
+      geste.Q = Q;
+      this.demanderDessin();
+    } else if (geste.genre === 'el' && !this.verrou) {
+      if (!loin && !geste.bouge) return;
+      const dx = Math.round(g[0] - geste.g0[0]), dy = Math.round(g[1] - geste.g0[1]);
+      if (!geste.bouge) { geste.bouge = true; this._fermerBulle(); this.selection = geste.id; this.canvas.style.cursor = 'grabbing'; }
+      if (geste.dx === dx && geste.dy === dy) return;
+      const c = copierCircuit(geste.base);
+      deplacer(c, geste.id, dx, dy);
+      const el = c.elements.find(x => x.id === geste.id);
+      if (dansGrille(el, this.grille.x, this.grille.y) && !chevauche(c, el)) {
+        this.apercu = c; geste.dx = dx; geste.dy = dy;
+      }
+      this.demanderDessin();
+    }
+  }
+
+  _haut(e) {
+    const geste = this.geste;
+    this.geste = null;
+    if (!geste) return;
+    if (geste.genre === 'fil') {
+      const { P, Q } = geste;
+      if (P[0] === Q[0] && P[1] === Q[1]) {
+        // Simple clic sur une borne ou un fil : sélection
+        this._cliquer(geste.cible.id);
+      } else {
+        this._memoriser();
+        const coude = choisirCoude(this.circuit, P, Q, geste.coude || 'h');
+        ajouterFil(this.circuit, P, Q, coude);
+        this.selection = null;
+        this._fermerBulle();
+        this._signaler({ type: 'structure' });
+      }
+    } else if (geste.genre === 'el') {
+      if (geste.bouge && this.apercu) {
+        this.historique.push(JSON.stringify(geste.base));
+        this.futur = [];
+        this.circuit = this.apercu;
+        this.apercu = null;
+        this.selection = geste.id;
+        this._signaler({ type: 'structure', id: geste.id });
+        this._ouvrirBulle();
+      } else {
+        this.apercu = null;
+        this._cliquer(geste.id);
+      }
+      this.canvas.style.cursor = 'grab';
+    } else if (geste.genre === 'clic') {
+      this._cliquer(geste.id);
+    }
+    this.demanderDessin();
+  }
+
+  _annulerGeste() {
+    this.geste = null; this.apercu = null;
+    this.demanderDessin();
+  }
+
+  // Clic sur un élément : sélection et bulle ; un interrupteur bascule
+  _cliquer(id) {
+    const el = this._el(id);
+    if (!el) return;
+    if (el.type === 'K') this.basculer(id);
+    this.selection = id;
+    this._ouvrirBulle();
+    this.demanderDessin();
+  }
+
+  basculer(id) {
+    const el = this._el(id);
+    if (!el || el.type !== 'K') return;
+    this._memoriser();
+    if (el.c) el.position = el.position === 2 ? 1 : 2; else el.ferme = !el.ferme;
+    this._signaler({ type: 'bascule', id });
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Actions sur la sélection
+  // ─────────────────────────────────────────────────────────────────────
+  pivoterSelection() {
+    const el = this.selection && this._el(this.selection);
+    if (!el || !estComposant(el) || this.verrou) return;
+    const c = copierCircuit(this.circuit);
+    pivoter(c, el.id);
+    const nv = c.elements.find(x => x.id === el.id);
+    if (!dansGrille(nv, this.grille.x, this.grille.y) || chevauche(c, nv)) return;
+    this._memoriser();
+    this.circuit = c;
+    this._signaler({ type: 'structure', id: el.id });
+    this._placerBulle();
+  }
+
+  supprimerSelection() {
+    if (!this.selection || this.verrou) return;
+    this._memoriser();
+    supprimer(this.circuit, this.selection);
+    this.selection = null;
+    this._fermerBulle();
+    this._signaler({ type: 'structure' });
+  }
+
+  _clavier(e) {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
+      if (e.key === 'Escape') { t.blur(); this._fermerBulle(); }
+      return;
+    }
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) { e.preventDefault(); this.annuler(); return; }
+    if (ctrl && (e.key === 'y' || e.key === 'Y' || ((e.key === 'z' || e.key === 'Z') && e.shiftKey))) { e.preventDefault(); this.refaire(); return; }
+    if (ctrl || e.altKey) return;
+    if (e.key === 'r' || e.key === 'R') {
+      if (this.pose) { this.pose.orientation = (this.pose.orientation + 1) % 4; this.demanderDessin(); }
+      else this.pivoterSelection();
+      e.preventDefault();
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (this.selection) { this.supprimerSelection(); e.preventDefault(); }
+    } else if (e.key === 'Escape') {
+      if (this.geste) this._annulerGeste();
+      else if (this.pose) { this.pose = null; this._majPalette(); }
+      else { this.selection = null; this._fermerBulle(); }
+      this.demanderDessin();
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Bulle de réglage
+  // ─────────────────────────────────────────────────────────────────────
+  _construireBulle() {
+    const b = document.createElement('div');
+    b.className = 'bulle';
+    b.hidden = true;
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    this.conteneur.appendChild(b);
+    this.bulle = b;
+  }
+
+  _fermerBulle() { if (this.bulle) { this.bulle.hidden = true; this.bulle.innerHTML = ''; } }
+
+  _ouvrirBulle() {
+    const el = this._el(this.selection);
+    if (!el) return this._fermerBulle();
+    const ent = CATALOGUE[el.type];
+    const b = this.bulle;
+    b.innerHTML = '';
+    const titre = document.createElement('div');
+    titre.className = 'bulle-titre';
+    titre.textContent = (el.type === 'K' && el.c ? 'Inverseur' : ent.nom) + ' ' + (el.type === 'W' ? '' : el.id);
+    b.appendChild(titre);
+
+    let premierChamp = null;
+    for (const rg of ent.reglages || []) {
+      const ligne = document.createElement('label');
+      ligne.className = 'bulle-ligne';
+      const nom = document.createElement('span');
+      nom.textContent = rg.nom;
+      const champ = document.createElement('input');
+      champ.type = 'text';
+      champ.className = 'bulle-champ';
+      champ.spellcheck = false;
+      const unite = BORNES_VALEURS[rg.borne].unite;
+      champ.value = fmtValeur(el[rg.cle], unite);
+      const msg = document.createElement('span');
+      msg.className = 'bulle-erreur';
+      let curseur = null;
+      const appliquer = () => {
+        const r = lireValeur(champ.value, BORNES_VALEURS[rg.borne]);
+        if (!r.ok) { champ.classList.add('invalide'); msg.textContent = r.erreur; return; }
+        champ.classList.remove('invalide'); msg.textContent = '';
+        if (r.valeur !== el[rg.cle]) this.regler(el.id, rg.cle, r.valeur);
+        champ.value = fmtValeur(r.valeur, unite);
+        if (curseur) curseur.value = this._versCurseur(rg.curseur, r.valeur);
+      };
+      champ.addEventListener('keydown', e => { if (e.key === 'Enter') { appliquer(); champ.select(); } });
+      champ.addEventListener('change', appliquer);
+      ligne.append(nom, champ);
+      b.appendChild(ligne);
+      if (rg.curseur) {
+        curseur = document.createElement('input');
+        curseur.type = 'range';
+        curseur.className = 'bulle-curseur';
+        curseur.min = 0; curseur.max = 1000; curseur.step = 1;
+        curseur.value = this._versCurseur(rg.curseur, el[rg.cle]);
+        let premier = true;
+        curseur.addEventListener('input', () => {
+          const v = this._depuisCurseur(rg.curseur, +curseur.value);
+          this.regler(el.id, rg.cle, v, !premier);   // un seul retour en arrière par glissé
+          premier = false;
+          champ.value = fmtValeur(v, unite);
+          champ.classList.remove('invalide'); msg.textContent = '';
+        });
+        curseur.addEventListener('change', () => { premier = true; });
+        b.appendChild(curseur);
+      }
+      b.appendChild(msg);
+      if (!premierChamp) premierChamp = champ;
+    }
+
+    if (ent.choixLampe) b.appendChild(this._selecteur(el, LAMPES_USUELLES.map(l => ({
+      texte: fmtValeur(l.Un, 'V') + ' – ' + fmtValeur(l.In, 'A'), choisi: l.Un === el.Un && l.In === el.In,
+      appliquer: () => { this._memoriser(); el.Un = l.Un; el.In = l.In; this._signaler({ type: 'valeur', id: el.id }); this._ouvrirBulle(); }
+    })), 'Modèle'));
+    if (ent.choixCouleur) b.appendChild(this._selecteur(el, Object.keys(COULEURS_DEL).map(k => ({
+      texte: k, choisi: el.couleur === k,
+      appliquer: () => { this._memoriser(); el.couleur = k; this._signaler({ type: 'valeur', id: el.id }); }
+    })), 'Couleur'));
+
+    const boutons = document.createElement('div');
+    boutons.className = 'bulle-boutons';
+    const bouton = (texte, action, titreB) => {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'btn btn-toggle-one'; x.textContent = texte;
+      if (titreB) x.title = titreB;
+      x.addEventListener('click', action);
+      boutons.appendChild(x);
+    };
+    if (el.type === 'K') bouton(el.c ? 'Basculer' : (el.ferme ? 'Ouvrir' : 'Fermer'), () => { this.basculer(el.id); this._ouvrirBulle(); });
+    for (const x of (this.opt.boutonsBulle ? this.opt.boutonsBulle(el) : [])) bouton(x.texte, () => { x.action(); this._ouvrirBulle(); }, x.titre);
+    if (!this.verrou) {
+      if (estComposant(el)) bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R');
+      bouton('Supprimer', () => this.supprimerSelection(), 'Touche Suppr');
+    }
+    if (boutons.children.length) b.appendChild(boutons);
+
+    b.hidden = false;
+    this._placerBulle();
+    if (premierChamp && window.matchMedia('(pointer: fine)').matches) { premierChamp.focus({ preventScroll: true }); premierChamp.select(); }
+  }
+
+  _selecteur(el, choix, libelle) {
+    const ligne = document.createElement('label');
+    ligne.className = 'bulle-ligne';
+    const nom = document.createElement('span');
+    nom.textContent = libelle;
+    const s = document.createElement('select');
+    s.className = 'bulle-champ';
+    choix.forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = c.texte; if (c.choisi) o.selected = true; s.appendChild(o); });
+    if (!choix.some(c => c.choisi)) { const o = document.createElement('option'); o.textContent = 'autre'; o.selected = true; o.disabled = true; s.prepend(o); }
+    s.addEventListener('change', () => choix[+s.value].appliquer());
+    ligne.append(nom, s);
+    return ligne;
+  }
+
+  _versCurseur(c, v) {
+    if (c.log) return Math.round(1000 * Math.log(Math.max(c.min, Math.min(c.max, v)) / c.min) / Math.log(c.max / c.min));
+    return Math.round(1000 * (Math.max(c.min, Math.min(c.max, v)) - c.min) / (c.max - c.min));
+  }
+  _depuisCurseur(c, x) {
+    let v = c.log ? c.min * Math.pow(c.max / c.min, x / 1000) : c.min + (c.max - c.min) * x / 1000;
+    if (c.log) { const e = Math.pow(10, Math.floor(Math.log10(v)) - 1); v = Math.round(v / e) * e; }   // 2 chiffres significatifs
+    else if (c.pas) v = Math.round(v / c.pas) * c.pas;
+    return parseFloat(v.toPrecision(6));
+  }
+
+  // Change une valeur ; sansHistorique : pendant un glissé de curseur
+  regler(id, cle, valeur, sansHistorique) {
+    const el = this._el(id);
+    if (!el) return;
+    if (!sansHistorique) this._memoriser();
+    el[cle] = valeur;
+    this._signaler({ type: 'valeur', id });
+  }
+
+  // Bulle à côté du composant : à droite s'il y a la place, sinon à gauche,
+  // toujours à l'intérieur du conteneur
+  _placerBulle() {
+    const el = this.selection && this._el(this.selection);
+    const b = this.bulle;
+    if (!el || b.hidden) return;
+    const pts = bornesDe(el).map(p => [this.vue.ox + p[0] * this.vue.pas, this.vue.oy + p[1] * this.vue.pas]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const cr = this.conteneur.getBoundingClientRect(), vr = this.canvas.getBoundingClientRect();
+    const dx = vr.left - cr.left, dy = vr.top - cr.top, m = 0.7 * this.vue.pas;
+    const W = cr.width, H = cr.height, bw = b.offsetWidth, bh = b.offsetHeight;
+    let x = dx + Math.max(...xs) + m;
+    if (x + bw > W - 4) x = dx + Math.min(...xs) - m - bw;
+    x = Math.max(4, Math.min(W - bw - 4, x));
+    let y = dy + (Math.min(...ys) + Math.max(...ys)) / 2 - bh / 2;
+    y = Math.max(4, Math.min(H - bh - 4, y));
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Dessin
+  // ─────────────────────────────────────────────────────────────────────
+  demanderDessin() {
+    if (this._attente) return;
+    this._attente = requestAnimationFrame(() => { this._attente = 0; this.dessiner(); });
+  }
+
+  dessiner() {
+    const ctx = this.ctx, v = this.vue, p = v.pas;
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    const c = this.apercu || this.circuit;
+
+    // ── Grille de points ──
+    ctx.fillStyle = '#d6cdbf';
+    const r = Math.max(1, p * 0.045);
+    for (let i = 0; i <= this.grille.x; i++) {
+      for (let j = 0; j <= this.grille.y; j++) {
+        ctx.beginPath(); ctx.arc(v.ox + i * p, v.oy + j * p, r, 0, 2 * Math.PI); ctx.fill();
+      }
+    }
+
+    const etatDe = id => (this.opt.etatDe ? this.opt.etatDe(id) : null);
+    const couleurDe = (el, e) => (el.id === this.selection ? COULEURS_SCHEMA.selection
+      : (e && e.couleur) || ((e && e.grise) ? COULEURS_SCHEMA.grise : COULEURS_SCHEMA.trait));
+
+    // ── Fils, puis composants ──
+    for (const el of c.elements) if (el.type === 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e }); }
+    for (const el of c.elements) if (el.type !== 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e }); }
+
+    // ── Jonctions (≥ 3 connexions) et bornes libres ──
+    const deg = degresDesPoints(c);
+    for (const [k, n] of deg) {
+      const [x, y] = k.split(',').map(Number), X = v.ox + x * p, Y = v.oy + y * p;
+      if (n >= 3) {
+        ctx.fillStyle = COULEURS_SCHEMA.trait;
+        ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.11), 0, 2 * Math.PI); ctx.fill();
+      } else if (n === 1) {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#8a96a0'; ctx.lineWidth = Math.max(1, p * 0.035);
+        ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.1), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // ── Étiquettes ──
+    this._dessinerEtiquettes(ctx, c, etatDe);
+
+    // ── Survol d'une borne ou d'un fil : départ possible d'un fil ──
+    const s = this.survol;
+    if (!this.geste && !this.pose && s && (s.genre === 'borne' || s.genre === 'fil') && !this.verrou) {
+      ctx.strokeStyle = COULEURS_SCHEMA.selection; ctx.lineWidth = Math.max(1.5, p * 0.05);
+      ctx.beginPath(); ctx.arc(v.ox + s.p[0] * p, v.oy + s.p[1] * p, p * 0.22, 0, 2 * Math.PI); ctx.stroke();
+    }
+
+    // ── Fil en cours de tracé ──
+    const g = this.geste;
+    if (g && g.genre === 'fil' && (g.P[0] !== g.Q[0] || g.P[1] !== g.Q[1])) {
+      const coude = choisirCoude(this.circuit, g.P, g.Q, g.coude || 'h');
+      const K = coude === 'v' ? [g.P[0], g.Q[1]] : [g.Q[0], g.P[1]];
+      ctx.save();
+      ctx.strokeStyle = COULEURS_SCHEMA.selection; ctx.lineWidth = epaisseurTrait(p); ctx.lineCap = 'round';
+      ctx.setLineDash([p * 0.18, p * 0.14]);
+      ctx.beginPath();
+      ctx.moveTo(v.ox + g.P[0] * p, v.oy + g.P[1] * p);
+      ctx.lineTo(v.ox + K[0] * p, v.oy + K[1] * p);
+      ctx.lineTo(v.ox + g.Q[0] * p, v.oy + g.Q[1] * p);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = COULEURS_SCHEMA.selection;
+      ctx.beginPath(); ctx.arc(v.ox + g.Q[0] * p, v.oy + g.Q[1] * p, p * 0.22, 0, 2 * Math.PI); ctx.stroke();
+    }
+
+    // ── Composant en cours de pose ──
+    if (this.pose && this.pose.point) {
+      const el = this._composantPose(this.pose.point);
+      const ok = this._posable(el);
+      dessinerSymbole(ctx, el, v, { couleur: ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA, fantome: true });
+    }
+  }
+
+  _dessinerEtiquettes(ctx, c, etatDe) {
+    const v = this.vue, p = v.pas;
+    const tailleNom = Math.max(10, Math.round(0.36 * p)), tailleVal = Math.max(9, Math.round(0.32 * p));
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    // Points occupés (corps, bornes, fils) : l'étiquette d'un dipôle vertical
+    // va du côté le moins encombré
+    const occupes = new Set();
+    for (const el of c.elements) {
+      if (el.type === 'W') { for (const q of [el.a, el.b].concat(pointsDuTrace(el.a, el.b))) occupes.add(cleDePoint(q)); }
+      else for (const q of pointsDuCorps(el).concat(bornesDe(el))) occupes.add(cleDePoint(q));
+    }
+    const encombrement = (x, y0, y1) => {
+      let n = 0;
+      for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) if (occupes.has(cleDePoint([x, y]))) n++;
+      return n;
+    };
+    for (const el of c.elements) {
+      if (!estComposant(el) || el.type === 'M') continue;
+      const ent = CATALOGUE[el.type];
+      const e = etatDe(el.id);
+      const appareil = el.type === 'A' || el.type === 'V';
+      const nom = this.affichage.noms ? el.id : '';
+      let val = this.affichage.valeurs && !appareil ? ent.etiquette(el) : '';
+      if (!nom && !val && !appareil) continue;
+      // Position : au-dessus d'un dipôle horizontal, à droite d'un vertical
+      let ax, ay, horizontal, gauche = false;
+      if (el.type === 'K' && el.c) {
+        const ce = centreElement(el);
+        ax = ce[0]; ay = Math.min(el.c[1], el.p1[1], el.p2[1]) - 0.55; horizontal = true;
+      } else {
+        const m = milieuDipole(el);
+        horizontal = el.a[1] === el.b[1];
+        if (!horizontal) gauche = encombrement(el.a[0] - 1, el.a[1], el.b[1]) < encombrement(el.a[0] + 1, el.a[1], el.b[1]);
+        ax = m[0] + (horizontal ? 0 : (gauche ? -0.62 : 0.62)); ay = m[1] - (horizontal ? 0.72 : 0);
+      }
+      const X = v.ox + ax * p, Y = v.oy + ay * p;
+      ctx.textAlign = horizontal ? 'center' : (gauche ? 'right' : 'left');
+      ctx.fillStyle = el.id === this.selection ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.trait;
+      const lignes = [];
+      if (nom) lignes.push(['bold ' + tailleNom + 'px monospace', nom]);
+      if (val) lignes.push([tailleVal + 'px "Segoe UI", Arial, sans-serif', val]);
+      // Lignes empilées vers le haut (horizontal) ou centrées (vertical).
+      // Afficheur d'un appareil : au-dessus du nom (horizontal), en
+      // dessous (vertical), toujours du côté de l'étiquette.
+      const hl = tailleNom * 1.15;
+      let y0 = horizontal ? Y - (lignes.length - 1) * hl : Y - (lignes.length - 1) * hl / 2 - (appareil ? hl * 0.7 : 0);
+      for (const [f, t] of lignes) { ctx.font = f; ctx.fillText(t, X, y0); y0 += hl; }
+      if (appareil) {
+        const yA = horizontal ? Y - (lignes.length ? lignes.length * hl : 0) - 0.12 * p : y0 + 0.1 * p;
+        this._afficheur(ctx, el, e, horizontal ? 'centre' : (gauche ? 'gauche' : 'droite'), X, yA, p);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Afficheur numérique d'un appareil de mesure (valeur fournie par la page)
+  // cote : 'centre' (centré sur X), 'droite' (commence en X), 'gauche' (finit en X)
+  _afficheur(ctx, el, e, cote, X, Y, p) {
+    const texte = e && e.texteLecture ? e.texteLecture : '— — —';
+    ctx.save();
+    ctx.font = 'bold ' + Math.max(10, Math.round(0.38 * p)) + 'px monospace';
+    const w = ctx.measureText(texte).width + 0.4 * p, h = 0.58 * p;
+    const x = cote === 'centre' ? X - w / 2 : (cote === 'gauche' ? X - w : X);
+    ctx.fillStyle = '#1e2a30';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, Y - h / 2, w, h, 0.1 * p); else ctx.rect(x, Y - h / 2, w, h);
+    ctx.fill();
+    ctx.fillStyle = '#9ff0b0';
+    ctx.textAlign = 'center';
+    ctx.fillText(texte, x + w / 2, Y + 0.02 * p);
+    ctx.restore();
+  }
+}
