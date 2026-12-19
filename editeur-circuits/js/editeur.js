@@ -38,8 +38,9 @@
 //  - Ctrl+C / Ctrl+X / Ctrl+V / Ctrl+D : copier, couper, coller, dupliquer ;
 //    le morceau collé suit le pointeur jusqu'au clic (molette ou R : pivoter) ;
 //    Ctrl+A : tout sélectionner ;
-//  - molette sur un composant (ou pendant une pose) : pivoter d'un quart de
-//    tour, dans un sens ou dans l'autre ; les fils ne bougent pas ;
+//  - molette : pivoter d'un quart de tour, dans un sens ou dans l'autre, la
+//    sélection active où que soit le pointeur, sinon le composant sous le
+//    pointeur (ou le composant en cours de pose) ; les fils ne bougent pas ;
 //  - clic droit sur un composant ou un fil : le supprimer, lui seul (pendant
 //    une pose : abandonner la pose) ;
 //  - R : pivoter, Suppr : supprimer, Échap : annuler le geste, Ctrl+Z / Ctrl+Y.
@@ -512,8 +513,9 @@ class EditeurCircuit {
     return this.circuit.elements.filter(el => bornesDe(el).every(dedans)).map(el => el.id);
   }
 
-  // Molette : quart de tour du composant sous le pointeur (vers le bas : sens
-  // horaire), ou du composant en cours de pose
+  // Molette : quart de tour (vers le bas : sens horaire) du morceau collé ou
+  // du composant en cours de pose, sinon de la sélection active, sinon du
+  // composant sous le pointeur
   _molette(e) {
     if (this.geste) return;
     e.preventDefault();
@@ -534,8 +536,12 @@ class EditeurCircuit {
       return;
     }
     if (this.verrou) return;
-    // Composant le plus proche du pointeur (les fils et leurs extrémités ne
-    // comptent pas : la molette ne pivote que des composants)
+    // Sélection active (un composant ou plusieurs éléments) : c'est elle qui
+    // tourne, où que soit le pointeur. Un clic dans le vide la désactive.
+    const seul = this.sel.size === 1 ? this._el(this.selection) : null;
+    if (this.sel.size > 1 || (seul && estComposant(seul))) { this.pivoterSelection(sens); return; }
+    // Sinon : composant le plus proche du pointeur (les fils et leurs
+    // extrémités ne comptent pas : la molette ne pivote que des composants)
     const g = this._versGrille(e);
     let el = null, dmin = 0.6;
     for (const o of this.circuit.elements) {
@@ -545,8 +551,8 @@ class EditeurCircuit {
       if (d < dmin) { dmin = d; el = o; }
     }
     if (!el) return;
-    // Composant d'une sélection multiple : tout le groupe tourne
-    if (!this.sel.has(el.id)) { this.selection = el.id; this._ouvrirBulle(); }
+    this.selection = el.id;
+    this._ouvrirBulle();
     this.pivoterSelection(sens);
   }
 
