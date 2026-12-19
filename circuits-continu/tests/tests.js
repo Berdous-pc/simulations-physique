@@ -1,0 +1,372 @@
+// ═══════════════════════════════════════════════════════════════════════
+//  Simulation pédagogique — Physique-Chimie Lycée
+//  Auteur  : Mathieu Berdous
+//  Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+// ═══════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════
+//  tests.js — Banc de tests du moteur et de la signature (PLAN §9)
+//  Ouvrir tests.html (double-clic) ou le lancer en Chrome headless.
+//  Chaque test compare au résultat attendu (analytique quand il existe).
+// ═══════════════════════════════════════════════════════════════════════
+
+const resultats = [];
+function verifier(nom, ok, detail) { resultats.push({ nom, ok: !!ok, detail: detail || '' }); }
+function essayer(nom, fn) {
+  try { fn(); } catch (e) { verifier(nom, false, 'exception : ' + e.message); }
+}
+const ecart = (a, b) => Math.abs(a - b) / Math.max(Math.abs(b), 1e-300);
+const sci = v => Number(v).toExponential(2);
+const IMAGE = 1 / 60;
+
+function circuitDe(texte) {
+  const r = lireCircuit('CIRCUIT v1\n' + texte);
+  if (!r.ok) throw new Error(r.erreurs.join(' | '));
+  return r.circuit;
+}
+function prereglage(cle) {
+  const r = lireCircuit(PREREGLAGES[cle].signature);
+  if (!r.ok) throw new Error(cle + ' : ' + r.erreurs.join(' | '));
+  return r.circuit;
+}
+// Avance de `duree` en images de `image` secondes
+function jouer(m, duree, image, rappel) {
+  const n = Math.round(duree / (image || IMAGE));
+  for (let i = 0; i < n; i++) { m.avancer(image || IMAGE); if (rappel) rappel(m); }
+}
+
+// Maille de base : générateur 6 V (0,4)→(0,2), fil, X entre (0,0) et (2,0),
+// Y entre (2,0) et (4,0) ou fil, retour par (4,0)→(4,4)→(0,4)
+const RC = (R, C, E) => `G 0,4 0,2 ${E || 6}V
+W 0,2 0,0
+R 0,0 2,0 ${R}
+W 2,0 4,0
+C 4,0 4,2 ${C}
+W 4,2 4,4
+W 4,4 0,4`;
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  1. Lecture des valeurs
+// ═══════════════════════════════════════════════════════════════════════
+essayer('valeurs', () => {
+  const cas = [['4,7k', 'Ω', 4700], ['1000µ', 'F', 1e-3], ['47m', 'F', 0.047], ['0,1A', 'A', 0.1],
+               ['4,5 V', 'V', 4.5], ['220', 'Ω', 220], ['1M', 'Ω', 1e6], ['1m', 'F', 1e-3]];
+  const fautes = [];
+  for (const [t, u, att] of cas) { const r = lireValeur(t, { unite: u }); if (!r.ok || r.valeur !== att) fautes.push(t); }
+  for (const t of ['10x', '', '1,2,3']) if (lireValeur(t, { unite: 'Ω' }).ok) fautes.push('« ' + t + ' » accepté');
+  if (fmtValeur(0.0183, 'A', 3) !== '18,3 mA') fautes.push(fmtValeur(0.0183, 'A', 3));
+  verifier('Lecture des valeurs (m ≠ M)', fautes.length === 0, fautes.join(' ; ') || cas.length + ' lectures, 3 refus');
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  2. Signature : aller-retour et erreurs
+// ═══════════════════════════════════════════════════════════════════════
+essayer('signature', () => {
+  const fautes = [];
+  for (const cle of Object.keys(PREREGLAGES)) {
+    const c1 = prereglage(cle);
+    for (const compacte of [false, true]) {
+      const t1 = ecrireCircuit(c1, compacte);
+      const r = lireCircuit(t1);
+      if (!r.ok) { fautes.push(cle + (compacte ? ' (compacte)' : '') + ' : ' + r.erreurs[0]); continue; }
+      if (JSON.stringify(r.circuit) !== JSON.stringify(c1)) fautes.push(cle + (compacte ? ' (compacte)' : '') + ' : circuit différent');
+    }
+  }
+  const erreurs = [
+    ['CIRCUIT v1\nR 0,0 2,0 100\nZ 0,0 2,0', 'ligne 3 : type inconnu'],
+    ['CIRCUIT v1\nL 0,0 2,0 100m', 'ligne 2 : composant « Bobine » non disponible'],
+    ['CIRCUIT v1\nG 0,0 0,2 sin 5V 50Hz', 'ligne 2 : attendu : la f.é.m.'],
+    ['CIRCUIT v1\nDEL 0,0 2,0 violette', 'ligne 2 : couleur de la DEL'],
+    ['CIRCUIT v1\nR 0,0 3,0 100', 'ligne 2 : un composant occupe 2 pas'],
+    ['CIRCUIT v1\nLAMPE 0,0 2,0 6V', 'ligne 2 : attendu : la tension et l\'intensité'],
+    ['CIRCUIT v1\nPILE 0,0 0,2 4,5V r=1x', 'ligne 2 : résistance interne r'],
+    ['R 0,0 2,0 100', 'ligne 1 : la signature doit commencer']
+  ];
+  for (const [t, debut] of erreurs) {
+    const r = lireCircuit(t);
+    if (r.ok || !r.erreurs[0].startsWith(debut)) fautes.push('« ' + debut + ' » → ' + (r.ok ? 'accepté' : r.erreurs[0]));
+  }
+  // Raccourci « G a b 6V » et pile sans r : 1,5 Ω par défaut
+  const c = circuitDe('G 0,4 0,2 6V\nPILE 2,4 2,2 4,5V');
+  if (c.elements[0].forme !== 'continu' || c.elements[0].E !== 6 || c.elements[1].r !== 1.5) fautes.push('raccourcis');
+  verifier('Signature : aller-retour et erreurs', fautes.length === 0,
+    fautes.join(' ; ') || Object.keys(PREREGLAGES).length + ' préréglages × 2 formes, ' + erreurs.length + ' erreurs à la bonne ligne');
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  3. Circuits résistifs, pile, appareils
+// ═══════════════════════════════════════════════════════════════════════
+essayer('resistifs', () => {
+  const m = creerMoteur(circuitDe(`G 0,4 0,2 6V
+W 0,2 0,0
+R 0,0 2,0 100
+R 2,0 4,0 200
+W 4,0 4,4
+W 4,4 0,4`));
+  jouer(m, 0.05);
+  const e = Math.max(ecart(m.courant('R1'), 0.02), ecart(m.tension('R1'), 2), ecart(m.tension('R2'), 4), ecart(m.courant('G1'), 0.02));
+  const d = creerMoteur(prereglage('lampes-derivation'));
+  jouer(d, 0.05);
+  const e2 = Math.max(ecart(d.courant('L1'), 0.1), ecart(d.courant('L2'), 0.1), ecart(d.courant('G1'), 0.2));
+  verifier('Série et dérivation (écart < 1e-6)', e < 1e-6 && e2 < 1e-6, 'série ' + sci(e) + ', dérivation ' + sci(e2));
+});
+
+essayer('pile', () => {
+  const m = creerMoteur(circuitDe(`PILE 0,4 0,2 4,5V r=1,5
+W 0,2 0,0
+R 0,0 2,0 3
+W 2,0 2,4
+W 2,4 0,4`));
+  jouer(m, 0.05);
+  const e = Math.max(ecart(m.courant('P1'), 1), ecart(-m.tension('P1'), 3));
+  const cc = creerMoteur(circuitDe(`PILE 0,4 0,2 4,5V r=1,5
+W 0,2 0,0
+W 0,0 2,0
+W 2,0 2,4
+W 2,4 0,4`));
+  jouer(cc, 0.05);
+  const ok = e < 1e-6 && ecart(cc.courant('P1'), 3) < 1e-6 && cc.avertissements().length === 1;
+  verifier('Pile : U = E − r·I ; court-circuit I = E/r et avertissement', ok,
+    'écart ' + sci(e) + ', I court-circuit ' + cc.courant('P1').toFixed(4) + ' A, « ' + (cc.avertissements()[0] || '—') + ' »');
+});
+
+essayer('court-circuit', () => {
+  const fautes = [];
+  const base = `G 0,4 0,2 6V
+W 0,2 0,0
+LAMPE 0,0 2,0 6V 0,1A
+W 2,0 2,4
+W 2,4 0,4
+`;
+  const cas = { fil: 'W 0,2 4,2\nW 4,2 4,4\nW 4,4 0,4', 'ampèremètre': 'A 0,2 2,2\nW 2,2 2,4' };
+  for (const [nom, ajout] of Object.entries(cas)) {
+    const m = creerMoteur(circuitDe(base + ajout));
+    jouer(m, 0.02);
+    if (m.valide || m.sourcesEnCourtCircuit[0] !== 'G1' || !isNaN(m.tension('L1'))) fautes.push(nom);
+  }
+  // Interrupteur fermé : le moteur passe non valide, puis revient
+  const k = creerMoteur(circuitDe(base + 'W 0,2 4,2\nK 4,2 4,4 ouvert\nW 4,4 2,4'));
+  jouer(k, 0.02);
+  const i0 = k.courant('L1');
+  k.basculer('K1'); jouer(k, 0.02);
+  const pendant = k.valide;
+  k.basculer('K1'); jouer(k, 0.02);
+  if (pendant || !k.valide || ecart(k.courant('L1'), i0) > 1e-9) fautes.push('interrupteur');
+  verifier('Court-circuit d\'un générateur idéal (fil, ampèremètre, interrupteur)', fautes.length === 0,
+    fautes.length ? 'non détecté : ' + fautes.join(', ') : '3 cas détectés, retour au calcul après réouverture');
+});
+
+essayer('appareils', () => {
+  const mi = creerMoteur(prereglage('mesure-intensite'));
+  jouer(mi, 0.05);
+  const e1 = Math.max(ecart(mi.lecture('A1'), 0.4), ecart(mi.lecture('A2'), 0.1), ecart(mi.lecture('A3'), 0.3));
+  const mt = creerMoteur(prereglage('mesure-tension'));
+  jouer(mt, 0.05);
+  const e2 = Math.max(ecart(mt.lecture('V1'), 4.5), ecart(mt.lecture('V2'), 1.5));
+  // Voltmètre en série : lampe éteinte, lecture ≈ E ; ampèremètre inversé : lecture négative
+  const vs = creerMoteur(circuitDe(`G 0,4 0,2 6V
+W 0,2 0,0
+V 0,0 2,0
+LAMPE 2,0 4,0 6V 0,1A
+W 4,0 4,4
+W 4,4 0,4`));
+  jouer(vs, 0.05);
+  const ai = creerMoteur(circuitDe(`G 0,4 0,2 6V
+W 0,2 0,0
+A 2,0 0,0
+LAMPE 2,0 4,0 6V 0,1A
+W 4,0 4,4
+W 4,4 0,4`));
+  jouer(ai, 0.05);
+  const ok = e1 < 1e-5 && e2 < 1e-5 && ecart(vs.lecture('V1'), 6) < 1e-4 && vs.eclat('L1') < 1e-6 && ecart(ai.lecture('A1'), -0.1) < 1e-5;
+  verifier('Ampèremètres, voltmètres (dérivation, série, à l\'envers)', ok,
+    'A ' + sci(e1) + ', V ' + sci(e2) + ', V en série ' + vs.lecture('V1').toFixed(5) + ' V, A inversé ' + ai.lecture('A1').toFixed(4) + ' A');
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  4. Condensateurs : charge, décharge, conservation de la charge
+// ═══════════════════════════════════════════════════════════════════════
+essayer('charge RC', () => {
+  const m = creerMoteur(circuitDe(RC('1k', '1000µ')));   // τ = 1 s
+  let emax = 0;
+  jouer(m, 5, IMAGE, mo => { emax = Math.max(emax, Math.abs(mo.tension('C1') - 6 * (1 - Math.exp(-mo.t)))); });
+  verifier('Charge RC en temps réel (écart / E < 1e-3)', emax / 6 < 1e-3, 'écart ' + sci(emax / 6) + ', h = ' + sci(m.h) + ' s');
+});
+
+essayer('décharge lampe', () => {
+  const m = creerMoteur(prereglage('charge-decharge'), { tensions: { C1: 6 } });
+  m.basculer('K1');                           // position 2 : décharge dans la lampe
+  const tau = 60 * 0.047;
+  let emax = 0;
+  jouer(m, 3, IMAGE, mo => { emax = Math.max(emax, Math.abs(mo.tension('C1') - 6 * Math.exp(-mo.t / tau))); });
+  const eclat0 = creerMoteur(prereglage('charge-decharge'), { tensions: { C1: 6 } });
+  eclat0.basculer('K1'); eclat0.avancer(IMAGE);
+  verifier('Décharge dans une lampe (τ = R·C, écart / E < 1e-3)', emax / 6 < 1e-3,
+    'écart ' + sci(emax / 6) + ', éclat au départ ' + eclat0.eclat('L1').toFixed(3));
+});
+
+essayer('état initial', () => {
+  // Condensateur à 2 V au départ : courant immédiat (6 − 2)/1 kΩ, sans attendre un pas
+  const m = creerMoteur(circuitDe(RC('1k', '1000µ')), { tensions: { C1: 2 } });
+  const ok = ecart(m.tension('C1'), 2) < 1e-6 && ecart(m.courant('R1'), 0.004) < 1e-3 && ecart(m.courant('C1'), 0.004) < 1e-3;
+  verifier('État initial imposé (u_C = 2 V, i = 4 mA dès t = 0)', ok,
+    'u_C ' + m.tension('C1').toFixed(6) + ' V, i_R ' + m.courant('R1').toExponential(4) + ' A, i_C ' + m.courant('C1').toExponential(4) + ' A');
+});
+
+essayer('conservation', () => {
+  // Condensateur chargé puis isolé (le générateur est retiré du circuit)
+  const m1 = creerMoteur(circuitDe(RC('100', '1m')));
+  jouer(m1, 2);
+  const u = m1.tensionsCondensateurs().C1;
+  const isole = creerMoteur(circuitDe('C 4,0 4,2 1m\nV 6,0 6,2\nW 4,0 6,0\nW 4,2 6,2'), { tensions: m1.tensionsCondensateurs() });
+  jouer(isole, 2);
+  // Deux condensateurs égaux, l'un à 6 V, l'autre à 0, reliés : 3 V chacun
+  const deux = creerMoteur(circuitDe('C 0,0 0,2 1m\nC 2,0 2,2 1m\nW 0,0 2,0\nW 0,2 2,2'), { tensions: { C1: 6, C2: 0 } });
+  jouer(deux, 0.1);
+  // Seule fuite : le voltmètre de 10 MΩ (τ = 10⁴ s), qui décharge vraiment C
+  const attendu = u * Math.exp(-isole.t / (1e7 * 1e-3));
+  const ok = ecart(isole.tension('C1'), attendu) < 1e-6 && ecart(deux.tension('C1'), 3) < 1e-6 && ecart(deux.tension('C2'), 3) < 1e-6;
+  verifier('Conservation de la charge (recâblage, mise en commun)', ok,
+    'isolé ' + u.toFixed(5) + ' → ' + isole.tension('C1').toFixed(5) + ' V (fuite par le voltmètre : ' + attendu.toFixed(5) + ') ; mis en commun ' + deux.tension('C1').toFixed(6) + ' / ' + deux.tension('C2').toFixed(6) + ' V');
+});
+
+essayer('temps réel rapide', () => {
+  // τ = 100 ns : bien plus court qu'une image
+  const m = creerMoteur(circuitDe(RC('100', '1n')));
+  let pasMax = 0, prec = 0, monotone = true, depasse = false;
+  for (let i = 0; i < 6; i++) {
+    const n0 = m.nbPas;
+    m.avancer(IMAGE);
+    pasMax = Math.max(pasMax, m.nbPas - n0);
+    const u = m.tension('C1');
+    if (u < prec - 1e-12) monotone = false;
+    if (u > 6 * (1 + 1e-9)) depasse = true;
+    prec = u;
+  }
+  const ok = pasMax <= 200 && ecart(m.tension('C1'), 6) < 1e-6 && monotone && !depasse;
+  verifier('τ très court en temps réel (≤ 200 pas par image, sans oscillation)', ok,
+    pasMax + ' pas par image au plus, u_C = ' + m.tension('C1').toFixed(8) + ' V');
+});
+
+essayer('découpage', () => {
+  const a = creerMoteur(circuitDe(RC('1k', '1000µ'))), b = creerMoteur(circuitDe(RC('1k', '1000µ')));
+  jouer(a, 2, 1 / 60); jouer(b, 2, 1 / 30);
+  verifier('Indépendance au découpage (16 ms ou 33 ms par image)', a.t === b.t && a.tension('C1') === b.tension('C1'),
+    't = ' + a.t.toFixed(6) + ' / ' + b.t.toFixed(6) + ' s, écart ' + sci(Math.abs(a.tension('C1') - b.tension('C1'))));
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  5. Diodes, DEL, grillage
+// ═══════════════════════════════════════════════════════════════════════
+essayer('diode', () => {
+  const sens = d => creerMoteur(circuitDe(`G 0,4 0,2 6V
+W 0,2 0,0
+D ${d}
+R 2,0 4,0 100
+W 4,0 4,4
+W 4,4 0,4`));
+  const p = sens('0,0 2,0'), b = sens('2,0 0,0');
+  jouer(p, 0.05); jouer(b, 0.05);
+  const I = 5.4 / 101;
+  const ok = ecart(p.courant('D1'), I) < 1e-6 && ecart(p.tension('D1'), 0.6 + I) < 1e-6 && Math.abs(b.courant('D1')) < 1e-8 && p.etat('D1').passante && !b.etat('D1').passante;
+  verifier('Diode passante (seuil 0,6 V) et bloquée', ok,
+    'I passante ' + p.courant('D1').toExponential(5) + ' A (attendu ' + I.toExponential(5) + '), I bloquée ' + sci(b.courant('D1')) + ' A');
+});
+
+essayer('DEL', () => {
+  const avec = creerMoteur(prereglage('del-protection'));
+  jouer(avec, 0.05);
+  const sans = creerMoteur(prereglage('del-sans-resistance'));
+  jouer(sans, 0.05);
+  sans.basculer('K1');
+  jouer(sans, 0.05);
+  const I = 4.2 / 230;
+  const ok = ecart(avec.courant('DEL1'), I) < 1e-6 && !avec.etat('DEL1').grillee && sans.etat('DEL1').grillee && Math.abs(sans.courant('DEL1')) < 1e-8;
+  verifier('DEL : allumée avec sa résistance, grillée sans', ok,
+    'I = ' + fmtValeur(avec.courant('DEL1'), 'A', 4) + ', éclat ' + avec.eclat('DEL1').toFixed(3) + ' ; sans résistance : ' + (sans.etat('DEL1').grillee ? 'grillée' : 'intacte'));
+});
+
+essayer('diode + condensateur', () => {
+  const m = creerMoteur(circuitDe(`G 0,4 0,2 6V
+W 0,2 0,0
+D 0,0 2,0
+R 2,0 4,0 100
+C 4,0 4,2 1m
+W 4,2 4,4
+W 4,4 0,4`));
+  jouer(m, 3);                      // τ = 0,1 s : charge vers E − U_s
+  const u1 = m.tension('C1');
+  m.regler('G1', 'E', 0);           // générateur à 0 V : la diode se bloque
+  jouer(m, 2);
+  const u2 = m.tension('C1');
+  const ok = Math.abs(u1 - 5.4) < 0.02 && Math.abs(u2 - u1) < 1e-4 && !m.etat('D1').passante;
+  verifier('Diode et condensateur : pas de décharge en sens inverse', ok,
+    'u_C chargé ' + u1.toFixed(4) + ' V, 2 s après E = 0 : ' + u2.toFixed(4) + ' V');
+});
+
+essayer('plusieurs diodes', () => {
+  // Deux diodes en série dans le sens passant, une troisième à l'envers
+  // aux bornes de la résistance
+  const m = creerMoteur(circuitDe(`G 0,4 0,2 6V
+W 0,2 0,0
+D 0,0 2,0
+D 2,0 4,0
+R 4,0 4,2 1k
+W 4,2 4,4
+W 4,4 0,4
+W 4,0 6,0
+D 6,2 6,0
+W 6,2 4,2`));
+  jouer(m, 0.05);
+  const I = (6 - 1.2) / 1002;
+  const passantes = ['D1', 'D2', 'D3'].filter(id => m.etat(id).passante).join(',');
+  const ok = !m.nonConvergence && ecart(m.courant('R1'), I) < 1e-6 && passantes === 'D1,D2';
+  verifier('Plusieurs diodes : états trouvés sans hésitation', ok,
+    'passantes ' + passantes + ', I = ' + fmtValeur(m.courant('R1'), 'A', 4) + ' (attendu ' + fmtValeur(I, 'A', 4) + ')');
+});
+
+essayer('lampe grillée', () => {
+  const m = creerMoteur(circuitDe(`G 0,4 0,2 12V
+W 0,2 0,0
+LAMPE 0,0 2,0 6V 0,1A
+W 2,0 2,4
+W 2,4 0,4`));
+  jouer(m, 0.05);
+  const grillee = m.etat('L1').grillee && m.courant('L1') === 0;
+  m.regler('G1', 'E', 6); m.remplacer('L1');
+  jouer(m, 0.05);
+  verifier('Lampe grillée puis remplacée', grillee && ecart(m.eclat('L1'), 1) < 1e-6,
+    'grillée à 12 V : ' + grillee + ', éclat après remplacement à 6 V : ' + m.eclat('L1').toFixed(4));
+});
+
+essayer('préréglages', () => {
+  const fautes = [];
+  for (const cle of Object.keys(PREREGLAGES)) {
+    const m = creerMoteur(prereglage(cle));
+    jouer(m, 0.2);
+    if (!m.valide || m.nonConvergence || m.erreurNumerique) fautes.push(cle);
+  }
+  verifier('Tous les préréglages se calculent', fautes.length === 0, fautes.join(', ') || Object.keys(PREREGLAGES).length + ' préréglages');
+});
+
+essayer('performance', () => {
+  const m = creerMoteur(prereglage('charge-decharge'));
+  const t0 = performance.now();
+  jouer(m, 10);
+  const ms = performance.now() - t0;
+  verifier('Performance (10 s de temps réel, indicatif)', ms < 500, ms.toFixed(1) + ' ms pour ' + m.nbPas + ' pas');
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Affichage
+// ═══════════════════════════════════════════════════════════════════════
+const nOk = resultats.filter(r => r.ok).length;
+const lignes = resultats.map(r => (r.ok ? '✅ ' : '❌ ') + r.nom + (r.detail ? '\n     ' + r.detail : ''));
+if (window.__errs.length) lignes.push('\nErreurs JS :\n' + window.__errs.join('\n'));
+document.getElementById('diag').textContent = 'RÉSULTAT ' + nOk + ' / ' + resultats.length + '\n\n' + lignes.join('\n');

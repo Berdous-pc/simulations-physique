@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="robots" content="noindex">
+  <title>Circuits en continu — banc de tests du moteur</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #fdf8f0; color: #2c3e50; margin: 20px; }
+    pre  { font-family: monospace; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Circuits en continu — banc de tests du moteur (palier 1)</h1>
+  <pre id="diag">Tests en cours…</pre>
+  <script>
+    window.__errs = [];
+    window.onerror = function (msg, src, ligne) { window.__errs.push(msg + ' (' + src + ':' + ligne + ')'); };
+  </script>
+  <script src="../../editeur-circuits/js/valeurs.js"></script>
+  <script src="../../editeur-circuits/js/catalogue.js"></script>
+  <script src="../../editeur-circuits/js/netlist.js"></script>
+  <script src="../../editeur-circuits/js/signature.js"></script>
+  <script src="../js/sim.js"></script>
+  <script src="../js/moteur.js"></script>
+  <script src="../js/prereglages.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

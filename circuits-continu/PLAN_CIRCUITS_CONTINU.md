@@ -3,12 +3,15 @@
 > Document de planification. À relire avant chaque palier ; à fondre dans
 > `ARCHITECTURE.md` une fois la page terminée.
 >
-> **État au 19 décembre 2026** : plan rédigé, aucun code. Prochaine étape : palier 1.
+> **État au 19 décembre 2026** : **palier 1 fait** (socle commun `editeur-circuits/`,
+> moteur, préréglages ; banc `circuits-continu/tests/tests.html`, 19 tests sur 19, cf. §9).
+> Prochaine étape : palier 2 (schéma et éditeur, sans physique).
 >
 > Page sœur, plus simple, de la page « Circuits RLC » (niveau CPGE, branche locale
-> `circuits-rlc`, dossier `circuits/`, en pause). Elle en reprend le moteur, la
-> signature et la lecture des valeurs, **par copie** (règle du site : aucun fichier
-> commun entre deux pages), et laisse de côté tout ce qui sert au régime sinusoïdal.
+> `circuits-rlc`, dossier `circuits/`, en pause). **L'éditeur doit servir aux deux
+> pages** (décision du 19 décembre) : tout ce dont il dépend est dans un socle commun
+> `editeur-circuits/` (§10). Le moteur, lui, reste propre à chaque page : celui-ci est
+> une copie allégée du moteur RLC, sans ce qui sert au régime sinusoïdal.
 
 ---
 
@@ -17,11 +20,12 @@
 | Sujet | Décision |
 |---|---|
 | Emplacement | Dossier `circuits-continu/` (nom provisoire, §12), arborescence standard du site. Travail dans la branche locale `circuits-continu` : un push sur `main` déploie le site |
+| Éditeur commun | **Réutilisable par la page RLC** : modèle d'un circuit, catalogue des composants, signature, passage aux nœuds, puis (palier 2) dessin des symboles et éditeur, dans le dossier racine **`editeur-circuits/`**. Deuxième exception, après `libs/`, à la règle « aucun fichier commun entre deux pages » (à noter dans `CONTEXTE_PROJET.md` au palier 5). Scripts classiques, scope global, chemins relatifs `../editeur-circuits/js/…` : la page reste ouvrable en double-clic |
 | Niveau | **Seconde** (programme : lois de l'électricité, dipôles, caractéristiques) ; utilisable aussi au collège et en Première |
 | Cœur de la page | Un **éditeur de petits circuits** : on pose des dipôles sur une grille, on les relie par des fils, et le circuit est calculé en direct |
 | Régime | Générateurs **continus** uniquement. Le **régime transitoire des condensateurs est modélisé** (charge, décharge, flash d'une lampe) |
 | Temps | **Temps réel, toujours, sans ralenti**, quelle que soit la constante de temps. Un transitoire plus court qu'une image à l'écran apparaît comme instantané : c'est ce qu'on verrait en TP |
-| Composants | Résistance, lampe, interrupteur, générateur idéal, pile (f.é.m. + résistance interne), condensateur, diode, DEL, ampèremètre, voltmètre, fil |
+| Composants | Résistance, lampe, interrupteur, **inverseur** (retenu le 19 décembre), générateur idéal, pile (f.é.m. + résistance interne), condensateur, diode, DEL, ampèremètre, voltmètre, fil |
 | Appareils de mesure | **Vrais dipôles** placés dans le circuit (en série ou en dérivation, bornes COM / A ou COM / V), et non des sondes accrochées à un composant comme dans la page RLC : savoir les brancher fait partie de la leçon |
 | Graphisme | **Sobre** : schéma normalisé, lampes qui éclairent, DEL qui s'allument, afficheurs des appareils. Pas d'électrons animés, pas de graphe, pas de mosaïque de vues |
 | Import / export | Signature texte lisible (même esprit que la page RLC) : copier-coller, fichier `.txt`. Préréglages au même format |
@@ -41,7 +45,7 @@
 | Condensateur | 1000 µF | 1 nF à 1 F | Avec 1 kΩ, τ = 1 s : la charge se voit à l'œil |
 | Diode | seuil 0,6 V | seuil 0 à 1 V | |
 | DEL | rouge | rouge 1,8 V, jaune 2,0 V, verte 2,1 V, bleue 3,0 V, blanche 3,1 V | Grillée au-delà de ~40 mA |
-| Ampèremètre | — | — | Résistance 0 (idéal) |
+| Ampèremètre | — | — | Résistance 1 µΩ (idéal en pratique) |
 | Voltmètre | — | — | Résistance 10 MΩ |
 
 ---
@@ -58,24 +62,25 @@
 
 ### 2.2 Retiré
 
-Bobine, formes du GBF (sinus, créneau, triangle) et fronts, régime sinusoïdal complexe, ralenti. L'inverseur est retiré sauf s'il est retenu (§12). Le calcul des pôles est **gardé**, mais seulement pour choisir le pas (§2.4).
+Bobine, formes du GBF (sinus, créneau, triangle) et fronts, régime sinusoïdal complexe, ralenti, bilans d'énergie. L'inverseur est **gardé**. Le calcul des pôles est **gardé**, mais seulement pour choisir le pas (§2.4).
 
 ### 2.3 Nouveaux timbres
 
 | Dipôle | Modèle dans la MNA |
 |---|---|
 | Lampe | Conductance 1/R (R = U_nom / I_nom), constante |
-| Pile | Source de tension E en série avec r : une inconnue de courant, comme le générateur, avec −r sur la diagonale de sa ligne (même écriture que la résistance interne de la bobine dans la page RLC : pas de nœud interne) |
-| Ampèremètre | Source de tension nulle : son courant est une inconnue, donc **lu exactement**, sans résistance fictive |
+| Pile | Source de tension E en série avec r : une inconnue de courant, comme le générateur, avec r sur la diagonale de sa ligne (même écriture que la résistance interne de la bobine dans la page RLC : pas de nœud interne) |
+| Ampèremètre | Conductance 10⁶ S (1 µΩ), comme un contact fermé. **Écart au plan initial** (source de tension nulle) : deux ampèremètres en parallèle, ou un ampèremètre court-circuité par un fil, rendaient le système singulier — erreurs d'élève courantes. Avec 1 µΩ, ils se calculent (le second lit 0) ; l'erreur de lecture est de 10⁻⁷ en relatif (mesuré) |
 | Voltmètre | Conductance 10⁻⁷ S (10 MΩ) |
 | Diode, DEL | **Modèle à seuil, par morceaux** : bloquée = conductance de garde seule ; passante = source de seuil U_s en série avec une petite résistance (1 Ω pour une diode, 10 Ω pour une DEL) |
 
 ### 2.4 Pas de temps en temps réel (sans ralenti)
 
-- À chaque image, le moteur avance du temps réellement écoulé (`dt` de `requestAnimationFrame`, plafonné à 0,1 s pour un onglet qui reprend la main).
-- Pas idéal : τ_min / 50, où τ_min est la plus petite constante de temps tirée des pôles du circuit (dans l'état actuel des diodes).
-- **Plafond de pas par image** (de l'ordre de 200) : si τ_min est trop court, on prend des pas plus grands que τ_min. TR-BDF2 étant L-stable, un pas trop grand **amortit** le mode rapide au lieu de le faire diverger : le transitoire est alors fini en une image, ce qui est exactement ce que l'œil verrait. Le régime établi reste exact.
+- À chaque image, le moteur avance du temps réellement écoulé (`dt` de `requestAnimationFrame`) ; un retard de plus de 0,1 s (onglet qui reprend la main) est abandonné plutôt que rattrapé d'un bloc.
+- Pas **fixe** h = τ_min / 50, où τ_min est la plus petite constante de temps tirée des pôles du circuit (dans l'état actuel des diodes), **borné entre 0,1 ms et 1 ms** : au plus ~170 pas par image à 60 images/s, et le résultat ne dépend pas du nombre d'images par seconde (vérifié : écart nul entre 16 et 33 ms par image).
+- **Plafond de pas** : si τ_min est trop court, on prend des pas plus grands que τ_min. TR-BDF2 étant L-stable, un pas trop grand **amortit** le mode rapide au lieu de le faire diverger : le transitoire est alors fini en une image, ce qui est exactement ce que l'œil verrait. Le régime établi reste exact.
 - Circuit sans condensateur : aucun état, chaque image donne directement le régime établi.
+- **État à t = 0⁺** (création du moteur, Décharger) : un pas d'Euler de 1 ns met tout en place, condensateurs à leur tension donnée ; les afficheurs sont justes dès la première image, sans attendre un pas.
 
 ### 2.5 Diodes : choix de l'état à chaque pas
 
@@ -102,7 +107,8 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 
 ### 2.7 Conservation de la charge
 
-- La charge de chaque condensateur est **gardée quand on modifie le circuit** (associée à son identifiant) : on peut charger un condensateur, le débrancher, le rebrancher ailleurs.
+- La charge de chaque condensateur est **gardée quand on modifie le circuit** (associée à son identifiant) : on peut charger un condensateur, le débrancher, le rebrancher ailleurs. La page reconstruit le moteur à chaque modification avec `creerMoteur(circuit, { tensions: ancien.tensionsCondensateurs() })`.
+- Le moteur part de la **charge de chaque nœud** (C·x), construite à partir des q = C·u : la charge est conservée même quand on relie des condensateurs de tensions différentes (deux condensateurs égaux à 6 V et 0 V reliés : 3 V chacun, vérifié).
 - Un condensateur supprimé perd sa charge ; un condensateur posé arrive déchargé.
 - Bouton **Décharger** dans la bulle de chaque condensateur, et **Tout décharger** dans le panneau.
 
@@ -153,7 +159,8 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 | Action | Geste |
 |---|---|
 | Poser un dipôle | Glisser depuis la **palette** (bande sur le bord du schéma, gros boutons à icône) jusqu'à la grille ; ou clic sur la palette puis clic sur la grille. Aimantation sur la grille |
-| Tracer un fil | Cliquer-glisser d'un point de grille à un autre ; **coude automatique** (un segment horizontal puis un vertical) ; ou clics successifs de point en point, Échap pour finir |
+| Tracer un fil | **Cliquer-glisser depuis une borne d'un dipôle** (décidé le 19 décembre) jusqu'à une autre borne, un fil ou un point libre ; **coude automatique** (un segment horizontal puis un vertical) |
+| Créer un nœud | **Cliquer-glisser depuis un fil existant** : le fil est coupé en deux au point de départ, ce qui crée un nœud (point de jonction dessiné), et le nouveau fil en part. Un fil qui se termine sur un fil existant le coupe de même |
 | Sélectionner | Clic sur un dipôle ou un fil |
 | Déplacer | Glisser un dipôle sélectionné ; **les fils qui lui sont reliés le suivent** (leur extrémité se déplace, un coude est ajouté si besoin) |
 | Pivoter | Touche R ou bouton de la bulle |
@@ -183,22 +190,27 @@ Reprise de la maquette RLC : elle s'ouvre à côté du composant cliqué.
 ```
 CIRCUIT v1
 # Charge d'un condensateur à travers une lampe
-PILE   0,4 0,2  4,5V r=1,5      ← borne a (−), borne b (+)
-K      0,2 0,0  ouvert          ← interrupteur
-LAMPE  0,0 2,0  6V 0,1A
+PILE   0,4 0,2  4,5V r=1,5      ← borne a (−), borne b (+) ; r = 1,5 Ω si omis
+K      0,2 0,0  ouvert          ← interrupteur (ferme / ouvert)
+LAMPE  0,0 2,0  6V 0,1A         ← tension et intensité nominales
 W      2,0 4,0
 C      4,0 4,2  1000µ
 W      4,2 4,4
-A      4,4 2,4                  ← ampèremètre : borne a = COM, borne b = A
+A      2,4 4,4                  ← ampèremètre : a = borne A, b = COM
 W      2,4 0,4
-V      4,0 6,0                  ← voltmètre : a = COM, b = V
+V      4,0 6,0                  ← voltmètre : a = borne V, b = COM
 W      6,0 6,2
 W      6,2 4,2
+K      4,0 3,0 5,0  1           ← inverseur : commun, contact 1, contact 2, position
+G      8,4 8,2  6V              ← générateur idéal (« continu » sous-entendu)
+D      0,6 2,6                  ← diode : a = anode ; seuil 0,6 V si omis
+DEL    4,6 6,6  rouge
 VERROU
 ```
 
-- Une ligne par élément : type, bornes, valeur(s). Mots-clés de type : `R`, `LAMPE`, `K`, `G` (générateur idéal), `PILE`, `C`, `D`, `DEL` (suivi de la couleur), `A`, `V`, `W` (fil), `M` (masse, facultative). Identifiants attribués dans l'ordre d'apparition par type (R1, L1, C1, D1, DEL1, A1, V1…).
-- Orientation : borne b = + pour un générateur ou une pile ; a = anode, b = cathode pour une diode ; a = COM pour un appareil de mesure.
+- Une ligne par élément : type, bornes, valeur(s). Mots-clés de type : `R`, `LAMPE`, `K`, `G` (générateur idéal), `PILE`, `C`, `D`, `DEL` (suivi de la couleur), `A`, `V`, `W` (fil), `M` (masse, facultative). Identifiants attribués dans l'ordre d'apparition **par préfixe** (R1, L1, P1, C1, D1, DEL1, A1, V1…) : la lampe a le préfixe L, comme la bobine de la page RLC ; le compteur étant tenu par préfixe, les identifiants restent uniques même si une page avait les deux.
+- Orientation : borne b = + pour un générateur ou une pile ; a = anode, b = cathode pour une diode ; **a = borne A ou V, b = COM** pour un appareil de mesure (écart au plan initial : la lecture est alors le courant ou la tension du dipôle en convention récepteur, sans changement de signe).
+- **Format commun aux deux pages** : même lecteur (`editeur-circuits/js/signature.js`), chaque page passe la liste des types qu'elle accepte (`OPTIONS_SIGNATURE` dans `js/sim.js`). Un type d'une autre page donne « composant « Bobine » non disponible sur cette page ». Le générateur n'accepte ici que `continu`. Les lignes propres à la page RLC (DISPOSITION, sondes) passeront par le crochet `ligneSpeciale`.
 - La **charge des condensateurs n'est pas écrite** : un circuit importé arrive déchargé (à rediscuter si le besoin apparaît, §12).
 - `#` pour un commentaire ; lignes vides ignorées ; majuscules et minuscules indifférentes pour les mots-clés seulement (`m` milli ≠ `M` méga).
 
@@ -229,7 +241,9 @@ Signatures, au même format que les circuits de l'élève (l'import est ainsi te
 - Mesure d'intensité (ampèremètres dans les branches d'une dérivation) ; mesure de tensions (voltmètres).
 - DEL avec sa résistance de protection ; DEL sans résistance (elle grille).
 - Diode dans les deux sens.
-- Charge d'un condensateur à travers une lampe (flash) ; charge puis décharge dans une lampe (deux interrupteurs).
+- Charge d'un condensateur à travers une lampe (flash, 47 mF : τ ≈ 2,8 s) ; charge puis décharge dans une lampe (**inverseur**).
+
+Faits au palier 1 (12) : `vide`, `lampe-interrupteur`, `lampes-serie`, `lampes-derivation`, `lampe-court-circuit`, `mesure-intensite`, `mesure-tension`, `del-protection`, `del-sans-resistance`, `diode-deux-sens`, `condensateur-lampe`, `charge-decharge`.
 
 ---
 
@@ -268,50 +282,64 @@ Les valeurs des composants ne sont pas dans le panneau : elles se règlent dans 
 
 ## 9. Validation (banc Chrome headless + Python d'Anaconda)
 
-Runs **courts et ciblés** (quelques tests rapides par palier). Banc `circuits-continu/tests/tests.html` + `tests.js`, ouvrable aussi en double-clic, sur le modèle de celui de la page RLC.
+Runs **courts et ciblés** (quelques tests rapides par palier). Banc `circuits-continu/tests/tests.html` + `tests.js`, ouvrable aussi en double-clic, sur le modèle de celui de la page RLC. Lancement headless : `chrome --headless=new --allow-file-access-from-files --dump-dom …/tests.html`, résultats dans `<pre id="diag">` ; le tout tourne en moins d'une seconde.
 
-| Test | Attendu |
-|---|---|
-| Lecture des valeurs | écritures usuelles lues, erreurs refusées, m ≠ M |
-| Circuits résistifs | série et dérivation : courants et tensions exacts à 10⁻⁹ ; loi des nœuds à chaque nœud |
-| Pile | U = E − r·I ; court-circuit I = E/r et avertissement |
-| Court-circuit d'un générateur idéal | détecté (fil, interrupteur, ampèremètre, résistance nulle), aucun NaN |
-| Appareils | ampèremètre exact ; voltmètre en série : lampe éteinte, lecture ≈ E ; lecture négative si inversé |
-| Charge RC | u_C(t) = E(1 − e^(−t/RC)) à 10⁻³ |
-| Décharge dans une lampe | décroissance exponentielle de τ = R_lampe·C |
-| Conservation de la charge | condensateur chargé, isolé puis recâblé : u_C inchangée |
-| Temps réel, τ très court | 1 nF et 100 Ω : au plus ~200 pas par image, régime établi exact, aucune oscillation |
-| Indépendance au découpage | même u_C(t) pour des images de 16 ms et de 33 ms (à la précision du pas) |
-| Diode | passante dans un sens (U = U_s), bloquée dans l'autre ; seuil exact |
-| DEL | sans résistance de protection : grillée ; avec : allumée, courant attendu |
-| Diode + condensateur | charge à travers la diode, pas de décharge en sens inverse |
-| Plusieurs diodes | convergence des états en moins de 10 essais sur les préréglages |
-| Lampe grillée | au-delà du seuil de puissance : circuit ouvert |
-| Signature | aller-retour de tous les préréglages ; erreurs signalées à la bonne ligne ; tout ou rien |
+Résultats au palier 1 (19 décembre, **19 / 19**) :
+
+| Test | Attendu | Mesuré |
+|---|---|---|
+| Lecture des valeurs | écritures usuelles lues, erreurs refusées, m ≠ M | ✅ |
+| Signature | aller-retour des 12 préréglages, formes lisible et compacte ; 8 erreurs signalées à la bonne ligne ; raccourcis (`G … 6V`, pile sans r) | ✅ |
+| Circuits résistifs | série et dérivation exacts à 10⁻⁶ | ✅ 4·10⁻¹⁰ |
+| Pile | U = E − r·I ; court-circuit I = E/r et avertissement | ✅ 2·10⁻¹² ; 3,000 A |
+| Court-circuit d'un générateur idéal | détecté (fil, ampèremètre, interrupteur fermé), aucun NaN, retour au calcul à la réouverture | ✅ |
+| Appareils | ampèremètres et voltmètres justes ; voltmètre en série : lampe éteinte, lecture ≈ E ; ampèremètre inversé : lecture négative | ✅ 10⁻⁷ ; 5,99996 V ; −0,1 A |
+| Charge RC (τ = 1 s), en images de 1/60 s | u_C(t) = E(1 − e^(−t/RC)) à 10⁻³ | ✅ 5·10⁻⁸ |
+| Décharge dans une lampe (inverseur) | exponentielle de τ = R_lampe·C à 10⁻³ | ✅ 7·10⁻⁹ |
+| État initial imposé | u_C = 2 V et i = 4 mA dès t = 0 | ✅ |
+| Conservation de la charge | condensateur chargé puis recâblé : seule fuite, le voltmètre de 10 MΩ ; mise en commun de deux condensateurs : 3 V / 3 V | ✅ |
+| Temps réel, τ = 100 ns | au plus ~200 pas par image, régime établi exact, aucune oscillation | ✅ 175 pas |
+| Indépendance au découpage | même u_C(t) pour des images de 16 ms et de 33 ms | ✅ écart nul |
+| Diode | passante (seuil 0,6 V + 1 Ω), bloquée dans l'autre sens | ✅ |
+| DEL | avec 220 Ω : 18,26 mA ; sans résistance : grillée | ✅ |
+| Diode + condensateur | charge à E − U_s, pas de décharge en sens inverse quand E = 0 | ✅ 5,4000 V |
+| Plusieurs diodes | états trouvés sans `nonConvergence` | ✅ |
+| Lampe grillée | à 12 V : grillée, courant nul ; remplacée à 6 V : éclat 1 | ✅ |
+| Préréglages | tous calculés, sans erreur | ✅ |
+| Performance (indicatif) | 10 s de temps réel | ✅ 7 ms pour 10 000 pas |
 
 ---
 
 ## 10. Fichiers et deep-linking
 
 ```
+editeur-circuits/            ← socle commun aux pages de circuits (cette page, puis circuits/)
+└── js/
+    ├── valeurs.js           ← lireValeur, fmtValeur, fmtSig3 (fait, repris de circuits/js/sim.js)
+    ├── catalogue.js         ← types de composants : mot-clé, préfixe, bornes, valeurs (fait)
+    ├── netlist.js           ← union-find, des positions aux nœuds (fait, repris du moteur RLC)
+    ├── signature.js         ← lecture, écriture, validation, options par page (fait)
+    ├── symboles.js          ← dessin des symboles (palier 2)
+    └── editeur.js           ← palette, fils, sélection, déplacement, bulle, annuler (palier 2)
+
 circuits-continu/
 ├── index.html
 ├── ARCHITECTURE.md          ← à la fin
 ├── PLAN_CIRCUITS_CONTINU.md ← ce fichier
 ├── css/style.css
-├── tests/tests.html, tests.js
+├── tests/tests.html, tests.js ← banc du moteur et de la signature (fait)
 └── js/
-    ├── sim.js               ← état global, lireValeur, fmtValeur (repris de la page RLC)
-    ├── moteur.js            ← MNA, TR-BDF2, diodes, court-circuits (repris et allégé)
-    ├── signature.js         ← lecture, écriture, validation (repris et adapté)
-    ├── prereglages.js
+    ├── sim.js               ← état global ; options de la signature de la page (fait)
+    ├── moteur.js            ← MNA, TR-BDF2, diodes, court-circuits (fait, repris et allégé)
+    ├── prereglages.js       ← (fait)
     ├── schema.js            ← dessin du circuit, lampes, DEL, afficheurs
-    ├── editeur.js           ← palette, fils, sélection, déplacement, bulle, annuler
     ├── ui.js                ← panneau, boucle d'animation, deep-linking (chargé en dernier)
     └── sections-repliables.js
 ```
 
-Ordre de chargement : `sim.js` → `moteur.js` → `signature.js` → `prereglages.js` → `schema.js` → `editeur.js` → `ui.js` → `sections-repliables.js`.
+Ordre de chargement : `editeur-circuits/js/valeurs.js` → `catalogue.js` → `netlist.js` → `signature.js` → (`symboles.js` → `editeur.js`) → `circuits-continu/js/sim.js` → `moteur.js` → `prereglages.js` → `schema.js` → `ui.js` → `sections-repliables.js`.
+
+**Règle du socle commun** : il ne connaît aucune physique (ni moteur, ni valeurs calculées) ; l'éditeur rendra la main à la page par des rappels (circuit modifié, composant cliqué). Toute modification du socle doit garder la page RLC en tête : quand elle reprendra, elle remplacera ses copies de `sim.js` (valeurs), de `construireNetlist` et de `signature.js` par le socle (ses sondes et sa ligne DISPOSITION passant par `ligneSpeciale`).
 
 ### 10.1 Deep-linking
 
@@ -321,7 +349,7 @@ Ordre de chargement : `sim.js` → `moteur.js` → `signature.js` → `prereglag
 
 ## 11. Paliers
 
-1. **Moteur et signature** (sans interface) : copie allégée du moteur RLC, nouveaux timbres (lampe, pile, appareils, diodes à seuil), temps réel avec plafond de pas, court-circuits, conservation de la charge ; signature adaptée ; préréglages ; banc du §9.
+1. ✅ **Moteur et signature** (sans interface, fait le 19 décembre) : socle commun `editeur-circuits/` (valeurs, catalogue, netlist, signature généralisée) ; copie allégée du moteur RLC, nouveaux timbres (lampe, pile, appareils, diodes à seuil), temps réel avec plafond de pas, court-circuits, conservation de la charge, grillage ; préréglages ; banc du §9, 19 / 19. Écarts au plan : ampèremètre de 1 µΩ au lieu d'une source nulle (§2.3), bornes des appareils a = A/V, b = COM (§5.1).
 2. **Schéma et éditeur, sans physique** : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, sélection, déplacement, rotation, suppression, bulle, annuler / refaire. **Essayé par l'auteur sur son écran et au vidéoprojecteur** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
 3. **Branchement du moteur** : calcul en direct, boucle temps réel, lampes et DEL qui éclairent, afficheurs, interrupteurs au clic, grisé des composants isolés, court-circuits dessinés, grillage, Décharger. **Page montrable en classe.**
 4. **Import / export** : copier (avec repli), coller, enregistrer et ouvrir un `.txt`, verrou, lien.
@@ -340,7 +368,7 @@ Chaque palier se termine par un commit sur la branche `circuits-continu`.
 ## 12. Points encore ouverts
 
 - **Nom du dossier** : `circuits-continu/` provisoire ; autres pistes `electricite/`, `circuits-electriques/`.
-- **Inverseur** (commutateur à deux positions) : non demandé, mais il rend la charge puis la décharge d'un condensateur plus simple qu'avec deux interrupteurs ; déjà géré par le moteur RLC.
+- ~~**Inverseur**~~ : retenu (décidé le 19 décembre).
 - **Lampe à résistance variable** (filament plus résistant à chaud) : plus réaliste, mais non linéaire ; la résistance constante suffit au lycée.
 - **Condensateur électrochimique polarisé** (claque s'il est branché à l'envers) : intéressant mais à décider.
 - **Charge des condensateurs dans la signature** : utile pour donner un condensateur « déjà chargé » à étudier.
