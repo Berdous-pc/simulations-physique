@@ -30,6 +30,10 @@
 //    est coupé en deux (nouveau nœud) ;
 //  - clic sur un composant : sélection et bulle de réglage (un interrupteur
 //    bascule aussi) ; glisser un composant : déplacement, les fils suivent ;
+//  - molette sur un composant (ou pendant une pose) : pivoter d'un quart de
+//    tour, dans un sens ou dans l'autre ;
+//  - clic droit sur un composant ou un fil : le supprimer (pendant une pose :
+//    abandonner la pose) ;
 //  - R : pivoter, Suppr : supprimer, Échap : annuler le geste, Ctrl+Z / Ctrl+Y.
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -38,6 +42,7 @@ const EDITEUR = {
   RAYON_FIL: 0.22,      // pas : distance de prise d'un fil
   RAYON_CORPS: 0.45,    // pas : distance de prise du corps d'un dipôle
   SEUIL_GLISSER: 4,     // px : en dessous, c'est un clic
+  PAUSE_MOLETTE: 150,   // ms entre deux quarts de tour à la molette (pavés tactiles très bavards)
   HISTORIQUE: 100
 };
 
@@ -288,10 +293,12 @@ class EditeurCircuit {
     cv.addEventListener('pointercancel', () => this._annulerGeste());
     cv.addEventListener('pointerleave', () => { if (!this.geste) { this.survol = null; if (this.pose && !this.pose.depuisPalette) this.pose.point = null; this.demanderDessin(); } });
     cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('wheel', e => this._molette(e), { passive: false });
     window.addEventListener('keydown', e => this._clavier(e));
   }
 
   _bas(e) {
+    if (e.pointerType === 'mouse' && e.button === 2) { this._clicDroit(e); return; }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const g = this._versGrille(e);
     if (this.pose) { this._poser(this._arrondi(g)); return; }
@@ -388,6 +395,49 @@ class EditeurCircuit {
     this.demanderDessin();
   }
 
+  // Clic droit : supprime le composant ou le fil sous le pointeur
+  _clicDroit(e) {
+    if (this.geste) return;
+    if (this.pose) { this.pose = null; this._majPalette(); this.demanderDessin(); return; }
+    if (this.verrou) return;
+    const t = this._toucher(this._versGrille(e));
+    if (!t) return;
+    this.selection = t.id;
+    this.supprimerSelection();
+    this.survol = null;
+  }
+
+  // Molette : quart de tour du composant sous le pointeur (vers le bas : sens
+  // horaire), ou du composant en cours de pose
+  _molette(e) {
+    if (this.geste) return;
+    e.preventDefault();
+    const maintenant = performance.now();
+    if (maintenant - (this._derniereMolette || 0) < EDITEUR.PAUSE_MOLETTE || !e.deltaY) return;
+    this._derniereMolette = maintenant;
+    const sens = e.deltaY > 0 ? 1 : -1;
+    if (this.pose) {
+      this.pose.orientation = (this.pose.orientation + (sens > 0 ? 1 : 3)) % 4;
+      this.pose.point = this._arrondi(this._versGrille(e));
+      this.demanderDessin();
+      return;
+    }
+    if (this.verrou) return;
+    // Composant le plus proche du pointeur (les fils et leurs extrémités ne
+    // comptent pas : la molette ne pivote que des composants)
+    const g = this._versGrille(e);
+    let el = null, dmin = 0.6;
+    for (const o of this.circuit.elements) {
+      if (!estComposant(o)) continue;
+      const pts = bornesDe(o), ce = centreElement(o);
+      const d = Math.min(...pts.map(p => _distSegment(g, ce, p)));
+      if (d < dmin) { dmin = d; el = o; }
+    }
+    if (!el) return;
+    if (this.selection !== el.id) { this.selection = el.id; this._ouvrirBulle(); }
+    this.pivoterSelection(sens);
+  }
+
   _annulerGeste() {
     this.geste = null; this.apercu = null;
     this.demanderDessin();
@@ -414,11 +464,12 @@ class EditeurCircuit {
   // ─────────────────────────────────────────────────────────────────────
   //  Actions sur la sélection
   // ─────────────────────────────────────────────────────────────────────
-  pivoterSelection() {
+  // sens : 1 = quart de tour horaire (défaut), -1 = antihoraire
+  pivoterSelection(sens) {
     const el = this.selection && this._el(this.selection);
     if (!el || !estComposant(el) || this.verrou) return;
     const c = copierCircuit(this.circuit);
-    pivoter(c, el.id);
+    pivoter(c, el.id, sens === -1 ? -1 : 1);
     const nv = c.elements.find(x => x.id === el.id);
     if (!dansGrille(nv, this.grille.x, this.grille.y) || chevauche(c, nv)) return;
     this._memoriser();

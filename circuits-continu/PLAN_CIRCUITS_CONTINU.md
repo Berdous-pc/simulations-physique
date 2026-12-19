@@ -5,7 +5,7 @@
 >
 > **État au 19 décembre 2026** : **paliers 1 et 2 faits** (socle commun `editeur-circuits/`,
 > moteur, préréglages, symboles et éditeur ; page `circuits-continu/index.html`, sans
-> physique branchée ; banc `circuits-continu/tests/tests.html`, 24 tests sur 24, cf. §9).
+> physique branchée ; banc `circuits-continu/tests/tests.html`, 25 tests sur 25, cf. §9).
 > Prochaine étape : essai de l'éditeur par l'auteur (écran, vidéoprojecteur, tablette),
 > puis palier 3 (branchement du moteur).
 >
@@ -165,8 +165,8 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 | Créer un nœud | **Cliquer-glisser depuis un fil existant** : le fil est coupé en deux au point de départ, ce qui crée un nœud (point de jonction dessiné), et le nouveau fil en part. Un fil qui se termine sur un fil existant le coupe de même |
 | Sélectionner | Clic sur un dipôle ou un fil |
 | Déplacer | Glisser un dipôle sélectionné ; **les fils qui lui sont reliés le suivent** (leur extrémité se déplace, un coude est ajouté si besoin) |
-| Pivoter | Touche R ou bouton de la bulle |
-| Supprimer | Touche Suppr ou bouton de la bulle |
+| Pivoter | **Molette** sur le composant (vers le bas : sens horaire ; aussi pendant la pose), touche R ou bouton de la bulle |
+| Supprimer | **Clic droit** sur le composant ou le fil, touche Suppr ou bouton de la bulle (clic droit pendant une pose : l'abandonner) |
 | Régler | Bulle au clic (§4.3) |
 | Annuler / refaire | Ctrl+Z / Ctrl+Y et deux boutons ; pile d'états dont chaque état est une signature |
 
@@ -174,7 +174,8 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 - Grille de **20 × 12 pas** (21 × 13 points), choisie au palier 2 pour garder des symboles lisibles au vidéoprojecteur ; le pas suit la taille de la zone. Zoom et défilement sur petit écran : §12.
 - Détails réglés au palier 2 :
   - priorité au toucher : **borne** (0,32 pas) > corps d'un composant (0,45 pas) > fil (0,22 pas) ; partir d'une borne ou d'un fil trace toujours un fil, saisir le corps déplace ;
-  - coude d'un fil : selon la première direction du geste, sauf si l'autre coude croise moins de composants, bornes ou fils (`choisirCoude`), pour ne pas raccorder ou court-circuiter un composant sans le vouloir ; même règle pour les fils qui suivent un composant déplacé ;
+  - coude d'un fil tracé : selon la première direction du geste, sauf si l'autre coude passe moins sur un corps (court-circuit), une borne ou un fil (`choisirCoude`) ;
+  - fils qui suivent un composant déplacé ou pivoté : **reroutés** sur la grille (`_routerFil`, plus court chemin avec pénalité de virage) : corps des composants interdits, bornes et fils d'un autre nœud évités, croisement à angle droit permis (deux fils qui se croisent en leur milieu ne sont pas reliés). Contrôle au banc : sur tous les préréglages, chaque composant pivoté dans les deux sens et déplacé de 7 façons garde ses bornes dans les mêmes nœuds ;
   - clic sur un interrupteur ou un inverseur : il bascule **et** sa bulle s'ouvre (bouton Basculer / Ouvrir / Fermer) ;
   - le circuit est **normalisé** après chaque geste (`normaliser`, dans `edition.js`) : un fil est coupé à chaque borne ou extrémité de fil posée sur son tracé, de sorte que toutes les jonctions sont explicites ; deux fils qui se croisent en leur milieu ne sont pas reliés ;
   - pendant un déplacement, la dernière position valable (dans la grille, sans chevauchement) est gardée ; un composant ne peut pas être posé sur un autre (fantôme rouge) ;
@@ -362,7 +363,7 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
 ## 11. Paliers
 
 1. ✅ **Moteur et signature** (sans interface, fait le 19 décembre) : socle commun `editeur-circuits/` (valeurs, catalogue, netlist, signature généralisée) ; copie allégée du moteur RLC, nouveaux timbres (lampe, pile, appareils, diodes à seuil), temps réel avec plafond de pas, court-circuits, conservation de la charge, grillage ; préréglages ; banc du §9, 19 / 19. Écarts au plan : ampèremètre de 1 µΩ au lieu d'une source nulle (§2.3), bornes des appareils a = A/V, b = COM (§5.1).
-2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 5 tests d'édition (24 / 24) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
+2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 6 tests d'édition (25 / 25) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
 3. **Branchement du moteur** : calcul en direct, boucle temps réel, lampes et DEL qui éclairent, afficheurs, interrupteurs au clic, grisé des composants isolés, court-circuits dessinés, grillage, Décharger. **Page montrable en classe.**
 4. **Import / export** : copier (avec repli), coller, enregistrer et ouvrir un `.txt`, verrou, lien.
 5. **Intégration** : bandeau Informations en mode d'emploi, option sens du courant, responsivité, `ARCHITECTURE.md`, carte d'accueil (thème Électricité, niveau Seconde), aperçu `.jpg`, `meta description`, `h1`, GoatCounter, sitemap, §8 et §9 de `CONTEXTE_PROJET.md`.

@@ -165,78 +165,179 @@ function ajouterFil(circuit, P, Q, coude) {
 // en le longeant ; à égalité, le sens indiqué (celui du premier geste).
 function choisirCoude(circuit, P, Q, prefere) {
   if (P[0] === Q[0] || P[1] === Q[1]) return prefere;
-  const occupes = new Set();
+  // Coût d'un point du tracé : traverser le corps d'un composant le
+  // court-circuiterait (100) ; passer sur une borne la raccorderait (10) ;
+  // longer un fil est le moindre mal (1)
+  const cout = new Map();
+  const noter = (p, c) => { const k = cleDePoint(p); cout.set(k, Math.max(cout.get(k) || 0, c)); };
   for (const el of circuit.elements) {
     if (el.type === 'W') {
-      occupes.add(cleDePoint(el.a)); occupes.add(cleDePoint(el.b));
-      for (const p of pointsDuTrace(el.a, el.b)) occupes.add(cleDePoint(p));
+      for (const p of [el.a, el.b].concat(pointsDuTrace(el.a, el.b))) noter(p, 1);
     } else {
-      for (const p of pointsDuCorps(el)) occupes.add(cleDePoint(p));
+      for (const p of milieuxDe(el)) noter(p, 100);
+      for (const p of bornesDe(el)) noter(p, 10);
     }
   }
   const obstacles = c => {
     const K = c === 'v' ? [P[0], Q[1]] : [Q[0], P[1]];
     const pts = pointsDuTrace(P, K).concat([K], pointsDuTrace(K, Q));
-    return pts.filter(p => occupes.has(cleDePoint(p))).length;
+    return pts.reduce((s, p) => s + (cout.get(cleDePoint(p)) || 0), 0);
   };
   const autre = prefere === 'h' ? 'v' : 'h';
   return obstacles(autre) < obstacles(prefere) ? autre : prefere;
 }
 
 
-// ═══════════════════════════════════════════════════════════════════════
-//  Déplacement et rotation, fils qui suivent
-//
-//  transformer(circuit, id, f) : applique f (point → point) aux bornes du
-//  composant id. Chaque fil dont une extrémité était sur une ancienne borne
-//  la suit ; s'il n'est plus horizontal ou vertical, il est remplacé par
-//  deux segments (coude du côté de son extrémité fixe, qui garde sa
-//  direction d'origine).
-// ═══════════════════════════════════════════════════════════════════════
+// ─────────────────────────────────────────────────────────────────────
+//  Routage d'un fil sur la grille (fils qui suivent un composant déplacé
+//  ou pivoté) : plus court chemin où chaque pas coûte 1 et chaque virage 2 ;
+//  le corps d'un composant est interdit (il serait court-circuité) ; passer
+//  sur une borne ou une extrémité de fil d'un autre nœud, longer un fil
+//  d'un autre nœud ou tourner sur lui coûte 50, car il serait raccordé ;
+//  croiser un tel fil à angle droit en son milieu est permis (deux fils qui
+//  se croisent ne sont pas reliés). Renvoie [P, coins…, Q], ou null.
+// ─────────────────────────────────────────────────────────────────────
+function _routerFil(occ, P, Q, noeud, dir0) {
+  let xmax = Math.max(P[0], Q[0]), ymax = Math.max(P[1], Q[1]);
+  for (const k of occ.keys()) { const [x, y] = k.split(',').map(Number); if (x > xmax) xmax = x; if (y > ymax) ymax = y; }
+  xmax += 2; ymax += 2;
+  const W = xmax + 1, H = ymax + 1;
+  const D = EDITION.DIRS;   // [dx, dy] × 4
+  const N = W * H * 4, dist = new Float64Array(N).fill(Infinity), prec = new Int32Array(N).fill(-1);
+  // Coût d'entrer en (x, y) dans la direction d
+  const coutPoint = (x, y, d) => {
+    if (x === Q[0] && y === Q[1]) return 0;
+    const o = occ.get(x + ',' + y);
+    if (!o) return 0;
+    if (o.interdit) return Infinity;
+    for (const n of o.noeuds) if (n !== noeud) return 50;
+    let c = 0;
+    for (const t of o.traverses) {
+      if (t.n === noeud) continue;
+      c = Math.max(c, t.horizontal === (D[d][1] === 0) ? 50 : 1);
+    }
+    return c;
+  };
+  // Tourner en (x, y) sur un fil d'un autre nœud le raccorderait
+  const tournerInterdit = (x, y) => {
+    const o = occ.get(x + ',' + y);
+    return !!o && o.traverses.some(t => t.n !== noeud);
+  };
+  // Tas binaire minimal
+  const tas = [];
+  const pousser = (c, e) => { tas.push([c, e]); let i = tas.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (tas[p][0] <= tas[i][0]) break; [tas[p], tas[i]] = [tas[i], tas[p]]; i = p; } };
+  const tirer = () => { const r = tas[0], d = tas.pop(); if (tas.length) { tas[0] = d; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < tas.length && tas[a][0] < tas[m][0]) m = a; if (b < tas.length && tas[b][0] < tas[m][0]) m = b; if (m === i) break; [tas[m], tas[i]] = [tas[i], tas[m]]; i = m; } } return r; };
+  for (let d = 0; d < 4; d++) {
+    const x = P[0] + D[d][0], y = P[1] + D[d][1];
+    if (x < 0 || y < 0 || x > xmax || y > ymax) continue;
+    const c = 1 + coutPoint(x, y, d) + (dir0 != null && d !== dir0 ? 0.5 : 0);
+    if (c === Infinity) continue;
+    const e = ((y * W) + x) * 4 + d;
+    if (c < dist[e]) { dist[e] = c; prec[e] = -2; pousser(c, e); }
+  }
+  let fin = -1;
+  while (tas.length) {
+    const [c, e] = tirer();
+    if (c > dist[e]) continue;
+    const d = e & 3, k = e >> 2, x = k % W, y = (k - x) / W;
+    if (x === Q[0] && y === Q[1]) { fin = e; break; }
+    for (let d2 = 0; d2 < 4; d2++) {
+      if (D[d2][0] === -D[d][0] && D[d2][1] === -D[d][1]) continue;
+      const x2 = x + D[d2][0], y2 = y + D[d2][1];
+      if (x2 < 0 || y2 < 0 || x2 > xmax || y2 > ymax) continue;
+      const c2 = c + 1 + (d2 !== d ? (tournerInterdit(x, y) ? 52 : 2) : 0) + coutPoint(x2, y2, d2);
+      const e2 = ((y2 * W) + x2) * 4 + d2;
+      if (c2 < dist[e2]) { dist[e2] = c2; prec[e2] = e; pousser(c2, e2); }
+    }
+  }
+  if (fin < 0) return null;
+  // Remontée : ne garder que P, les coins et Q
+  const pts = [];
+  for (let e = fin; e >= 0; e = prec[e]) { const k = e >> 2; pts.push([k % W, (k - k % W) / W, e & 3]); }
+  pts.push([P[0], P[1], -1]);
+  pts.reverse();
+  const res = [P.slice()];
+  for (let i = 1; i < pts.length - 1; i++) if (pts[i][2] !== pts[i + 1][2]) res.push([pts[i][0], pts[i][1]]);
+  res.push(Q.slice());
+  return res;
+}
+
+// Applique la transformation f aux bornes du composant id ; les fils qui y
+// sont attachés suivent (reroutés autour des composants), et un fil
+// raccorde un autre composant dont une borne était posée sur celle-ci.
 function transformer(circuit, id, f) {
   const el = circuit.elements.find(e => e.id === id);
   if (!el) return false;
   const champs = el.type === 'K' && el.c ? ['c', 'p1', 'p2'] : (el.type === 'M' ? ['p'] : ['a', 'b']);
   const anciens = champs.map(k => el[k].slice());
   if (anciens.every(p => _egal(f(p), p))) return true;
+
+  // Nœuds du circuit avant la transformation (fils seuls ; les composants
+  // séparent les nœuds)
+  const parent = new Map();
+  const trouver = k => { while (parent.has(k) && parent.get(k) !== k) k = parent.get(k); return k; };
+  const unir = (a, b) => { const ra = trouver(a), rb = trouver(b); if (ra !== rb) parent.set(ra, rb); };
+  for (const w of circuit.elements) if (w.type === 'W') unir(cleDePoint(w.a), cleDePoint(w.b));
+  const etiquettes = new Map();   // élément → nœud de chacune de ses bornes
+  for (const o of circuit.elements) etiquettes.set(o, bornesDe(o).map(p => trouver(cleDePoint(p))));
+
   // Bornes d'autres composants posées sur une borne de celui-ci (dipôles
   // branchés directement l'un à l'autre) : un fil les raccordera
   const autres = new Set();
   for (const o of circuit.elements) {
     if (o !== el && estComposant(o)) for (const p of bornesDe(o)) autres.add(cleDePoint(p));
   }
+  // Fils attachés par une seule extrémité : retirés, puis reroutés
+  const aRouter = [];
+  for (const w of circuit.elements) {
+    if (w.type !== 'W') continue;
+    const ia = anciens.findIndex(p => _egal(p, w.a)), ib = anciens.findIndex(p => _egal(p, w.b));
+    if (ia >= 0 && ib >= 0) { w.a = f(w.a); w.b = f(w.b); continue; }
+    if (ia < 0 && ib < 0) continue;
+    aRouter.push({ w, fixe: (ia >= 0 ? w.b : w.a).slice(), i: ia >= 0 ? ia : ib, dir0: _direction(ia >= 0 ? w.b : w.a, ia >= 0 ? w.a : w.b) });
+  }
+  circuit.elements = circuit.elements.filter(e => !aRouter.some(r => r.w === e));
   for (const k of champs) el[k] = f(el[k]);
   const nouveaux = champs.map(k => el[k]);
-  const ajouts = [];
-  anciens.forEach((p, i) => {
-    if (!autres.has(cleDePoint(p))) return;
-    const q = nouveaux[i];
-    const K = choisirCoude(circuit, p, q, 'h') === 'h' ? [q[0], p[1]] : [p[0], q[1]];
-    if (!_egal(p, K)) ajouts.push({ id: null, type: 'W', a: p.slice(), b: K.slice() });
-    if (!_egal(K, q)) ajouts.push({ id: null, type: 'W', a: K.slice(), b: q.slice() });
-  });
-  for (const w of circuit.elements) {
-    if (w.type !== 'W' || ajouts.includes(w)) continue;
-    const ia = anciens.findIndex(p => _egal(p, w.a)), ib = anciens.findIndex(p => _egal(p, w.b));
-    if (ia < 0 && ib < 0) continue;
-    const horizontal = w.a[1] === w.b[1];
-    if (ia >= 0 && ib >= 0) { w.a = nouveaux[ia].slice(); w.b = nouveaux[ib].slice(); continue; }
-    const fixe = ia >= 0 ? w.b : w.a, mobile = (ia >= 0 ? nouveaux[ia] : nouveaux[ib]).slice();
-    if (fixe[0] === mobile[0] || fixe[1] === mobile[1]) {
-      if (ia >= 0) w.a = mobile; else w.b = mobile;
-      continue;
-    }
-    // Coude : de préférence, la partie qui part de l'extrémité fixe garde
-    // sa direction ; sinon l'autre, si elle évite un composant ou une borne
-    const sansLui = { elements: circuit.elements.filter(e => e !== w) };
-    const coude = choisirCoude(sansLui, fixe, mobile, horizontal ? 'h' : 'v');
-    const K = coude === 'h' ? [mobile[0], fixe[1]] : [fixe[0], mobile[1]];
-    if (ia >= 0) w.a = K.slice(); else w.b = K.slice();
-    ajouts.push({ id: null, type: 'W', a: K.slice(), b: mobile });
+
+  // Occupation de la grille après le mouvement
+  const occ = new Map();
+  const point = p => { const k = cleDePoint(p); let o = occ.get(k); if (!o) occ.set(k, o = { interdit: false, noeuds: new Set(), traverses: [] }); return o; };
+  const marquer = (p, n) => { const o = point(p); if (n === null) o.interdit = true; else o.noeuds.add(n); };
+  const marquerFil = (a, b, n) => {
+    marquer(a, n); marquer(b, n);
+    for (const p of pointsDuTrace(a, b)) point(p).traverses.push({ n, horizontal: a[1] === b[1] });
+  };
+  for (const o of circuit.elements) {
+    const et = etiquettes.get(o);
+    if (o.type === 'W') { marquerFil(o.a, o.b, et[0]); continue; }
+    bornesDe(o).forEach((p, j) => marquer(p, et[j]));
+    for (const m of milieuxDe(o)) marquer(m, null);
   }
-  for (const w of ajouts) { w.id = idLibre(circuit, 'W'); circuit.elements.push(w); }
+
+  const relier = (P, Q, n, dir0) => {
+    if (_egal(P, Q)) return;
+    let pts = _routerFil(occ, P, Q, n, dir0);
+    if (!pts) pts = P[0] === Q[0] || P[1] === Q[1] ? [P, Q] : [P, [Q[0], P[1]], Q];
+    for (let i = 0; i + 1 < pts.length; i++) {
+      circuit.elements.push({ id: idLibre(circuit, 'W'), type: 'W', a: pts[i].slice(), b: pts[i + 1].slice() });
+      marquerFil(pts[i], pts[i + 1], n);
+    }
+  };
+  // Plus longs d'abord : ils ont le plus besoin de place
+  aRouter.sort((r1, r2) => (Math.abs(r2.fixe[0] - nouveaux[r2.i][0]) + Math.abs(r2.fixe[1] - nouveaux[r2.i][1]))
+                         - (Math.abs(r1.fixe[0] - nouveaux[r1.i][0]) + Math.abs(r1.fixe[1] - nouveaux[r1.i][1])));
+  for (const r of aRouter) relier(r.fixe, nouveaux[r.i], etiquettes.get(r.w)[0], r.dir0);
+  anciens.forEach((p, i) => { if (autres.has(cleDePoint(p))) relier(p, nouveaux[i], trouver(cleDePoint(p)), null); });
   normaliser(circuit);
   return true;
+}
+
+// Indice dans EDITION.DIRS de la direction de A vers B (alignés), ou null
+function _direction(A, B) {
+  const dx = Math.sign(B[0] - A[0]), dy = Math.sign(B[1] - A[1]);
+  const i = EDITION.DIRS.findIndex(d => d[0] === dx && d[1] === dy);
+  return i < 0 ? null : i;
 }
 
 function deplacer(circuit, id, dx, dy) {
@@ -244,10 +345,12 @@ function deplacer(circuit, id, dx, dy) {
 }
 
 // Rotation d'un quart de tour dans le sens horaire (y vers le bas)
-function pivoter(circuit, id) {
+// sens : 1 = quart de tour horaire à l'écran (défaut), -1 = antihoraire
+function pivoter(circuit, id, sens) {
   const el = circuit.elements.find(e => e.id === id);
   if (!el || !estComposant(el)) return false;
   const c = centreElement(el);
+  if (sens === -1) return transformer(circuit, id, p => [c[0] + (p[1] - c[1]), c[1] - (p[0] - c[0])]);
   return transformer(circuit, id, p => [c[0] - (p[1] - c[1]), c[1] + (p[0] - c[0])]);
 }
 
