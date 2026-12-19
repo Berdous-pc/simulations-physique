@@ -30,11 +30,18 @@
 //    est coupé en deux (nouveau nœud) ;
 //  - clic sur un composant : sélection et bulle de réglage (un interrupteur
 //    bascule aussi) ; glisser un composant : déplacement, arraché de ses fils
-//    (Ctrl maintenu : les fils le suivent) ;
+//    (Maj maintenue : les fils le suivent) ;
+//  - sélection multiple : glisser dans le vide trace un cadre (ce qui y est
+//    entièrement est sélectionné) ; Ctrl + clic ajoute ou retire un élément,
+//    Ctrl + cadre ajoute. Le groupe se déplace, pivote, se supprime d'un coup
+//    (barre de groupe à la place de la bulle) ;
+//  - Ctrl+C / Ctrl+X / Ctrl+V / Ctrl+D : copier, couper, coller, dupliquer ;
+//    le morceau collé suit le pointeur jusqu'au clic (molette ou R : pivoter) ;
+//    Ctrl+A : tout sélectionner ;
 //  - molette sur un composant (ou pendant une pose) : pivoter d'un quart de
 //    tour, dans un sens ou dans l'autre ; les fils ne bougent pas ;
-//  - clic droit sur un composant ou un fil : le supprimer (pendant une pose :
-//    abandonner la pose) ;
+//  - clic droit sur un composant ou un fil : le supprimer, lui seul (pendant
+//    une pose : abandonner la pose) ;
 //  - R : pivoter, Suppr : supprimer, Échap : annuler le geste, Ctrl+Z / Ctrl+Y.
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -67,7 +74,10 @@ class EditeurCircuit {
     this.affichage = { noms: true, valeurs: true };
     this.circuit = { version: 1, verrou: false, elements: [] };
     this.historique = []; this.futur = [];
-    this.selection = null;        // id sélectionné
+    this.sel = new Set();         // identifiants sélectionnés
+    this.collage = null;          // { morceau, point } : morceau collé qui suit le pointeur
+    this.pressePapier = null;     // morceau copié (extraireMorceau)
+    this._dernierPoint = null;    // dernier point de grille survolé
     this.survol = null;           // { genre: 'borne'|'el'|'fil', … }
     this.pose = null;             // { item, orientation, point } : composant en cours de pose
     this.geste = null;            // geste en cours (fil, déplacement)
@@ -95,6 +105,19 @@ class EditeurCircuit {
 
   get verrou() { return !!this.circuit.verrou; }
 
+  // Identifiant sélectionné quand il y en a un seul, sinon null ;
+  // l'affecter remplace la sélection par cet élément (ou la vide)
+  get selection() { return this.sel.size === 1 ? [...this.sel][0] : null; }
+  set selection(id) { this.sel = new Set(id ? [id] : []); }
+
+  _selectionner(ids) {
+    this.sel = new Set(ids);
+    if (this.sel.size) this._ouvrirBulle(); else this._fermerBulle();
+    this.demanderDessin();
+  }
+
+  toutSelectionner() { this._selectionner(this.circuit.elements.map(e => e.id)); }
+
   _memoriser() {
     this.historique.push(JSON.stringify(this.circuit));
     if (this.historique.length > EDITEUR.HISTORIQUE) this.historique.shift();
@@ -119,12 +142,16 @@ class EditeurCircuit {
   }
 
   _apresRetour() {
-    if (this.selection && !this._el(this.selection)) this.selection = null;
     this._fermerBulle();
     this._signaler({ type: 'structure' });
   }
 
   _signaler(info) {
+    // Éléments disparus (supprimés, fils fusionnés…) : retirés de la sélection
+    if (this.sel.size) {
+      const ids = new Set(this.circuit.elements.map(e => e.id));
+      for (const id of [...this.sel]) if (!ids.has(id)) this.sel.delete(id);
+    }
     this.demanderDessin();
     if (this.opt.quandModifie) this.opt.quandModifie(this.circuit, info);
   }
@@ -144,7 +171,7 @@ class EditeurCircuit {
     const gx = this.grille.x, gy = this.grille.y;
     const pas = Math.max(8, Math.min(w / (gx + 1.2), h / (gy + 1.2)));
     this.vue = { pas, ox: (w - gx * pas) / 2, oy: (h - gy * pas) / 2 };
-    if (this.selection) this._placerBulle();
+    if (this.sel.size) this._placerBulle();
     this.demanderDessin();
   }
 
@@ -226,6 +253,7 @@ class EditeurCircuit {
     if (this.verrou) return;
     ev.preventDefault();
     this.selection = null; this._fermerBulle();
+    this.collage = null;
     this.pose = { item, orientation: 0, point: null, depuisPalette: true };
     this._majPalette();
     _capturer(bouton, ev.pointerId);
@@ -265,8 +293,30 @@ class EditeurCircuit {
     return el;
   }
 
+  // Position valable d'un composant dans le circuit c (normalisé, el compris) :
+  // dans la grille, sans chevauchement, sans extrémité de fil en son milieu
+  _valide(c, el) {
+    return dansGrille(el, this.grille.x, this.grille.y) && !chevauche(c, el) && !filSousCorps(c, el);
+  }
+
+  // Positions valables de tous les éléments ids dans c (normalisé)
+  _groupeValide(c, ids) {
+    const g = new Set(ids);
+    for (const el of c.elements) {
+      if (!g.has(el.id)) continue;
+      if (!dansGrille(el, this.grille.x, this.grille.y)) return false;
+      if (estComposant(el) && (chevauche(c, el) || filSousCorps(c, el))) return false;
+    }
+    return true;
+  }
+
+  // Le composant de la pose en cours peut-il être posé ? (essai sur une copie,
+  // car poser retire les morceaux de fil qu'il couvre)
   _posable(el) {
-    return dansGrille(el, this.grille.x, this.grille.y) && !chevauche(this.circuit, el);
+    const c = copierCircuit(this.circuit), x = JSON.parse(JSON.stringify(el));
+    c.elements.push(x);
+    normaliser(c);
+    return this._valide(c, x);
   }
 
   _poser(p) {
@@ -292,45 +342,59 @@ class EditeurCircuit {
     cv.addEventListener('pointermove', e => this._bouge(e));
     cv.addEventListener('pointerup', e => this._haut(e));
     cv.addEventListener('pointercancel', () => this._annulerGeste());
-    cv.addEventListener('pointerleave', () => { if (!this.geste) { this.survol = null; if (this.pose && !this.pose.depuisPalette) this.pose.point = null; this.demanderDessin(); } });
+    cv.addEventListener('pointerleave', () => { if (!this.geste) { this.survol = null; if (this.pose && !this.pose.depuisPalette) this.pose.point = null; if (this.collage) this.collage.point = null; this.demanderDessin(); } });
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('wheel', e => this._molette(e), { passive: false });
     window.addEventListener('keydown', e => this._clavier(e));
-    // Ctrl enfoncé ou relâché pendant un glissé : l'aperçu change aussitôt
-    const ctrl = e => {
+    // Maj enfoncée ou relâchée pendant un glissé : l'aperçu change aussitôt
+    const maj = e => {
       const g = this.geste;
-      if ((e.key === 'Control' || e.key === 'Meta') && g && g.genre === 'el' && g.bouge && g.dernier) {
-        this._bouge({ clientX: g.dernier[0], clientY: g.dernier[1], ctrlKey: e.type === 'keydown', metaKey: false });
+      if (e.key === 'Shift' && g && g.genre === 'el' && g.bouge && g.dernier) {
+        this._bouge({ clientX: g.dernier[0], clientY: g.dernier[1], shiftKey: e.type === 'keydown' });
       }
     };
-    window.addEventListener('keydown', ctrl);
-    window.addEventListener('keyup', ctrl);
+    window.addEventListener('keydown', maj);
+    window.addEventListener('keyup', maj);
   }
 
   _bas(e) {
     if (e.pointerType === 'mouse' && e.button === 2) { this._clicDroit(e); return; }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const g = this._versGrille(e);
+    if (this.collage) { this._coller(this._arrondi(g)); return; }
     if (this.pose) { this._poser(this._arrondi(g)); return; }
     const t = this._toucher(g);
     _capturer(this.canvas, e.pointerId);
     const x0 = e.clientX, y0 = e.clientY;
-    if (t && (t.genre === 'borne' || t.genre === 'fil') && !this.verrou) {
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl : sélection multiple (clic sur un élément, ou cadre qui ajoute)
+      this.geste = t ? { genre: 'ajout', id: t.id, x0, y0 } : { genre: 'cadre', g0: g, g1: g, ajout: true, x0, y0 };
+    } else if (t && this._dansGroupe(t)) {
+      // Fil ou borne d'une sélection multiple : on saisit le groupe (pas de
+      // nouveau fil ; il faut désélectionner pour en partir)
+      this.geste = { genre: 'el', id: t.id, ids: [...this.sel], g0: g, base: copierCircuit(this.circuit), bouge: false, x0, y0 };
+    } else if (t && (t.genre === 'borne' || t.genre === 'fil') && !this.verrou) {
       this.geste = { genre: 'fil', P: t.p, Q: t.p, coude: null, cible: t, x0, y0 };
     } else if (t && t.genre === 'el') {
-      this.geste = { genre: 'el', id: t.id, g0: g, base: copierCircuit(this.circuit), bouge: false, x0, y0 };
+      // Élément d'une sélection multiple : tout le groupe part avec lui
+      const ids = this.sel.has(t.id) && this.sel.size > 1 ? [...this.sel] : [t.id];
+      this.geste = { genre: 'el', id: t.id, ids, g0: g, base: copierCircuit(this.circuit), bouge: false, x0, y0 };
     } else if (t && (t.genre === 'borne' || t.genre === 'fil')) {
       // Circuit verrouillé : un clic sur une borne sélectionne son composant
       this.geste = { genre: 'clic', id: t.id, x0, y0 };
     } else {
-      this.selection = null;
-      this._fermerBulle();
-      this.demanderDessin();
+      this.geste = { genre: 'cadre', g0: g, g1: g, ajout: false, x0, y0 };
     }
   }
 
   _bouge(e) {
     const g = this._versGrille(e);
+    this._dernierPoint = this._arrondi(g);
+    if (this.collage) {
+      this.collage.point = this._arrondi(g);
+      this.demanderDessin();
+      return;
+    }
     if (this.pose && !this.pose.depuisPalette) {
       this.pose.point = this._arrondi(g);
       this.demanderDessin();
@@ -341,12 +405,17 @@ class EditeurCircuit {
       const t = this._toucher(g);
       const avant = JSON.stringify(this.survol);
       this.survol = t;
-      this.canvas.style.cursor = !t ? 'default' : (t.genre === 'el' ? (this.verrou ? 'pointer' : 'grab') : (this.verrou ? 'pointer' : 'crosshair'));
+      this.canvas.style.cursor = !t ? 'default' : (this.verrou ? 'pointer'
+        : (t.genre === 'el' || this._dansGroupe(t) ? 'grab' : 'crosshair'));
       if (JSON.stringify(t) !== avant) this.demanderDessin();
       return;
     }
     const loin = Math.hypot(e.clientX - geste.x0, e.clientY - geste.y0) > EDITEUR.SEUIL_GLISSER;
-    if (geste.genre === 'fil') {
+    if (geste.genre === 'cadre') {
+      if (loin) geste.actif = true;
+      geste.g1 = g;
+      this.demanderDessin();
+    } else if (geste.genre === 'fil') {
       const Q = this._arrondi(g);
       if (!geste.coude && (Q[0] !== geste.P[0] || Q[1] !== geste.P[1])) {
         geste.coude = Math.abs(g[0] - geste.P[0]) >= Math.abs(g[1] - geste.P[1]) ? 'h' : 'v';
@@ -356,14 +425,13 @@ class EditeurCircuit {
     } else if (geste.genre === 'el' && !this.verrou) {
       if (!loin && !geste.bouge) return;
       const dx = Math.round(g[0] - geste.g0[0]), dy = Math.round(g[1] - geste.g0[1]);
-      const suivre = e.ctrlKey || e.metaKey;   // Ctrl : les fils suivent
+      const suivre = !!e.shiftKey;   // Maj : les fils suivent
       geste.dernier = [e.clientX, e.clientY];
-      if (!geste.bouge) { geste.bouge = true; this._fermerBulle(); this.selection = geste.id; this.canvas.style.cursor = 'grabbing'; }
+      if (!geste.bouge) { geste.bouge = true; this._fermerBulle(); this.sel = new Set(geste.ids); this.canvas.style.cursor = 'grabbing'; }
       if (geste.dx === dx && geste.dy === dy && geste.suivre === suivre) return;
       const c = copierCircuit(geste.base);
-      deplacer(c, geste.id, dx, dy, suivre);
-      const el = c.elements.find(x => x.id === geste.id);
-      if (dansGrille(el, this.grille.x, this.grille.y) && !chevauche(c, el)) {
+      deplacerGroupe(c, geste.ids, dx, dy, suivre);
+      if (this._groupeValide(c, geste.ids)) {
         this.apercu = c; geste.dx = dx; geste.dy = dy; geste.suivre = suivre;
       }
       this.demanderDessin();
@@ -374,7 +442,17 @@ class EditeurCircuit {
     const geste = this.geste;
     this.geste = null;
     if (!geste) return;
-    if (geste.genre === 'fil') {
+    if (geste.genre === 'cadre') {
+      if (!geste.actif) { if (!geste.ajout) this._selectionner([]); }
+      else {
+        const ids = this._dansCadre(geste.g0, geste.g1);
+        this._selectionner(geste.ajout ? [...this.sel, ...ids] : ids);
+      }
+    } else if (geste.genre === 'ajout') {
+      const ids = new Set(this.sel);
+      if (ids.has(geste.id)) ids.delete(geste.id); else ids.add(geste.id);
+      this._selectionner([...ids]);
+    } else if (geste.genre === 'fil') {
       const { P, Q } = geste;
       if (P[0] === Q[0] && P[1] === Q[1]) {
         // Simple clic sur une borne ou un fil : sélection
@@ -393,7 +471,7 @@ class EditeurCircuit {
         this.futur = [];
         this.circuit = this.apercu;
         this.apercu = null;
-        this.selection = geste.id;
+        this.sel = new Set(geste.ids);
         this._signaler({ type: 'structure', id: geste.id });
         this._ouvrirBulle();
       } else {
@@ -410,13 +488,28 @@ class EditeurCircuit {
   // Clic droit : supprime le composant ou le fil sous le pointeur
   _clicDroit(e) {
     if (this.geste) return;
+    if (this.collage) { this.collage = null; this.demanderDessin(); return; }
     if (this.pose) { this.pose = null; this._majPalette(); this.demanderDessin(); return; }
     if (this.verrou) return;
     const t = this._toucher(this._versGrille(e));
     if (!t) return;
-    this.selection = t.id;
-    this.supprimerSelection();
+    this._memoriser();
+    supprimer(this.circuit, t.id);
+    this.sel.delete(t.id);
     this.survol = null;
+    this._signaler({ type: 'structure' });
+    if (this.sel.size) this._ouvrirBulle(); else this._fermerBulle();
+  }
+
+  // L'élément touché fait-il partie d'une sélection multiple ?
+  _dansGroupe(t) { return !!t && this.sel.size > 1 && this.sel.has(t.id); }
+
+  // Éléments entièrement dans le cadre de coins g0, g1 (coordonnées de grille)
+  _dansCadre(g0, g1) {
+    const x0 = Math.min(g0[0], g1[0]), x1 = Math.max(g0[0], g1[0]);
+    const y0 = Math.min(g0[1], g1[1]), y1 = Math.max(g0[1], g1[1]);
+    const dedans = p => p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1;
+    return this.circuit.elements.filter(el => bornesDe(el).every(dedans)).map(el => el.id);
   }
 
   // Molette : quart de tour du composant sous le pointeur (vers le bas : sens
@@ -428,6 +521,12 @@ class EditeurCircuit {
     if (maintenant - (this._derniereMolette || 0) < EDITEUR.PAUSE_MOLETTE || !e.deltaY) return;
     this._derniereMolette = maintenant;
     const sens = e.deltaY > 0 ? 1 : -1;
+    if (this.collage) {
+      this.collage.morceau = tournerMorceau(this.collage.morceau, sens);
+      this.collage.point = this._arrondi(this._versGrille(e));
+      this.demanderDessin();
+      return;
+    }
     if (this.pose) {
       this.pose.orientation = (this.pose.orientation + (sens > 0 ? 1 : 3)) % 4;
       this.pose.point = this._arrondi(this._versGrille(e));
@@ -446,7 +545,8 @@ class EditeurCircuit {
       if (d < dmin) { dmin = d; el = o; }
     }
     if (!el) return;
-    if (this.selection !== el.id) { this.selection = el.id; this._ouvrirBulle(); }
+    // Composant d'une sélection multiple : tout le groupe tourne
+    if (!this.sel.has(el.id)) { this.selection = el.id; this._ouvrirBulle(); }
     this.pivoterSelection(sens);
   }
 
@@ -478,25 +578,77 @@ class EditeurCircuit {
   // ─────────────────────────────────────────────────────────────────────
   // sens : 1 = quart de tour horaire (défaut), -1 = antihoraire
   pivoterSelection(sens) {
-    const el = this.selection && this._el(this.selection);
-    if (!el || !estComposant(el) || this.verrou) return;
+    const ids = [...this.sel];
+    if (!ids.length || this.verrou) return;
+    if (ids.length === 1 && !estComposant(this._el(ids[0]) || {})) return;
     const c = copierCircuit(this.circuit);
-    pivoter(c, el.id, sens === -1 ? -1 : 1);
-    const nv = c.elements.find(x => x.id === el.id);
-    if (!dansGrille(nv, this.grille.x, this.grille.y) || chevauche(c, nv)) return;
+    if (!pivoterGroupe(c, ids, sens === -1 ? -1 : 1)) return;
+    if (!this._groupeValide(c, ids)) return;
     this._memoriser();
     this.circuit = c;
-    this._signaler({ type: 'structure', id: el.id });
+    this._signaler({ type: 'structure', id: this.selection });
     this._placerBulle();
   }
 
   supprimerSelection() {
-    if (!this.selection || this.verrou) return;
+    if (!this.sel.size || this.verrou) return;
     this._memoriser();
-    supprimer(this.circuit, this.selection);
-    this.selection = null;
+    supprimerGroupe(this.circuit, [...this.sel]);
+    this.sel = new Set();
     this._fermerBulle();
     this._signaler({ type: 'structure' });
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Copier, coller, dupliquer
+  // ─────────────────────────────────────────────────────────────────────
+  copierSelection() {
+    if (!this.sel.size) return false;
+    this.pressePapier = extraireMorceau(this.circuit, [...this.sel]);
+    return !!this.pressePapier;
+  }
+
+  couperSelection() {
+    if (this.verrou || !this.copierSelection()) return;
+    this.supprimerSelection();
+  }
+
+  // Le morceau suit le pointeur ; un clic le pose (cf. _coller)
+  collerPressePapier() { if (this.pressePapier) this._commencerCollage(this.pressePapier); }
+
+  dupliquerSelection() {
+    if (!this.sel.size) return;
+    const m = extraireMorceau(this.circuit, [...this.sel]);
+    if (m) this._commencerCollage(m);
+  }
+
+  _commencerCollage(morceau) {
+    if (this.verrou) return;
+    this.pose = null; this._majPalette();
+    this.geste = null;
+    this.collage = { morceau, point: this._dernierPoint };
+    this.sel = new Set();
+    this._fermerBulle();
+    this.demanderDessin();
+  }
+
+  // Le morceau en cours de collage peut-il être posé en P ?
+  _collable(P) {
+    const c = copierCircuit(this.circuit);
+    const ids = collerMorceau(c, this.collage.morceau, P);
+    const nv = placerMorceau(this.circuit, this.collage.morceau, P);
+    return nv.every(el => dansGrille(el, this.grille.x, this.grille.y)) && this._groupeValide(c, ids);
+  }
+
+  _coller(P) {
+    if (!this.collage || !this._collable(P)) return false;
+    this._memoriser();
+    const ids = collerMorceau(this.circuit, this.collage.morceau, P);
+    this.collage = null;
+    this.sel = new Set(ids);
+    this._signaler({ type: 'structure' });
+    this._ouvrirBulle();
+    return true;
   }
 
   _clavier(e) {
@@ -508,15 +660,26 @@ class EditeurCircuit {
     const ctrl = e.ctrlKey || e.metaKey;
     if (ctrl && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) { e.preventDefault(); this.annuler(); return; }
     if (ctrl && (e.key === 'y' || e.key === 'Y' || ((e.key === 'z' || e.key === 'Z') && e.shiftKey))) { e.preventDefault(); this.refaire(); return; }
+    if (ctrl && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'c') { if (this.copierSelection()) e.preventDefault(); }
+      else if (k === 'x') { if (this.sel.size) { this.couperSelection(); e.preventDefault(); } }
+      else if (k === 'v') { if (this.pressePapier) { this.collerPressePapier(); e.preventDefault(); } }
+      else if (k === 'd') { this.dupliquerSelection(); e.preventDefault(); }
+      else if (k === 'a') { this.toutSelectionner(); e.preventDefault(); }
+      return;
+    }
     if (ctrl || e.altKey) return;
     if (e.key === 'r' || e.key === 'R') {
-      if (this.pose) { this.pose.orientation = (this.pose.orientation + 1) % 4; this.demanderDessin(); }
+      if (this.collage) { this.collage.morceau = tournerMorceau(this.collage.morceau, 1); this.demanderDessin(); }
+      else if (this.pose) { this.pose.orientation = (this.pose.orientation + 1) % 4; this.demanderDessin(); }
       else this.pivoterSelection();
       e.preventDefault();
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
-      if (this.selection) { this.supprimerSelection(); e.preventDefault(); }
+      if (this.sel.size) { this.supprimerSelection(); e.preventDefault(); }
     } else if (e.key === 'Escape') {
       if (this.geste) this._annulerGeste();
+      else if (this.collage) this.collage = null;
       else if (this.pose) { this.pose = null; this._majPalette(); }
       else { this.selection = null; this._fermerBulle(); }
       this.demanderDessin();
@@ -538,6 +701,7 @@ class EditeurCircuit {
   _fermerBulle() { if (this.bulle) { this.bulle.hidden = true; this.bulle.innerHTML = ''; } }
 
   _ouvrirBulle() {
+    if (this.sel.size > 1) return this._ouvrirBarre();
     const el = this._el(this.selection);
     if (!el) return this._fermerBulle();
     const ent = CATALOGUE[el.type];
@@ -634,7 +798,8 @@ class EditeurCircuit {
     if (el.type === 'K') bouton(el.c ? 'Basculer' : (el.ferme ? 'Ouvrir' : 'Fermer'), () => { this.basculer(el.id); this._ouvrirBulle(); });
     for (const x of (this.opt.boutonsBulle ? this.opt.boutonsBulle(el) : [])) bouton(x.texte, () => { x.action(); this._ouvrirBulle(); }, x.titre);
     if (!this.verrou) {
-      if (estComposant(el)) bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R');
+      if (estComposant(el)) bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R ou molette');
+      if (estComposant(el)) bouton('Dupliquer', () => this.dupliquerSelection(), 'Ctrl+D');
       bouton('Supprimer', () => this.supprimerSelection(), 'Touche Suppr');
     }
     if (boutons.children.length) b.appendChild(boutons);
@@ -642,6 +807,40 @@ class EditeurCircuit {
     b.hidden = false;
     this._placerBulle();
     if (premierChamp && window.matchMedia('(pointer: fine)').matches) { premierChamp.focus({ preventScroll: true }); premierChamp.select(); }
+  }
+
+  // Barre de groupe (plusieurs éléments sélectionnés) : à la place de la
+  // bulle, indispensable au doigt (ni clavier ni molette)
+  _ouvrirBarre() {
+    const b = this.bulle;
+    b.innerHTML = '';
+    const ids = [...this.sel];
+    const nc = ids.filter(id => { const e = this._el(id); return e && estComposant(e); }).length;
+    const titre = document.createElement('div');
+    titre.className = 'bulle-titre';
+    titre.textContent = ids.length + ' éléments';
+    b.appendChild(titre);
+    const detail = document.createElement('div');
+    detail.className = 'bulle-detail';
+    detail.textContent = nc + ' composant' + (nc > 1 ? 's' : '') + ', ' + (ids.length - nc) + ' fil' + (ids.length - nc > 1 ? 's' : '');
+    b.appendChild(detail);
+    const boutons = document.createElement('div');
+    boutons.className = 'bulle-boutons';
+    const bouton = (texte, action, titreB) => {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'btn btn-toggle-one'; x.textContent = texte; x.title = titreB;
+      x.addEventListener('click', action);
+      boutons.appendChild(x);
+    };
+    if (!this.verrou) {
+      bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R ou molette');
+      bouton('Dupliquer', () => this.dupliquerSelection(), 'Ctrl+D');
+      bouton('Copier', () => this.copierSelection(), 'Ctrl+C');
+      bouton('Supprimer', () => this.supprimerSelection(), 'Touche Suppr');
+    }
+    b.appendChild(boutons);
+    b.hidden = false;
+    this._placerBulle();
   }
 
   _selecteur(el, choix, libelle) {
@@ -681,10 +880,11 @@ class EditeurCircuit {
   // Bulle à côté du composant : à droite s'il y a la place, sinon à gauche,
   // toujours à l'intérieur du conteneur
   _placerBulle() {
-    const el = this.selection && this._el(this.selection);
+    const els = [...this.sel].map(id => this._el(id)).filter(Boolean);
     const b = this.bulle;
-    if (!el || b.hidden) return;
-    const pts = bornesDe(el).map(p => [this.vue.ox + p[0] * this.vue.pas, this.vue.oy + p[1] * this.vue.pas]);
+    if (!els.length || b.hidden) return;
+    const pts = [];
+    for (const el of els) for (const p of bornesDe(el)) pts.push([this.vue.ox + p[0] * this.vue.pas, this.vue.oy + p[1] * this.vue.pas]);
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const cr = this.conteneur.getBoundingClientRect(), vr = this.canvas.getBoundingClientRect();
     const dx = vr.left - cr.left, dy = vr.top - cr.top, m = 0.7 * this.vue.pas;
@@ -721,7 +921,7 @@ class EditeurCircuit {
     }
 
     const etatDe = id => (this.opt.etatDe ? this.opt.etatDe(id) : null);
-    const couleurDe = (el, e) => (el.id === this.selection ? COULEURS_SCHEMA.selection
+    const couleurDe = (el, e) => (this.sel.has(el.id) ? COULEURS_SCHEMA.selection
       : (e && e.couleur) || ((e && e.grise) ? COULEURS_SCHEMA.grise : COULEURS_SCHEMA.trait));
 
     // ── Fils, puis composants ──
@@ -746,7 +946,7 @@ class EditeurCircuit {
 
     // ── Survol d'une borne ou d'un fil : départ possible d'un fil ──
     const s = this.survol;
-    if (!this.geste && !this.pose && s && (s.genre === 'borne' || s.genre === 'fil') && !this.verrou) {
+    if (!this.geste && !this.pose && !this.collage && s && (s.genre === 'borne' || s.genre === 'fil') && !this.verrou && !this._dansGroupe(s)) {
       ctx.strokeStyle = COULEURS_SCHEMA.selection; ctx.lineWidth = Math.max(1.5, p * 0.05);
       ctx.beginPath(); ctx.arc(v.ox + s.p[0] * p, v.oy + s.p[1] * p, p * 0.22, 0, 2 * Math.PI); ctx.stroke();
     }
@@ -767,6 +967,28 @@ class EditeurCircuit {
       ctx.restore();
       ctx.strokeStyle = COULEURS_SCHEMA.selection;
       ctx.beginPath(); ctx.arc(v.ox + g.Q[0] * p, v.oy + g.Q[1] * p, p * 0.22, 0, 2 * Math.PI); ctx.stroke();
+    }
+
+    // ── Cadre de sélection ──
+    if (g && g.genre === 'cadre' && g.actif) {
+      const x0 = v.ox + Math.min(g.g0[0], g.g1[0]) * p, y0 = v.oy + Math.min(g.g0[1], g.g1[1]) * p;
+      const w = Math.abs(g.g1[0] - g.g0[0]) * p, hh = Math.abs(g.g1[1] - g.g0[1]) * p;
+      ctx.save();
+      ctx.fillStyle = 'rgba(42, 106, 170, 0.08)';
+      ctx.fillRect(x0, y0, w, hh);
+      ctx.strokeStyle = COULEURS_SCHEMA.selection; ctx.lineWidth = Math.max(1, p * 0.035);
+      ctx.setLineDash([p * 0.15, p * 0.1]);
+      ctx.strokeRect(x0, y0, w, hh);
+      ctx.restore();
+    }
+
+    // ── Morceau en cours de collage ──
+    if (this.collage && this.collage.point) {
+      const ok = this._collable(this.collage.point);
+      const coul = ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA;
+      const nv = placerMorceau(this.circuit, this.collage.morceau, this.collage.point);
+      for (const el of nv) if (el.type === 'W') dessinerSymbole(ctx, el, v, { couleur: coul, fantome: true });
+      for (const el of nv) if (el.type !== 'W') dessinerSymbole(ctx, el, v, { couleur: coul, fantome: true });
     }
 
     // ── Composant en cours de pose ──
@@ -815,7 +1037,7 @@ class EditeurCircuit {
       }
       const X = v.ox + ax * p, Y = v.oy + ay * p;
       ctx.textAlign = horizontal ? 'center' : (gauche ? 'right' : 'left');
-      ctx.fillStyle = el.id === this.selection ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.trait;
+      ctx.fillStyle = this.sel.has(el.id) ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.trait;
       const lignes = [];
       if (nom) lignes.push(['bold ' + tailleNom + 'px monospace', nom]);
       if (val) lignes.push([tailleVal + 'px "Segoe UI", Arial, sans-serif', val]);

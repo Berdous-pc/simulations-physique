@@ -109,6 +109,15 @@ function chevauche(circuit, el, ignorer) {
 }
 
 
+// Extrémité de fil au milieu du corps d'un composant (circuit normalisé) :
+// fil accroché au milieu d'un symbole, sans borne. Position refusée par
+// l'éditeur, comme un chevauchement.
+function filSousCorps(circuit, el) {
+  const m = milieuxDe(el);
+  return circuit.elements.some(w => w.type === 'W' && m.some(p => _egal(p, w.a) || _egal(p, w.b)));
+}
+
+
 // ═══════════════════════════════════════════════════════════════════════
 //  Normalisation : jonctions explicites
 // ═══════════════════════════════════════════════════════════════════════
@@ -131,11 +140,20 @@ function normaliser(circuit) {
       break;
     }
   }
-  // Fils de longueur nulle et doublons (mêmes extrémités, dans un sens ou l'autre)
+  // Morceaux de fil couverts par le corps d'un dipôle (dipôle posé sur un
+  // fil ou sur le bout d'un fil) : retirés. Après le découpage ci-dessus,
+  // un tel morceau a ses deux extrémités sur le segment a–b du dipôle. Poser
+  // un dipôle au milieu d'un fil l'insère donc en série ; le poser sur le
+  // bout d'un fil le branche, sans fil caché sous lui.
+  const corps = circuit.elements.filter(el => estComposant(el) && el.a && el.b);
+  const dansCorps = (p, d) => (d.a[0] === d.b[0] ? p[0] === d.a[0] && p[1] >= Math.min(d.a[1], d.b[1]) && p[1] <= Math.max(d.a[1], d.b[1])
+                                                 : p[1] === d.a[1] && p[0] >= Math.min(d.a[0], d.b[0]) && p[0] <= Math.max(d.a[0], d.b[0]));
+  const couvert = w => corps.some(d => dansCorps(w.a, d) && dansCorps(w.b, d));
+  // Fils de longueur nulle, couverts, et doublons (mêmes extrémités, dans un sens ou l'autre)
   const vus = new Set();
   circuit.elements = circuit.elements.filter(el => {
     if (el.type !== 'W') return true;
-    if (_egal(el.a, el.b)) return false;
+    if (_egal(el.a, el.b) || couvert(el)) return false;
     const k1 = cleDePoint(el.a) + '|' + cleDePoint(el.b), k2 = cleDePoint(el.b) + '|' + cleDePoint(el.a);
     if (vus.has(k1) || vus.has(k2)) return false;
     vus.add(k1);
@@ -262,15 +280,26 @@ function _routerFil(occ, P, Q, noeud, dir0) {
   return res;
 }
 
-// Applique la transformation f aux bornes du composant id ; les fils qui y
-// sont attachés suivent (reroutés autour des composants), et un fil
-// raccorde un autre composant dont une borne était posée sur celle-ci.
-function transformer(circuit, id, f) {
-  const el = circuit.elements.find(e => e.id === id);
-  if (!el) return false;
-  const champs = el.type === 'K' && el.c ? ['c', 'p1', 'p2'] : (el.type === 'M' ? ['p'] : ['a', 'b']);
-  const anciens = champs.map(k => el[k].slice());
+// Champs de position d'un élément (fil, dipôle, inverseur, masse)
+function _champs(el) {
+  return el.type === 'K' && el.c ? ['c', 'p1', 'p2'] : (el.type === 'M' ? ['p'] : ['a', 'b']);
+}
+
+// Applique la transformation f aux éléments du groupe ids (composants et
+// fils) ; les fils extérieurs qui y sont attachés suivent (reroutés autour
+// des composants), et un fil raccorde un composant extérieur dont une
+// borne était posée sur une borne du groupe.
+function transformerGroupe(circuit, ids, f) {
+  const groupe = new Set(ids);
+  const membres = circuit.elements.filter(e => groupe.has(e.id));
+  if (!membres.length) return false;
+  // Points du groupe (bornes, extrémités de fils), avant et après
+  const anciensMap = new Map();
+  for (const m of membres) for (const p of bornesDe(m)) anciensMap.set(cleDePoint(p), p.slice());
+  const anciens = [...anciensMap.values()];
   if (anciens.every(p => _egal(f(p), p))) return true;
+  const indice = new Map(anciens.map((p, i) => [cleDePoint(p), i]));
+  const nouveaux = anciens.map(f);
 
   // Nœuds du circuit avant la transformation (fils seuls ; les composants
   // séparent les nœuds)
@@ -281,24 +310,25 @@ function transformer(circuit, id, f) {
   const etiquettes = new Map();   // élément → nœud de chacune de ses bornes
   for (const o of circuit.elements) etiquettes.set(o, bornesDe(o).map(p => trouver(cleDePoint(p))));
 
-  // Bornes d'autres composants posées sur une borne de celui-ci (dipôles
+  // Bornes de composants extérieurs posées sur un point du groupe (dipôles
   // branchés directement l'un à l'autre) : un fil les raccordera
   const autres = new Set();
   for (const o of circuit.elements) {
-    if (o !== el && estComposant(o)) for (const p of bornesDe(o)) autres.add(cleDePoint(p));
+    if (!groupe.has(o.id) && estComposant(o)) for (const p of bornesDe(o)) autres.add(cleDePoint(p));
   }
-  // Fils attachés par une seule extrémité : retirés, puis reroutés
+  // Fils extérieurs attachés par une seule extrémité : retirés, puis
+  // reroutés ; attachés par les deux : ils suivent tels quels
   const aRouter = [];
   for (const w of circuit.elements) {
-    if (w.type !== 'W') continue;
-    const ia = anciens.findIndex(p => _egal(p, w.a)), ib = anciens.findIndex(p => _egal(p, w.b));
+    if (w.type !== 'W' || groupe.has(w.id)) continue;
+    const ia = indice.has(cleDePoint(w.a)) ? indice.get(cleDePoint(w.a)) : -1;
+    const ib = indice.has(cleDePoint(w.b)) ? indice.get(cleDePoint(w.b)) : -1;
     if (ia >= 0 && ib >= 0) { w.a = f(w.a); w.b = f(w.b); continue; }
     if (ia < 0 && ib < 0) continue;
     aRouter.push({ w, fixe: (ia >= 0 ? w.b : w.a).slice(), i: ia >= 0 ? ia : ib, dir0: _direction(ia >= 0 ? w.b : w.a, ia >= 0 ? w.a : w.b) });
   }
   circuit.elements = circuit.elements.filter(e => !aRouter.some(r => r.w === e));
-  for (const k of champs) el[k] = f(el[k]);
-  const nouveaux = champs.map(k => el[k]);
+  for (const m of membres) for (const k of _champs(m)) m[k] = f(m[k]);
 
   // Occupation de la grille après le mouvement
   const occ = new Map();
@@ -325,13 +355,15 @@ function transformer(circuit, id, f) {
     }
   };
   // Plus longs d'abord : ils ont le plus besoin de place
-  aRouter.sort((r1, r2) => (Math.abs(r2.fixe[0] - nouveaux[r2.i][0]) + Math.abs(r2.fixe[1] - nouveaux[r2.i][1]))
-                         - (Math.abs(r1.fixe[0] - nouveaux[r1.i][0]) + Math.abs(r1.fixe[1] - nouveaux[r1.i][1])));
+  const longueur = r => Math.abs(r.fixe[0] - nouveaux[r.i][0]) + Math.abs(r.fixe[1] - nouveaux[r.i][1]);
+  aRouter.sort((r1, r2) => longueur(r2) - longueur(r1));
   for (const r of aRouter) relier(r.fixe, nouveaux[r.i], etiquettes.get(r.w)[0], r.dir0);
   anciens.forEach((p, i) => { if (autres.has(cleDePoint(p))) relier(p, nouveaux[i], trouver(cleDePoint(p)), null); });
   normaliser(circuit);
   return true;
 }
+
+function transformer(circuit, id, f) { return transformerGroupe(circuit, [id], f); }
 
 // Indice dans EDITION.DIRS de la direction de A vers B (alignés), ou null
 function _direction(A, B) {
@@ -340,36 +372,69 @@ function _direction(A, B) {
   return i < 0 ? null : i;
 }
 
+// Applique f aux éléments du groupe ids sans toucher aux autres fils. Une
+// borne posée sur une extrémité de fil s'y raccorde (raccord par position).
+function _transformerSeul(circuit, ids, f) {
+  const groupe = new Set(Array.isArray(ids) ? ids : [ids]);
+  let n = 0;
+  for (const el of circuit.elements) {
+    if (!groupe.has(el.id)) continue;
+    for (const k of _champs(el)) el[k] = f(el[k]);
+    n++;
+  }
+  normaliser(circuit);
+  return n > 0;
+}
+
 // Déplace le composant id. Par défaut il est arraché de ses fils, qui ne
 // bougent pas (leurs extrémités restent libres) ; suivre : les fils le
-// suivent, reroutés autour des autres composants (Ctrl pendant le glissé).
+// suivent, reroutés autour des autres composants (Maj pendant le glissé).
 function deplacer(circuit, id, dx, dy, suivre) {
+  return deplacerGroupe(circuit, [id], dx, dy, suivre);
+}
+
+// Même chose pour un groupe : les fils entre éléments du groupe en font
+// partie et bougent avec lui ; ceux qui le relient au reste sont arrachés,
+// ou suivent (suivre).
+function deplacerGroupe(circuit, ids, dx, dy, suivre) {
   const f = p => [p[0] + dx, p[1] + dy];
-  return suivre ? transformer(circuit, id, f) : _transformerSeul(circuit, id, f);
+  return suivre ? transformerGroupe(circuit, ids, f) : _transformerSeul(circuit, ids, f);
 }
 
-// Applique f aux bornes du composant id sans toucher aux fils. Une borne
-// posée sur une extrémité de fil s'y raccorde (raccord par position).
-function _transformerSeul(circuit, id, f) {
-  const el = circuit.elements.find(e => e.id === id);
-  if (!el) return false;
-  const champs = el.type === 'K' && el.c ? ['c', 'p1', 'p2'] : (el.type === 'M' ? ['p'] : ['a', 'b']);
-  for (const k of champs) el[k] = f(el[k]);
-  normaliser(circuit);
-  return true;
-}
-
-// Rotation d'un quart de tour dans le sens horaire (y vers le bas)
 // Quart de tour du composant seul, autour de son centre ; les fils ne
 // bougent pas. sens : 1 = horaire à l'écran (défaut), -1 = antihoraire.
 // Un quart de tour détache donc le dipôle ; un demi-tour le rebranche aux
 // mêmes fils, bornes inversées.
+function _quartDeTour(c, sens) {
+  return sens === -1 ? p => [c[0] + (p[1] - c[1]), c[1] - (p[0] - c[0])]
+                     : p => [c[0] - (p[1] - c[1]), c[1] + (p[0] - c[0])];
+}
 function pivoter(circuit, id, sens) {
   const el = circuit.elements.find(e => e.id === id);
   if (!el || !estComposant(el)) return false;
-  const c = centreElement(el);
-  if (sens === -1) return _transformerSeul(circuit, id, p => [c[0] + (p[1] - c[1]), c[1] - (p[0] - c[0])]);
-  return _transformerSeul(circuit, id, p => [c[0] - (p[1] - c[1]), c[1] + (p[0] - c[0])]);
+  return _transformerSeul(circuit, [id], _quartDeTour(centreElement(el), sens));
+}
+
+// Cadre (points extrêmes) d'une liste d'éléments
+function cadreDe(elements) {
+  const pts = [];
+  for (const el of elements) for (const p of bornesDe(el)) pts.push(p);
+  if (!pts.length) return null;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+}
+
+// Quart de tour d'un groupe autour du centre de son cadre (un seul
+// composant : autour de son propre centre). Les fils extérieurs ne bougent
+// pas. Le centre est pris pour que les points restent sur la grille.
+function pivoterGroupe(circuit, ids, sens) {
+  const membres = circuit.elements.filter(e => ids.includes(e.id));
+  if (membres.length === 1) return pivoter(circuit, membres[0].id, sens);
+  const k = cadreDe(membres);
+  if (!k) return false;
+  let cx = (k.x0 + k.x1) / 2, cy = (k.y0 + k.y1) / 2;
+  if ((cx % 1 !== 0) !== (cy % 1 !== 0)) { if (cx % 1 !== 0) cx -= 0.5; else cy -= 0.5; }
+  return _transformerSeul(circuit, ids, _quartDeTour([cx, cy], sens));
 }
 
 function supprimer(circuit, id) {
@@ -377,6 +442,64 @@ function supprimer(circuit, id) {
   if (i < 0) return false;
   circuit.elements.splice(i, 1);
   return true;
+}
+
+function supprimerGroupe(circuit, ids) {
+  const groupe = new Set(ids);
+  const n = circuit.elements.length;
+  circuit.elements = circuit.elements.filter(e => !groupe.has(e.id));
+  return circuit.elements.length < n;
+}
+
+// ─────────────────────────────────────────────────────────────────────
+//  Copier, coller
+//  Un morceau est une copie des éléments, en coordonnées relatives à un
+//  point de référence entier (centre arrondi de son cadre).
+// ─────────────────────────────────────────────────────────────────────
+function extraireMorceau(circuit, ids) {
+  const groupe = new Set(ids);
+  const elements = circuit.elements.filter(e => groupe.has(e.id)).map(e => JSON.parse(JSON.stringify(e)));
+  const k = cadreDe(elements);
+  if (!k) return null;
+  const R = [Math.round((k.x0 + k.x1) / 2), Math.round((k.y0 + k.y1) / 2)];
+  for (const el of elements) for (const c of _champs(el)) el[c] = [el[c][0] - R[0], el[c][1] - R[1]];
+  return { elements };
+}
+
+// Morceau tourné d'un quart de tour autour de son point de référence
+function tournerMorceau(morceau, sens) {
+  const f = _quartDeTour([0, 0], sens);
+  const elements = morceau.elements.map(e => {
+    const x = JSON.parse(JSON.stringify(e));
+    for (const c of _champs(x)) x[c] = f(x[c]).map(v => v + 0);   // + 0 : pas de -0
+    return x;
+  });
+  return { elements };
+}
+
+// Éléments du morceau placés au point P, avec de nouveaux identifiants
+// (pas encore ajoutés au circuit)
+function placerMorceau(circuit, morceau, P) {
+  const tmp = { elements: circuit.elements.slice() };
+  const res = [];
+  for (const e of morceau.elements) {
+    const x = JSON.parse(JSON.stringify(e));
+    for (const c of _champs(x)) x[c] = [x[c][0] + P[0], x[c][1] + P[1]];
+    x.id = idLibre(tmp, x.type);
+    tmp.elements.push(x);
+    res.push(x);
+  }
+  return res;
+}
+
+// Colle le morceau au point P ; renvoie les identifiants des éléments collés
+// encore présents après normalisation
+function collerMorceau(circuit, morceau, P) {
+  const nv = placerMorceau(circuit, morceau, P);
+  circuit.elements.push(...nv);
+  normaliser(circuit);
+  const ids = new Set(circuit.elements.map(e => e.id));
+  return nv.map(e => e.id).filter(id => ids.has(id));
 }
 
 // Décale le circuit pour le centrer dans une grille gx × gy

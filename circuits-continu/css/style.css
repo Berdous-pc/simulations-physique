@@ -480,6 +480,11 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   color: #2a6aaa;
   margin-bottom: 6px;
 }
+.bulle-detail {
+  color: #7a8a96;
+  font-size: clamp(10px, 0.95vw, 13px);
+  margin: -3px 0 6px;
+}
 .bulle-ligne {
   display: flex;
   flex-direction: column;
