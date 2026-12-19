@@ -269,6 +269,8 @@ function valeursPropres(Aplat, n) {
 //  options.tensions : tension initiale de chaque condensateur (par
 //  identifiant) ; c'est ainsi que la charge est gardée quand la page
 //  reconstruit le moteur après une modification du circuit (§2.7).
+//  À défaut, un condensateur part de sa charge au départ (el.u0, option
+//  « u= » de la signature), nulle par défaut.
 // ═══════════════════════════════════════════════════════════════════════
 function creerMoteur(circuit, options) { return new Moteur(circuit, options); }
 
@@ -497,7 +499,7 @@ class Moteur {
     const lien = (u, v, w) => { if (!voisins.has(u)) voisins.set(u, []); voisins.get(u).push([v, w]); };
     for (const c of this.netlist.composants) {
       if (c.type !== 'C') continue;
-      const u = tensions[c.id] || 0, [a, b] = c.n;
+      const u = tensions[c.id] != null ? tensions[c.id] : (c.el.u0 || 0), [a, b] = c.n;
       if (a > 0) q[a - 1] += c.el.val * u;
       if (b > 0) q[b - 1] -= c.el.val * u;
       lien(a, b, -u); lien(b, a, u);           // V(b) = V(a) − u

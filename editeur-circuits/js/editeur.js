@@ -29,9 +29,10 @@
 //  - fil : cliquer-glisser depuis une borne ; depuis un fil existant, le fil
 //    est coupé en deux (nouveau nœud) ;
 //  - clic sur un composant : sélection et bulle de réglage (un interrupteur
-//    bascule aussi) ; glisser un composant : déplacement, les fils suivent ;
+//    bascule aussi) ; glisser un composant : déplacement, arraché de ses fils
+//    (Ctrl maintenu : les fils le suivent) ;
 //  - molette sur un composant (ou pendant une pose) : pivoter d'un quart de
-//    tour, dans un sens ou dans l'autre ;
+//    tour, dans un sens ou dans l'autre ; les fils ne bougent pas ;
 //  - clic droit sur un composant ou un fil : le supprimer (pendant une pose :
 //    abandonner la pose) ;
 //  - R : pivoter, Suppr : supprimer, Échap : annuler le geste, Ctrl+Z / Ctrl+Y.
@@ -295,6 +296,15 @@ class EditeurCircuit {
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('wheel', e => this._molette(e), { passive: false });
     window.addEventListener('keydown', e => this._clavier(e));
+    // Ctrl enfoncé ou relâché pendant un glissé : l'aperçu change aussitôt
+    const ctrl = e => {
+      const g = this.geste;
+      if ((e.key === 'Control' || e.key === 'Meta') && g && g.genre === 'el' && g.bouge && g.dernier) {
+        this._bouge({ clientX: g.dernier[0], clientY: g.dernier[1], ctrlKey: e.type === 'keydown', metaKey: false });
+      }
+    };
+    window.addEventListener('keydown', ctrl);
+    window.addEventListener('keyup', ctrl);
   }
 
   _bas(e) {
@@ -346,13 +356,15 @@ class EditeurCircuit {
     } else if (geste.genre === 'el' && !this.verrou) {
       if (!loin && !geste.bouge) return;
       const dx = Math.round(g[0] - geste.g0[0]), dy = Math.round(g[1] - geste.g0[1]);
+      const suivre = e.ctrlKey || e.metaKey;   // Ctrl : les fils suivent
+      geste.dernier = [e.clientX, e.clientY];
       if (!geste.bouge) { geste.bouge = true; this._fermerBulle(); this.selection = geste.id; this.canvas.style.cursor = 'grabbing'; }
-      if (geste.dx === dx && geste.dy === dy) return;
+      if (geste.dx === dx && geste.dy === dy && geste.suivre === suivre) return;
       const c = copierCircuit(geste.base);
-      deplacer(c, geste.id, dx, dy);
+      deplacer(c, geste.id, dx, dy, suivre);
       const el = c.elements.find(x => x.id === geste.id);
       if (dansGrille(el, this.grille.x, this.grille.y) && !chevauche(c, el)) {
-        this.apercu = c; geste.dx = dx; geste.dy = dy;
+        this.apercu = c; geste.dx = dx; geste.dy = dy; geste.suivre = suivre;
       }
       this.demanderDessin();
     }
@@ -537,8 +549,12 @@ class EditeurCircuit {
     b.appendChild(titre);
 
     let premierChamp = null;
-    for (const rg of ent.reglages || []) {
+    // Condensateur chargé au départ : un champ de plus pour sa tension
+    const reglages = (ent.reglages || []).concat(ent.choixCharge && el.u0 > 0 ? [{ cle: 'u0', nom: 'Tension au départ', borne: 'U0' }] : []);
+    const ligneDe = {};
+    for (const rg of reglages) {
       const ligne = document.createElement('label');
+      ligneDe[rg.cle] = ligne;
       ligne.className = 'bulle-ligne';
       const nom = document.createElement('span');
       nom.textContent = rg.nom;
@@ -592,6 +608,19 @@ class EditeurCircuit {
       texte: k, choisi: el.couleur === k,
       appliquer: () => { this._memoriser(); el.couleur = k; this._signaler({ type: 'valeur', id: el.id }); }
     })), 'Couleur'));
+
+    if (ent.choixCharge) {
+      // Déchargé par défaut ; chargé : sous la f.é.m. du premier générateur
+      // ou de la première pile du circuit, à défaut 6 V
+      const choix = this._selecteur(el, [
+        { texte: 'déchargé', choisi: !(el.u0 > 0), appliquer: () => this.regler(el.id, 'u0', 0) },
+        { texte: 'chargé', choisi: el.u0 > 0, appliquer: () => {
+          const g = this.circuit.elements.find(o => (o.type === 'G' || o.type === 'PILE') && o.E > 0);
+          this.regler(el.id, 'u0', g ? g.E : 6);
+        } }
+      ].map(c => Object.assign(c, { appliquer: (f => () => { f(); this._ouvrirBulle(); })(c.appliquer) })), 'Au départ');
+      if (ligneDe.u0) b.insertBefore(choix, ligneDe.u0); else b.appendChild(choix);
+    }
 
     const boutons = document.createElement('div');
     boutons.className = 'bulle-boutons';

@@ -340,18 +340,36 @@ function _direction(A, B) {
   return i < 0 ? null : i;
 }
 
-function deplacer(circuit, id, dx, dy) {
-  return transformer(circuit, id, p => [p[0] + dx, p[1] + dy]);
+// Déplace le composant id. Par défaut il est arraché de ses fils, qui ne
+// bougent pas (leurs extrémités restent libres) ; suivre : les fils le
+// suivent, reroutés autour des autres composants (Ctrl pendant le glissé).
+function deplacer(circuit, id, dx, dy, suivre) {
+  const f = p => [p[0] + dx, p[1] + dy];
+  return suivre ? transformer(circuit, id, f) : _transformerSeul(circuit, id, f);
+}
+
+// Applique f aux bornes du composant id sans toucher aux fils. Une borne
+// posée sur une extrémité de fil s'y raccorde (raccord par position).
+function _transformerSeul(circuit, id, f) {
+  const el = circuit.elements.find(e => e.id === id);
+  if (!el) return false;
+  const champs = el.type === 'K' && el.c ? ['c', 'p1', 'p2'] : (el.type === 'M' ? ['p'] : ['a', 'b']);
+  for (const k of champs) el[k] = f(el[k]);
+  normaliser(circuit);
+  return true;
 }
 
 // Rotation d'un quart de tour dans le sens horaire (y vers le bas)
-// sens : 1 = quart de tour horaire à l'écran (défaut), -1 = antihoraire
+// Quart de tour du composant seul, autour de son centre ; les fils ne
+// bougent pas. sens : 1 = horaire à l'écran (défaut), -1 = antihoraire.
+// Un quart de tour détache donc le dipôle ; un demi-tour le rebranche aux
+// mêmes fils, bornes inversées.
 function pivoter(circuit, id, sens) {
   const el = circuit.elements.find(e => e.id === id);
   if (!el || !estComposant(el)) return false;
   const c = centreElement(el);
-  if (sens === -1) return transformer(circuit, id, p => [c[0] + (p[1] - c[1]), c[1] - (p[0] - c[0])]);
-  return transformer(circuit, id, p => [c[0] - (p[1] - c[1]), c[1] + (p[0] - c[0])]);
+  if (sens === -1) return _transformerSeul(circuit, id, p => [c[0] + (p[1] - c[1]), c[1] - (p[0] - c[0])]);
+  return _transformerSeul(circuit, id, p => [c[0] - (p[1] - c[1]), c[1] + (p[0] - c[0])]);
 }
 
 function supprimer(circuit, id) {

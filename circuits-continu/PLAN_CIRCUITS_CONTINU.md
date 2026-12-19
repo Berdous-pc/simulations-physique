@@ -5,7 +5,7 @@
 >
 > **État au 19 décembre 2026** : **paliers 1 et 2 faits** (socle commun `editeur-circuits/`,
 > moteur, préréglages, symboles et éditeur ; page `circuits-continu/index.html`, sans
-> physique branchée ; banc `circuits-continu/tests/tests.html`, 25 tests sur 25, cf. §9).
+> physique branchée ; banc `circuits-continu/tests/tests.html`, 27 tests sur 27, cf. §9).
 > Prochaine étape : essai de l'éditeur par l'auteur (écran, vidéoprojecteur, tablette),
 > puis palier 3 (branchement du moteur).
 >
@@ -164,8 +164,8 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 | Tracer un fil | **Cliquer-glisser depuis une borne d'un dipôle** (décidé le 19 décembre) jusqu'à une autre borne, un fil ou un point libre ; **coude automatique** (un segment horizontal puis un vertical) |
 | Créer un nœud | **Cliquer-glisser depuis un fil existant** : le fil est coupé en deux au point de départ, ce qui crée un nœud (point de jonction dessiné), et le nouveau fil en part. Un fil qui se termine sur un fil existant le coupe de même |
 | Sélectionner | Clic sur un dipôle ou un fil |
-| Déplacer | Glisser un dipôle sélectionné ; **les fils qui lui sont reliés le suivent** (leur extrémité se déplace, un coude est ajouté si besoin) |
-| Pivoter | **Molette** sur le composant (vers le bas : sens horaire ; aussi pendant la pose), touche R ou bouton de la bulle |
+| Déplacer | Glisser un composant : **il est arraché de ses fils**, qui ne bougent pas (extrémités libres) ; reposé sur une extrémité de fil, il s'y rebranche. **Ctrl maintenu** (décidé le 19 décembre) : ses fils le suivent, reroutés ; Ctrl peut être enfoncé ou relâché en cours de glissé |
+| Pivoter | **Molette** sur le composant (vers le bas : sens horaire ; aussi pendant la pose), touche R ou bouton de la bulle. **Seul le composant tourne, les fils ne bougent pas** (décidé le 19 décembre) : un quart de tour le détache, un demi-tour le rebranche bornes inversées |
 | Supprimer | **Clic droit** sur le composant ou le fil, touche Suppr ou bouton de la bulle (clic droit pendant une pose : l'abandonner) |
 | Régler | Bulle au clic (§4.3) |
 | Annuler / refaire | Ctrl+Z / Ctrl+Y et deux boutons ; pile d'états dont chaque état est une signature |
@@ -175,11 +175,11 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 - Détails réglés au palier 2 :
   - priorité au toucher : **borne** (0,32 pas) > corps d'un composant (0,45 pas) > fil (0,22 pas) ; partir d'une borne ou d'un fil trace toujours un fil, saisir le corps déplace ;
   - coude d'un fil tracé : selon la première direction du geste, sauf si l'autre coude passe moins sur un corps (court-circuit), une borne ou un fil (`choisirCoude`) ;
-  - fils qui suivent un composant déplacé ou pivoté : **reroutés** sur la grille (`_routerFil`, plus court chemin avec pénalité de virage) : corps des composants interdits, bornes et fils d'un autre nœud évités, croisement à angle droit permis (deux fils qui se croisent en leur milieu ne sont pas reliés). Contrôle au banc : sur tous les préréglages, chaque composant pivoté dans les deux sens et déplacé de 7 façons garde ses bornes dans les mêmes nœuds ;
+  - fils qui suivent un composant déplacé avec Ctrl : **reroutés** sur la grille (`_routerFil`, plus court chemin avec pénalité de virage) : corps des composants interdits, bornes et fils d'un autre nœud évités, croisement à angle droit permis (deux fils qui se croisent en leur milieu ne sont pas reliés). Contrôle au banc : sur tous les préréglages, chaque composant déplacé de 7 façons avec Ctrl garde ses bornes dans les mêmes nœuds ; sans Ctrl et en quart de tour, les fils sont inchangés ; un demi-tour garde les nœuds, bornes échangées ;
   - clic sur un interrupteur ou un inverseur : il bascule **et** sa bulle s'ouvre (bouton Basculer / Ouvrir / Fermer) ;
   - le circuit est **normalisé** après chaque geste (`normaliser`, dans `edition.js`) : un fil est coupé à chaque borne ou extrémité de fil posée sur son tracé, de sorte que toutes les jonctions sont explicites ; deux fils qui se croisent en leur milieu ne sont pas reliés ;
   - pendant un déplacement, la dernière position valable (dans la grille, sans chevauchement) est gardée ; un composant ne peut pas être posé sur un autre (fantôme rouge) ;
-  - étiquettes : au-dessus d'un dipôle horizontal, du côté le moins encombré d'un dipôle vertical ; afficheur noir des appareils de mesure (« — — — » tant que le moteur n'est pas branché) ;
+  - étiquettes (pas de modèle de lampe ni de couleur de DEL sur le schéma : seulement dans la bulle) : au-dessus d'un dipôle horizontal, du côté le moins encombré d'un dipôle vertical ; afficheur noir des appareils de mesure (« — — — » tant que le moteur n'est pas branché) ;
   - bornes libres dessinées en rond blanc, nœuds (3 connexions ou plus) en point plein.
 
 ### 4.3 Bulle de réglage
@@ -188,7 +188,7 @@ Reprise de la maquette RLC : elle s'ouvre à côté du composant cliqué.
 
 - **Champ de saisie** (`4,7k`, `1000µ`, `1 mF`, `220 Ω`) appliqué à Entrée ou en quittant le champ, réaffiché normalisé, encadré en rouge si illisible ou hors bornes ; flèches haut / bas pour un petit pas.
 - **Curseur** en complément pour E du générateur et R (explorer en continu).
-- Choix propres au composant : modèle de lampe, couleur de DEL, Décharger (condensateur), Remplacer (lampe ou DEL grillée).
+- Choix propres au composant : modèle de lampe, couleur de DEL, **état du condensateur au départ** (déchargé par défaut, ou chargé sous une tension réglable, proposée égale à la f.é.m. du premier générateur ; + du côté de la borne a, signes + / − dessinés), Décharger (condensateur, palier 3), Remplacer (lampe ou DEL grillée).
 - Boutons **Pivoter** et **Supprimer**.
 - Une seule fonction de lecture des valeurs (`lireValeur()` de la page RLC), partagée avec la signature.
 
@@ -363,7 +363,7 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
 ## 11. Paliers
 
 1. ✅ **Moteur et signature** (sans interface, fait le 19 décembre) : socle commun `editeur-circuits/` (valeurs, catalogue, netlist, signature généralisée) ; copie allégée du moteur RLC, nouveaux timbres (lampe, pile, appareils, diodes à seuil), temps réel avec plafond de pas, court-circuits, conservation de la charge, grillage ; préréglages ; banc du §9, 19 / 19. Écarts au plan : ampèremètre de 1 µΩ au lieu d'une source nulle (§2.3), bornes des appareils a = A/V, b = COM (§5.1).
-2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 6 tests d'édition (25 / 25) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
+2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 8 tests d'édition (27 / 27) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
 3. **Branchement du moteur** : calcul en direct, boucle temps réel, lampes et DEL qui éclairent, afficheurs, interrupteurs au clic, grisé des composants isolés, court-circuits dessinés, grillage, Décharger. **Page montrable en classe.**
 4. **Import / export** : copier (avec repli), coller, enregistrer et ouvrir un `.txt`, verrou, lien.
 5. **Intégration** : bandeau Informations en mode d'emploi, option sens du courant, responsivité, `ARCHITECTURE.md`, carte d'accueil (thème Électricité, niveau Seconde), aperçu `.jpg`, `meta description`, `h1`, GoatCounter, sitemap, §8 et §9 de `CONTEXTE_PROJET.md`.
@@ -384,7 +384,7 @@ Chaque palier se termine par un commit sur la branche `circuits-continu`.
 - ~~**Inverseur**~~ : retenu (décidé le 19 décembre).
 - **Lampe à résistance variable** (filament plus résistant à chaud) : plus réaliste, mais non linéaire ; la résistance constante suffit au lycée.
 - **Condensateur électrochimique polarisé** (claque s'il est branché à l'envers) : intéressant mais à décider.
-- **Charge des condensateurs dans la signature** : utile pour donner un condensateur « déjà chargé » à étudier.
+- ~~**Charge des condensateurs dans la signature**~~ : retenue (19 décembre) : option `u=6V` de la ligne C (tension au départ u = V(a) − V(b), 0 par défaut) ; le moteur en part quand la page ne lui donne pas d'autre tension.
 - **Chronomètre** affichant le temps écoulé depuis la dernière manœuvre, pour mesurer τ à la main.
 - **Taille de la grille** et zoom sur petit écran.
 - **Tactile** : gestes de l'éditeur au doigt sur tablette, à essayer dès le palier 2.

@@ -40,7 +40,8 @@ const BORNES_VALEURS = {
   o:  { unite: 'V',  min: -1000, max: 1000 },
   Un: { unite: 'V',  min: 0.1,   max: 1000 },   // tension nominale d'une lampe
   In: { unite: 'A',  min: 1e-3,  max: 100  },   // intensité nominale d'une lampe
-  Us: { unite: 'V',  min: 0,     max: 5    }    // seuil d'une diode
+  Us: { unite: 'V',  min: 0,     max: 5    },   // seuil d'une diode
+  U0: { unite: 'V',  min: 0,     max: 1000 }    // tension d'un condensateur au départ
 };
 
 const FORMES_GBF = {
@@ -140,7 +141,7 @@ const CATALOGUE = {
     defaut() { return { Un: 6, In: 0.1 }; },
     reglages: [{ cle: 'Un', nom: 'Tension nominale', borne: 'Un' }, { cle: 'In', nom: 'Intensité nominale', borne: 'In' }],
     choixLampe: true,
-    etiquette(el) { return fmtValeur(el.Un, 'V', 3) + ' – ' + fmtValeur(el.In, 'A', 3); }
+    etiquette() { return ''; }   // modèle choisi dans la bulle, pas affiché sur le schéma
   },
 
   L: {
@@ -159,15 +160,19 @@ const CATALOGUE = {
 
   C: {
     nom: 'Condensateur', prefixe: 'C', geometrie: 'dipole',
+    // « C a b 1000µ », ou « C a b 1000µ u=6V » : chargé au départ sous
+    // u = V(a) − V(b) (déchargé par défaut ; borne + du côté a)
     lire(ctx, el) {
       if (!ctx.attendre(1, 'une valeur (ex. « 1000µ »)')) return false;
       el.val = ctx.lire(ctx.pos[0], 'C', 'capacité');
-      return el.val !== null;
+      el.u0 = ctx.nom.u != null ? ctx.lire(ctx.nom.u, 'U0', 'tension au départ u') : 0;
+      return el.val !== null && el.u0 !== null;
     },
-    ecrire(el, v) { return [v(el.val, 'F')]; },
-    defaut() { return { val: 1e-3 }; },
+    ecrire(el, v) { return el.u0 ? [v(el.val, 'F'), 'u=' + v(el.u0, 'V')] : [v(el.val, 'F')]; },
+    defaut() { return { val: 1e-3, u0: 0 }; },
     reglages: [{ cle: 'val', nom: 'Capacité', borne: 'C' }],
-    etiquette(el) { return fmtValeur(el.val, 'F', 3); }
+    choixCharge: true,
+    etiquette(el) { return fmtValeur(el.val, 'F', 3) + (el.u0 ? ' – chargé à ' + fmtValeur(el.u0, 'V', 3) : ''); }
   },
 
   G: {
@@ -275,7 +280,7 @@ const CATALOGUE = {
     defaut() { return { couleur: 'rouge' }; },
     reglages: [],
     choixCouleur: true,
-    etiquette(el) { return el.couleur; }
+    etiquette() { return ''; }   // couleur visible au symbole allumé, choisie dans la bulle
   },
 
   A: {

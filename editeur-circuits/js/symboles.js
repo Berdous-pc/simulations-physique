@@ -127,8 +127,9 @@ const DESSINS = {
     ctx.moveTo(g, -h); ctx.lineTo(g, h);
     ctx.stroke();
     ctx.restore();
-    // Signes + / − des armatures (palier 3 : opacité ∝ charge)
-    const q = opt.etat && opt.etat.charge;
+    // Signes + / − des armatures : charge calculée (opacité ∝ charge) ou, sans
+    // calcul, charge au départ (u0 > 0 : + du côté a)
+    const q = opt.etat ? opt.etat.charge : (el.u0 > 0 ? 1 : 0);
     if (q && Math.abs(q) > 0.02) {
       ctx.save();
       ctx.font = 'bold ' + Math.round(0.34 * p) + 'px sans-serif';

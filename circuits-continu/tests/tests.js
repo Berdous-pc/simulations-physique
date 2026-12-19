@@ -378,16 +378,28 @@ essayer('édition', () => {
   normaliser(c2);
   verifier('Fil depuis un fil : nœud créé', degresDesPoints(c2).get(cleDePoint(P)) === 3, 'degré ' + degresDesPoints(c2).get(cleDePoint(P)));
 
-  // Déplacer, pivoter : le circuit reste fermé et le courant inchangé
+  // Déplacer avec Ctrl (les fils suivent), demi-tour : le circuit reste fermé
+  // et le courant inchangé (au signe près pour le demi-tour)
   const fautes = [];
-  for (const [nom, op] of [['déplacer', x => deplacer(x, 'L1', 3, -1)], ['déplacer loin', x => deplacer(x, 'L1', -1, 5)],
-                           ['pivoter', x => pivoter(x, 'L1')], ['pivoter G', x => pivoter(x, 'G1')], ['pivoter G -', x => pivoter(x, 'G1', -1)]]) {
+  for (const [nom, op] of [['déplacer (Ctrl)', x => deplacer(x, 'L1', 3, -1, true)], ['déplacer loin (Ctrl)', x => deplacer(x, 'L1', -1, 5, true)],
+                           ['demi-tour L', x => { pivoter(x, 'L1'); pivoter(x, 'L1'); }], ['demi-tour G', x => { pivoter(x, 'G1', -1); pivoter(x, 'G1', -1); }]]) {
     const x = copierCircuit(c);
     op(x);
     const I = courantLampe(x);
     if (!(Math.abs(Math.abs(I) - 0.1) < 1e-6) || construireNetlist(x).isoles.length) fautes.push(nom + ' : I = ' + I);
   }
-  verifier('Déplacer et pivoter gardent les connexions', fautes.length === 0, fautes.join(' ; ') || '5 cas');
+  verifier('Déplacer (Ctrl) et demi-tour gardent les connexions', fautes.length === 0, fautes.join(' ; ') || '4 cas');
+
+  // Quart de tour, déplacement simple : le composant est détaché, les fils
+  // ne bougent pas
+  const fils = x => x.elements.filter(e => e.type === 'W').map(w => [cleDePoint(w.a), cleDePoint(w.b)].sort().join('-')).sort().join(' ');
+  const detache = [];
+  for (const [nom, op] of [['quart de tour', x => pivoter(x, 'L1')], ['déplacer', x => deplacer(x, 'L1', 3, -1)]]) {
+    const x = copierCircuit(c);
+    op(x);
+    if (fils(x) !== fils(c) || !construireNetlist(x).isoles.includes('L1')) detache.push(nom);
+  }
+  verifier('Quart de tour et déplacement sans Ctrl : fils inchangés, dipôle détaché', detache.length === 0, detache.join(', '));
 
   // Chevauchement refusé, suppression d'un composant
   const autre = creerComposant('R', null, milieuDipole(L), 0);
@@ -395,13 +407,19 @@ essayer('édition', () => {
   supprimer(c3, 'L1');
   verifier('Chevauchement détecté, suppression', chevauche(c, autre) && !c3.elements.some(e => e.id === 'L1') && c3.elements.length === c.elements.length - 1);
 
-  // Pivoter (deux sens) et déplacer chaque composant de chaque préréglage :
-  // les bornes restent groupées dans les mêmes nœuds (pas de court-circuit
-  // ni de raccord créé par les fils qui suivent). Les mouvements qui posent
-  // une borne sur un point déjà occupé (raccord voulu) sont écartés.
-  const partition = c => {
+  // Sur chaque composant de chaque préréglage :
+  // - déplacer avec Ctrl : les bornes restent groupées dans les mêmes nœuds
+  //   (pas de court-circuit ni de raccord créé par les fils reroutés) ;
+  // - demi-tour d'un dipôle : mêmes nœuds, bornes a et b échangées ;
+  // - quart de tour, déplacement simple : fils inchangés.
+  // Les mouvements qui posent une borne sur un point déjà occupé (raccord
+  // voulu) sont écartés.
+  const partition = (c, echange) => {
     const g = new Map();
-    for (const k of construireNetlist(c).composants) k.n.forEach((n, j) => { if (!g.has(n)) g.set(n, []); g.get(n).push(k.id + '.' + j); });
+    for (const k of construireNetlist(c).composants) k.n.forEach((n, j) => {
+      if (!g.has(n)) g.set(n, []);
+      g.get(n).push(k.id + '.' + (k.id === echange ? 1 - j : j));
+    });
     return [...g.values()].map(x => x.sort().join('+')).sort().join(' | ');
   };
   let nOps = 0;
@@ -415,18 +433,40 @@ essayer('édition', () => {
         if (o === el || attaches.includes(o)) continue;
         for (const q of (o.type === 'W' ? [o.a, o.b].concat(pointsDuTrace(o.a, o.b)) : bornesDe(o))) occupes.add(cleDePoint(q));
       }
-      const ops = [['pivoter', c => pivoter(c, el.id, 1)], ['pivoter -', c => pivoter(c, el.id, -1)]];
-      for (const [dx, dy] of [[1, 0], [0, 1], [-2, 0], [0, -3], [3, 2], [-1, -4], [5, 0]]) ops.push([dx + ',' + dy, c => deplacer(c, el.id, dx, dy)]);
-      for (const [nom, op] of ops) {
+      // Sans Ctrl, les fils attachés restent : une borne posée sur eux s'y raccorde
+      const occupesTous = new Set(occupes);
+      for (const w of attaches) for (const q of [w.a, w.b].concat(pointsDuTrace(w.a, w.b))) occupesTous.add(cleDePoint(q));
+      for (const q of bornesDe(el)) occupesTous.delete(cleDePoint(q));
+      const ops = [];   // [nom, opération, attendu : 'noeuds' | 'echange' | 'fils']
+      if (!el.c) ops.push(['demi-tour', c => { pivoter(c, el.id); pivoter(c, el.id); }, 'echange']);
+      ops.push(['quart de tour', c => pivoter(c, el.id, 1), 'fils'], ['quart de tour -', c => pivoter(c, el.id, -1), 'fils']);
+      for (const [dx, dy] of [[1, 0], [0, 1], [-2, 0], [0, -3], [3, 2], [-1, -4], [5, 0]]) {
+        ops.push(['Ctrl ' + dx + ',' + dy, c => deplacer(c, el.id, dx, dy, true), 'noeuds']);
+        ops.push([dx + ',' + dy, c => deplacer(c, el.id, dx, dy), 'fils']);
+      }
+      for (const [nom, op, attendu] of ops) {
         const c = copierCircuit(base); op(c);
         const nv = c.elements.find(e => e.id === el.id);
-        if (!dansGrille(nv, 20, 12) || chevauche(c, nv) || bornesDe(nv).some(q => occupes.has(cleDePoint(q)))) continue;
+        const occ = attendu === 'noeuds' ? occupes : occupesTous;
+        if (!dansGrille(nv, 20, 12) || chevauche(c, nv) || bornesDe(nv).some(q => occ.has(cleDePoint(q)))) continue;
         nOps++;
-        if (partition(c) !== ref) changees.push(cle + ' ' + el.id + ' ' + nom);
+        const bon = attendu === 'fils' ? fils(c) === fils(base)
+          : partition(c, attendu === 'echange' ? el.id : null) === ref;
+        if (!bon) changees.push(cle + ' ' + el.id + ' ' + nom);
       }
     }
   }
-  verifier('Fils reroutés : nœuds inchangés', changees.length === 0, changees.slice(0, 5).join(', ') || nOps + ' rotations et déplacements');
+  verifier('Rotations et déplacements sur les préréglages', changees.length === 0, changees.slice(0, 5).join(', ') || nOps + ' cas');
+
+  // Condensateur chargé au départ (« u=6V ») : relu, réécrit, et le moteur
+  // part de cette tension
+  const rc = lireCircuit('CIRCUIT v1\nC 2,0 2,2 1m u=6V\nR 4,0 4,2 1k\nW 2,0 4,0\nW 2,2 4,2\n');
+  const texte = rc.ok ? ecrireCircuit(rc.circuit) : '';
+  const mc = rc.ok ? creerMoteur(rc.circuit) : null;
+  const u0 = mc ? mc.tension('C1') : NaN;
+  const rc2 = lireCircuit('CIRCUIT v1\nC 2,0 2,2 1m\n');
+  verifier('Condensateur chargé au départ (u=6V)', rc.ok && /u=6\s?V/.test(texte) && Math.abs(u0 - 6) < 1e-6 && rc2.ok && rc2.circuit.elements[0].u0 === 0,
+    'u_C(0) = ' + u0 + ' ; ligne écrite : ' + (texte.split('\n').find(l => l.startsWith('C ')) || '?'));
 
   // Préréglages centrés : dans la grille de la page, rien ne change électriquement
   const horsGrille = [];
