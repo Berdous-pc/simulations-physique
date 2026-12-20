@@ -115,6 +115,16 @@ function majEtats(force) {
       e.charge = isFinite(u) ? u / uRef : (el.u0 || 0) / uRef;
       morceaux.push(Math.round(e.charge * 50));
     }
+    // Tension aux bornes (option d'affichage) : flèche vers la borne au
+    // potentiel le plus élevé, valeur positive ; rien sous 1 mV, ni pour les
+    // appareils (le voltmètre l'affiche déjà), l'inverseur ou un composant isolé
+    if (editeur.affichage.tensions && m.valide && !e.grise && el.type !== 'A' && el.type !== 'V' && !el.c) {
+      const U = m.tension(el.id);
+      if (isFinite(U) && Math.abs(U) >= 1e-3) {
+        e.tension = { versA: U > 0, texte: texteLecture(Math.abs(U), 'V') };
+        morceaux.push(e.tension.texte, e.tension.versA ? 1 : 0);
+      }
+    }
     morceaux.push(e.grise ? 1 : 0, e.couleur ? 1 : 0);
     etats.set(el.id, e);
   }
@@ -459,7 +469,8 @@ function majBoutons() {
 
 function basculerAffichage(quoi) {
   editeur.affichage[quoi] = !editeur.affichage[quoi];
-  if (quoi === 'sens') majEtats(true);
+  if (quoi === 'sens' || quoi === 'tensions') majEtats(true);
+  if (quoi === 'tensions') document.getElementById('options-tensions').hidden = !editeur.affichage.tensions;
   document.getElementById('btn-' + quoi).classList.toggle('active', editeur.affichage[quoi]);
   editeur.demanderDessin();
 }

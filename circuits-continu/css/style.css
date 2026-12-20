@@ -209,6 +209,18 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   flex: 0 0 auto;
 }
 
+/* Sous-options d'une bascule (Nom, Valeur sous Tensions) : petites cases à
+   cocher en retrait, sur une ligne */
+.sous-options {
+  display: flex;
+  gap: 16px;
+  margin: -2px 0 2px 14px;
+  font-size: clamp(12px, 1.1vw, 14px);
+  color: #5a6a78;
+}
+.sous-options label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.sous-options input { margin: 0; accent-color: #c0782a; cursor: pointer; }
+
 /* Bascule d'option : fond orangé à l'état actif (charte du site) */
 .btn-toggle-one {
   width: 100%;

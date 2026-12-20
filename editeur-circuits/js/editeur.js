@@ -17,7 +17,10 @@
 //    boutonsBulle(el),                    // boutons propres à la page dans la bulle
 //  });
 //  ed.charger(circuit) ; ed.circuit ; ed.annuler() ; ed.refaire()
-//  ed.affichage = { noms, valeurs, noeuds, sens } ; ed.demanderDessin()
+//  ed.affichage = { noms, valeurs, noeuds, sens, tensions } ; ed.demanderDessin()
+//    (tensions : flèche à côté de chaque dipôle, donnée par la page dans
+//    etatDe(id).tension = { versA, texte } ; tensionsNom, tensionsValeur :
+//    ce qui l'accompagne, U_AB ou U_L1 et la valeur)
 //    (sens : flèches du sens conventionnel sur les fils ; la page donne le
 //    courant de chaque fil, compté de a vers b, par etatDe(id).courant)
 //    (noeuds : chaque nœud électrique dans sa couleur, cf. _teintesNoeuds)
@@ -62,6 +65,7 @@ const EDITEUR = {
   RAYON_FIL: 0.22,      // pas : distance de prise d'un fil
   RAYON_CORPS: 0.45,    // pas : distance de prise du corps d'un dipôle
   SEUIL_GLISSER: 4,     // px : en dessous, c'est un clic
+  COULEUR_TENSION: '#1f7a4d', // flèches des tensions (vert foncé)
   COULEUR_SENS: '#e8341c',    // flèches du sens du courant (rouge vif, liseré blanc)
   COULEUR_NOEUD: '#7a3fb0',   // nœud sélectionné et noms des points
   // Couleurs des nœuds (option d'affichage) : distinctes du bleu de la
@@ -94,7 +98,7 @@ class EditeurCircuit {
     this.ctx = this.canvas.getContext('2d');
     this.conteneur = opt.conteneur;
     this.grille = opt.grille || { x: 22, y: 14 };
-    this.affichage = { noms: true, valeurs: true, noeuds: false, sens: false };
+    this.affichage = { noms: true, valeurs: true, noeuds: false, sens: false, tensions: false, tensionsNom: true, tensionsValeur: true };
     this._teintes = new Map();    // clé de point → indice de couleur du nœud (couleurs stables)
     this.circuit = { version: 1, verrou: false, elements: [] };
     this.historique = []; this.futur = [];
@@ -1395,9 +1399,41 @@ class EditeurCircuit {
   // libre) ; les plus grands nœuds choisissent d'abord. Deux nœuds fusionnés
   // gardent celle du plus grand ; un nœud coupé en deux : la moitié la plus
   // grande la garde. → { fil: Map(id → couleur), point: Map(clé → couleur) }
+  // Un groupe = des points au même potentiel d'après le schéma (fils,
+  // interrupteurs fermés, inverseurs, ampèremètres), pas un nœud au sens strict.
   _teintesNoeuds(c) {
     const T = EDITEUR.TEINTES_NOEUDS;
-    const noeuds = noeudsElectriques(c).sort((a, b) => b.points.size - a.points.size);
+    // Groupes de même potentiel lus sur le schéma (sans physique) : points
+    // reliés par des fils, ou à travers un conducteur parfait — interrupteur
+    // fermé, contact actif d'un inverseur, ampèremètre. Un groupe est coloré
+    // s'il a un fil ou s'il touche au moins deux composants (bornes qui se
+    // touchent directement).
+    const parent = new Map();
+    const trouver = k => { if (!parent.has(k)) parent.set(k, k); while (parent.get(k) !== k) k = parent.get(k); return k; };
+    const unir = (a, b) => { const ra = trouver(a), rb = trouver(b); if (ra !== rb) parent.set(ra, rb); };
+    for (const el of c.elements) {
+      if (el.type === 'W') {
+        const ka = cleDePoint(el.a);
+        for (const q of [el.b].concat(pointsDuTrace(el.a, el.b))) unir(ka, cleDePoint(q));
+        continue;
+      }
+      for (const q of bornesDe(el)) trouver(cleDePoint(q));
+      if (el.type === 'K' && el.c) unir(cleDePoint(el.c), cleDePoint(el.position === 2 ? el.p2 : el.p1));
+      else if ((el.type === 'K' && el.ferme) || el.type === 'A') unir(cleDePoint(el.a), cleDePoint(el.b));
+    }
+    const groupes = new Map();
+    const groupe = k => { const r = trouver(k); let g = groupes.get(r); if (!g) groupes.set(r, g = { fils: new Set(), points: new Set(), composants: new Set() }); return g; };
+    for (const el of c.elements) {
+      if (el.type === 'W') {
+        const g = groupe(cleDePoint(el.a));
+        g.fils.add(el.id);
+        for (const q of [el.a, el.b].concat(pointsDuTrace(el.a, el.b))) g.points.add(cleDePoint(q));
+      } else {
+        for (const q of bornesDe(el)) { const g = groupe(cleDePoint(q)); g.points.add(cleDePoint(q)); g.composants.add(el.id); }
+      }
+    }
+    const noeuds = [...groupes.values()].filter(g => g.fils.size || g.composants.size >= 2);
+    noeuds.sort((a, b) => b.points.size - a.points.size);
     const usage = new Array(T.length).fill(0), choix = [];
     for (const n of noeuds) {
       const votes = new Map();
@@ -1476,7 +1512,6 @@ class EditeurCircuit {
       const appareil = el.type === 'A' || el.type === 'V';
       const nom = this.affichage.noms ? el.id : '';
       let val = this.affichage.valeurs && !appareil ? ent.etiquette(el) : '';
-      if (!nom && !val && !appareil) continue;
       // Position : au-dessus d'un dipôle horizontal, à droite d'un vertical
       let ax, ay, horizontal, gauche = false;
       if (el.type === 'K' && el.c) {
@@ -1487,7 +1522,10 @@ class EditeurCircuit {
         horizontal = el.a[1] === el.b[1];
         if (!horizontal) gauche = encombrement(el.a[0] - 1, el.a[1], el.b[1]) < encombrement(el.a[0] + 1, el.a[1], el.b[1]);
         ax = m[0] + (horizontal ? 0 : (gauche ? -0.62 : 0.62)); ay = m[1] - (horizontal ? 0.72 : 0);
+        // Flèche de la tension du côté opposé à l'étiquette
+        if (this.affichage.tensions && e && e.tension) this._flecheTension(ctx, el, e.tension, horizontal, gauche);
       }
+      if (!nom && !val && !appareil) continue;
       const X = v.ox + ax * p, Y = v.oy + ay * p;
       ctx.textAlign = horizontal ? 'center' : (gauche ? 'right' : 'left');
       ctx.fillStyle = this.sel.has(el.id) ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.trait;
@@ -1509,6 +1547,78 @@ class EditeurCircuit {
         const yA = horizontal ? Y - (lignes.length ? lignes.length * hl : 0) - 0.12 * p : y0 + 0.1 * p;
         this._afficheur(ctx, el, e, horizontal ? 'centre' : (gauche ? 'gauche' : 'droite'), X, yA, p);
       }
+    }
+    ctx.restore();
+  }
+
+  // Flèche de la tension aux bornes d'un dipôle, parallèle à lui et décalée
+  // du côté opposé à l'étiquette (dessous s'il est horizontal), pointe vers
+  // la borne au potentiel le plus élevé, valeur à l'extérieur
+  _flecheTension(ctx, el, t, horizontal, gauche) {
+    const v = this.vue, p = v.pas;
+    const m = milieuDipole(el), d = 0.62;
+    // Décalage perpendiculaire (unités de grille) et axe du dipôle
+    const [nx, ny] = horizontal ? [0, 1] : [gauche ? 1 : -1, 0];
+    const haut = t.versA ? el.a : el.b, bas = t.versA ? el.b : el.a;
+    const L = Math.hypot(haut[0] - bas[0], haut[1] - bas[1]) || 1;
+    const ux = (haut[0] - bas[0]) / L, uy = (haut[1] - bas[1]) / L, h = 0.35 * L;
+    const P = (gx, gy) => [v.ox + gx * p, v.oy + gy * p];
+    const [x0, y0] = P(m[0] + nx * d - ux * h, m[1] + ny * d - uy * h);
+    const [x1, y1] = P(m[0] + nx * d + ux * h, m[1] + ny * d + uy * h);
+    const tp = Math.max(5, Math.min(12, 0.2 * p));
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle = EDITEUR.COULEUR_TENSION;
+    ctx.lineWidth = Math.max(1.5, 0.05 * p); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * tp * 0.6, y1 - uy * tp * 0.6); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * tp - uy * tp * 0.5, y1 - uy * tp + ux * tp * 0.5);
+    ctx.lineTo(x1 - ux * tp + uy * tp * 0.5, y1 - uy * tp - ux * tp * 0.5);
+    ctx.closePath(); ctx.fill();
+    if (this._zones) this._zones.push([Math.min(x0, x1) - tp, Math.min(y0, y1) - tp, Math.max(x0, x1) + tp, Math.max(y0, y1) + tp, 2]);
+
+    // Texte : nom (U_AB, indice en petit et plus bas) et / ou valeur, sous la
+    // flèche (horizontal), à côté (vertical), vers l'extérieur
+    const morceaux = [];
+    if (this.affichage.tensionsNom) {
+      // U_AB : nom du point de chaque borne, sinon un nom de son nœud ;
+      // il faut les deux, sinon le nom du dipôle (U_L1)
+      const nomDe = q => nomDuPoint(this.circuit, q) || ((nomsDuNoeud(this.circuit, q)[0] || {}).nom) || null;
+      const nA = nomDe(haut), nB = nomDe(bas);
+      morceaux.push(['U', false], [nA && nB ? nA + nB : el.id, true]);
+    }
+    if (this.affichage.tensionsValeur) morceaux.push([(morceaux.length ? ' = ' : '') + t.texte, false]);
+    if (morceaux.length) {
+      const taille = Math.max(9, Math.round(0.3 * p)), petite = Math.round(taille * 0.72);
+      const police = sub => 'bold ' + (sub ? petite : taille) + 'px "Segoe UI", Arial, sans-serif';
+      // Dipôle vertical avec nom et valeur : deux lignes (« U_L1 = », puis
+      // « 4,50 V »), deux fois moins larges, pour ne pas mordre sur l'intérieur
+      // du circuit ; horizontal : une ligne
+      let lignes = [morceaux];
+      if (!horizontal && morceaux.length === 3) {
+        lignes = [[morceaux[0], morceaux[1], [' =', false]], [[t.texte, false]]];
+      }
+      const largeur = l => l.reduce((a, [txt, sub]) => { ctx.font = police(sub); return a + ctx.measureText(txt).width; }, 0);
+      const hl = taille * 1.2;
+      const [tx, ty0] = P(m[0] + nx * (d + (horizontal ? 0.42 : 0.18)), m[1] + ny * (d + 0.42));
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(3, p * 0.1);
+      lignes.forEach((l, j) => {
+        const total = largeur(l), ty = ty0 + (j - (lignes.length - 1) / 2) * hl;
+        let x = horizontal ? tx - total / 2 : (nx > 0 ? tx : tx - total);
+        if (this._zones) this._zones.push([x, ty - taille * 0.6, x + total, ty + taille * 0.8, 3]);
+        // Liseré de toute la ligne d'abord, puis le texte : sinon le liseré
+        // de l'indice mord sur le U déjà écrit
+        const pos = l.map(([txt, sub]) => {
+          ctx.font = police(sub);
+          const q = [txt, sub, x, ty + (sub ? taille * 0.28 : 0)];
+          x += ctx.measureText(txt).width;
+          return q;
+        });
+        ctx.strokeStyle = 'rgba(253, 248, 240, 0.95)';
+        for (const [txt, sub, qx, qy] of pos) { ctx.font = police(sub); ctx.strokeText(txt, qx, qy); }
+        for (const [txt, sub, qx, qy] of pos) { ctx.font = police(sub); ctx.fillText(txt, qx, qy); }
+      });
     }
     ctx.restore();
   }

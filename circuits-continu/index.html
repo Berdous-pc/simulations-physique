@@ -108,6 +108,12 @@
           <button class="btn btn-toggle-one active" id="btn-noms" onclick="basculerAffichage('noms')">Noms des composants</button>
           <button class="btn btn-toggle-one active" id="btn-valeurs" onclick="basculerAffichage('valeurs')">Valeurs des composants</button>
           <button class="btn btn-toggle-one" id="btn-sens" onclick="basculerAffichage('sens')" title="Flèches du sens conventionnel du courant sur les fils">Sens du courant</button>
+          <button class="btn btn-toggle-one" id="btn-tensions" onclick="basculerAffichage('tensions')" title="Flèche de la tension aux bornes de chaque dipôle">Tensions</button>
+          <!-- Ce qui accompagne la flèche : nom (U<sub>AB</sub> ou U<sub>L1</sub>), valeur, les deux ou rien -->
+          <div class="sous-options" id="options-tensions" hidden>
+            <label title="Nom de la tension : U_AB si les deux bornes sont sur des points nommés, sinon le nom du dipôle (U_L1)"><input type="checkbox" id="btn-tensionsNom" checked onchange="basculerAffichage('tensionsNom')"> Nom</label>
+            <label title="Valeur de la tension"><input type="checkbox" id="btn-tensionsValeur" checked onchange="basculerAffichage('tensionsValeur')"> Valeur</label>
+          </div>
           <button class="btn btn-toggle-one" id="btn-noeuds" onclick="basculerAffichage('noeuds')" title="Les fils d'un même nœud dans une même couleur">Couleur des nœuds</button>
         </div>
       </div>
@@ -145,9 +151,16 @@
         (court-circuit, pile qui s'use) s'affichent sous les boutons.
         <br><strong>Nœuds</strong> : cliquer sur une jonction, un bout de fil ou une borne
         sélectionne son nœud ; sa bulle donne un nom au point (A, B…). Affichage, Couleur des
-        nœuds : les fils reliés entre eux (même potentiel) ont la même couleur.
+        nœuds : une couleur par potentiel lu sur le schéma ; les fils reliés entre eux ont la même
+        couleur, et un interrupteur fermé, le contact actif d'un inverseur ou un ampèremètre
+        (qui se comportent comme un fil) donnent la même couleur à leurs deux côtés.
         <br><strong>Sens du courant</strong> (Affichage) : une flèche sur chaque fil parcouru par un
         courant, dans le sens conventionnel.
+        <br><strong>Tensions</strong> (Affichage) : à côté de chaque dipôle, une flèche de la tension
+        à ses bornes, pointée vers la borne au potentiel le plus élevé (vers le + d'un générateur) ;
+        Nom et Valeur choisissent ce qui l'accompagne (U<sub>AB</sub> = 4,50 V, U<sub>AB</sub>, 4,50 V
+        ou la flèche seule). Le nom est U<sub>AB</sub> quand les deux bornes sont sur des points
+        nommés, sinon celui du dipôle (U<sub>L1</sub>). Rien pour les appareils de mesure ni sous 1 mV.
         <br><strong>Échanger un circuit</strong> : Exporter copie son texte (à coller dans un
         message ou un document), copie un lien qui ouvre la page avec ce circuit, ou l'enregistre
         dans un fichier .txt ; le nom du circuit se donne en haut de ce menu. Importer recharge un

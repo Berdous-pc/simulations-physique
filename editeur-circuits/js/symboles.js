@@ -215,17 +215,24 @@ const DESSINS = {
         ctx.strokeStyle = coul || trait;
         ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(k[0], k[1]); ctx.stroke();
       }
-      ctx.strokeStyle = trait;
+      // Lame : couleur du commun quand il est relié au contact actif
+      const ta = el.position === 2 ? t[1] : t[0];
+      ctx.strokeStyle = t[2] && t[2] === ta ? t[2] : trait;
       ctx.beginPath(); ctx.moveTo(kc[0], kc[1]); ctx.lineTo(actif[0], actif[1]); ctx.stroke();
+      ctx.strokeStyle = trait;
       _plotsContact(ctx, [kc, k1, k2], p);
       return;
     }
     const L = _repereDipole(ctx, el, vue), s = 0.5 * p;
     _arrivees(ctx, L, s);
+    // Fermé, avec la couleur des nœuds : la lame prend la couleur commune
+    const t = ctx._teintesPattes, trait = ctx.strokeStyle;
+    if (el.ferme && t && t[0] && t[0] === t[1]) ctx.strokeStyle = t[0];
     ctx.beginPath();
     if (el.ferme) { ctx.moveTo(-s, 0); ctx.lineTo(s, 0); }
     else { ctx.moveTo(-s, 0); ctx.lineTo(s * 0.85, -0.5 * p); }
     ctx.stroke();
+    ctx.strokeStyle = trait;
     _plotsContact(ctx, [[-s, 0], [s, 0]], p);
   },
 
