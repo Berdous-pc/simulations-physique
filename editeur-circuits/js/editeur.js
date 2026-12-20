@@ -874,12 +874,7 @@ class EditeurCircuit {
   }
 
   _clavier(e) {
-    let t = e.target;
-    // Champ de la bulle qui a reçu le curseur à son ouverture, sans qu'on y
-    // ait encore tapé ni cliqué : les raccourcis d'édition visent le composant
-    const ctrl0 = (e.ctrlKey || e.metaKey) && !e.altKey;
-    if (ctrl0 && t && t.tagName === 'INPUT' && this.bulle && this.bulle.contains(t) && !t._utilise
-      && ['c', 'x', 'v', 'd', 'z', 'y'].includes(e.key.toLowerCase())) { t.blur(); t = null; }
+    const t = e.target;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
       if (e.key === 'Escape') { t.blur(); this._fermerBulle(); }
       return;
@@ -921,10 +916,7 @@ class EditeurCircuit {
     const b = document.createElement('div');
     b.className = 'bulle';
     b.hidden = true;
-    b.addEventListener('pointerdown', e => { e.stopPropagation(); e.target._utilise = true; });
-    // Champ réellement utilisé (frappe, clic) : Ctrl+C, X, V… agissent sur
-    // son texte ; sinon, sur le composant (cf. _clavier)
-    b.addEventListener('input', e => { e.target._utilise = true; });
+    b.addEventListener('pointerdown', e => e.stopPropagation());
     this.conteneur.appendChild(b);
     this.bulle = b;
   }
@@ -945,7 +937,6 @@ class EditeurCircuit {
     titre.textContent = (el.type === 'K' && el.c ? 'Inverseur' : ent.nom) + ' ' + (el.type === 'W' ? '' : el.id);
     b.appendChild(titre);
 
-    let premierChamp = null;
     // Condensateur chargé au départ : un champ de plus pour sa tension
     const reglages = (ent.reglages || []).concat(ent.choixCharge && el.u0 > 0 ? [{ cle: 'u0', nom: 'Tension au départ', borne: 'U0' }] : []);
     const ligneDe = {};
@@ -994,7 +985,6 @@ class EditeurCircuit {
         b.appendChild(curseur);
       }
       b.appendChild(msg);
-      if (!premierChamp) premierChamp = champ;
     }
 
     if (ent.choixLampe) b.appendChild(this._selecteur(el, LAMPES_USUELLES.map(l => ({
@@ -1042,8 +1032,7 @@ class EditeurCircuit {
     if (boutons.children.length) b.appendChild(boutons);
 
     b.hidden = false;
-    this._placerBulle();
-    if (premierChamp && window.matchMedia('(pointer: fine)').matches) { premierChamp.focus({ preventScroll: true }); premierChamp.select(); }
+    this._placerBulle();   // aucun champ ne prend le curseur : un clic dessus pour le modifier
   }
 
   // Bulle d'un nœud : nom du point, autres noms du même nœud
@@ -1093,7 +1082,8 @@ class EditeurCircuit {
     b.appendChild(boutons);
     b.hidden = false;
     this._placerBulle();
-    if (window.matchMedia('(pointer: fine)').matches) { champ.focus({ preventScroll: true }); champ.select(); }
+    // point sans nom : on peut taper le nom tout de suite (champ vide, rien de sélectionné)
+    if (!nom && window.matchMedia('(pointer: fine)').matches) champ.focus({ preventScroll: true });
   }
 
   // Donne le nom au point p ('' : l'efface) → message d'erreur ou null
