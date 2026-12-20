@@ -1500,6 +1500,22 @@ class EditeurCircuit {
       if (el.type === 'W') { for (const q of [el.a, el.b].concat(pointsDuTrace(el.a, el.b))) occupes.add(cleDePoint(q)); }
       else for (const q of pointsDuCorps(el).concat(bornesDe(el))) occupes.add(cleDePoint(q));
     }
+    // Obstacles des flèches de tension : corps des composants (poids 4) et
+    // fils (poids 1), en pixels
+    if (this.affichage.tensions) {
+      const px = q => [v.ox + q[0] * p, v.oy + q[1] * p];
+      // (dipôle : marge sur les côtés seulement, pas au-delà des bornes, où
+      // passent les fils ; inverseur : marge tout autour)
+      this._obstaclesTension = c.elements.filter(e => e.type !== 'M').map(e => {
+        const pts = bornesDe(e).map(px), g = (e.type === 'W' ? 0.12 : 0.42) * p;
+        const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+        const gx = e.c || e.type === 'W' || Math.min(...xs) !== Math.max(...xs) ? (e.c || e.type === 'W' ? g : 0) : g;
+        const gy = e.c || e.type === 'W' || Math.min(...ys) !== Math.max(...ys) ? (e.c || e.type === 'W' ? g : 0) : g;
+        // fils : poids 3, un texte posé dessus le coupe (liseré) et ferait
+        // croire à un circuit ouvert
+        return [[Math.min(...xs) - gx, Math.min(...ys) - gy, Math.max(...xs) + gx, Math.max(...ys) + gy], e.type === 'W' ? 3 : 4];
+      });
+    }
     const encombrement = (x, y0, y1) => {
       let n = 0;
       for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) if (occupes.has(cleDePoint([x, y]))) n++;
@@ -1522,8 +1538,19 @@ class EditeurCircuit {
         horizontal = el.a[1] === el.b[1];
         if (!horizontal) gauche = encombrement(el.a[0] - 1, el.a[1], el.b[1]) < encombrement(el.a[0] + 1, el.a[1], el.b[1]);
         ax = m[0] + (horizontal ? 0 : (gauche ? -0.62 : 0.62)); ay = m[1] - (horizontal ? 0.72 : 0);
-        // Flèche de la tension du côté opposé à l'étiquette
-        if (this.affichage.tensions && e && e.tension) this._flecheTension(ctx, el, e.tension, horizontal, gauche);
+        // Flèche de la tension (de préférence du côté opposé à l'étiquette) ;
+        // cadre de l'étiquette, pas encore écrite, donné comme obstacle
+        if (this.affichage.tensions && e && e.tension) {
+          const hl = tailleNom * 1.15, n = (nom ? 1 : 0) + (val ? 1 : 0);
+          let lt = 0;
+          if (nom) { ctx.font = 'bold ' + tailleNom + 'px monospace'; lt = Math.max(lt, ctx.measureText(nom).width); }
+          if (val) { ctx.font = tailleVal + 'px "Segoe UI", Arial, sans-serif'; lt = Math.max(lt, ctx.measureText(val).width); }
+          const X = v.ox + ax * p, Y = v.oy + ay * p;
+          let cadre = null;
+          if (n) cadre = horizontal ? [X - lt / 2, Y - (n - 0.5) * hl, X + lt / 2, Y + hl / 2]
+            : [gauche ? X - lt : X, Y - n * hl / 2, gauche ? X : X + lt, Y + n * hl / 2];
+          this._flecheTension(ctx, el, e.tension, horizontal, gauche, cadre);
+        }
       }
       if (!nom && !val && !appareil) continue;
       const X = v.ox + ax * p, Y = v.oy + ay * p;
@@ -1552,33 +1579,19 @@ class EditeurCircuit {
   }
 
   // Flèche de la tension aux bornes d'un dipôle, parallèle à lui et décalée
-  // du côté opposé à l'étiquette (dessous s'il est horizontal), pointe vers
-  // la borne au potentiel le plus élevé, valeur à l'extérieur
-  _flecheTension(ctx, el, t, horizontal, gauche) {
+  // sur un côté (de préférence à l'opposé de l'étiquette), pointe vers la
+  // borne au potentiel le plus élevé ; flèche et texte à la place qui mord le
+  // moins sur le reste du schéma
+  _flecheTension(ctx, el, t, horizontal, gauche, cadreEtiquette) {
     const v = this.vue, p = v.pas;
     const m = milieuDipole(el), d = 0.62;
-    // Décalage perpendiculaire (unités de grille) et axe du dipôle
-    const [nx, ny] = horizontal ? [0, 1] : [gauche ? 1 : -1, 0];
     const haut = t.versA ? el.a : el.b, bas = t.versA ? el.b : el.a;
     const L = Math.hypot(haut[0] - bas[0], haut[1] - bas[1]) || 1;
     const ux = (haut[0] - bas[0]) / L, uy = (haut[1] - bas[1]) / L, h = 0.35 * L;
     const P = (gx, gy) => [v.ox + gx * p, v.oy + gy * p];
-    const [x0, y0] = P(m[0] + nx * d - ux * h, m[1] + ny * d - uy * h);
-    const [x1, y1] = P(m[0] + nx * d + ux * h, m[1] + ny * d + uy * h);
     const tp = Math.max(5, Math.min(12, 0.2 * p));
-    ctx.save();
-    ctx.strokeStyle = ctx.fillStyle = EDITEUR.COULEUR_TENSION;
-    ctx.lineWidth = Math.max(1.5, 0.05 * p); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * tp * 0.6, y1 - uy * tp * 0.6); ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x1 - ux * tp - uy * tp * 0.5, y1 - uy * tp + ux * tp * 0.5);
-    ctx.lineTo(x1 - ux * tp + uy * tp * 0.5, y1 - uy * tp - ux * tp * 0.5);
-    ctx.closePath(); ctx.fill();
-    if (this._zones) this._zones.push([Math.min(x0, x1) - tp, Math.min(y0, y1) - tp, Math.max(x0, x1) + tp, Math.max(y0, y1) + tp, 2]);
 
-    // Texte : nom (U_AB, indice en petit et plus bas) et / ou valeur, sous la
-    // flèche (horizontal), à côté (vertical), vers l'extérieur
+    // ── Texte : nom (U_AB, indice en petit et plus bas) et / ou valeur ──
     const morceaux = [];
     if (this.affichage.tensionsNom) {
       // U_AB : nom du point de chaque borne, sinon un nom de son nœud ;
@@ -1588,27 +1601,89 @@ class EditeurCircuit {
       morceaux.push(['U', false], [nA && nB ? nA + nB : el.id, true]);
     }
     if (this.affichage.tensionsValeur) morceaux.push([(morceaux.length ? ' = ' : '') + t.texte, false]);
-    if (morceaux.length) {
-      const taille = Math.max(9, Math.round(0.3 * p)), petite = Math.round(taille * 0.72);
-      const police = sub => 'bold ' + (sub ? petite : taille) + 'px "Segoe UI", Arial, sans-serif';
-      // Dipôle vertical avec nom et valeur : deux lignes (« U_L1 = », puis
-      // « 4,50 V »), deux fois moins larges, pour ne pas mordre sur l'intérieur
-      // du circuit ; horizontal : une ligne
-      let lignes = [morceaux];
-      if (!horizontal && morceaux.length === 3) {
-        lignes = [[morceaux[0], morceaux[1], [' =', false]], [[t.texte, false]]];
+    const taille = Math.max(9, Math.round(0.3 * p)), petite = Math.round(taille * 0.72);
+    const police = sub => 'bold ' + (sub ? petite : taille) + 'px "Segoe UI", Arial, sans-serif';
+    // Dipôle vertical avec nom et valeur : deux lignes (« U_L1 = », puis
+    // « 4,50 V »), deux fois moins larges ; horizontal : une ligne
+    let lignes = morceaux.length ? [morceaux] : [];
+    if (!horizontal && morceaux.length === 3) lignes = [[morceaux[0], morceaux[1], [' =', false]], [[t.texte, false]]];
+    const largeur = l => l.reduce((a, [txt, sub]) => { ctx.font = police(sub); return a + ctx.measureText(txt).width; }, 0);
+    const hl = taille * 1.2;
+    const lw = lignes.map(largeur), bw = Math.max(0, ...lw), bh = lignes.length * hl;
+
+    // ── Place : la flèche d'un côté ou de l'autre du dipôle (de préférence à
+    //    l'opposé de l'étiquette), le texte à l'extérieur de la flèche ou
+    //    au-delà de l'une de ses extrémités ; on garde la place qui mord le
+    //    moins sur les composants, les fils et ce qui est déjà écrit ──
+    const obstacles = (this._obstaclesTension || []).concat((this._zones || []).map(z => [z, z[4]]));
+    if (cadreEtiquette) obstacles.push([cadreEtiquette, 4]);
+    const recouvre = r => {
+      let total = 0;
+      for (const [o, w] of obstacles) {
+        const l = Math.min(o[2], r[2]) - Math.max(o[0], r[0]), hh = Math.min(o[3], r[3]) - Math.max(o[1], r[1]);
+        if (l > 0 && hh > 0) total += l * hh * w;
       }
-      const largeur = l => l.reduce((a, [txt, sub]) => { ctx.font = police(sub); return a + ctx.measureText(txt).width; }, 0);
-      const hl = taille * 1.2;
-      const [tx, ty0] = P(m[0] + nx * (d + (horizontal ? 0.42 : 0.18)), m[1] + ny * (d + 0.42));
+      return total;
+    };
+    const cadreTexte = (ax, ay, align) => {
+      const x = align === 'center' ? ax - bw / 2 : (align === 'right' ? ax - bw : ax);
+      return [x, ay - bh / 2, x + bw, ay + bh / 2];
+    };
+    const defaut = horizontal ? 1 : (gauche ? 1 : -1);
+    let choix = null;
+    for (const sgn of [defaut, -defaut]) {
+      const [nx, ny] = horizontal ? [0, sgn] : [sgn, 0];
+      const [x0, y0] = P(m[0] + nx * d - ux * h, m[1] + ny * d - uy * h);
+      const [x1, y1] = P(m[0] + nx * d + ux * h, m[1] + ny * d + uy * h);
+      const rf = [Math.min(x0, x1) - tp * 0.6, Math.min(y0, y1) - tp * 0.6, Math.max(x0, x1) + tp * 0.6, Math.max(y0, y1) + tp * 0.6];
+      // Côté de l'étiquette : petite préférence pour l'autre côté
+      const base = recouvre(rf) + (sgn === defaut ? 0 : 0.2 * p * p);
+      const places = [];
+      if (lignes.length) {
+        const e = 0.25 + bw / p / 2;   // au-delà d'une extrémité (horizontal) : demi-largeur du texte
+        if (horizontal) {
+          places.push([...P(m[0], m[1] + ny * (d + 0.42)), 'center', 0]);
+          places.push([...P(m[0] + Math.sign(x1 - x0) * (h + e), m[1] + ny * d), 'center', 1]);
+          places.push([...P(m[0] - Math.sign(x1 - x0) * (h + e), m[1] + ny * d), 'center', 1]);
+          for (const sx of [1, -1]) places.push([...P(m[0] + sx * (L / 2 + 0.2 + e), m[1] + ny * (d + 0.42)), 'center', 2]);
+        } else {
+          places.push([...P(m[0] + nx * (d + 0.18), m[1]), nx > 0 ? 'left' : 'right', 0]);
+          places.push([...P(m[0] + nx * d, m[1] + Math.sign(y1 - y0) * (h + 0.25 + bh / p / 2)), 'center', 1]);
+          places.push([...P(m[0] + nx * d, m[1] - Math.sign(y1 - y0) * (h + 0.25 + bh / p / 2)), 'center', 1]);
+          // à côté de la flèche, mais au-delà de chaque borne (hors du fil qui y arrive)
+          for (const sy of [1, -1]) places.push([...P(m[0] + nx * (d + 0.18), m[1] + sy * (L / 2 + 0.2 + bh / p / 2)), nx > 0 ? 'left' : 'right', 2]);
+        }
+      } else places.push([0, 0, 'center', 0]);
+      for (const [ax, ay, align, rang] of places) {
+        const rt = lignes.length ? cadreTexte(ax, ay, align) : null;
+        const sc = base + (rt ? recouvre(rt) : 0) + rang * 0.15 * p * p;
+        if (!choix || sc < choix.sc) choix = { sc, x0, y0, x1, y1, rf, rt, ax, ay, align };
+      }
+    }
+
+    // ── Dessin de la flèche ──
+    const { x0, y0, x1, y1 } = choix;
+    ctx.save();
+    ctx.strokeStyle = ctx.fillStyle = EDITEUR.COULEUR_TENSION;
+    ctx.lineWidth = Math.max(1.5, 0.05 * p); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * tp * 0.6, y1 - uy * tp * 0.6); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - ux * tp - uy * tp * 0.5, y1 - uy * tp + ux * tp * 0.5);
+    ctx.lineTo(x1 - ux * tp + uy * tp * 0.5, y1 - uy * tp - ux * tp * 0.5);
+    ctx.closePath(); ctx.fill();
+    if (this._zones) this._zones.push([...choix.rf, 2]);
+
+    // ── Dessin du texte (liseré de toute la ligne d'abord, puis le texte :
+    //    sinon le liseré de l'indice mord sur le U déjà écrit) ──
+    if (lignes.length) {
+      const [rx0, ry0, rx1] = choix.rt;
+      if (this._zones) this._zones.push([...choix.rt, 3]);
       ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
       ctx.lineWidth = Math.max(3, p * 0.1);
       lignes.forEach((l, j) => {
-        const total = largeur(l), ty = ty0 + (j - (lignes.length - 1) / 2) * hl;
-        let x = horizontal ? tx - total / 2 : (nx > 0 ? tx : tx - total);
-        if (this._zones) this._zones.push([x, ty - taille * 0.6, x + total, ty + taille * 0.8, 3]);
-        // Liseré de toute la ligne d'abord, puis le texte : sinon le liseré
-        // de l'indice mord sur le U déjà écrit
+        const ty = ry0 + (j + 0.5) * hl;
+        let x = choix.align === 'center' ? (rx0 + rx1) / 2 - lw[j] / 2 : (choix.align === 'right' ? rx1 - lw[j] : rx0);
         const pos = l.map(([txt, sub]) => {
           ctx.font = police(sub);
           const q = [txt, sub, x, ty + (sub ? taille * 0.28 : 0)];
