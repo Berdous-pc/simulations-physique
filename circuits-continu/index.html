@@ -8,11 +8,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulation — Circuits électriques en continu</title>
+  <title>Simulation — Circuits électriques</title>
   <meta name="author" content="Mathieu Berdous">
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
-  <meta name="description" content="Simulation interactive (Seconde) : construire des circuits électriques en courant continu avec lampes, résistances, interrupteurs, piles, condensateurs, diodes, DEL, ampèremètres et voltmètres.">
-  <meta name="robots" content="noindex">
+  <meta name="description" content="Simulation interactive (Seconde) : construire et tester des circuits électriques en courant continu (lampes, résistances, interrupteurs, piles, condensateurs, diodes, DEL), mesurer intensités et tensions avec ampèremètres et voltmètres, en temps réel.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -108,6 +107,7 @@
         <div class="btn-stack">
           <button class="btn btn-toggle-one active" id="btn-noms" onclick="basculerAffichage('noms')">Noms des composants</button>
           <button class="btn btn-toggle-one active" id="btn-valeurs" onclick="basculerAffichage('valeurs')">Valeurs des composants</button>
+          <button class="btn btn-toggle-one" id="btn-sens" onclick="basculerAffichage('sens')" title="Flèches du sens conventionnel du courant sur les fils">Sens du courant</button>
           <button class="btn btn-toggle-one" id="btn-noeuds" onclick="basculerAffichage('noeuds')" title="Les fils d'un même nœud dans une même couleur">Couleur des nœuds</button>
         </div>
       </div>
@@ -120,43 +120,46 @@
         <button class="panel-hint-toggle" onclick="toggleHint()" title="Afficher les informations">▲</button>
       </div>
       <div class="panel-hint-body">
-        <strong>Poser</strong> : faire glisser un composant de la palette sur la grille
-        (ou cliquer dessus, puis sur la grille ; la molette ou R le fait tourner avant de le poser).
-        Posé sur un fil, il s'y insère.
-        <br><strong>Relier</strong> : partir d'une borne (rond blanc) et faire glisser jusqu'à
-        une autre borne ; partir d'un fil, ou y arriver, crée un nœud.
-        <br><strong>Nommer un point</strong> : cliquer sur une jonction, un bout de fil ou une borne
-        sélectionne son nœud (en violet) ; sa bulle lui donne un nom (A, B…).
-        <br><strong>Couleur des nœuds</strong> (Affichage) : les fils reliés entre eux, donc au même
-        potentiel, ont la même couleur ; chaque nœud a la sienne.
-        <br><strong>Régler</strong> : cliquer sur un composant ouvre sa bulle (un condensateur
-        peut y être chargé au départ) ; un clic sur un interrupteur le bascule.
-        <br><strong>Déplacer</strong> : faire glisser un composant le détache de ses fils ;
-        en maintenant Maj, ses fils le suivent.
-        <br><strong>Pivoter</strong> : cliquer sur le composant, puis molette (n'importe où tant
-        que la sélection est active ; les fils ne bougent pas : un demi-tour le rebranche à l'envers).
-        <br><strong>Zoomer, se déplacer</strong> : molette quand rien n'est sélectionné (ou boutons
-        +, − en bas du schéma ; ⤢ ajuste la vue au circuit) ; glisser avec le bouton droit ou la
-        molette enfoncée déplace la vue. Au doigt : pincer, glisser à deux doigts. <strong>Supprimer</strong> : clic droit
-        sur le composant ou le fil.
-        <br><strong>Sélectionner plusieurs éléments</strong> : faire glisser dans le vide (cadre)
-        ou Ctrl + clic ; le groupe se déplace (saisi par un composant, un fil ou une borne),
-        pivote, se duplique ou se supprime d'un coup. Cliquer dans le vide pour désélectionner.
-        <br><strong>Échanger un circuit</strong> : Exporter copie son texte (sa « signature »,
-        à coller dans un message ou un document), copie un lien qui ouvre la page avec ce
-        circuit, ou l'enregistre dans un fichier .txt ; Importer recharge un texte, un lien ou
-        un fichier (on peut aussi déposer le fichier sur le schéma).
-        Le nom du circuit se donne en haut du menu Exporter ; il suit le texte, le lien et le fichier.
-        <br><strong>Verrouiller</strong> : le circuit ne peut plus être modifié, seulement
-        utilisé (interrupteurs, réglages) ; le verrou suit le circuit copié, enregistré ou partagé.
+        <strong>Poser</strong> : faire glisser un composant de la palette sur la grille (ou cliquer
+        dessus, puis sur la grille ; la molette ou R le fait tourner avant de le poser). Posé sur un
+        fil, il s'y insère.
+        <br><strong>Relier</strong> : partir d'une borne (rond blanc) et faire glisser jusqu'à une
+        autre borne ; partir d'un fil, ou y arriver, crée un nœud.
+        <br><strong>Régler</strong> : cliquer sur un composant ouvre sa bulle (valeurs, modèle ;
+        un condensateur peut y être chargé au départ) ; un clic sur un interrupteur le bascule.
+        <br><strong>Déplacer</strong> : faire glisser un composant le détache de ses fils ; en
+        maintenant Maj, ses fils le suivent.
+        <br><strong>Pivoter</strong> : cliquer sur le composant, puis molette ou R (les fils ne
+        bougent pas : un demi-tour le rebranche à l'envers).
+        <br><strong>Supprimer</strong> : clic droit sur le composant ou le fil, ou touche Suppr.
+        <br><strong>Sélectionner plusieurs éléments</strong> : faire glisser dans le vide (cadre) ou
+        Ctrl + clic ; le groupe se déplace, pivote, se duplique ou se supprime d'un coup. Cliquer
+        dans le vide pour désélectionner.
+        <br><strong>Zoomer, se déplacer</strong> : molette quand rien n'est sélectionné, ou boutons
+        +, − en bas du schéma (⤢ ajuste la vue au circuit) ; glisser avec le bouton droit ou la
+        molette enfoncée déplace la vue. Au doigt : pincer, glisser à deux doigts.
+        <br><strong>Calcul</strong> : le circuit est calculé en direct, en temps réel ; un composant
+        qui n'est pas dans une boucle fermée est grisé. <strong>Pause</strong> fige le circuit pour
+        lire les afficheurs ; <strong>Décharger les condensateurs</strong> les vide tous (un seul :
+        sa bulle). Une lampe ou une DEL grillée se remplace dans sa bulle ; les alertes
+        (court-circuit, pile qui s'use) s'affichent sous les boutons.
+        <br><strong>Nœuds</strong> : cliquer sur une jonction, un bout de fil ou une borne
+        sélectionne son nœud ; sa bulle donne un nom au point (A, B…). Affichage, Couleur des
+        nœuds : les fils reliés entre eux (même potentiel) ont la même couleur.
+        <br><strong>Sens du courant</strong> (Affichage) : une flèche sur chaque fil parcouru par un
+        courant, dans le sens conventionnel.
+        <br><strong>Échanger un circuit</strong> : Exporter copie son texte (à coller dans un
+        message ou un document), copie un lien qui ouvre la page avec ce circuit, ou l'enregistre
+        dans un fichier .txt ; le nom du circuit se donne en haut de ce menu. Importer recharge un
+        texte, un lien ou un fichier (on peut aussi déposer le fichier sur le schéma).
+        <br><strong>Verrouiller</strong> : le circuit ne peut plus être modifié, seulement utilisé
+        (interrupteurs, réglages) ; le verrou suit le circuit copié, enregistré ou partagé.
         <br><strong>Raccourcis</strong> : R = pivoter, Suppr = supprimer, Échap = annuler le geste,
         Ctrl+Z / Ctrl+Y = annuler / refaire, Ctrl+C / Ctrl+X / Ctrl+V = copier / couper / coller,
         Ctrl+D = dupliquer, Ctrl+A = tout sélectionner.
-        <br><strong>Calcul</strong> : le circuit est calculé en direct, en temps réel ; un composant
-        qui n'est pas dans une boucle fermée est grisé. <strong>Pause</strong> fige le circuit pour lire
-        les afficheurs ; <strong>Décharger les condensateurs</strong> les vide tous (un seul : sa bulle).
-        Une lampe ou une DEL grillée se remplace dans sa bulle ; les alertes (court-circuit,
-        pile qui s'use) s'affichent sous les boutons.
+        <br><strong>Modèle</strong> : lampe de résistance constante (grille au-delà de 1,5 fois sa
+        puissance nominale) ; diode et DEL à seuil (DEL grillée au-delà de 40 mA) ; ampèremètre et
+        voltmètre presque idéaux ; pile de résistance interne r, générateur idéal.
       </div>
     </div>
   </div>
@@ -175,5 +178,8 @@
 <script src="js/prereglages.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

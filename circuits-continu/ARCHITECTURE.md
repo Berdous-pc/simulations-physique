@@ -1,13 +1,12 @@
-# Plan — page « Circuits électriques en continu » (niveau lycée)
+# Architecture — page « Circuits électriques » (courant continu, niveau lycée)
 
-> Document de planification. À relire avant chaque palier ; à fondre dans
-> `ARCHITECTURE.md` une fois la page terminée.
+> Ancien plan de la page (`PLAN_CIRCUITS_CONTINU.md`), devenu son document d'architecture
+> à la mise en ligne : les décisions, le modèle, les fichiers et l'historique des paliers.
 >
-> **État au 20 décembre 2026** : **paliers 1 à 4 faits** (socle commun `editeur-circuits/`,
-> moteur, préréglages, symboles et éditeur ; page `circuits-continu/index.html`, calcul
-> en direct ; banc `circuits-continu/tests/tests.html`, 37 tests sur 37, cf. §9).
-> Prochaine étape : essai de la page par l'auteur (écran, vidéoprojecteur, tablette),
-> puis palier 5 (intégration et mise en ligne).
+> **État au 20 décembre 2026** : **paliers 1 à 5 faits**, page en ligne (`circuits-continu/`,
+> carte « Circuits électriques » de la page d'accueil, thème Électricité, Seconde).
+> Banc `circuits-continu/tests/tests.html`, 40 tests sur 40 (§9). Suite prévue : lois des
+> nœuds et des mailles (paliers 6 et 7, §11).
 >
 > Page sœur, plus simple, de la page « Circuits RLC » (niveau CPGE, branche locale
 > `circuits-rlc`, dossier `circuits/`, en pause). **L'éditeur doit servir aux deux
@@ -21,8 +20,8 @@
 
 | Sujet | Décision |
 |---|---|
-| Emplacement | Dossier `circuits-continu/` (nom provisoire, §12), arborescence standard du site. Travail dans la branche locale `circuits-continu` : un push sur `main` déploie le site |
-| Éditeur commun | **Réutilisable par la page RLC** : modèle d'un circuit, catalogue des composants, signature, passage aux nœuds, puis (palier 2) dessin des symboles et éditeur, dans le dossier racine **`editeur-circuits/`**. Deuxième exception, après `libs/`, à la règle « aucun fichier commun entre deux pages » (à noter dans `CONTEXTE_PROJET.md` au palier 5). Scripts classiques, scope global, chemins relatifs `../editeur-circuits/js/…` : la page reste ouvrable en double-clic |
+| Emplacement | Dossier `circuits-continu/` (nom gardé le 20 décembre), arborescence standard du site. Travail dans la branche locale `circuits-continu` : un push sur `main` déploie le site |
+| Éditeur commun | **Réutilisable par la page RLC** : modèle d'un circuit, catalogue des composants, signature, passage aux nœuds, puis (palier 2) dessin des symboles et éditeur, dans le dossier racine **`editeur-circuits/`**. Deuxième exception, après `libs/`, à la règle « aucun fichier commun entre deux pages » (notée dans `CONTEXTE_PROJET.md`). Scripts classiques, scope global, chemins relatifs `../editeur-circuits/js/…` : la page reste ouvrable en double-clic |
 | Niveau | **Seconde** (programme : lois de l'électricité, dipôles, caractéristiques) ; utilisable aussi au collège et en Première |
 | Cœur de la page | Un **éditeur de petits circuits** : on pose des dipôles sur une grille, on les relie par des fils, et le circuit est calculé en direct |
 | Régime | Générateurs **continus** uniquement. Le **régime transitoire des condensateurs est modélisé** (charge, décharge, flash d'une lampe) |
@@ -143,8 +142,8 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 
 - Valeurs des composants (affichées par défaut).
 - Noms des composants (affichés par défaut).
-- **Couleur des nœuds** (décidé le 20 décembre, masquée par défaut) : les fils de chaque nœud électrique, ses jonctions et les noms de ses points dans une couleur propre (8 couleurs distinctes du bleu de sélection, du rouge du court-circuit et du gris ; au-delà, elles reviennent). Une couleur suit son nœud pendant qu'on construit : chaque nœud reprend celle que portaient le plus de ses points (le plus grand choisit d'abord). Sans l'option, le nœud sélectionné et les noms restent en violet.
-- **Sens conventionnel du courant** : petites flèches sur les fils, de taille fixe (masqué par défaut).
+- **Couleur des nœuds** (décidé le 20 décembre, masquée par défaut) : les fils de chaque nœud électrique, ses jonctions et les noms de ses points dans une couleur propre (8 couleurs distinctes du bleu de sélection, du rouge du court-circuit et du gris ; au-delà, elles reviennent). Une couleur suit son nœud pendant qu'on construit : chaque nœud reprend celle que portaient le plus de ses points (le plus grand choisit d'abord). Les pattes des composants prennent aussi la couleur du nœud de leur borne, le corps restant noir (`opt.pattes` de `dessinerSymbole`, lu par `_arrivees` ; trois pattes pour l'inverseur). Sans l'option, le nœud sélectionné et les noms restent en violet.
+- **Sens du courant** (masqué par défaut, palier 5) : une flèche de taille fixe au milieu de chaque fil parcouru par plus de 0,1 mA, dans le sens conventionnel. Le moteur ne connaît que le courant des composants (un nœud n'a qu'un potentiel) : `courantsDesFils(circuit, courantDe)` (`netlist.js`) le retrouve dans les fils par la loi des nœuds, sur un arbre couvrant de chaque nœud (des fils qui ferment une boucle entre eux, au courant indéterminé, portent 0). La page passe le sens à l'éditeur par `etatDe(id).courant` (+1 de a vers b, −1, ou 0).
 
 ---
 
@@ -298,7 +297,7 @@ Les valeurs des composants ne sont pas dans le panneau : elles se règlent dans 
 
 - Pattern de hauteur du site (`100vh` + repli `100dvh`, `overflow: hidden`), tailles en `clamp()`, `devicePixelRatio` dans `resize()`.
 - Palette et boutons assez grands pour le vidéoprojecteur et le doigt.
-- Vérifiée de 1024×768 à 1920×1080.
+- Vérifiée de 1024×768 à 1920×1080 (captures headless au palier 5, et 760×1000 en portrait) : vue ajustée au circuit, bulle placée là où elle cache le moins (quadrillage de places candidates, marge de 8 px autour des étiquettes, afficheurs et composants).
 
 ---
 
@@ -347,8 +346,7 @@ editeur-circuits/            ← socle commun aux pages de circuits (cette page,
 
 circuits-continu/
 ├── index.html
-├── ARCHITECTURE.md          ← à la fin
-├── PLAN_CIRCUITS_CONTINU.md ← ce fichier
+├── ARCHITECTURE.md          ← ce fichier (ancien PLAN_CIRCUITS_CONTINU.md)
 ├── css/style.css
 ├── tests/tests.html, tests.js ← banc du moteur, de la signature et de l'édition (fait)
 └── js/
@@ -367,7 +365,7 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
 
 ### 10.1 Deep-linking
 
-`#p=<préréglage>` ou `#c=<forme compacte>`, lu au chargement et mis à jour par `history.replaceState` au changement de préréglage. Par défaut : `#p=lampe-interrupteur`. Sert aux cartes de la page d'accueil.
+`#p=<préréglage>` ou `#c=<forme compacte>`, lu au chargement et mis à jour par `history.replaceState` au changement de préréglage. Par défaut : `#p=lampe-interrupteur`. La carte de la page d'accueil ouvre `#p=mesure-intensite` (aperçu `assets/previews/circuits-continu.jpg`).
 
 ---
 
@@ -385,7 +383,7 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
    - Circuit importé : doit tenir dans la grille (40 × 30 depuis le 20 décembre), **toujours centré**, condensateurs à leur charge au départ, liste des préréglages sur « Circuit importé », adresse `#c=<forme compacte>`. Un lien `#c=` est lu au démarrage avant le préréglage par défaut.
    - Verrou : `editeur.verrouiller()` vide l'historique (Ctrl+Z ne déverrouille pas) ; palette désactivée ; Déverrouiller sans mot de passe (décidé : un élève pourrait de toute façon effacer la ligne VERROU).
    - Scénario simulé (22 vérifications) : aller-retour lisible, compacte et lien, erreurs, trop grand, recentrage, verrou, fichier bon et faux, copie ; lien `#c=` au démarrage, bon et faux.
-5. **Intégration** : bandeau Informations en mode d'emploi, option sens du courant, responsivité, `ARCHITECTURE.md`, carte d'accueil (thème Électricité, niveau Seconde), aperçu `.jpg`, `meta description`, `h1`, GoatCounter, sitemap, §8 et §9 de `CONTEXTE_PROJET.md`.
+5. ✅ **Intégration** (fait le 20 décembre) : option Sens du courant (§3.3) ; bandeau Informations réécrit en mode d'emploi, avec une ligne Modèle (lampe de résistance constante, diodes à seuil, appareils presque idéaux) ; responsivité vérifiée (§8) ; ce fichier ; titre « Circuits électriques », `meta description`, `h1`, GoatCounter, `noindex` retiré ; carte d'accueil, aperçu `.jpg`, sitemap ; `CONTEXTE_PROJET.md` §7 (exception du socle commun) et §8.
 
 **Second temps** (après la mise en ligne) :
 
@@ -399,7 +397,7 @@ Chaque palier se termine par un commit sur la branche `circuits-continu`.
 
 ## 12. Points encore ouverts
 
-- **Nom du dossier** : `circuits-continu/` provisoire ; autres pistes `electricite/`, `circuits-electriques/`.
+- ~~**Nom du dossier**~~ : `circuits-continu/` gardé (20 décembre).
 - ~~**Inverseur**~~ : retenu (décidé le 19 décembre).
 - **Lampe à résistance variable** (filament plus résistant à chaud) : plus réaliste, mais non linéaire ; la résistance constante suffit au lycée.
 - **Condensateur électrochimique polarisé** (claque s'il est branché à l'envers) : intéressant mais à décider.

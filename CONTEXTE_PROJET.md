@@ -373,6 +373,16 @@ Tous les boutons partagent : `width: 100%`, `border-radius: 6px`, `font-weight: 
 - Label du bandeau : **"Informations"** (renommé depuis "Instructions" sur toutes les pages)
 - Hors scroll, collé en bas de `#panel`
 - `.panel-hint-body` : `font-size: clamp(12px, 1.15vw, 15px); color: #5a6a78; background: #fff; border: 1.5px solid #b0a898`
+- **Texte jamais coupé — défilement interne une fois déplié** (bug récurrent : un `.panel-hint-body` en `overflow: hidden` avec un `max-height` fixe coupe la fin du mode d'emploi, sans recours, dès que le texte s'allonge, que la police grandit — `clamp()` jusqu'à 15px en 1920×1080 — ou que le panneau rétrécit). Le `max-height` fixe ne sert qu'à l'animation d'ouverture ; une fois déplié, plafond relatif à la fenêtre et défilement (référence : `doppler/`, `pression/`, `cinematique/`, `circuits-continu/`) :
+  ```css
+  .panel-hint:not(.collapsed) .panel-hint-body {
+    max-height: min(45vh, 360px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+  ```
+  plus la barre de défilement discrète (`::-webkit-scrollbar` 8px, pouce `#c8d4dc`, `scrollbar-width: thin`). Toute nouvelle page reprend ce bloc ; ne pas « corriger » en augmentant le `max-height`.
 - `.panel-hint-title` : `11px`, uppercase, `letter-spacing: 1px`, et **doit pouvoir rétrécir** : `min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 6px` (sinon le bouton ▲ déborde du panneau sur petite fenêtre)
 - **Si `#panel` a sa propre `border-left`** (cas de `dissolution/`, `champ_uniforme/`, `ondes/`, `pression/` — `#panel-body`, lui, n'a pas de bordure) : mettre `border-left: none` sur `.panel-hint`. Sinon les deux bordures gauches (celle de `#panel` et celle de `.panel-hint`) se superposent sur une largeur fractionnaire (`clamp()`), et l'arrondi sous-pixel du navigateur les désaligne d'~1px — visible uniquement sur `.panel-hint` car c'est le seul élément à porter sa propre bordure à cet endroit.
 
@@ -467,7 +477,7 @@ nom-simulation/
 
 Les anciennes simulations en fichier unique (`reaction.html`) conservent leur format d'origine. Toute **nouvelle** simulation adopte l'arborescence ci-dessus.
 
-> **Simulations déjà migrées en arborescence** : `lentille/`, `lunette/`, `radioactivite/`, `reaction/`, `titrage/`, `condensateur/`, `pression/`, `champ_uniforme/`, `ondes/`, `dissolution/`, `diffraction/`, `cinetique/`, `equilibre/`, `kepler/`, `interferences/`, `atome/`, `derivee/`, `courant/`, `cinematique/`, `refraction/`, `electrochimie/`, `doppler/` (créées directement en arborescence).
+> **Simulations déjà migrées en arborescence** : `lentille/`, `lunette/`, `radioactivite/`, `reaction/`, `titrage/`, `condensateur/`, `pression/`, `champ_uniforme/`, `ondes/`, `dissolution/`, `diffraction/`, `cinetique/`, `equilibre/`, `kepler/`, `interferences/`, `atome/`, `derivee/`, `courant/`, `cinematique/`, `refraction/`, `electrochimie/`, `doppler/`, `circuits-continu/` (créées directement en arborescence).
 
 ### Bibliothèques externes vendorées (`libs/`)
 
@@ -480,6 +490,23 @@ libs/
 ```
 
 Ces fichiers sont **vendorés** (copiés dans le dépôt, pas chargés depuis un CDN) et inclus en `<script>` classiques **avant** `sim.js` — scope global, pas de modules ES, pour que les pages restent ouvrables en double-clic (`file://`) sans serveur, comme le reste du site. Une nouvelle page 3D réutilise `libs/` plutôt que d'en dupliquer une copie dans son propre dossier.
+
+### Socle commun des pages de circuits (`editeur-circuits/`)
+
+Deuxième exception, après `libs/`, à la règle « aucun fichier commun entre deux pages » : le dossier racine **`editeur-circuits/`** contient l'éditeur de schémas électriques, écrit pour servir à la page `circuits-continu/` et, plus tard, à la page « Circuits RLC » (`circuits/`, en préparation) :
+
+```
+editeur-circuits/js/
+├── valeurs.js     ← lecture et écriture des valeurs (« 4,7 kΩ », « 100 µF »)
+├── catalogue.js   ← types de composants : bornes, valeurs, préfixes
+├── netlist.js     ← des positions sur la grille aux nœuds électriques ; courant des fils
+├── signature.js   ← texte d'un circuit (lecture, écriture, validation)
+├── edition.js     ← opérations pures sur un circuit (poser, relier, déplacer, pivoter, nommer…)
+├── symboles.js    ← dessin des symboles normalisés
+└── editeur.js     ← classe EditeurCircuit : palette, gestes, bulle, zoom, annuler, dessin
+```
+
+Scripts classiques en scope global, chargés **avant** le `sim.js` de la page par des chemins relatifs `../editeur-circuits/js/…` (double-clic préservé). **Le socle ne connaît aucune physique** : la page lui donne l'état de chaque composant (`etatDe(id)`) et reçoit ses modifications (`quandModifie`), chaque page garde son propre moteur de calcul. Toute modification du socle doit être essayée sur les deux pages — voir `circuits-continu/ARCHITECTURE.md` §10.
 
 ### Règles générales
 
@@ -594,6 +621,7 @@ Toute page **HTML autonome** destinée à être publiée (page d'accueil `index.
 | Dossier / Fichier | Sujet | Niveau | Format | Particularités |
 |---|---|---|---|---|
 | `derivee/` | La dérivée d'une fonction — taux de variation, sécante et tangente | Première/Terminale | **Arborescence** | `sim.js` + `courbe.js` + `graph.js` + `ui.js` ; page sans onglets. Catalogue de fonctions au choix (trajectoire verticale, oscillateur, décharge de condensateur, fonction cube) défini entièrement dans `FONCTIONS` (panneau et unités construits à partir de la définition) ; point M déplaçable sur la courbe, points A/B encadrants réglés par Δ (slider quadratique pour approcher 0 finement), sécante → tangente, animation « Δt → 0 », zoom logarithmique jusqu'à ×2000 recentré sur M (la courbe se confond avec sa tangente), cotes Δt/Δf, graphe optionnel de la fonction dérivée à axe des abscisses aligné sur le graphe principal, splitter draggable — voir `derivee/ARCHITECTURE.md` |
+| `circuits-continu/` | Circuits électriques en courant continu — éditeur de circuits calculés en direct | Seconde | **Arborescence** | Éditeur commun `editeur-circuits/` (§7) + `sim.js` + `moteur.js` (analyse nodale modifiée, TR-BDF2, diodes à seuil, temps réel) + `prereglages.js` + `ui.js` ; page sans onglets. Palette (générateur, pile, lampe, résistance, interrupteur, inverseur, condensateur, diode, DEL, ampèremètre, voltmètre) glissée sur une grille 40 × 30, fils tirés d'une borne à l'autre, nœuds créés sur un fil ; sélection multiple, copier-coller, annuler / refaire, rotation à la molette, vue zoomable et déplaçable, bulle de réglage placée là où elle cache le moins ; calcul en direct et en temps réel (charge et décharge des condensateurs comprises), lampes qui éclairent, DEL, afficheurs à 3 chiffres des appareils branchés en vrais dipôles (COM / A, COM / V), composants hors boucle grisés, court-circuit et grillage signalés ; points nommés, couleur des nœuds, sens du courant ; circuits tout prêts ; import / export d'un circuit en texte (« signature »), lien `#c=`, fichier `.txt`, nom du circuit, verrou ; deep-linking `#p=<préréglage>` — voir `circuits-continu/ARCHITECTURE.md` |
 | `condensateur/` | Circuit RC — charge/décharge condensateur plan | Terminale | **Arborescence** | Splitter draggable, zoom/pan/réticule sur graphes, animation courant et électrons |
 | `courant/` | Courant électrique — modèle microscopique dans un fil (conducteur, isolant, semi-conducteur) | Seconde/Première | **Arborescence** | `sim.js` + `fil.js` + `ui.js` ; page sans onglets, sans graphe. Trois matériaux au choix (boutons Conducteur / Isolant / Semi-conducteur). **Conducteur** : modèle de Drude « lycée », réseau d'ions FIXE en empilement compact (colonnes alternées 3 / 2 en quinconce), électrons à énergie cinétique d'agitation constante dont la direction est redistribuée à chaque choc — vitesse de dérive v = a·τ proportionnelle à U ; un électron libre par atome, neutralité tenue à tout réglage et à tout redimensionnement. **Isolant** : électrons liés en orbite autour de leur noyau, orbites déformées en ellipses par la tension (oscillateur amorti), courant seulement transitoire. **Semi-conducteur** : ionisation thermique (électrons libres + lacunes), recapture par attraction, sauts de lacune sous tension, température à 8 crans (100 à 1000 K, affichée en K et en °C). Schéma du circuit fermé (générateur + interrupteur) relié par des traits de loupe au fil agrandi, flèche du sens conventionnel, cote de tension, tous pilotés par un unique `currentSign()`. Curseurs tension signée / résistance (conducteur) / température (semi-conducteur), suivi d'un électron (et d'une lacune), flèches du sens des électrons, mesures U/I/vitesse de dérive dans une section repliable du panneau (U toujours affichée sur le schéma) — voir `courant/ARCHITECTURE.md` |
 | `lentille/` | Lentille mince convergente/divergente — construction géométrique | Seconde/Première | **Arborescence** | `sim.js` + `draw.js` + `ui.js` ; drag objet/lentille/écran, mode infini avec animation, multi-points, tableau conjugaison, cadres viewfinder avec `drawGlowLetter` |
@@ -686,6 +714,7 @@ Stockées dans `assets/previews/` au format **`.jpg`** (converties depuis les sc
 | Fichier | Carte |
 |---|---|
 | `cinematique.jpg` | Cinématique en 1 dimension |
+| `circuits-continu.jpg` | Circuits électriques (préréglage « Mesure d'intensités (dérivation) » ; cadrage sur le circuit, sans la palette ni le panneau) |
 | `condensateur.jpg` | Circuit RC |
 | `courant.jpg` | Courant électrique |
 | `lentille.jpg` | Lentille mince |

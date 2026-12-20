@@ -17,14 +17,16 @@
 //    boutonsBulle(el),                    // boutons propres à la page dans la bulle
 //  });
 //  ed.charger(circuit) ; ed.circuit ; ed.annuler() ; ed.refaire()
-//  ed.affichage = { noms, valeurs, noeuds } ; ed.demanderDessin()
+//  ed.affichage = { noms, valeurs, noeuds, sens } ; ed.demanderDessin()
+//    (sens : flèches du sens conventionnel sur les fils ; la page donne le
+//    courant de chaque fil, compté de a vers b, par etatDe(id).courant)
 //    (noeuds : chaque nœud électrique dans sa couleur, cf. _teintesNoeuds)
 //
 //  Ne connaît aucune physique : la page reçoit chaque modification par
 //  quandModifie et fournit, si elle le veut, l'état à dessiner (éclat d'une
 //  lampe, lecture d'un appareil…) par etatDe.
 //
-//  Gestes (PLAN_CIRCUITS_CONTINU.md §4.2) :
+//  Gestes (circuits-continu/ARCHITECTURE.md §4.2) :
 //  - poser : glisser un composant de la palette sur la grille, ou clic sur
 //    la palette puis clic sur la grille (R fait pivoter avant de poser) ;
 //  - fil : cliquer-glisser depuis une borne ; depuis un fil existant, le fil
@@ -60,6 +62,7 @@ const EDITEUR = {
   RAYON_FIL: 0.22,      // pas : distance de prise d'un fil
   RAYON_CORPS: 0.45,    // pas : distance de prise du corps d'un dipôle
   SEUIL_GLISSER: 4,     // px : en dessous, c'est un clic
+  COULEUR_SENS: '#b04020',    // flèches du sens du courant
   COULEUR_NOEUD: '#7a3fb0',   // nœud sélectionné et noms des points
   // Couleurs des nœuds (option d'affichage) : distinctes du bleu de la
   // sélection, du rouge du court-circuit et du gris des composants isolés
@@ -91,7 +94,7 @@ class EditeurCircuit {
     this.ctx = this.canvas.getContext('2d');
     this.conteneur = opt.conteneur;
     this.grille = opt.grille || { x: 22, y: 14 };
-    this.affichage = { noms: true, valeurs: true, noeuds: false };
+    this.affichage = { noms: true, valeurs: true, noeuds: false, sens: false };
     this._teintes = new Map();    // clé de point → indice de couleur du nœud (couleurs stables)
     this.circuit = { version: 1, verrou: false, elements: [] };
     this.historique = []; this.futur = [];
@@ -258,6 +261,18 @@ class EditeurCircuit {
       const m = EDITEUR.MARGE_AJUSTER;
       x0 = Math.min(...pts.map(q => q[0])) - m; x1 = Math.max(...pts.map(q => q[0])) + m;
       y0 = Math.min(...pts.map(q => q[1])) - m; y1 = Math.max(...pts.map(q => q[1])) + m;
+      // Afficheurs des appareils (A, V), plus larges que la marge : appareil
+      // vertical → afficheur sur le côté (≈ 2,7 pas du milieu, côté choisi au
+      // dessin, donc les deux comptés) ; horizontal → au-dessus (≈ 2,6 pas)
+      for (const el of this.circuit.elements) {
+        if (el.type !== 'A' && el.type !== 'V') continue;
+        const [mx, my] = milieuDipole(el), d = 0.5;
+        const ext = el.a[1] === el.b[1] ? [[mx - 1.3, my - 2.6], [mx + 1.3, my - 2.6]] : [[mx - 2.7, my + 0.9], [mx + 2.7, my + 0.9]];
+        for (const [qx, qy] of ext) {
+          x0 = Math.min(x0, qx - d); x1 = Math.max(x1, qx + d);
+          y0 = Math.min(y0, qy - d); y1 = Math.max(y1, qy + d);
+        }
+      }
       // Cadre minimal dans le sens de la zone (fenêtre plus haute que large : retourné)
       const [lmin, hmin] = w >= h ? EDITEUR.CADRE_MIN : EDITEUR.CADRE_MIN.slice().reverse();
       if (x1 - x0 < lmin) { const c = (x0 + x1) / 2; x0 = c - lmin / 2; x1 = c + lmin / 2; }
@@ -1171,7 +1186,10 @@ class EditeurCircuit {
     const recouvrement = (x, y) => {
       let total = 0;
       for (const [[a0, b0, a1, b1], poids] of obstacles) {
-        const l = Math.min(a1, x + bw) - Math.max(a0, x), h = Math.min(b1, y + bh) - Math.max(b0, y);
+        // marge autour de tout sauf les fils : une bulle qui frôle une
+        // étiquette la cache déjà à moitié
+        const g = poids > 1 ? 8 : 0;
+        const l = Math.min(a1 + g, x + bw) - Math.max(a0 - g, x), h = Math.min(b1 + g, y + bh) - Math.max(b0 - g, y);
         if (l > 0 && h > 0) total += l * h * poids;
       }
       return total;
@@ -1179,6 +1197,7 @@ class EditeurCircuit {
 
     // Places possibles : autour de la sélection, juste à l'extérieur du
     // circuit (à la hauteur ou à l'aplomb de la sélection), coins de la zone
+    // (le troisième nombre marque les places éloignées, qui passent après)
     const m = 0.7 * p, sx = (sel[0] + sel[2]) / 2, sy = (sel[1] + sel[3]) / 2;
     let circ = tous.length ? cadre(tous, 0.5 * p) : sel;
     for (const [a0, b0, a1, b1] of this._zones || []) circ = [Math.min(circ[0], a0 + dx), Math.min(circ[1], b0 + dy), Math.max(circ[2], a1 + dx), Math.max(circ[3], b1 + dy)];
@@ -1187,16 +1206,20 @@ class EditeurCircuit {
       [sx - bw / 2, sel[1] - m - bh], [sx - bw / 2, sel[3] + m],
       [circ[2] + m, sy - bh / 2], [circ[0] - m - bw, sy - bh / 2],
       [sx - bw / 2, circ[1] - m - bh], [sx - bw / 2, circ[3] + m],
-      [4, 4], [W - bw - 4, 4], [4, H - bh - 4], [W - bw - 4, H - bh - 4]
+      [4, 4, 1], [W - bw - 4, 4, 1], [4, H - bh - 4, 1], [W - bw - 4, H - bh - 4, 1]
     ];
+    // … et un quadrillage de toute la zone, pour les vues serrées où aucune
+    // de ces places n'est libre
+    for (let x = 4; x < W - bw; x += 40) for (let y = 4; y < H - bh; y += 40) places.push([x, y, 1]);
     let meilleur = null, score = Infinity;
-    for (let [x, y] of places) {
+    for (let [x, y, coin] of places) {
       x = Math.max(4, Math.min(W - bw - 4, x));
       y = Math.max(4, Math.min(H - bh - 4, y));
       // Recouvrement d'abord (une aire en px², donc tout recouvrement compte
       // plus que l'éloignement) ; puis la place la plus proche de la sélection
       const d = Math.hypot(x + bw / 2 - sx, y + bh / 2 - sy);
-      const sc = recouvrement(x, y) + d;
+      // (les coins de la zone, loin du circuit, passent après les places voisines)
+      const sc = recouvrement(x, y) + d + (coin ? 600 : 0);
       if (sc < score) { score = sc; meilleur = [x, y]; }
     }
     b.style.left = meilleur[0] + 'px'; b.style.top = meilleur[1] + 'px';
@@ -1254,7 +1277,37 @@ class EditeurCircuit {
 
     // ── Fils, puis composants ──
     for (const el of c.elements) if (el.type === 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e }); }
-    for (const el of c.elements) if (el.type !== 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e }); }
+    // Couleur des nœuds : les pattes des composants prennent la couleur du
+    // nœud de leur borne (sauf composant sélectionné ou coloré par la page)
+    const pattes = (el, e) => {
+      if (!teintes || this.sel.has(el.id) || (e && e.couleur)) return null;
+      const t = q => teintes.point.get(cleDePoint(q)) || null;
+      return el.c ? [t(el.p1), t(el.p2), t(el.c)] : el.a ? [t(el.a), t(el.b)] : null;
+    };
+    for (const el of c.elements) if (el.type !== 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e, pattes: pattes(el, e) }); }
+
+    // ── Sens conventionnel du courant : une flèche au milieu de chaque fil
+    //    parcouru par un courant (taille fixe, quelle que soit l'intensité) ──
+    if (this.affichage.sens) {
+      ctx.save();
+      ctx.fillStyle = EDITEUR.COULEUR_SENS;
+      const t = Math.max(5, Math.min(11, 0.2 * p));
+      for (const w of c.elements) {
+        if (w.type !== 'W') continue;
+        const e = etatDe(w.id);
+        if (!e || !e.courant) continue;
+        const [d, f] = e.courant > 0 ? [w.a, w.b] : [w.b, w.a];
+        const ux = Math.sign(f[0] - d[0]), uy = Math.sign(f[1] - d[1]);
+        const X = v.ox + (w.a[0] + w.b[0]) / 2 * p, Y = v.oy + (w.a[1] + w.b[1]) / 2 * p;
+        ctx.beginPath();
+        ctx.moveTo(X + ux * t, Y + uy * t);
+        ctx.lineTo(X - ux * t - uy * t * 0.8, Y - uy * t + ux * t * 0.8);
+        ctx.lineTo(X - ux * t * 0.4, Y - uy * t * 0.4);
+        ctx.lineTo(X - ux * t + uy * t * 0.8, Y - uy * t - ux * t * 0.8);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
 
     // ── Jonctions (≥ 3 connexions) et bornes libres ──
     const deg = degresDesPoints(c);

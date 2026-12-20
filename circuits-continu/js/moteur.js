@@ -6,7 +6,7 @@
 
 // ═══════════════════════════════════════════════════════════════════════
 //  moteur.js — Moteur de calcul des circuits en continu
-//  (PLAN_CIRCUITS_CONTINU.md §2). Copie allégée du moteur de la page RLC
+//  (circuits-continu/ARCHITECTURE.md §2). Copie allégée du moteur de la page RLC
 //  (circuits/js/moteur.js) : sans bobine, sans GBF, sans régime sinusoïdal,
 //  avec lampes, piles, diodes à seuil, DEL et appareils de mesure.
 //

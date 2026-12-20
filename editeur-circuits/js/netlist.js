@@ -116,3 +116,58 @@ function construireNetlist(circuit) {
 
   return { N, composants, noeudDuPoint, isoles };
 }
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  courantsDesFils(circuit, courantDe) → Map(id du fil → courant)
+//
+//  Le moteur calcule le courant des composants, pas celui des fils (un nœud
+//  est un seul potentiel). On le retrouve par la loi des nœuds sur les fils
+//  de chaque nœud : courantDe(el) donne, pour un composant, { de, vers, I }
+//  (I > 0 : courant de la borne « de » à la borne « vers » dans le
+//  composant), ou null. Chaque fil reçoit son courant compté de a vers b.
+//  Fils en boucle (sans résistance entre eux, courant indéterminé) : un
+//  arbre couvrant porte tout, les fils qui ferment une boucle portent 0.
+// ═══════════════════════════════════════════════════════════════════════
+function courantsDesFils(circuit, courantDe) {
+  const fils = circuit.elements.filter(e => e.type === 'W');
+  const voisins = new Map();
+  const ajouter = (k, x) => { let l = voisins.get(k); if (!l) voisins.set(k, l = []); l.push(x); };
+  for (const w of fils) {
+    const ka = cleDePoint(w.a), kb = cleDePoint(w.b);
+    ajouter(ka, { w, autre: kb }); ajouter(kb, { w, autre: ka });
+  }
+  // Courant qui entre dans le nœud en chaque borne
+  const entree = new Map();
+  const injecter = (p, I) => { const k = cleDePoint(p); entree.set(k, (entree.get(k) || 0) + I); };
+  for (const el of circuit.elements) {
+    if (el.type === 'W' || el.type === 'M') continue;
+    const r = courantDe(el);
+    if (!r || !isFinite(r.I)) continue;
+    injecter(r.de, -r.I); injecter(r.vers, r.I);
+  }
+  const res = new Map();
+  for (const w of fils) res.set(w.id, 0);
+  const vu = new Set();
+  for (const depart of voisins.keys()) {
+    if (vu.has(depart)) continue;
+    // Arbre couvrant en largeur, puis cumul des courants des feuilles vers la racine
+    const ordre = [depart], parent = new Map([[depart, null]]);
+    vu.add(depart);
+    for (let i = 0; i < ordre.length; i++) {
+      for (const { w, autre } of voisins.get(ordre[i])) {
+        if (vu.has(autre)) continue;
+        vu.add(autre); parent.set(autre, { w, vers: ordre[i] }); ordre.push(autre);
+      }
+    }
+    const somme = new Map();
+    for (let i = ordre.length - 1; i > 0; i--) {
+      const k = ordre[i], S = (entree.get(k) || 0) + (somme.get(k) || 0);
+      const { w, vers } = parent.get(k);
+      somme.set(vers, (somme.get(vers) || 0) + S);
+      // S sort de k par le fil w vers son parent
+      res.set(w.id, cleDePoint(w.a) === k ? S : -S);
+    }
+  }
+  return res;
+}

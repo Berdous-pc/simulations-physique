@@ -603,6 +603,39 @@ essayer('titre du circuit', () => {
   verifier('Titre écrivable', titreValide('  Lampe # 2\n  et  K ') === 'Lampe 2 et K' && titreValide('x'.repeat(80)).length === 60, titreValide('  Lampe # 2\n  et  K '));
 });
 
+essayer('courant dans les fils', () => {
+  // Loi des nœuds en chaque point : courants des fils + courants des bornes = 0
+  const bilan = cle => {
+    // circuit normalisé, comme dans l'éditeur (fils coupés à chaque jonction)
+    const c = prereglage(cle);
+    normaliser(c);
+    for (const K of c.elements.filter(e => e.type === 'K' && !e.c)) K.ferme = true;
+    const m = creerMoteur(c);
+    jouer(m, 0.5);
+    const courantDe = el => {
+      const I = m.courant(el.id);
+      if (!isFinite(I)) return null;
+      return el.type === 'K' && el.c ? { de: el.c, vers: el.position === 2 ? el.p2 : el.p1, I } : { de: el.a, vers: el.b, I };
+    };
+    const If = courantsDesFils(m.circuit, courantDe);
+    const somme = new Map(), ajout = (p, I) => { const k = cleDePoint(p); somme.set(k, (somme.get(k) || 0) + I); };
+    for (const el of m.circuit.elements) {
+      if (el.type === 'W') { ajout(el.a, -If.get(el.id)); ajout(el.b, If.get(el.id)); continue; }
+      const r = courantDe(el);
+      if (r) { ajout(r.de, -r.I); ajout(r.vers, r.I); }
+    }
+    return Math.max(...[...somme.values()].map(Math.abs));
+  };
+  const cles = Object.keys(PREREGLAGES), ecarts = cles.map(bilan);
+  verifier('Courant des fils : loi des nœuds en chaque point, tous les préréglages', ecarts.every(e => e < 1e-8), 'écart max ' + Math.max(...ecarts).toExponential(1));
+  // Deux fils en parallèle (boucle de fils) : courant porté par l'un, l'autre à 0, rien d'indéterminé
+  const r = lireCircuit('CIRCUIT v1\nG 0,2 0,0 6V\nR 4,0 4,2 100\nW 0,0 4,0\nW 0,2 2,2\nW 2,2 4,2\nW 0,2 0,4\nW 0,4 4,4\nW 4,4 4,2');
+  const m = creerMoteur(r.circuit); jouer(m, 0.1);
+  const If = courantsDesFils(m.circuit, el => ({ de: el.a, vers: el.b, I: m.courant(el.id) }));
+  const vals = [...If.values()];
+  verifier('Courant des fils : boucle de fils sans valeur indéterminée', r.ok && vals.every(isFinite) && vals.some(v => Math.abs(Math.abs(v) - 0.06) < 1e-9), vals.map(v => v.toFixed(3)).join(' '));
+});
+
 essayer('performance', () => {
   const m = creerMoteur(prereglage('charge-decharge'));
   const t0 = performance.now();

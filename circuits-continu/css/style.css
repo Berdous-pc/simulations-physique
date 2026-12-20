@@ -370,12 +370,26 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   padding: 0 10px 8px;
   overflow: hidden;
   transition: max-height 0.25s ease, padding 0.25s ease;
-  /* Plafond de l'animation d'ouverture, pas une contrainte de mise en page :
-     il doit rester au-dessus de la hauteur réelle du texte sur GRAND écran,
-     où la police du bandeau atteint son maximum (clamp jusqu'à 15px). À
-     340px, la dernière ligne était coupée en 1920x1080. */
   max-height: 420px;
 }
+
+/* Déplié : plafond relatif à la hauteur de fenêtre et défilement interne
+   (comme doppler/, pression/ et cinematique/), plutôt que de couper la fin
+   du texte : avec overflow:hidden, les dernières lignes du mode d'emploi
+   étaient perdues sans recours (cf. CONTEXTE_PROJET.md §5). */
+.panel-hint:not(.collapsed) .panel-hint-body {
+  max-height: min(45vh, 360px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Barre de défilement discrète */
+.panel-hint-body::-webkit-scrollbar { width: 8px; }
+.panel-hint-body::-webkit-scrollbar-track { background: transparent; }
+.panel-hint-body::-webkit-scrollbar-thumb { background: #c8d4dc; border-radius: 4px; }
+.panel-hint-body::-webkit-scrollbar-thumb:hover { background: #a8b8c4; }
+.panel-hint-body { scrollbar-width: thin; scrollbar-color: #c8d4dc transparent; }
 
 .panel-hint.collapsed .panel-hint-body {
   max-height: 0;

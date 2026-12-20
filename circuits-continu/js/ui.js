@@ -118,6 +118,20 @@ function majEtats(force) {
     morceaux.push(e.grise ? 1 : 0, e.couleur ? 1 : 0);
     etats.set(el.id, e);
   }
+  // Sens du courant dans les fils (option d'affichage) : loi des nœuds sur
+  // les fils ; en dessous de 0,1 mA, pas de flèche
+  if (editeur.affichage.sens && m.valide) {
+    const courants = courantsDesFils(m.circuit, el => {
+      const I = m.courant(el.id);
+      if (!isFinite(I)) return null;
+      return el.type === 'K' && el.c ? { de: el.c, vers: el.position === 2 ? el.p2 : el.p1, I } : { de: el.a, vers: el.b, I };
+    });
+    for (const [id, I] of courants) {
+      const sens = Math.abs(I) < 1e-4 ? 0 : Math.sign(I);
+      etats.set(id, { courant: sens });
+      morceaux.push(sens);
+    }
+  }
   calcul.etats = etats;
   const cle = morceaux.join('|');
   if (force || cle !== calcul.cle) {
@@ -445,6 +459,7 @@ function majBoutons() {
 
 function basculerAffichage(quoi) {
   editeur.affichage[quoi] = !editeur.affichage[quoi];
+  if (quoi === 'sens') majEtats(true);
   document.getElementById('btn-' + quoi).classList.toggle('active', editeur.affichage[quoi]);
   editeur.demanderDessin();
 }

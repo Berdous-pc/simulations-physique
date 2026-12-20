@@ -45,12 +45,25 @@ function _repereDipole(ctx, el, vue) {
   return Math.hypot(bx - ax, by - ay) / 2;
 }
 
-// Fils d'arrivée de part et d'autre d'un corps de demi-largeur s
+// Fils d'arrivée de part et d'autre d'un corps de demi-largeur s (côté a
+// à gauche du repère). Avec la couleur des nœuds, chaque patte prend la
+// couleur du nœud de sa borne (ctx._teintesPattes = [a, b], posé par
+// dessinerSymbole) ; le corps reste dans la couleur du trait.
 function _arrivees(ctx, L, s) {
-  ctx.beginPath();
-  ctx.moveTo(-L, 0); ctx.lineTo(-s, 0);
-  ctx.moveTo(s, 0); ctx.lineTo(L, 0);
-  ctx.stroke();
+  const t = ctx._teintesPattes;
+  if (!t) {
+    ctx.beginPath();
+    ctx.moveTo(-L, 0); ctx.lineTo(-s, 0);
+    ctx.moveTo(s, 0); ctx.lineTo(L, 0);
+    ctx.stroke();
+    return;
+  }
+  const trait = ctx.strokeStyle;
+  for (const [x0, x1, c] of [[-L, -s, t[0]], [s, L, t[1]]]) {
+    ctx.strokeStyle = c || trait;
+    ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x1, 0); ctx.stroke();
+  }
+  ctx.strokeStyle = trait;
 }
 
 function _lueur(ctx, x, y, r, couleur, force) {
@@ -72,6 +85,22 @@ function _texteDroit(ctx, texte, x, y) {
   ctx.save();
   ctx.setTransform(d, 0, 0, d, 0, 0);
   ctx.fillText(texte, X / d, Y / d);
+  ctx.restore();
+}
+
+// Texte centré au pixel près sur (x, y) : sur la boîte réelle des glyphes
+// (textBaseline 'middle' place une majuscule trop bas), à l'écran, donc le
+// même centrage quelle que soit l'orientation du repère
+function _texteCentre(ctx, texte, x, y) {
+  const m = ctx.getTransform(), d = ctx._dpr || 1;
+  const X = (m.a * x + m.c * y + m.e) / d, Y = (m.b * x + m.d * y + m.f) / d;
+  ctx.save();
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const t = ctx.measureText(texte);
+  const gx = (t.actualBoundingBoxRight - t.actualBoundingBoxLeft) / 2;
+  const gy = (t.actualBoundingBoxAscent - t.actualBoundingBoxDescent) / 2;
+  ctx.fillText(texte, X - gx, Y + gy);
   ctx.restore();
 }
 
@@ -180,12 +209,14 @@ const DESSINS = {
       const k1 = vers(p1, c), k2 = vers(p2, c);
       const kc = vers(c, [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2]);
       const actif = el.position === 2 ? k2 : k1;
-      ctx.beginPath();
-      ctx.moveTo(c[0], c[1]); ctx.lineTo(kc[0], kc[1]);
-      ctx.moveTo(p1[0], p1[1]); ctx.lineTo(k1[0], k1[1]);
-      ctx.moveTo(p2[0], p2[1]); ctx.lineTo(k2[0], k2[1]);
-      ctx.moveTo(kc[0], kc[1]); ctx.lineTo(actif[0], actif[1]);
-      ctx.stroke();
+      // Trois pattes (couleur de leur nœud si l'option est active), puis la lame
+      const t = ctx._teintesPattes || [], trait = ctx.strokeStyle;
+      for (const [q, k, coul] of [[c, kc, t[2]], [p1, k1, t[0]], [p2, k2, t[1]]]) {
+        ctx.strokeStyle = coul || trait;
+        ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(k[0], k[1]); ctx.stroke();
+      }
+      ctx.strokeStyle = trait;
+      ctx.beginPath(); ctx.moveTo(kc[0], kc[1]); ctx.lineTo(actif[0], actif[1]); ctx.stroke();
       _plotsContact(ctx, [kc, k1, k2], p);
       return;
     }
@@ -277,7 +308,7 @@ function _appareil(ctx, el, vue, opt, lettre) {
   ctx.fillStyle = ctx.strokeStyle;
   ctx.font = 'bold ' + Math.round(0.42 * p) + 'px sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  _texteDroit(ctx, lettre, 0, 0.02 * p);
+  _texteCentre(ctx, lettre, 0, 0);
   // Bornes : A ou V (rouge) du côté a, COM (noire) du côté b
   ctx.font = 'bold ' + Math.round(0.2 * p) + 'px sans-serif';
   ctx.fillStyle = COULEURS_SCHEMA.borneA;
@@ -300,7 +331,10 @@ function dessinerSymbole(ctx, el, vue, opt) {
   ctx.lineWidth = epaisseurTrait(vue.pas);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (o.fantome) ctx.globalAlpha = 0.45;
+  // o.pattes : couleurs des pattes ([a, b], inverseur [p1, p2, c]) ou rien
+  ctx._teintesPattes = o.pattes || null;
   f(ctx, el, vue, o);
+  ctx._teintesPattes = null;
   ctx.restore();
 }
 
