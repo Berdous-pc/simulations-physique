@@ -991,6 +991,14 @@ class EditeurCircuit {
       texte: fmtValeur(l.Un, 'V') + ' – ' + fmtValeur(l.In, 'A'), choisi: l.Un === el.Un && l.In === el.In,
       appliquer: () => { this._memoriser(); el.Un = l.Un; el.In = l.In; this._signaler({ type: 'valeur', id: el.id }); this._ouvrirBulle(); }
     })), 'Modèle'));
+    if (ent.choixMoteur) b.appendChild(this._selecteur(el, MOTEURS_USUELS.map(l => ({
+      texte: fmtValeur(l.Un, 'V') + ' – ' + fmtValeur(l.In, 'A'), choisi: l.Un === el.Un && l.In === el.In,
+      appliquer: () => { this._memoriser(); el.Un = l.Un; el.In = l.In; this._signaler({ type: 'valeur', id: el.id }); this._ouvrirBulle(); }
+    })), 'Modèle'));
+    if (ent.choixCalibre) b.appendChild(this._selecteur(el, CALIBRES_FUSIBLE.map(i => ({
+      texte: fmtValeur(i, 'A'), choisi: i === el.In,
+      appliquer: () => { this._memoriser(); el.In = i; this._signaler({ type: 'valeur', id: el.id }); this._ouvrirBulle(); }
+    })), 'Calibre usuel'));
     if (ent.choixCouleur) b.appendChild(this._selecteur(el, Object.keys(COULEURS_DEL).map(k => ({
       texte: k, choisi: el.couleur === k,
       appliquer: () => { this._memoriser(); el.couleur = k; this._signaler({ type: 'valeur', id: el.id }); }
@@ -1422,9 +1430,10 @@ class EditeurCircuit {
 
   // Étiquette rouge « grillée » en (X, Y) : vy 'haut' (Y = son bord du
   // haut) ou 'milieu' ; bord 'gauche' (X = son bord gauche), 'droite' (X =
-  // son bord droit) ou centrée
-  _etiquetteGrillee(ctx, X, Y, vy, bord) {
-    const p = this.vue.pas, texte = 'grillée';
+  // son bord droit) ou centrée ; texte : « grillée » par défaut (« fondu »)
+  _etiquetteGrillee(ctx, X, Y, vy, bord, texte) {
+    const p = this.vue.pas;
+    texte = texte || 'grillée';
     ctx.save();
     ctx.font = 'bold ' + Math.max(10, Math.round(0.28 * p)) + 'px "Segoe UI", Arial, sans-serif';
     const w = ctx.measureText(texte).width + 0.3 * p, h = Math.max(14, 0.42 * p);
@@ -1767,14 +1776,15 @@ class EditeurCircuit {
       const e = etatDe(el.id);
       const cote = horizontal ? (dessous ? 1 : -1) : (gauche ? -1 : 1);
       if (this.affichage.tensions && e && e.tension && !(el.type === 'K' && el.c)) this._flecheTension(ctx, el, e.tension, horizontal, cote, cadre);
-      // Composant grillé (lampe, DEL) : étiquette rouge « grillée », sous un
-      // dipôle horizontal, sous le nom et la valeur d'un vertical
-      if (e && e.grillee && el.a) {
+      // Composant grillé (lampe, DEL), fusible fondu, moteur bloqué : étiquette rouge, sous
+      // un dipôle horizontal, sous le nom et la valeur d'un vertical
+      if (e && (e.grillee || e.bloque) && el.a) {
         const n = (nom ? 1 : 0) + (val ? 1 : 0), hl = tailleNom * 1.15;
+        const tg = e.bloque ? 'bloqué' : (el.type === 'FUSIBLE' ? 'fondu' : 'grillée');
         const db = this._debord(el, c), m = milieuDipole(el);
-        if (horizontal && dessous && n) this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n - 0.5) * hl + 0.12 * p, 'haut');
-        else if (horizontal) this._etiquetteGrillee(ctx, v.ox + m[0] * p, v.oy + (m[1] + (db ? db.bas : 0.45) + 0.12) * p, 'haut');
-        else this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n ? n * hl / 2 + 0.12 * p : 0), n ? 'haut' : 'milieu', gauche ? 'droite' : 'gauche');
+        if (horizontal && dessous && n) this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n - 0.5) * hl + 0.12 * p, 'haut', undefined, tg);
+        else if (horizontal) this._etiquetteGrillee(ctx, v.ox + m[0] * p, v.oy + (m[1] + (db ? db.bas : 0.45) + 0.12) * p, 'haut', undefined, tg);
+        else this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n ? n * hl / 2 + 0.12 * p : 0), n ? 'haut' : 'milieu', gauche ? 'droite' : 'gauche', tg);
       }
       if (!nom && !val && !appareil) continue;
       const X = v.ox + ax * p, Y = v.oy + ay * p;

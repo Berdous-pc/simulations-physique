@@ -18,7 +18,7 @@
 // Composants de la palette, dans l'ordre affiché
 const ITEMS_PALETTE = [
   { type: 'G' }, { type: 'PILE' },
-  { type: 'LAMPE' }, { type: 'R' },
+  { type: 'LAMPE' }, { type: 'MOTEUR' }, { type: 'R' }, { type: 'FUSIBLE' },
   { type: 'K' }, { type: 'K', variante: 'inverseur' },
   { type: 'C' }, { type: 'D' }, { type: 'DEL' },
   { type: 'A' }, { type: 'V' }
@@ -38,7 +38,8 @@ let editeur = null;
 const calcul = {
   moteur: null,
   enPause: false,
-  grillees: new Set(),   // lampes et DEL grillées (gardées d'un moteur au suivant)
+  grillees: new Set(),   // lampes et DEL grillées, fusibles fondus (gardés d'un moteur au suivant)
+  bloques: new Set(),    // moteurs dont l'axe est bloqué
   u0: new Map(),         // charge au départ connue de chaque condensateur
   repartir: false,       // prochain moteur : condensateurs à leur charge au départ
   etats: new Map(),      // id → état à dessiner (refait à chaque image)
@@ -64,7 +65,10 @@ function reconstruireMoteur() {
   calcul.repartir = false;
   const ids = new Set(c.elements.map(e => e.id));
   for (const id of [...calcul.grillees]) if (!ids.has(id)) calcul.grillees.delete(id);
-  calcul.moteur = creerMoteur(c, { tensions });
+  for (const id of [...calcul.bloques]) if (!ids.has(id)) calcul.bloques.delete(id);
+  // les moteurs gardent leur vitesse d'un calcul au suivant
+  const moteurs = calcul.moteur && !calcul.repartir ? calcul.moteur.etatsMoteurs() : {};
+  calcul.moteur = creerMoteur(c, { tensions, moteurs, bloques: [...calcul.bloques] });
   document.getElementById('btn-decharger').hidden = !c.elements.some(e => e.type === 'C');
   majEtats(true);
 }
@@ -113,6 +117,14 @@ function calculerEtats(aff, mesures) {
       const et = m.etat(el.id);
       e.grillee = et ? et.grillee : false;
       morceaux.push(Math.round(e.eclat * 100), e.grillee ? 1 : 0);
+    } else if (el.type === 'FUSIBLE') {
+      const et = m.etat(el.id);
+      e.grillee = et ? et.grillee : false;
+      morceaux.push(e.grillee ? 1 : 0);
+    } else if (el.type === 'MOTEUR') {
+      const rot = m.rotation(el.id);
+      if (rot) { e.angle = rot.angle; e.vitesse = rot.vitesse; e.bloque = rot.bloque; }
+      morceaux.push(rot ? Math.round(rot.angle * 60) : 0, rot && rot.bloque ? 1 : 0);
     } else if (el.type === 'D') {
       const et = m.etat(el.id);
       e.passante = !!(et && et.passante && m.valide);
@@ -175,7 +187,8 @@ function majMessages() {
   const m = calcul.moteur, msgs = m.erreurs.concat(m.avertissements());
   for (const id of calcul.grillees) {
     const el = m.circuit.elements.find(e => e.id === id);
-    if (el) msgs.push((el.type === 'DEL' ? 'La DEL ' : 'La lampe ') + id + ' a grillé : la remplacer dans sa bulle.');
+    if (el) msgs.push(el.type === 'FUSIBLE' ? 'Le fusible ' + id + ' a fondu : le remplacer dans sa bulle.'
+      : (el.type === 'DEL' ? 'La DEL ' : 'La lampe ') + id + ' a grillé : la remplacer dans sa bulle.');
   }
   const texte = msgs.join('\n');
   if (texte === calcul.messages) return;
@@ -190,8 +203,16 @@ function majMessages() {
 function boutonsBulle(el) {
   const m = calcul.moteur, b = [];
   if (el.type === 'C') b.push({ texte: 'Décharger', titre: 'Ramener la tension du condensateur à 0', action: () => { m.decharger(el.id); majEtats(true); } });
-  if ((el.type === 'LAMPE' || el.type === 'DEL') && calcul.grillees.has(el.id)) {
-    b.push({ texte: 'Remplacer', titre: 'Mettre ' + (el.type === 'DEL' ? 'une DEL neuve' : 'une lampe neuve'), remplacer: true, action: () => {
+  if (el.type === 'MOTEUR') {
+    const bloque = calcul.bloques.has(el.id);
+    b.push({ texte: bloque ? 'Débloquer' : 'Bloquer', titre: bloque ? 'Libérer l\'axe du moteur' : 'Empêcher l\'axe de tourner (le courant augmente)', action: () => {
+      if (bloque) calcul.bloques.delete(el.id); else calcul.bloques.add(el.id);
+      m.bloquer(el.id, !bloque); majEtats(true);
+    } });
+  }
+  if ((el.type === 'LAMPE' || el.type === 'DEL' || el.type === 'FUSIBLE') && calcul.grillees.has(el.id)) {
+    const neuf = { DEL: 'une DEL neuve', LAMPE: 'une lampe neuve', FUSIBLE: 'un fusible neuf' }[el.type];
+    b.push({ texte: 'Remplacer', titre: 'Mettre ' + neuf, remplacer: true, action: () => {
       calcul.grillees.delete(el.id); m.remplacer(el.id); majEtats(true);
     } });
   }
@@ -241,6 +262,7 @@ function installerCircuit(circuit, garderHistorique, titre) {
   delete circuit.vue;   // style d'affichage : appliqué par importerTexte
   calcul.repartir = true;
   calcul.grillees.clear();
+  calcul.bloques.clear();
   titreCircuit = titre || '';
   editeur.charger(circuit, garderHistorique);
   majVerrou();

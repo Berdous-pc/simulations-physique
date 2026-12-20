@@ -8,14 +8,23 @@
 //  moteur.js — Moteur de calcul des circuits en continu
 //  (circuits-continu/ARCHITECTURE.md §2). Copie allégée du moteur de la page RLC
 //  (circuits/js/moteur.js) : sans bobine, sans GBF, sans régime sinusoïdal,
-//  avec lampes, piles, diodes à seuil, DEL et appareils de mesure.
+//  avec lampes, moteurs, fusibles, piles, diodes à seuil, DEL et appareils
+//  de mesure.
 //
 //  Ne connaît ni le DOM ni le dessin : testable seul (tests/).
 //  S'appuie sur le socle commun editeur-circuits/ (catalogue, netlist).
 //
 //  Mise en équations : analyse nodale modifiée (MNA), G·x + C·x' = b.
 //  Inconnues : potentiels des nœuds (masse = 0), puis un courant par
-//  générateur, pile, diode et DEL.
+//  générateur, pile, diode, DEL et moteur.
+//
+//  Moteur : résistance r en série avec une f.c.é.m. E' = k·ω ; la vitesse ω
+//  suit l'équation mécanique J·dω/dt = k·i − f·ω − Cs (frottement sec Cs :
+//  il faut un courant minimal pour qu'il démarre), mise à jour après chaque
+//  pas (constante de temps ~0,35 s, bien plus longue que le pas). Paramètres
+//  tirés de Un et In (à vide) : courant bloqué 5·In, 1,5 tour/s au nominal.
+//  Fusible : 0,05 Ω ; il fond quand ∫((i/In)² − 1) dt dépasse 0,1 s (en un
+//  instant à 3·In, en une demi-seconde à 1,1·In) ; fondu, il ouvre le circuit.
 //
 //  Conventions (convention récepteur pour tous les dipôles) :
 //  - tension(id) = V(a) − V(b) ; courant(id) de a vers b dans le dipôle ;
@@ -51,6 +60,12 @@ const MOTEUR = {
   DEL_I_MAX: 0.04,      // A : au-delà, la DEL grille
   LAMPE_P_MAX: 1.5,     // × P nominale : au-delà, la lampe grille
   PILE_COURT: 0.5,      // courant > 0,5·E/r : la pile est en court-circuit
+  MOTEUR_BLOQUE: 5,     // courant bloqué / courant nominal
+  MOTEUR_OMEGA: 3 * Math.PI, // rad/s : vitesse nominale affichée (1,5 tour/s)
+  MOTEUR_SEC: 0.25,     // frottement sec : part du couple nominal
+  MOTEUR_TAU: 0.35,     // s : constante de temps mécanique
+  R_FUSIBLE: 0.05,      // Ω
+  FUSIBLE_FONTE: 0.1,   // s : ∫((i/In)² − 1) dt au-delà duquel il fond
   POLE_MIN: 1e-3        // rad/s : en dessous, pôle sans effet visible (H_MAX)
 };
 
@@ -261,11 +276,17 @@ function valeursPropres(Aplat, n) {
 //  m.valide             → false tant qu'il y a une erreur (rien n'est calculé)
 //  m.avancer(duree)     → avance de `duree` secondes (pas fixes h)
 //  m.tension(id), m.courant(id), m.lecture(id), m.puissance(id), m.eclat(id)
-//  m.etat(id)           → { passante, grillee }
+//  m.etat(id)           → { passante, grillee } (fusible fondu : grillee)
+//  m.rotation(id)       → { angle (rad), vitesse (tours/s), bloque } d'un moteur
+//  m.etatsMoteurs()     → { M1: { omega, angle }, … } (à passer au moteur suivant)
 //  m.tensionsCondensateurs() → { C1: u, … } (à passer au moteur suivant)
 //  m.avertissements()   → messages non bloquants (pile en court-circuit…)
-//  m.basculer(id), m.regler(id, champ, valeur), m.remplacer(id), m.decharger(id)
+//  m.basculer(id), m.regler(id, champ, valeur), m.remplacer(id), m.decharger(id),
+//  m.bloquer(id, oui)
 //
+//  options.moteurs : vitesse et angle de chaque moteur (par identifiant,
+//  cf. etatsMoteurs), pour qu'il ne s'arrête pas à chaque modification ;
+//  options.bloques : identifiants des moteurs bloqués.
 //  options.tensions : tension initiale de chaque condensateur (par
 //  identifiant) ; c'est ainsi que la charge est gardée quand la page
 //  reconstruit le moteur après une modification du circuit (§2.7).
@@ -285,9 +306,20 @@ class Moteur {
     // ── Inconnues supplémentaires : courant des sources et des diodes ──
     let k = this.netlist.N;
     this._diodes = [];
+    this._moteurs = [];
+    this._fusibles = [];
+    const mot = (options && options.moteurs) || {}, bloques = new Set((options && options.bloques) || []);
     for (const c of this.netlist.composants) {
-      if (c.type === 'G' || c.type === 'PILE' || c.type === 'D' || c.type === 'DEL') c.k = k++;
+      if (c.type === 'G' || c.type === 'PILE' || c.type === 'D' || c.type === 'DEL' || c.type === 'MOTEUR') c.k = k++;
       if (c.type === 'D' || c.type === 'DEL') { c.passante = false; this._diodes.push(c); }
+      if (c.type === 'MOTEUR') {
+        const m0 = mot[c.id] || {};
+        c.omega = isFinite(m0.omega) ? m0.omega : 0; c.angle = isFinite(m0.angle) ? m0.angle : 0;
+        c.bloque = bloques.has(c.id);
+        if (c.bloque) c.omega = 0;
+        this._moteurs.push(c);
+      }
+      if (c.type === 'FUSIBLE') { c.chauffe = 0; this._fusibles.push(c); }
     }
     this.n = k;
 
@@ -384,6 +416,16 @@ class Moteur {
           cle += el.grillee ? 'x' : 'l';
           if (!el.grillee) conductance(G, a, bb, el.In / el.Un);
           break;
+        case 'FUSIBLE':
+          cle += el.grillee ? 'x' : 'f';
+          if (!el.grillee) conductance(G, a, bb, 1 / MOTEUR.R_FUSIBLE);
+          break;
+        case 'MOTEUR': {
+          // V(a) − V(b) − r·i = E' (f.c.é.m., mise à jour à chaque pas : b seulement)
+          const p = this._parametresMoteur(c);
+          branche(a, bb, c.k, p.r, p.ke * c.omega);
+          break;
+        }
         case 'C':
           conductance(C, a, bb, el.val);
           break;
@@ -414,6 +456,45 @@ class Moteur {
       }
     }
     this._cleEtat = cle;
+  }
+
+  // Paramètres d'un moteur, tirés de sa tension et de son intensité nominales
+  _parametresMoteur(c) {
+    const { Un, In } = c.el;
+    if (c._p && c._p.Un === Un && c._p.In === In) return c._p;
+    const r = Un / (MOTEUR.MOTEUR_BLOQUE * In), wn = MOTEUR.MOTEUR_OMEGA;
+    const ke = (Un - r * In) / wn, Cs = MOTEUR.MOTEUR_SEC * ke * In, f = (ke * In - Cs) / wn;
+    c._p = { Un, In, r, ke, Cs, f, J: MOTEUR.MOTEUR_TAU * f };
+    return c._p;
+  }
+
+  // Après chaque pas de durée h : vitesse des moteurs (équation mécanique,
+  // frottement visqueux implicite), f.c.é.m. remise dans b ; échauffement
+  // des fusibles (fondu : le circuit s'ouvre)
+  _apresPas(h) {
+    for (const c of this._moteurs) {
+      const p = this._parametresMoteur(c);
+      if (c.bloque) { c.omega = 0; } else {
+        const T = p.ke * this.x[c.k], w0 = c.omega;
+        if (w0 === 0 && Math.abs(T) <= p.Cs) c.omega = 0;
+        else {
+          const sec = p.Cs * Math.sign(w0 !== 0 ? w0 : T);
+          let w = (w0 + h * (T - sec) / p.J) / (1 + h * p.f / p.J);
+          if (w0 !== 0 && Math.sign(w) !== Math.sign(w0) && Math.abs(T) <= p.Cs) w = 0;   // s'arrête
+          c.omega = w;
+        }
+      }
+      c.angle = (c.angle + c.omega * h) % (2 * Math.PI);
+      this.b[c.k] = p.ke * c.omega;
+    }
+    let fondu = false;
+    for (const c of this._fusibles) {
+      if (c.el.grillee) continue;
+      const i = this.courant(c.id) / c.el.In;
+      c.chauffe = Math.max(0, c.chauffe + h * (i * i - 1));
+      if (c.chauffe > MOTEUR.FUSIBLE_FONTE) { c.el.grillee = true; fondu = true; }
+    }
+    if (fondu) { this._remplirMatrices(); this.h = this._calculerPas(); this._discontinuite = true; }
   }
 
   // Matrice d'itération (G + C/α) factorisée, en cache par (état, α)
@@ -589,6 +670,7 @@ class Moteur {
       if (!this._basculerDiodes()) {
         if (change) this.h = this._calculerPas();
         this._verifierNumerique();
+        if (mode !== 'init') this._apresPas(h);
         this._verifierGrillage();
         return;
       }
@@ -687,12 +769,23 @@ class Moteur {
     return { ok: true };
   }
 
-  // Remplace une lampe ou une DEL grillée par une neuve
+  // Bloque (ou libère) l'axe d'un moteur
+  bloquer(id, oui) {
+    const c = this._index.get(id);
+    if (!c || c.type !== 'MOTEUR') return { ok: false };
+    c.bloque = !!oui;
+    if (c.bloque) { c.omega = 0; this.b[c.k] = 0; }
+    this._discontinuite = true;
+    return { ok: true };
+  }
+
+  // Remplace une lampe ou une DEL grillée, ou un fusible fondu, par un neuf
   remplacer(id) {
     const c = this._index.get(id);
     if (!c || !c.el.grillee) return { ok: false };
     c.el.grillee = false;
     if (c.passante !== undefined) c.passante = false;
+    if (c.chauffe !== undefined) c.chauffe = 0;
     this._apresAction();
     return { ok: true };
   }
@@ -735,6 +828,8 @@ class Moteur {
     switch (c.type) {
       case 'R':     return u * (c.el.val > 0 ? 1 / c.el.val : MOTEUR.G_ON);
       case 'LAMPE': return c.el.grillee ? 0 : u * c.el.In / c.el.Un;
+      case 'FUSIBLE': return c.el.grillee ? 0 : u / MOTEUR.R_FUSIBLE;
+      case 'MOTEUR': return this.x[c.k];
       case 'C':     return c.el.val * (this._vp(a) - this._vp(b));
       case 'A':     return u * MOTEUR.G_ON;
       case 'V':     return u * MOTEUR.G_VOLTMETRE;
@@ -768,6 +863,18 @@ class Moteur {
     return { passante: !!c.passante && !c.el.grillee, grillee: !!c.el.grillee };
   }
 
+  rotation(id) {
+    const c = this._index.get(id);
+    if (!c || c.type !== 'MOTEUR') return null;
+    return { angle: c.angle, vitesse: this.valide ? c.omega / (2 * Math.PI) : 0, bloque: c.bloque };
+  }
+
+  etatsMoteurs() {
+    const r = {};
+    for (const c of this._moteurs) r[c.id] = { omega: c.omega, angle: c.angle };
+    return r;
+  }
+
   tensionsCondensateurs() {
     const r = {};
     for (const c of this.netlist.composants) {
@@ -783,6 +890,11 @@ class Moteur {
       if (c.type === 'PILE' && c.el.r > 0 && this.courant(c.id) > MOTEUR.PILE_COURT * Math.abs(c.el.E) / c.el.r) {
         av.push('La pile ' + c.id + ' est en court-circuit : elle s\'use très vite.');
       }
+    }
+    for (const c of this._moteurs) {
+      const i = Math.abs(this.courant(c.id));
+      if (c.bloque && i > 1e-4) av.push('Le moteur ' + c.id + ' est bloqué : le courant est bien plus fort, il chauffe.');
+      else if (!c.bloque && c.omega === 0 && i > 1e-4) av.push('Le moteur ' + c.id + ' est parcouru par un courant trop faible pour démarrer.');
     }
     if (this.nonConvergence) av.push('Le calcul des diodes n\'a pas convergé : valeurs approchées.');
     if (this.erreurNumerique) av.push('Calcul impossible sur ce circuit.');

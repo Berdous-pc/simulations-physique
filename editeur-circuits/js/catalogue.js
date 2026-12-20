@@ -39,7 +39,7 @@ const BORNES_VALEURS = {
   f:  { unite: 'Hz', min: 1e-3,  max: 1e6  },
   o:  { unite: 'V',  min: -1000, max: 1000 },
   Un: { unite: 'V',  min: 0.1,   max: 1000 },   // tension nominale d'une lampe
-  In: { unite: 'A',  min: 1e-3,  max: 100  },   // intensité nominale d'une lampe
+  In: { unite: 'A',  min: 1e-3,  max: 100  },   // intensité nominale d'une lampe, d'un moteur ; calibre d'un fusible
   Us: { unite: 'V',  min: 0,     max: 5    },   // seuil d'une diode
   U0: { unite: 'V',  min: 0,     max: 1000 }    // tension d'un condensateur au départ
 };
@@ -64,6 +64,9 @@ const COULEURS_DEL = {
 };
 const ALIAS_DEL = { vert: 'verte', bleu: 'bleue', blanc: 'blanche' };
 
+// Moteurs et fusibles proposés dans la bulle de réglage
+const MOTEURS_USUELS = [{ Un: 6, In: 0.2 }, { Un: 3, In: 0.3 }, { Un: 4.5, In: 0.25 }, { Un: 12, In: 0.15 }];
+const CALIBRES_FUSIBLE = [0.1, 0.2, 0.5, 1, 2];
 // Lampes proposées dans la bulle de réglage (tension et intensité nominales)
 const LAMPES_USUELLES = [
   { Un: 6,   In: 0.1 }, { Un: 6,   In: 0.3 }, { Un: 3.5, In: 0.2 },
@@ -270,6 +273,36 @@ const CATALOGUE = {
     etiquette(el) { return el.Us === 0.6 ? '' : fmtValeur(el.Us, 'V', 3); }
   },
 
+  MOTEUR: {
+    nom: 'Moteur', prefixe: 'M', geometrie: 'dipole',
+    // « MOTEUR a b 6V 0,2A » : tension et intensité nominales (à vide) ;
+    // non polarisé : il tourne dans l'autre sens si on l'inverse
+    lire(ctx, el) {
+      if (!ctx.attendre(2, 'la tension et l\'intensité nominales (ex. « 6V 0,2A »)')) return false;
+      el.Un = ctx.lire(ctx.pos[0], 'Un', 'tension nominale');
+      el.In = ctx.lire(ctx.pos[1], 'In', 'intensité nominale');
+      return el.Un !== null && el.In !== null;
+    },
+    ecrire(el, v) { return [v(el.Un, 'V'), v(el.In, 'A')]; },
+    defaut() { return { Un: 6, In: 0.2 }; },
+    reglages: [{ cle: 'Un', nom: 'Tension nominale', borne: 'Un' }, { cle: 'In', nom: 'Intensité nominale', borne: 'In' }],
+    choixMoteur: true,
+    etiquette() { return ''; }   // modèle choisi dans la bulle, comme la lampe
+  },
+  FUSIBLE: {
+    nom: 'Fusible', prefixe: 'F', geometrie: 'dipole',
+    // « FUSIBLE a b 0,5A » : calibre (il fond au-delà)
+    lire(ctx, el) {
+      if (!ctx.attendre(1, 'le calibre (ex. « 0,5A »)')) return false;
+      el.In = ctx.lire(ctx.pos[0], 'In', 'calibre');
+      return el.In !== null;
+    },
+    ecrire(el, v) { return [v(el.In, 'A')]; },
+    defaut() { return { In: 0.5 }; },
+    reglages: [{ cle: 'In', nom: 'Calibre', borne: 'In' }],
+    choixCalibre: true,
+    etiquette(el) { return fmtValeur(el.In, 'A', 3); }
+  },
   DEL: {
     nom: 'DEL', prefixe: 'DEL', geometrie: 'dipole',
     // « DEL a b rouge »

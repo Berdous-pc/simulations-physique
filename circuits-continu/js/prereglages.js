@@ -74,6 +74,39 @@ W      4,0 4,2
 K      4,2 6,2  ouvert`
   },
 
+  'fusible-court-circuit': {
+    titre: 'Fusible et court-circuit (fermer K)',
+    signature: `CIRCUIT v1
+# Fermer K court-circuite la lampe : l'intensité devient très forte et le
+# fusible fond, ce qui ouvre le circuit. Le remplacer dans sa bulle.
+G        0,4 0,2  6V
+W        0,2 0,0
+FUSIBLE  0,0 2,0  0,5A
+W        2,0 4,0
+LAMPE    4,0 4,2  6V 0,1A
+W        4,2 4,4
+W        4,4 0,4
+W        4,0 6,0
+K        6,0 6,2  ouvert
+W        6,2 6,4
+W        6,4 4,4`
+  },
+
+  'moteur': {
+    titre: 'Moteur et ampèremètre (bloquer le moteur)',
+    signature: `CIRCUIT v1
+# Fermer K : l'intensité est forte au démarrage, puis diminue quand le
+# moteur prend de la vitesse. Bloquer le moteur (dans sa bulle) : elle
+# augmente. Inverser le moteur : il tourne dans l'autre sens.
+G        0,4 0,2  6V
+W        0,2 0,0
+K        0,0 2,0  ouvert
+A        2,0 4,0
+MOTEUR   4,0 4,2  6V 0,2A
+W        4,2 4,4
+W        4,4 0,4`
+  },
+
   'mesure-intensite': {
     titre: 'Mesure d\'intensités (dérivation)',
     signature: `CIRCUIT v1

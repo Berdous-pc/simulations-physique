@@ -639,6 +639,24 @@ essayer('courant dans les fils', () => {
   verifier('Courant des fils : boucle de fils sans valeur indéterminée', r.ok && vals.every(isFinite) && vals.some(v => Math.abs(Math.abs(v) - 0.06) < 1e-9), vals.map(v => v.toFixed(3)).join(' '));
 });
 
+essayer('moteur-fusible', () => {
+  // Moteur 6 V – 0,2 A sous 6 V : 5·In au démarrage, In et 1,5 tour/s en régime, 5·In bloqué
+  let m = creerMoteur(lireCircuit('CIRCUIT v1\nG 0,2 0,0 6V\nW 0,0 4,0\nMOTEUR 4,0 4,2 6V 0,2A\nW 4,2 0,2').circuit);
+  const M = 'M1', i0 = m.courant(M);
+  jouer(m, 3);
+  verifier('Moteur : démarrage à 5·In, puis In et vitesse nominale', Math.abs(i0 - 1) < 0.01 && Math.abs(m.courant(M) - 0.2) < 0.005 && Math.abs(m.rotation(M).vitesse - 1.5) < 0.02,
+    i0.toFixed(3) + ' A → ' + m.courant(M).toFixed(3) + ' A, ' + m.rotation(M).vitesse.toFixed(3) + ' tr/s');
+  m.bloquer(M, true); jouer(m, 0.2);
+  verifier('Moteur bloqué : 5·In, à l\'arrêt', Math.abs(m.courant(M) - 1) < 0.01 && m.rotation(M).vitesse === 0);
+  m = creerMoteur(lireCircuit('CIRCUIT v1\nG 0,2 0,0 6V\nR 0,0 2,0 200\nW 2,0 4,0\nMOTEUR 4,0 4,2 6V 0,2A\nW 4,2 0,2').circuit);
+  jouer(m, 1);
+  verifier('Moteur : courant trop faible, il ne démarre pas', m.rotation(M).vitesse === 0 && m.courant(M) > 0.02);
+  // Fusible 0,5 A : tient à 0,45 A, fond à 0,6 A, s'ouvre
+  const fus = I => { const f = creerMoteur(lireCircuit('CIRCUIT v1\nG 0,2 0,0 6V\nFUSIBLE 0,0 2,0 0,5A\nW 2,0 4,0\nR 4,0 4,2 ' + (6 / I) + '\nW 4,2 0,2').circuit); jouer(f, 1); return f; };
+  const f1 = fus(0.45), f2 = fus(0.6);
+  verifier('Fusible : tient sous son calibre, fond au-delà et ouvre le circuit', !f1.etat('F1').grillee && f2.etat('F1').grillee && f2.courant('F1') === 0 && Math.abs(f2.tension('F1') - 6) < 1e-3);
+});
+
 essayer('performance', () => {
   const m = creerMoteur(prereglage('charge-decharge'));
   const t0 = performance.now();

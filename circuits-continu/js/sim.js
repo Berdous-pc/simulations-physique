@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 
 const OPTIONS_SIGNATURE = {
-  types: ['W', 'M', 'R', 'LAMPE', 'C', 'G', 'PILE', 'K', 'D', 'DEL', 'A', 'V'],
+  types: ['W', 'M', 'R', 'LAMPE', 'MOTEUR', 'FUSIBLE', 'C', 'G', 'PILE', 'K', 'D', 'DEL', 'A', 'V'],
   formesGBF: ['continu'],
   maxComposants: 40,
   maxFils: 150

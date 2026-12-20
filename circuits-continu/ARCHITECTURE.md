@@ -74,6 +74,8 @@ Bobine, formes du GBF (sinus, créneau, triangle) et fronts, régime sinusoïdal
 | Ampèremètre | Conductance 10⁶ S (1 µΩ), comme un contact fermé. **Écart au plan initial** (source de tension nulle) : deux ampèremètres en parallèle, ou un ampèremètre court-circuité par un fil, rendaient le système singulier — erreurs d'élève courantes. Avec 1 µΩ, ils se calculent (le second lit 0) ; l'erreur de lecture est de 10⁻⁷ en relatif (mesuré) |
 | Voltmètre | Conductance 10⁻⁷ S (10 MΩ) |
 | Diode, DEL | **Modèle à seuil, par morceaux** : bloquée = conductance de garde seule ; passante = source de seuil U_s en série avec une petite résistance (1 Ω pour une diode, 10 Ω pour une DEL) |
+| Moteur | Branche à courant inconnu : résistance r en série avec une **f.c.é.m. E' = k·ω**, remise dans b après chaque pas. Mécanique : J·dω/dt = k·i − f·ω − C_s (frottement visqueux implicite ; frottement sec C_s = 0,25 × couple nominal : en dessous de ce couple, il ne démarre pas, et il s'arrête). Tiré de U_nom et I_nom (à vide) : r = U_nom / (5·I_nom) (courant bloqué et de démarrage = 5·I_nom), 1,5 tour/s au nominal (vitesse affichée, lisible à l'écran), constante de temps mécanique 0,35 s. Bloqué (bulle) : ω = 0. Vitesse et angle gardés d'un moteur de calcul au suivant (`etatsMoteurs`, option `moteurs`) |
+| Fusible | Conductance 20 S (0,05 Ω) ; échauffement ∫((i/I_cal)² − 1) dt (borné à 0) ; **fond** au-delà de 0,1 s (presque aussitôt à 3·I_cal, en 0,23 s à 1,5·I_cal, ~0,5 s à 1,1·I_cal) : circuit ouvert, comme une lampe grillée (`grillee`, Remplacer) |
 
 ### 2.4 Pas de temps en temps réel (sans ralenti)
 
@@ -131,6 +133,8 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 |---|---|
 | Lampe | Cercle à croix ; **halo jaune d'intensité ∝ P/P_nom** (dégradé radial, **sans `ctx.filter`**, ignoré par Safari) ; grillée : filament noirci. Choix dans la bulle : 6 V – 0,1 A, 6 V – 0,3 A, 12 V – 0,1 A, 3,5 V – 0,2 A… |
 | DEL | Triangle-barre et deux flèches ; s'allume dans sa couleur quand elle conduit, éclat ∝ courant |
+| Moteur | Cercle et lettre M, toujours droite ; bloqué : étiquette rouge « bloqué ». Choix dans la bulle : 6 V – 0,2 A, 3 V – 0,3 A, 4,5 V – 0,25 A, 12 V – 0,15 A ; Bloquer / Débloquer |
+| Fusible | Rectangle traversé par le fil ; fondu : fil coupé et étiquette rouge « fondu ». Calibres usuels dans la bulle : 100 mA à 2 A |
 | Diode | Triangle-barre ; rien d'animé |
 | Résistance | Rectangle |
 | Condensateur | Deux armatures ; signes + / − d'opacité ∝ |q| / q_max, sur l'armature qui convient |
@@ -156,6 +160,8 @@ Choisie après deux maquettes validées par l'auteur (20 décembre). `editeur.af
 - **Lampe** : ampoule sur sa douille, culot, filament ; allumée, verre jaune et lueur ; grillée, verre sombre et filament cassé. **DEL** : sur un support comme la lampe (socle, deux vis), ▶| imprimé sur le socle (sens passant ; sans les flèches de lumière, trop petites), dôme de sa couleur au-dessus sur deux pattes droites (une patte coudée, essayée, ressemblait à une flèche du sens du courant, à l'envers), halo allumée. **Diode** : symbole ▶| imprimé sur le corps, la barre du côté de la bague (cathode). **Grillée** (lampe, DEL) : verre ou dôme noirci et fendu, fumée qui monte ; dans les deux vues, étiquette rouge « grillée » sous le composant (sous son nom s'il est vertical).
 - **Orientation** (décidé le 20 décembre, après deux essais écartés : « vers l'extérieur du circuit », puis un bouton Retourner qui changeait le côté du dessin, incohérent avec la molette) : **le dessin tourne d'un bloc avec le composant** (molette, R, Pivoter) : son dessus (ampoule, dôme, levier, lamelles, écran) est à gauche du sens a → b, à droite si `el.retourne`. Seuls le générateur et les multimètres restent droits sur une branche horizontale (jamais d'écran à l'envers) ; sur une verticale, ils sont tournés d'un quart de tour, du côté de leur dessus. **⇄ Inverser** (bulle, dans les deux vues, composants polarisés : générateur, pile, DEL, diode, ampèremètre, voltmètre) échange les bornes sans déplacer le composant ni changer le côté de son dessin (a ↔ b et `el.retourne` basculé) ; il remplace le demi-tour pour rebrancher à l'envers. `retourne` s'écrit en fin de ligne dans la signature (dipôles seulement).
 - **Polarité lisible** : + et − en grand sur le générateur (entre l'écran et chaque douille), la pile et la DEL (+ près de l'anode, − près de la cathode, toujours à l'endroit).
+- **Moteur** : sur un support (socle, borne rouge du côté a, noire du côté b), carcasse ronde vue de face et **hélice qui tourne** de l'angle calculé (sens des aiguilles d'une montre à l'écran quand le courant entre par la borne rouge ; inversé, l'autre sens) ; bloqué : hélice grise barrée de rouge.
+- **Fusible** : cartouche de verre entre deux capuchons, tenue par deux pinces sur un support ; fondu, fil coupé et verre noirci.
 - **Résistance** : anneaux du code des couleurs calculés à partir de la valeur (deux chiffres, multiplicateur, or pour la tolérance), lus de gauche à droite ou de haut en bas.
 - **Multimètres** (variante choisie parmi trois) : boîtier sur le fil, écran avec la lecture (plus d'afficheur à côté), douilles en bas ; câble rouge de la borne A ou V, noir de COM, tendus **par-dessus** le boîtier jusqu'à leur douille. **Générateur** : alimentation de TP, même montage (rouge sur +).
 - **Pile** : pile plate, lamelles en haut (courte = +, longue = −, comme une vraie), une **pince croco** au bout du câble de chaque borne.
@@ -211,7 +217,7 @@ Reprise de la maquette RLC : elle s'ouvre à côté du composant cliqué.
 
 - **Champ de saisie** (`4,7k`, `1000µ`, `1 mF`, `220 Ω`) appliqué à Entrée ou en quittant le champ, réaffiché normalisé, encadré en rouge si illisible ou hors bornes ; flèches haut / bas pour un petit pas.
 - **Curseur** en complément pour E du générateur et R (explorer en continu).
-- Choix propres au composant : modèle de lampe, couleur de DEL, **état du condensateur au départ** (déchargé par défaut, ou chargé sous une tension réglable, proposée égale à la f.é.m. du premier générateur ; + du côté de la borne a, signes + / − dessinés), Décharger (condensateur, palier 3), Remplacer (lampe ou DEL grillée).
+- Choix propres au composant : modèle de lampe ou de moteur, calibre de fusible, couleur de DEL, **état du condensateur au départ** (déchargé par défaut, ou chargé sous une tension réglable, proposée égale à la f.é.m. du premier générateur ; + du côté de la borne a, signes + / − dessinés), Décharger (condensateur, palier 3), Remplacer (lampe ou DEL grillée, fusible fondu), Bloquer / Débloquer (moteur).
 - Boutons **Pivoter** et **Supprimer**.
 - Une seule fonction de lecture des valeurs (`lireValeur()` de la page RLC), partagée avec la signature.
 
@@ -246,7 +252,7 @@ VUE    montage                  ← style d'affichage, facultatif (schema par d�
 VERROU
 ```
 
-- Une ligne par élément : type, bornes, valeur(s). Mots-clés de type : `R`, `LAMPE`, `K`, `G` (générateur idéal), `PILE`, `C`, `D`, `DEL` (suivi de la couleur), `A`, `V`, `W` (fil), `M` (masse, facultative). Identifiants attribués dans l'ordre d'apparition **par préfixe** (R1, L1, P1, C1, D1, DEL1, A1, V1…) : la lampe a le préfixe L, comme la bobine de la page RLC ; le compteur étant tenu par préfixe, les identifiants restent uniques même si une page avait les deux.
+- Une ligne par élément : type, bornes, valeur(s). Mots-clés de type : `R`, `LAMPE`, `K`, `G` (générateur idéal), `PILE`, `C`, `D`, `DEL` (suivi de la couleur), `MOTEUR` (tension et intensité nominales : `MOTEUR 0,0 2,0 6V 0,2A`), `FUSIBLE` (calibre : `FUSIBLE 0,0 2,0 0,5A`), `A`, `V`, `W` (fil), `M` (masse, facultative). Identifiants attribués dans l'ordre d'apparition **par préfixe** (R1, L1, P1, C1, D1, DEL1, M1, F1, A1, V1…) ; le moteur a le préfixe M, et le mot-clé `MOTEUR` : `M` reste la masse, dont l'identifiant n'apparaît jamais : la lampe a le préfixe L, comme la bobine de la page RLC ; le compteur étant tenu par préfixe, les identifiants restent uniques même si une page avait les deux.
 - Orientation : borne b = + pour un générateur ou une pile ; a = anode, b = cathode pour une diode ; **a = borne A ou V, b = COM** pour un appareil de mesure (écart au plan initial : la lecture est alors le courant ou la tension du dipôle en convention récepteur, sans changement de signe).
 - **Format commun aux deux pages** : même lecteur (`editeur-circuits/js/signature.js`), chaque page passe la liste des types qu'elle accepte (`OPTIONS_SIGNATURE` dans `js/sim.js`). Un type d'une autre page donne « composant « Bobine » non disponible sur cette page ». Le générateur n'accepte ici que `continu`. Les lignes propres à la page RLC (DISPOSITION, sondes) passeront par le crochet `ligneSpeciale`.
 - La **charge des condensateurs au départ** s'écrit `u=6V` sur la ligne C (0 par défaut, §12).
@@ -283,6 +289,7 @@ Signatures, au même format que les circuits de l'élève (l'import est ainsi te
 - DEL avec sa résistance de protection ; DEL sans résistance (elle grille).
 - Diode dans les deux sens.
 - Charge d'un condensateur à travers une lampe (flash, 47 mF : τ ≈ 2,8 s) ; charge puis décharge dans une lampe (**inverseur**).
+- Fusible et court-circuit (`fusible-court-circuit`) ; moteur et ampèremètre (`moteur` : démarrage, blocage).
 
 Faits au palier 1 (12) : `vide`, `lampe-interrupteur`, `lampes-serie`, `lampes-derivation`, `lampe-court-circuit`, `mesure-intensite`, `mesure-tension`, `del-protection`, `del-sans-resistance`, `diode-deux-sens`, `condensateur-lampe`, `charge-decharge`.
 
@@ -346,6 +353,8 @@ Résultats au palier 1 (19 décembre, **19 / 19**) :
 | Diode + condensateur | charge à E − U_s, pas de décharge en sens inverse quand E = 0 | ✅ 5,4000 V |
 | Plusieurs diodes | états trouvés sans `nonConvergence` | ✅ |
 | Lampe grillée | à 12 V : grillée, courant nul ; remplacée à 6 V : éclat 1 | ✅ |
+| Moteur | 6 V – 0,2 A sous 6 V : 1 A au démarrage, 0,2 A et 1,5 tour/s en régime, 1 A bloqué ; derrière 200 Ω, ne démarre pas | ✅ |
+| Fusible 0,5 A | tient à 0,45 A ; fond à 0,6 A et ouvre le circuit | ✅ |
 | Préréglages | tous calculés, sans erreur | ✅ |
 | Performance (indicatif) | 10 s de temps réel | ✅ 7 ms pour 10 000 pas |
 

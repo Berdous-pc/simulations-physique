@@ -152,6 +152,31 @@ const DESSINS = {
     ctx.stroke();
   },
 
+  // Moteur : cercle et lettre M (toujours droite)
+  MOTEUR(ctx, el, vue) {
+    const L = _repereDipole(ctx, el, vue), p = vue.pas, r = 0.38 * p;
+    _arrivees(ctx, L, r);
+    ctx.fillStyle = COULEURS_SCHEMA.fond;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.font = 'bold ' + Math.max(8, Math.round(0.42 * p)) + 'px "Segoe UI", sans-serif';
+    _texteCentre(ctx, 'M', 0, 0);
+  },
+
+  // Fusible : rectangle traversé par le fil ; fondu, le fil est coupé
+  FUSIBLE(ctx, el, vue, opt) {
+    const L = _repereDipole(ctx, el, vue), p = vue.pas, s = 0.6 * p, h = 0.2 * p;
+    const fondu = opt.etat && opt.etat.grillee;
+    _arrivees(ctx, L, s);
+    ctx.fillStyle = COULEURS_SCHEMA.fond;
+    ctx.fillRect(-s, -h, 2 * s, 2 * h);
+    ctx.strokeRect(-s, -h, 2 * s, 2 * h);
+    ctx.beginPath();
+    if (fondu) { ctx.moveTo(-s, 0); ctx.lineTo(-0.12 * p, 0.04 * p); ctx.moveTo(0.12 * p, -0.04 * p); ctx.lineTo(s, 0); }
+    else { ctx.moveTo(-s, 0); ctx.lineTo(s, 0); }
+    ctx.stroke();
+  },
+
   C(ctx, el, vue, opt) {
     const L = _repereDipole(ctx, el, vue), p = vue.pas, g = 0.13 * p, h = 0.42 * p;
     _arrivees(ctx, L, g);
@@ -359,10 +384,11 @@ const MONTAGE = {
 // [vers le haut du dessin, vers le bas]
 const DEBORDS_MONTAGE = {
   R: [0.25, 0.25], C: [0.9, 0.2], D: [0.15, 0.15], LAMPE: [0.96, 0.2], DEL: [0.74, 0.2],
+  MOTEUR: [0.98, 0.2], FUSIBLE: [0.5, 0.2],
   K: [0.62, 0.22], G: [0.54, 0.56], A: [0.54, 0.56], V: [0.54, 0.56], PILE: [0.68, 0.48]
 };
 // Composants polarisés : le bouton Inverser échange leurs bornes
-const INVERSABLES = ['G', 'PILE', 'A', 'V', 'D', 'DEL'];
+const INVERSABLES = ['G', 'PILE', 'A', 'V', 'D', 'DEL', 'MOTEUR'];   // moteur : sens de rotation
 function inversable(el) { return !!el.a && !el.c && INVERSABLES.includes(el.type); }
 const BOITIERS = ['G', 'A', 'V'];
 
@@ -602,8 +628,76 @@ const DESSINS_MONTAGE = {
     }
   },
 
-  // Condensateur électrochimique : cylindre bleu, valeur imprimée ; signes
-  // + / − de la charge à côté de chaque armature (comme le schéma)
+  // Moteur de TP sur son support : bornes rouge (a) et noire (b), corps
+  // vu de face, hélice qui tourne de l'angle du moteur (sens des aiguilles
+  // d'une montre à l'écran quand le courant entre par la borne rouge)
+  MOTEUR(ctx, el, vue, o) {
+    const L = _repereOriente(ctx, el, vue), p = vue.pas, s = 0.46 * p;
+    const e = o.etat || {}, cy = -0.6 * p, R = 0.3 * p;
+    _patte(ctx, -L, 0, -s * 0.8, 0, p); _patte(ctx, s * 0.8, 0, L, 0, p);
+    ctx.fillStyle = '#3d4248'; ctx.beginPath(); ctx.roundRect(-s, -0.12 * p, 2 * s, 0.3 * p, 0.06 * p); ctx.fill();
+    for (const [x, c] of [[-s * 0.74, MONTAGE.rouge], [s * 0.74, MONTAGE.noir]]) {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, 0.03 * p, 0.12 * p, 0, 2 * Math.PI); ctx.fill();
+      _vis(ctx, x, 0.03 * p, 0.075 * p);
+    }
+    // pied et corps (carcasse ronde, vue de face)
+    ctx.fillStyle = '#5b6168'; ctx.fillRect(-0.12 * p, -0.34 * p, 0.24 * p, 0.24 * p);
+    _ombre(ctx, -R, cy - R, 2 * R, 2 * R, R, p);
+    const g = ctx.createRadialGradient(-0.1 * p, cy - 0.1 * p, 0.03 * p, 0, cy, R);
+    g.addColorStop(0, '#eef1f3'); g.addColorStop(1, '#8b939b');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, cy, R, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,66,72,0.6)'; ctx.lineWidth = Math.max(0.6, 0.02 * p); ctx.stroke();
+    // hélice : sens des aiguilles d'une montre à l'écran pour un angle croissant
+    const m = ctx.getTransform(), sens = (m.a * m.d - m.b * m.c) < 0 ? -1 : 1;
+    ctx.save(); ctx.translate(0, cy); ctx.rotate(sens * (e.angle || 0));
+    ctx.fillStyle = e.bloque ? '#9a9a9a' : '#e0532a';
+    for (const k of [0, 1]) {
+      ctx.save(); ctx.rotate(k * Math.PI);
+      ctx.beginPath(); ctx.moveTo(0, -0.03 * p);
+      ctx.bezierCurveTo(0.1 * p, -0.1 * p, 0.27 * p, -0.07 * p, 0.27 * p, 0);
+      ctx.bezierCurveTo(0.27 * p, 0.05 * p, 0.1 * p, 0.06 * p, 0, 0.03 * p);
+      ctx.fill(); ctx.restore();
+    }
+    ctx.fillStyle = '#2a2e33'; ctx.beginPath(); ctx.arc(0, 0, 0.05 * p, 0, 2 * Math.PI); ctx.fill();
+    ctx.restore();
+    if (e.bloque) {   // cale rouge qui bloque l'axe
+      ctx.strokeStyle = '#c81e1e'; ctx.lineWidth = Math.max(1.2, 0.06 * p); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-R * 0.75, cy - R * 0.75); ctx.lineTo(R * 0.75, cy + R * 0.75); ctx.stroke();
+    }
+  },
+
+  // Fusible en cartouche de verre sur son support : fil fin entre deux
+  // capuchons ; fondu, le fil est coupé et le verre noirci
+  FUSIBLE(ctx, el, vue, o) {
+    const L = _repereOriente(ctx, el, vue), p = vue.pas, s = 0.5 * p;
+    const fondu = o.etat && o.etat.grillee, y0 = -0.44 * p, y1 = -0.2 * p, cy = (y0 + y1) / 2;
+    _patte(ctx, -L, 0, -s * 0.8, 0, p); _patte(ctx, s * 0.8, 0, L, 0, p);
+    ctx.fillStyle = '#3d4248'; ctx.beginPath(); ctx.roundRect(-s, -0.12 * p, 2 * s, 0.3 * p, 0.06 * p); ctx.fill();
+    _vis(ctx, -s * 0.78, 0.03 * p, 0.09 * p); _vis(ctx, s * 0.78, 0.03 * p, 0.09 * p);
+    // pinces qui tiennent les capuchons
+    ctx.fillStyle = '#b9bec4';
+    for (const x of [-0.3 * p, 0.3 * p]) ctx.fillRect(x - 0.045 * p, y1 - 0.04 * p, 0.09 * p, 0.17 * p);
+    // verre
+    const xv = 0.27 * p;
+    ctx.fillStyle = fondu ? 'rgba(70,64,58,0.85)' : 'rgba(225,238,245,0.75)';
+    ctx.fillRect(-xv, y0, 2 * xv, y1 - y0);
+    ctx.strokeStyle = 'rgba(90,110,125,0.7)'; ctx.lineWidth = Math.max(0.6, 0.02 * p);
+    ctx.strokeRect(-xv, y0, 2 * xv, y1 - y0);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(-xv, y0 + 0.03 * p, 2 * xv, 0.03 * p);
+    // fil
+    ctx.strokeStyle = fondu ? '#2a2420' : '#8c7c52'; ctx.lineWidth = Math.max(0.7, 0.025 * p); ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (fondu) { ctx.moveTo(-xv, cy); ctx.lineTo(-0.06 * p, cy + 0.03 * p); ctx.moveTo(0.06 * p, cy - 0.02 * p); ctx.lineTo(xv, cy); }
+    else { ctx.moveTo(-xv, cy); ctx.lineTo(xv, cy); }
+    ctx.stroke();
+    // capuchons
+    for (const x of [-0.4 * p, 0.27 * p]) {
+      const gc = ctx.createLinearGradient(0, y0, 0, y1);
+      gc.addColorStop(0, '#f2f3f4'); gc.addColorStop(1, '#8a9096');
+      ctx.fillStyle = gc; ctx.beginPath(); ctx.roundRect(x, y0 - 0.02 * p, 0.13 * p, y1 - y0 + 0.04 * p, 0.03 * p); ctx.fill();
+    }
+  },
+
   // Condensateur radial (comme en TP) : cylindre debout sur un support,
   // ses deux pattes entrent dans le socle ; valeur écrite le long du
   // cylindre, jamais à l'envers ; pas de bande « − » (non polarisé ici)

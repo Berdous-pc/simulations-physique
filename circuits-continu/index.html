@@ -190,8 +190,9 @@
         <br><strong>Calcul</strong> : le circuit est calculé en direct, en temps réel ; un composant
         qui n'est pas dans une boucle fermée est grisé. <strong>Pause</strong> fige le circuit pour
         lire les afficheurs ; <strong>Décharger les condensateurs</strong> les vide tous (un seul :
-        sa bulle). Une lampe ou une DEL grillée se remplace dans sa bulle ; les alertes
-        (court-circuit, pile qui s'use) s'affichent sous les boutons.
+        sa bulle). Une lampe ou une DEL grillée, un fusible fondu, se remplacent dans leur bulle ;
+        la bulle d'un moteur permet de le bloquer (et de le débloquer). Les alertes
+        (court-circuit, pile qui s'use, moteur bloqué) s'affichent sous les boutons.
         <br><strong>Points</strong> : cliquer sur une jonction, un bout de fil ou une borne
         sélectionne ce point ; sa bulle lui donne un nom (A, B…). Affichage, Couleur des
         potentiels : une couleur par potentiel lu sur le schéma ; les fils reliés entre eux ont la même
@@ -210,7 +211,8 @@
         et les mesures sont les mêmes ; le dessin tourne avec le composant (molette ou R). Le choix
         est enregistré avec le circuit exporté.
         <br><strong>Inverser</strong> : ⇄ Inverser, dans la bulle d'un composant polarisé (générateur,
-        pile, DEL, diode, ampèremètre, voltmètre), échange ses bornes sans le déplacer.
+        pile, DEL, diode, ampèremètre, voltmètre, moteur), échange ses bornes sans le déplacer : un
+        moteur inversé tourne dans l'autre sens.
         <br><strong>Échanger un circuit</strong> : Exporter copie son texte (à coller dans un
         message ou un document), copie un lien qui ouvre la page avec ce circuit, ou l'enregistre
         dans un fichier .txt ; le nom du circuit se donne en haut de ce menu. « Exporter sous forme
@@ -225,7 +227,10 @@
         Ctrl+D = dupliquer, Ctrl+A = tout sélectionner.
         <br><strong>Modèle</strong> : lampe de résistance constante (grille au-delà de 1,5 fois sa
         puissance nominale) ; diode et DEL à seuil (DEL grillée au-delà de 40 mA) ; ampèremètre et
-        voltmètre presque idéaux ; pile de résistance interne r, générateur idéal.
+        voltmètre presque idéaux ; pile de résistance interne r, générateur idéal ; moteur
+        réglé par sa tension et son intensité nominales (à vide), qui consomme davantage au
+        démarrage et bloqué, et ne démarre pas sous un courant trop faible ; fusible qui fond
+        rapidement au-delà de son calibre.
       </div>
     </div>
   </div>
