@@ -19,7 +19,8 @@
 //    LAMPE  0,0 2,0  6V 0,1A retourne   (retourne, facultatif : en vue Montage,
 //                                        dessin à droite du sens a → b)
 //    W      2,0 2,4
-//    NOEUD  A 2,0           (nom d'un point du circuit, cf. edition.js)
+//    POINT  A 2,0           (nom d'un point du circuit, cf. edition.js ;
+//                            NOEUD, ancien mot, toujours lu)
 //    VUE    montage         (style d'affichage, facultatif : schema par défaut)
 //    VERROU
 //
@@ -167,13 +168,15 @@ function lireSignature(texte, options) {
       circuit.titre = titre;
       continue;
     }
-    if (mot === 'NOEUD') {
+    // Nom d'un point (NOEUD : ancien mot, gardé pour les fichiers et liens
+    // déjà partagés ; un nœud, au sens du programme, est un embranchement)
+    if (mot === 'POINT' || mot === 'NOEUD') {
       const m = jetons.length === 3 ? RE_POINT.exec(jetons[2]) : null;
-      if (!m) { err('attendu : NOEUD, le nom puis le point (ex. « NOEUD A 4,2 »)'); continue; }
+      if (!m) { err('attendu : POINT, le nom puis le point (ex. « POINT A 4,2 »)'); continue; }
       const nom = jetons[1], p = [parseInt(m[1], 10), parseInt(m[2], 10)];
-      if (!RE_NOM_NOEUD.test(nom)) { err('nom de nœud « ' + nom + ' » : une lettre, puis au plus deux lettres ou chiffres (ex. A, B1, A\')'); continue; }
+      if (!RE_NOM_NOEUD.test(nom)) { err('nom de point « ' + nom + ' » : une lettre, puis au plus deux lettres ou chiffres (ex. A, B1, A\')'); continue; }
       if (p[0] < 0 || p[1] < 0 || p[0] > opt.grilleX || p[1] > opt.grilleY) { err('point « ' + jetons[2] + ' » hors de la grille'); continue; }
-      if (circuit.noeuds.some(n => n.nom === nom)) { err('nom de nœud « ' + nom + ' » déjà donné'); continue; }
+      if (circuit.noeuds.some(n => n.nom === nom)) { err('nom de point « ' + nom + ' » déjà donné'); continue; }
       if (circuit.noeuds.some(n => n.p[0] === p[0] && n.p[1] === p[1])) { err('point « ' + jetons[2] + ' » déjà nommé'); continue; }
       circuit.noeuds.push({ nom, p });
       ligneDuNom.set(nom, no);
@@ -264,7 +267,7 @@ function lireSignature(texte, options) {
     const egal = q => q[0] === n.p[0] && q[1] === n.p[1];
     const sur = circuit.elements.some(el => bornesDe(el).some(egal)
       || (el.type === 'W' && pointsDuTrace(el.a, el.b).some(egal)));
-    if (!sur) erreurs.push(lieu(ligneDuNom.get(n.nom)) + ' : le point ' + n.p.join(',') + ' du nœud « ' + n.nom + ' » n\'est sur aucun fil ni aucune borne');
+    if (!sur) erreurs.push(lieu(ligneDuNom.get(n.nom)) + ' : le point « ' + n.nom + ' » (' + n.p.join(',') + ') n\'est sur aucun fil ni aucune borne');
   }
 
   // ── Limites ──
@@ -310,7 +313,7 @@ function ecrireSignature(circuit, options) {
   const lignes = ['CIRCUIT v' + SIGNATURE.VERSION];
   if (titre) lignes.push('TITRE  ' + titre);
   for (const it of items) lignes.push(it.type.padEnd(6) + ' ' + it.champs.join(' '));
-  for (const n of noms) lignes.push('NOEUD  ' + n.nom + ' ' + pt(n.p));
+  for (const n of noms) lignes.push('POINT  ' + n.nom + ' ' + pt(n.p));
   if (circuit.vue === 'montage') lignes.push('VUE    montage');
   if (circuit.verrou) lignes.push('VERROU');
   return lignes.concat(fin).join('\n');

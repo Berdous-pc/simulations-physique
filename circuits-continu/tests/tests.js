@@ -547,7 +547,10 @@ essayer('noms des nœuds', () => {
   const compacte = r1.ok ? ecrireCircuit(r1.circuit, true) : '';
   const r2 = lireCircuit(lisible), r3 = lireCircuit(compacte);
   const noms = x => x && x.ok ? x.circuit.noeuds.map(n => n.nom + '@' + n.p.join(',')).join(' ') : '?';
-  verifier('Signature : noms de nœuds lus et réécrits', r1.ok && noms(r2) === noms(r1) && noms(r3) === noms(r1) && /N=A,0,2/.test(compacte),
+  // texte écrit avec POINT (NOEUD, ancien mot, lu ci-dessus)
+  const rP = lireCircuit(texte.replace(/NOEUD/g, 'POINT'));
+  verifier('Signature : noms de nœuds lus et réécrits', r1.ok && noms(r2) === noms(r1) && noms(r3) === noms(r1) && noms(rP) === noms(r1)
+    && /N=A,0,2/.test(compacte) && /^POINT  A 0,2$/m.test(lisible) && !/NOEUD/.test(lisible),
     noms(r1) + ' ; compacte : ' + compacte.split(';').filter(x => x.startsWith('N=')).join(';'));
 
   // Erreurs : nom illisible, nom en double, point déjà nommé, point hors du circuit

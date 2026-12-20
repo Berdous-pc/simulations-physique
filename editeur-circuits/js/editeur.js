@@ -1045,13 +1045,13 @@ class EditeurCircuit {
     const nom = nomDuPoint(this.circuit, p);
     const titre = document.createElement('div');
     titre.className = 'bulle-titre';
-    titre.textContent = 'Nœud' + (nom ? ' ' + nom : '');
+    titre.textContent = 'Point' + (nom ? ' ' + nom : '');
     b.appendChild(titre);
     const autres = nomsDuNoeud(this.circuit, p).filter(n => !_egal(n.p, p)).map(n => n.nom);
     const eq = equipotentielle(this.circuit, p);
     const detail = document.createElement('div');
     detail.className = 'bulle-detail';
-    detail.textContent = autres.length ? 'Même nœud que ' + autres.join(', ')
+    detail.textContent = autres.length ? 'Relié par des fils à ' + autres.join(', ')
       : (eq.fils.size ? eq.fils.size + ' fil' + (eq.fils.size > 1 ? 's' : '') + ' relié' + (eq.fils.size > 1 ? 's' : '') : 'borne sans fil');
     b.appendChild(detail);
 
