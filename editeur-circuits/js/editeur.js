@@ -62,7 +62,7 @@ const EDITEUR = {
   RAYON_FIL: 0.22,      // pas : distance de prise d'un fil
   RAYON_CORPS: 0.45,    // pas : distance de prise du corps d'un dipôle
   SEUIL_GLISSER: 4,     // px : en dessous, c'est un clic
-  COULEUR_SENS: '#b04020',    // flèches du sens du courant
+  COULEUR_SENS: '#e8341c',    // flèches du sens du courant (rouge vif, liseré blanc)
   COULEUR_NOEUD: '#7a3fb0',   // nœud sélectionné et noms des points
   // Couleurs des nœuds (option d'affichage) : distinctes du bleu de la
   // sélection, du rouge du court-circuit et du gris des composants isolés
@@ -1290,8 +1290,12 @@ class EditeurCircuit {
     //    parcouru par un courant (taille fixe, quelle que soit l'intensité) ──
     if (this.affichage.sens) {
       ctx.save();
+      // Pointe assez grosse pour déborder nettement du fil, liseré blanc qui
+      // la détache du trait (sombre ou coloré par nœud)
       ctx.fillStyle = EDITEUR.COULEUR_SENS;
-      const t = Math.max(5, Math.min(11, 0.2 * p));
+      ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(2, 0.07 * p);
+      const t = Math.max(7, Math.min(17, 0.3 * p));
       for (const w of c.elements) {
         if (w.type !== 'W') continue;
         const e = etatDe(w.id);
@@ -1304,7 +1308,7 @@ class EditeurCircuit {
         ctx.lineTo(X - ux * t - uy * t * 0.8, Y - uy * t + ux * t * 0.8);
         ctx.lineTo(X - ux * t * 0.4, Y - uy * t * 0.4);
         ctx.lineTo(X - ux * t + uy * t * 0.8, Y - uy * t - ux * t * 0.8);
-        ctx.closePath(); ctx.fill();
+        ctx.closePath(); ctx.stroke(); ctx.fill();
       }
       ctx.restore();
     }
