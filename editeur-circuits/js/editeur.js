@@ -40,10 +40,15 @@
 //    le morceau collé suit le pointeur jusqu'au clic (molette ou R : pivoter) ;
 //    Ctrl+A : tout sélectionner ;
 //  - molette : pivoter d'un quart de tour, dans un sens ou dans l'autre, la
-//    sélection active où que soit le pointeur, sinon le composant sous le
-//    pointeur (ou le composant en cours de pose) ; les fils ne bougent pas ;
-//  - clic droit sur un composant ou un fil : le supprimer, lui seul (pendant
-//    une pose : abandonner la pose) ;
+//    sélection active où que soit le pointeur (ou le composant en cours de
+//    pose) ; les fils ne bougent pas ; sans sélection : zoom autour du
+//    pointeur (Ctrl + molette, pincement du pavé : zoom toujours) ;
+//  - vue : grande grille, ajustée au circuit au chargement (bouton ⤢), boutons
+//    + et − ; bouton droit ou clic de la molette glissé : déplacer la vue ;
+//    au doigt : pincer, glisser à deux doigts ;
+//  - clic droit (sans glisser) sur un composant ou un fil : le supprimer, lui
+//    seul (pendant une pose : abandonner la pose) ;
+//  - bulle placée là où elle cache le moins le circuit (afficheurs surtout) ;
 //  - clic sur un point (jonction, extrémité de fil, borne) : sélection du
 //    nœud, coloré en entier (fils reliés entre eux) ; sa bulle donne un nom
 //    au point (A, B…) ; un clic au milieu d'un fil sélectionne le fil ;
@@ -59,6 +64,12 @@ const EDITEUR = {
   // Couleurs des nœuds (option d'affichage) : distinctes du bleu de la
   // sélection, du rouge du court-circuit et du gris des composants isolés
   TEINTES_NOEUDS: ['#2a8a50', '#d07a10', '#7a3fb0', '#138a8a', '#c0307a', '#8a5a2a', '#6a8a10', '#b08a00'],
+  PAS_MAX: 120,         // px : zoom le plus fort (un pas de grille)
+  MARGE_AJUSTER: 2,     // pas autour du circuit quand la vue s'ajuste (étiquettes, afficheurs)
+  CADRE_MIN: [14, 10],  // pas : plus petite zone montrée par Ajuster (petit circuit pas énorme)
+  RESERVE_BULLE: 240,   // px laissés libres à droite par Ajuster, pour la bulle (zone assez large)
+  ZOOM_MOLETTE: 0.0015, // facteur de zoom par pixel de molette
+  ZOOM_BOUTON: 1.25,
   PAUSE_MOLETTE: 150,   // ms entre deux quarts de tour à la molette (pavés tactiles très bavards)
   HISTORIQUE: 100
 };
@@ -94,10 +105,13 @@ class EditeurCircuit {
     this.geste = null;            // geste en cours (fil, déplacement)
     this.apercu = null;           // circuit provisoire pendant un déplacement
     this.vue = { pas: 30, ox: 0, oy: 0 };
+    this._vueManuelle = false;    // vue zoomée ou déplacée à la main : gardée au redimensionnement
+    this._doigts = new Map();     // pointeurs tactiles posés (pincer, glisser à deux doigts)
     this._sale = true;
 
     this._construirePalette();
     this._construireBulle();
+    this._construireZoom();
     this._ecouter();
     this.redimensionner();
   }
@@ -109,6 +123,7 @@ class EditeurCircuit {
     const c = normaliser(copierCircuit(circuit));
     if (garderHistorique) this._memoriser(); else { this.historique = []; this.futur = []; }
     this.circuit = c;
+    this.ajuster();
     this.selection = null;
     this._fermerBulle();
     this._signaler({ type: 'structure' });
@@ -196,11 +211,91 @@ class EditeurCircuit {
     this.canvas.height = Math.max(1, Math.round(h * dpr));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.ctx._dpr = dpr;
-    const gx = this.grille.x, gy = this.grille.y;
-    const pas = Math.max(8, Math.min(w / (gx + 1.2), h / (gy + 1.2)));
-    this.vue = { pas, ox: (w - gx * pas) / 2, oy: (h - gy * pas) / 2 };
-    if (this.sel.size) this._placerBulle();
+    // Vue ajustée : elle se réajuste au circuit ; vue réglée à la main : le
+    // point de grille au centre reste au centre, au même zoom
+    const avant = this._taille;
+    this._taille = [w, h];
+    if (!this._vueManuelle || !avant) this.ajuster(true);
+    else {
+      const v = this.vue, cx = (avant[0] / 2 - v.ox) / v.pas, cy = (avant[1] / 2 - v.oy) / v.pas;
+      const pas = this._limiterPas(v.pas);
+      this._poserVue(pas, w / 2 - cx * pas, h / 2 - cy * pas);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────
+  //  Vue : zoom et déplacement sur la grille
+  // ─────────────────────────────────────────────────────────────────────
+  // Pas le plus petit : toute la grille visible
+  _limiterPas(pas) {
+    const [w, h] = this._taille || [this.canvas.clientWidth, this.canvas.clientHeight];
+    const min = Math.max(6, Math.min(w / (this.grille.x + 1.2), h / (this.grille.y + 1.2)));
+    return Math.max(min, Math.min(Math.max(min, EDITEUR.PAS_MAX), pas));
+  }
+
+  // Applique une vue, sans laisser la grille sortir de la zone : centrée si
+  // elle y tient, sinon bord à bord (une marge d'un demi-pas)
+  _poserVue(pas, ox, oy) {
+    const [w, h] = this._taille || [this.canvas.clientWidth, this.canvas.clientHeight];
+    const borne = (o, L, taille) => {
+      const m = 0.6 * pas;
+      if (L + 2 * m <= taille) return (taille - L) / 2;
+      return Math.min(m, Math.max(taille - L - m, o));
+    };
+    this.vue = { pas, ox: borne(ox, this.grille.x * pas, w), oy: borne(oy, this.grille.y * pas, h) };
+    this._placerBulle();
     this.demanderDessin();
+  }
+
+  // Vue ajustée au circuit (avec une marge), ou à toute la grille s'il est vide
+  ajuster(auto) {
+    const [w, h] = this._taille || [this.canvas.clientWidth, this.canvas.clientHeight];
+    const pts = [];
+    for (const el of this.circuit.elements) for (const q of bornesDe(el)) pts.push(q);
+    for (const n of this.circuit.noeuds || []) pts.push(n.p);
+    let x0 = 0, x1 = this.grille.x, y0 = 0, y1 = this.grille.y;
+    if (pts.length) {
+      const m = EDITEUR.MARGE_AJUSTER;
+      x0 = Math.min(...pts.map(q => q[0])) - m; x1 = Math.max(...pts.map(q => q[0])) + m;
+      y0 = Math.min(...pts.map(q => q[1])) - m; y1 = Math.max(...pts.map(q => q[1])) + m;
+      // Cadre minimal dans le sens de la zone (fenêtre plus haute que large : retourné)
+      const [lmin, hmin] = w >= h ? EDITEUR.CADRE_MIN : EDITEUR.CADRE_MIN.slice().reverse();
+      if (x1 - x0 < lmin) { const c = (x0 + x1) / 2; x0 = c - lmin / 2; x1 = c + lmin / 2; }
+      if (y1 - y0 < hmin) { const c = (y0 + y1) / 2; y0 = c - hmin / 2; y1 = c + hmin / 2; }
+    }
+    // Bande libre à droite pour la bulle : on voit l'effet d'un réglage sur
+    // tout le circuit (seulement si la zone est assez large)
+    const res = pts.length && w > 3 * EDITEUR.RESERVE_BULLE ? EDITEUR.RESERVE_BULLE : 0;
+    const pas = this._limiterPas(Math.min((w - res) / (x1 - x0), h / (y1 - y0)));
+    this._vueManuelle = false;
+    this._poserVue(pas, (w - res) / 2 - (x0 + x1) / 2 * pas, h / 2 - (y0 + y1) / 2 * pas);
+  }
+
+  // Zoom d'un facteur f, le point (cx, cy) du canvas restant fixe (défaut : centre)
+  zoomer(f, cx, cy) {
+    const [w, h] = this._taille || [this.canvas.clientWidth, this.canvas.clientHeight];
+    if (cx === undefined) { cx = w / 2; cy = h / 2; }
+    const v = this.vue, pas = this._limiterPas(v.pas * f);
+    const gx = (cx - v.ox) / v.pas, gy = (cy - v.oy) / v.pas;
+    this._vueManuelle = true;
+    this._poserVue(pas, cx - gx * pas, cy - gy * pas);
+  }
+
+  // Boutons +, −, Ajuster dans un coin du schéma
+  _construireZoom() {
+    const z = document.createElement('div');
+    z.className = 'zoom-vue';
+    const bouton = (texte, titre, action) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = texte; b.title = titre; b.setAttribute('aria-label', titre);
+      b.addEventListener('click', action);
+      z.appendChild(b);
+    };
+    bouton('+', 'Zoomer (molette)', () => this.zoomer(EDITEUR.ZOOM_BOUTON));
+    bouton('−', 'Dézoomer (molette)', () => this.zoomer(1 / EDITEUR.ZOOM_BOUTON));
+    bouton('⤢', 'Ajuster la vue au circuit', () => this.ajuster());
+    this.conteneur.appendChild(z);
+    this.boutonsZoom = z;
   }
 
   _versGrille(ev) {
@@ -369,7 +464,7 @@ class EditeurCircuit {
     cv.addEventListener('pointerdown', e => this._bas(e));
     cv.addEventListener('pointermove', e => this._bouge(e));
     cv.addEventListener('pointerup', e => this._haut(e));
-    cv.addEventListener('pointercancel', () => this._annulerGeste());
+    cv.addEventListener('pointercancel', e => { this._doigts.delete(e.pointerId); this._annulerGeste(); });
     cv.addEventListener('pointerleave', () => { if (!this.geste) { this.survol = null; if (this.pose && !this.pose.depuisPalette) this.pose.point = null; if (this.collage) this.collage.point = null; this.demanderDessin(); } });
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('wheel', e => this._molette(e), { passive: false });
@@ -386,8 +481,30 @@ class EditeurCircuit {
   }
 
   _bas(e) {
-    if (e.pointerType === 'mouse' && e.button === 2) { this._clicDroit(e); return; }
+    // Bouton droit ou clic de la molette, maintenu : déplace la vue (le
+    // bouton droit sans glisser supprime, cf. _haut)
+    if (e.pointerType === 'mouse' && (e.button === 2 || e.button === 1)) {
+      if (this.geste) return;
+      e.preventDefault();
+      _capturer(this.canvas, e.pointerId);
+      this.geste = { genre: 'vue', bouton: e.button, x0: e.clientX, y0: e.clientY, ox0: this.vue.ox, oy0: this.vue.oy };
+      return;
+    }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // Deux doigts : pincer pour zoomer, glisser pour déplacer la vue (le
+    // geste du premier doigt est abandonné)
+    if (e.pointerType === 'touch') {
+      this._doigts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (this._doigts.size === 2) {
+        this.apercu = null;
+        const [a, b] = [...this._doigts.values()], r = this.canvas.getBoundingClientRect();
+        this.geste = { genre: 'pince', d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1,
+          m0: [(a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top], vue0: Object.assign({}, this.vue) };
+        this.demanderDessin();
+        return;
+      }
+      if (this._doigts.size > 2) return;
+    }
     const g = this._versGrille(e);
     if (this.collage) { this._coller(this._arrondi(g)); return; }
     if (this.pose) { this._poser(this._arrondi(g)); return; }
@@ -416,6 +533,27 @@ class EditeurCircuit {
   }
 
   _bouge(e) {
+    if (this._doigts.has(e.pointerId)) this._doigts.set(e.pointerId, [e.clientX, e.clientY]);
+    const gv = this.geste;
+    if (gv && gv.genre === 'vue') {
+      if (!gv.bouge && Math.hypot(e.clientX - gv.x0, e.clientY - gv.y0) <= EDITEUR.SEUIL_GLISSER) return;
+      gv.bouge = true;
+      this.canvas.style.cursor = 'grabbing';
+      this._vueManuelle = true;
+      this._poserVue(this.vue.pas, gv.ox0 + e.clientX - gv.x0, gv.oy0 + e.clientY - gv.y0);
+      return;
+    }
+    if (gv && gv.genre === 'pince') {
+      if (this._doigts.size < 2) return;
+      const [a, b] = [...this._doigts.values()], r = this.canvas.getBoundingClientRect();
+      const d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top];
+      const v0 = gv.vue0, pas = this._limiterPas(v0.pas * d / gv.d0);
+      const gx = (gv.m0[0] - v0.ox) / v0.pas, gy = (gv.m0[1] - v0.oy) / v0.pas;
+      this._vueManuelle = true;
+      this._poserVue(pas, m[0] - gx * pas, m[1] - gy * pas);
+      return;
+    }
+    if (this._doigts.size > 1) return;
     const g = this._versGrille(e);
     this._dernierPoint = this._arrondi(g);
     if (this.collage) {
@@ -467,9 +605,21 @@ class EditeurCircuit {
   }
 
   _haut(e) {
+    const touche = this._doigts.delete(e.pointerId);
     const geste = this.geste;
+    if (geste && geste.genre === 'pince') {
+      // Le geste à deux doigts finit quand le dernier doigt se lève
+      if (!this._doigts.size) this.geste = null;
+      return;
+    }
+    if (touche && this._doigts.size) return;
     this.geste = null;
     if (!geste) return;
+    if (geste.genre === 'vue') {
+      this.canvas.style.cursor = 'default';
+      if (!geste.bouge && geste.bouton === 2) this._clicDroit(e);   // clic droit sans glisser : supprimer
+      return;
+    }
     if (geste.genre === 'cadre') {
       if (!geste.actif) { if (!geste.ajout) this._selectionner([]); }
       else {
@@ -542,12 +692,22 @@ class EditeurCircuit {
     return this.circuit.elements.filter(el => bornesDe(el).every(dedans)).map(el => el.id);
   }
 
-  // Molette : quart de tour (vers le bas : sens horaire) du morceau collé ou
-  // du composant en cours de pose, sinon de la sélection active, sinon du
-  // composant sous le pointeur
+  // Molette : quart de tour (vers le bas : sens horaire) du morceau collé,
+  // du composant en cours de pose ou de la sélection active (un composant,
+  // ou plusieurs éléments) ; sinon zoom autour du pointeur. Ctrl + molette
+  // (et le pincement d'un pavé tactile) zoome toujours.
   _molette(e) {
     if (this.geste) return;
     e.preventDefault();
+    const seul = this.sel.size === 1 ? this._el(this.selection) : null;
+    const pivote = !e.ctrlKey && (this.collage || this.pose
+      || (!this.verrou && (this.sel.size > 1 || (seul && estComposant(seul)))));
+    if (!pivote) {
+      const r = this.canvas.getBoundingClientRect();
+      const d = e.deltaY * (e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 400 : 1));
+      this.zoomer(Math.exp(-d * EDITEUR.ZOOM_MOLETTE * (e.ctrlKey ? 4 : 1)), e.clientX - r.left, e.clientY - r.top);
+      return;
+    }
     const maintenant = performance.now();
     if (maintenant - (this._derniereMolette || 0) < EDITEUR.PAUSE_MOLETTE || !e.deltaY) return;
     this._derniereMolette = maintenant;
@@ -564,24 +724,8 @@ class EditeurCircuit {
       this.demanderDessin();
       return;
     }
-    if (this.verrou) return;
-    // Sélection active (un composant ou plusieurs éléments) : c'est elle qui
-    // tourne, où que soit le pointeur. Un clic dans le vide la désactive.
-    const seul = this.sel.size === 1 ? this._el(this.selection) : null;
-    if (this.sel.size > 1 || (seul && estComposant(seul))) { this.pivoterSelection(sens); return; }
-    // Sinon : composant le plus proche du pointeur (les fils et leurs
-    // extrémités ne comptent pas : la molette ne pivote que des composants)
-    const g = this._versGrille(e);
-    let el = null, dmin = 0.6;
-    for (const o of this.circuit.elements) {
-      if (!estComposant(o)) continue;
-      const pts = bornesDe(o), ce = centreElement(o);
-      const d = Math.min(...pts.map(p => _distSegment(g, ce, p)));
-      if (d < dmin) { dmin = d; el = o; }
-    }
-    if (!el) return;
-    this.selection = el.id;
-    this._ouvrirBulle();
+    // Sélection active : c'est elle qui tourne, où que soit le pointeur.
+    // Un clic dans le vide la désactive (la molette zoome alors).
     this.pivoterSelection(sens);
   }
 
@@ -995,20 +1139,67 @@ class EditeurCircuit {
     const els = [...this.sel].map(id => this._el(id)).filter(Boolean);
     const b = this.bulle;
     const noeud = this.noeudActif;
-    if ((!els.length && !noeud) || b.hidden) return;
-    const pts = [];
-    for (const el of els) for (const p of bornesDe(el)) pts.push([this.vue.ox + p[0] * this.vue.pas, this.vue.oy + p[1] * this.vue.pas]);
-    if (noeud) pts.push([this.vue.ox + noeud[0] * this.vue.pas, this.vue.oy + noeud[1] * this.vue.pas]);
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    if (!b || (!els.length && !noeud) || b.hidden) return;
+    const v = this.vue, p = v.pas;
     const cr = this.conteneur.getBoundingClientRect(), vr = this.canvas.getBoundingClientRect();
-    const dx = vr.left - cr.left, dy = vr.top - cr.top, m = 0.7 * this.vue.pas;
+    const dx = vr.left - cr.left, dy = vr.top - cr.top;
     const W = cr.width, H = cr.height, bw = b.offsetWidth, bh = b.offsetHeight;
-    let x = dx + Math.max(...xs) + m;
-    if (x + bw > W - 4) x = dx + Math.min(...xs) - m - bw;
-    x = Math.max(4, Math.min(W - bw - 4, x));
-    let y = dy + (Math.min(...ys) + Math.max(...ys)) / 2 - bh / 2;
-    y = Math.max(4, Math.min(H - bh - 4, y));
-    b.style.left = x + 'px'; b.style.top = y + 'px';
+    const X = q => dx + v.ox + q[0] * p, Y = q => dy + v.oy + q[1] * p;
+    const cadre = (pts, m) => [Math.min(...pts.map(X)) - m, Math.min(...pts.map(Y)) - m, Math.max(...pts.map(X)) + m, Math.max(...pts.map(Y)) + m];
+
+    // Ce qu'il ne faut pas cacher, avec un poids : l'élément sélectionné,
+    // les afficheurs (on veut les voir réagir), les composants et leurs
+    // étiquettes, les fils, les boutons de zoom
+    const selPts = [];
+    for (const el of els) for (const q of bornesDe(el)) selPts.push(q);
+    if (noeud) selPts.push(noeud);
+    const sel = cadre(selPts, 0.5 * p);
+    const obstacles = [[sel, 30]];
+    const tous = [];
+    for (const el of this.circuit.elements) {
+      const pts = bornesDe(el);
+      for (const q of pts) tous.push(q);
+      if (el.type === 'W') { obstacles.push([cadre(pts, 0.15 * p), 1]); continue; }
+      obstacles.push([cadre(pts, 0.45 * p), 4]);
+    }
+    // Étiquettes, afficheurs et noms tels qu'ils ont été dessinés
+    for (const [a0, b0, a1, b1, poids] of this._zones || []) obstacles.push([[a0 + dx, b0 + dy, a1 + dx, b1 + dy], poids]);
+    if (this.boutonsZoom) {
+      const z = this.boutonsZoom.getBoundingClientRect();
+      obstacles.push([[z.left - cr.left, z.top - cr.top, z.right - cr.left, z.bottom - cr.top], 50]);
+    }
+    const recouvrement = (x, y) => {
+      let total = 0;
+      for (const [[a0, b0, a1, b1], poids] of obstacles) {
+        const l = Math.min(a1, x + bw) - Math.max(a0, x), h = Math.min(b1, y + bh) - Math.max(b0, y);
+        if (l > 0 && h > 0) total += l * h * poids;
+      }
+      return total;
+    };
+
+    // Places possibles : autour de la sélection, juste à l'extérieur du
+    // circuit (à la hauteur ou à l'aplomb de la sélection), coins de la zone
+    const m = 0.7 * p, sx = (sel[0] + sel[2]) / 2, sy = (sel[1] + sel[3]) / 2;
+    let circ = tous.length ? cadre(tous, 0.5 * p) : sel;
+    for (const [a0, b0, a1, b1] of this._zones || []) circ = [Math.min(circ[0], a0 + dx), Math.min(circ[1], b0 + dy), Math.max(circ[2], a1 + dx), Math.max(circ[3], b1 + dy)];
+    const places = [
+      [sel[2] + m, sy - bh / 2], [sel[0] - m - bw, sy - bh / 2],
+      [sx - bw / 2, sel[1] - m - bh], [sx - bw / 2, sel[3] + m],
+      [circ[2] + m, sy - bh / 2], [circ[0] - m - bw, sy - bh / 2],
+      [sx - bw / 2, circ[1] - m - bh], [sx - bw / 2, circ[3] + m],
+      [4, 4], [W - bw - 4, 4], [4, H - bh - 4], [W - bw - 4, H - bh - 4]
+    ];
+    let meilleur = null, score = Infinity;
+    for (let [x, y] of places) {
+      x = Math.max(4, Math.min(W - bw - 4, x));
+      y = Math.max(4, Math.min(H - bh - 4, y));
+      // Recouvrement d'abord (une aire en px², donc tout recouvrement compte
+      // plus que l'éloignement) ; puis la place la plus proche de la sélection
+      const d = Math.hypot(x + bw / 2 - sx, y + bh / 2 - sy);
+      const sc = recouvrement(x, y) + d;
+      if (sc < score) { score = sc; meilleur = [x, y]; }
+    }
+    b.style.left = meilleur[0] + 'px'; b.style.top = meilleur[1] + 'px';
   }
 
   // ─────────────────────────────────────────────────────────────────────
@@ -1024,12 +1215,16 @@ class EditeurCircuit {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
     const c = this.apercu || this.circuit;
+    this._zones = [];   // étiquettes, afficheurs, noms dessinés : [x0, y0, x1, y1, poids] (canvas), pour placer la bulle
 
     // ── Grille de points ──
     ctx.fillStyle = '#d6cdbf';
     const r = Math.max(1, p * 0.045);
-    for (let i = 0; i <= this.grille.x; i++) {
-      for (let j = 0; j <= this.grille.y; j++) {
+    const [lw, lh] = this._taille || [this.canvas.clientWidth, this.canvas.clientHeight];
+    const i0 = Math.max(0, Math.floor(-v.ox / p)), i1 = Math.min(this.grille.x, Math.ceil((lw - v.ox) / p));
+    const j0 = Math.max(0, Math.floor(-v.oy / p)), j1 = Math.min(this.grille.y, Math.ceil((lh - v.oy) / p));
+    for (let i = i0; i <= i1; i++) {
+      for (let j = j0; j <= j1; j++) {
         ctx.beginPath(); ctx.arc(v.ox + i * p, v.oy + j * p, r, 0, 2 * Math.PI); ctx.fill();
       }
     }
@@ -1193,6 +1388,8 @@ class EditeurCircuit {
       const tx = X + meilleur[0] * 0.16 * p, ty = Y + meilleur[1] * 0.34 * p;
       ctx.strokeStyle = 'rgba(253, 248, 240, 0.95)'; ctx.lineWidth = Math.max(3, p * 0.12);
       ctx.strokeText(n.nom, tx, ty);
+      const ln = ctx.measureText(n.nom).width, nx0 = ctx.textAlign === 'right' ? tx - ln : tx;
+      this._zones.push([nx0, ty - 0.3 * p, nx0 + ln, ty + 0.3 * p, 2]);
       ctx.fillText(n.nom, tx, ty);
     }
     ctx.restore();
@@ -1245,7 +1442,12 @@ class EditeurCircuit {
       // dessous (vertical), toujours du côté de l'étiquette.
       const hl = tailleNom * 1.15;
       let y0 = horizontal ? Y - (lignes.length - 1) * hl : Y - (lignes.length - 1) * hl / 2 - (appareil ? hl * 0.7 : 0);
-      for (const [f, t] of lignes) { ctx.font = f; ctx.fillText(t, X, y0); y0 += hl; }
+      for (const [f, t] of lignes) {
+        ctx.font = f; ctx.fillText(t, X, y0);
+        const lt = ctx.measureText(t).width, ax0 = ctx.textAlign === 'center' ? X - lt / 2 : (ctx.textAlign === 'right' ? X - lt : X);
+        this._zones.push([ax0, y0 - hl / 2, ax0 + lt, y0 + hl / 2, 2]);
+        y0 += hl;
+      }
       if (appareil) {
         const yA = horizontal ? Y - (lignes.length ? lignes.length * hl : 0) - 0.12 * p : y0 + 0.1 * p;
         this._afficheur(ctx, el, e, horizontal ? 'centre' : (gauche ? 'gauche' : 'droite'), X, yA, p);
@@ -1262,6 +1464,7 @@ class EditeurCircuit {
     ctx.font = 'bold ' + Math.max(10, Math.round(0.38 * p)) + 'px monospace';
     const w = ctx.measureText(texte).width + 0.4 * p, h = 0.58 * p;
     const x = cote === 'centre' ? X - w / 2 : (cote === 'gauche' ? X - w : X);
+    if (this._zones) this._zones.push([x, Y - h / 2, x + w, Y + h / 2, 6]);
     ctx.fillStyle = '#1e2a30';
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x, Y - h / 2, w, h, 0.1 * p); else ctx.rect(x, Y - h / 2, w, h);

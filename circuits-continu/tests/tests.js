@@ -425,7 +425,7 @@ essayer('édition', () => {
   let nOps = 0;
   const changees = [];
   for (const cle of Object.keys(PREREGLAGES)) {
-    const base = normaliser(centrer(prereglage(cle), 20, 12)), ref = partition(base);
+    const base = normaliser(centrer(prereglage(cle), 40, 30)), ref = partition(base);
     for (const el of base.elements.filter(estComposant)) {
       const attaches = base.elements.filter(w => w.type === 'W' && bornesDe(el).some(q => _egal(q, w.a) || _egal(q, w.b)));
       const occupes = new Set();
@@ -448,7 +448,7 @@ essayer('édition', () => {
         const c = copierCircuit(base); op(c);
         const nv = c.elements.find(e => e.id === el.id);
         const occ = attendu === 'noeuds' ? occupes : occupesTous;
-        if (!dansGrille(nv, 20, 12) || chevauche(c, nv) || filSousCorps(c, nv) || bornesDe(nv).some(q => occ.has(cleDePoint(q)))) continue;
+        if (!dansGrille(nv, 40, 30) || chevauche(c, nv) || filSousCorps(c, nv) || bornesDe(nv).some(q => occ.has(cleDePoint(q)))) continue;
         nOps++;
         const bon = attendu === 'fils' ? fils(c) === fils(base)
           : partition(c, attendu === 'echange' ? el.id : null) === ref;
@@ -487,10 +487,10 @@ essayer('édition', () => {
   // Préréglages centrés : dans la grille de la page, rien ne change électriquement
   const horsGrille = [];
   for (const cle of Object.keys(PREREGLAGES)) {
-    const x = normaliser(centrer(prereglage(cle), 20, 12));
-    if (!x.elements.every(e => dansGrille(e, 20, 12))) horsGrille.push(cle);
+    const x = normaliser(centrer(prereglage(cle), 40, 30));
+    if (!x.elements.every(e => dansGrille(e, 40, 30))) horsGrille.push(cle);
   }
-  verifier('Préréglages centrés dans la grille 20 × 12', horsGrille.length === 0, horsGrille.join(', '));
+  verifier('Préréglages centrés dans la grille 40 × 30', horsGrille.length === 0, horsGrille.join(', '));
 });
 
 essayer('groupes', () => {

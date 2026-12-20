@@ -25,7 +25,7 @@ const ITEMS_PALETTE = [
 ];
 
 // Grille de l'éditeur (points de 0 à x et de 0 à y)
-const GRILLE = { x: 20, y: 12 };
+const GRILLE = { x: 40, y: 30 };   // grande grille : la vue s'ajuste au circuit, zoom et déplacement
 
 const PREREGLAGE_DEFAUT = 'lampe-interrupteur';
 
@@ -65,6 +65,7 @@ function reconstruireMoteur() {
   const ids = new Set(c.elements.map(e => e.id));
   for (const id of [...calcul.grillees]) if (!ids.has(id)) calcul.grillees.delete(id);
   calcul.moteur = creerMoteur(c, { tensions });
+  document.getElementById('btn-decharger').hidden = !c.elements.some(e => e.type === 'C');
   majEtats(true);
 }
 

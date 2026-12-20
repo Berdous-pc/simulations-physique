@@ -169,13 +169,15 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 | Groupe | Molette ou R sur un élément du groupe : quart de tour du groupe autour du centre de son cadre (fils extérieurs immobiles) ; Suppr : tout le groupe. À la place de la bulle, une **barre de groupe** (nombre d'éléments ; Pivoter, Dupliquer, Copier, Supprimer), nécessaire au doigt |
 | Nœud | **Clic sur un point** (jonction, extrémité de fil, borne ; décidé le 19 décembre) : le nœud est sélectionné, tout le nœud électrique (fils reliés entre eux) se colore en violet ; sa bulle donne un **nom** au point (proposé : le premier libre, A, B…), Entrée ou Nommer, Effacer le nom (ou Suppr). Plusieurs points d'un même nœud peuvent avoir chacun un nom (A et A' aux deux bouts d'un fil) ; la bulle cite les autres noms du nœud. Un clic au milieu d'un fil sélectionne le fil. Un nom suit son point quand on déplace, pivote ou copie (renommé au collage s'il est pris) et disparaît avec le dernier fil ou la dernière borne du point. Rangés à part (`circuit.noeuds`, `edition.js`) : ni le moteur ni le passage aux nœuds ne les voient |
 | Copier, coller | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D (dupliquer, aussi bouton de la bulle ou de la barre) : le morceau collé suit le pointeur comme un composant de la palette, molette ou R le fait tourner, un clic le pose (fantôme rouge si impossible), Échap ou clic droit l'abandonne. Nouveaux noms (L3, L4…). Presse-papiers interne à la page (l'échange de texte est au palier 4) |
-| Pivoter | **Molette** : la sélection active tourne, où que soit le pointeur (décidé le 19 décembre) ; sans sélection, le composant sous le pointeur (vers le bas : sens horaire ; aussi pendant la pose), touche R ou bouton de la bulle. **Seul le composant tourne, les fils ne bougent pas** (décidé le 19 décembre) : un quart de tour le détache, un demi-tour le rebranche bornes inversées |
-| Supprimer | **Clic droit** sur le composant ou le fil (lui seul, même dans une sélection multiple), touche Suppr ou bouton de la bulle (clic droit pendant une pose : l'abandonner) |
+| Pivoter | **Molette** : la sélection active tourne, où que soit le pointeur (décidé le 19 décembre) ; vers le bas : sens horaire ; aussi pendant la pose ; touche R ou bouton de la bulle. Sans sélection, la molette zoome (décidé le 20 décembre : plus de rotation au simple survol). **Seul le composant tourne, les fils ne bougent pas** (décidé le 19 décembre) : un quart de tour le détache, un demi-tour le rebranche bornes inversées |
+| Vue | (décidé le 20 décembre) Grille de 40 × 30 pas ; la vue est **ajustée au circuit** au chargement (marge de 2 pas, cadre minimal 14 × 10 pas, retourné si la zone est plus haute que large, bande de 240 px laissée libre à droite pour la bulle si la zone est assez large), et garde son réglage au redimensionnement une fois zoomée ou déplacée. **Molette sans sélection** : zoom autour du pointeur (Ctrl + molette et pincement du pavé tactile : toujours) ; boutons **+, −, ⤢ Ajuster** en bas à droite du schéma ; **bouton droit ou clic de la molette glissé** : déplacer la vue (le cadre de sélection garde le glisser simple) ; au doigt : **pincer, glisser à deux doigts**. Zoom de « toute la grille visible » à 120 px par pas |
+| Supprimer | **Clic droit** (sans glisser) sur le composant ou le fil (lui seul, même dans une sélection multiple), touche Suppr ou bouton de la bulle (clic droit pendant une pose : l'abandonner) |
 | Régler | Bulle au clic (§4.3) |
 | Annuler / refaire | Ctrl+Z / Ctrl+Y et deux boutons ; pile d'états dont chaque état est une signature |
 
 - Pointeur unifié (`pointer*`) : souris et tactile.
-- Grille de **20 × 12 pas** (21 × 13 points), choisie au palier 2 pour garder des symboles lisibles au vidéoprojecteur ; le pas suit la taille de la zone. Zoom et défilement sur petit écran : §12.
+- Grille de **40 × 30 pas** (décidé le 20 décembre ; 20 × 12 au palier 2, trop petite dans une fenêtre plus haute que large) ; la vue s'ajuste au circuit, zoom et déplacement (§4.2, ligne Vue).
+- **Bulle** placée là où elle cache le moins le circuit (décidé le 20 décembre) : places essayées autour de la sélection, juste à l'extérieur du circuit et dans les coins ; on retient celle qui recouvre le moins (poids : sélection 30, afficheurs 6, composants 4, étiquettes et noms 2, fils 1, boutons de zoom 50 ; étiquettes et afficheurs mesurés au dessin), puis la plus proche.
 - Détails réglés au palier 2 :
   - priorité au toucher : **borne** (0,32 pas) > corps d'un composant (0,45 pas) > fil (0,22 pas) ; partir d'une borne ou d'un fil trace toujours un fil, saisir le corps déplace ;
   - coude d'un fil tracé : selon la première direction du geste, sauf si l'autre coude passe moins sur un corps (court-circuit), une borne ou un fil (`choisirCoude`) ;
@@ -274,7 +276,7 @@ Structure canonique du site (`CONTEXTE_PROJET.md` §5), sans onglets principaux 
 | Section | Contenu | Repliable |
 |---|---|---|
 | `.panel-title` | « Circuits électriques » | — |
-| Contrôles | Pause / Reprendre (pour lire les afficheurs pendant un transitoire), Tout décharger, Annuler / Refaire | non |
+| Contrôles | Pause / Reprendre pleine largeur (taille fixe), Annuler / Refaire moitié-moitié, **Décharger les condensateurs** (seulement s'il y en a un), messages (décidé le 20 décembre) | non |
 | Circuit | Préréglages (liste), Nouveau circuit, Copier, Coller, Enregistrer, Ouvrir, Verrouiller | oui |
 | Affichage | Valeurs, noms, sens du courant | oui |
 | Informations | **Mode d'emploi** court, une ligne par geste et par section (expliquer la page, pas la physique) ; une ligne **Modèle** pour les choix assumés (lampe à résistance constante, diode à seuil, appareils idéaux) | — |
@@ -380,7 +382,7 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
    - Coller : fenêtre sur le schéma (Charger, Ctrl+Entrée ; Fermer, Échap) ; accepte la signature lisible, la forme compacte ou un lien entier (`…#c=…`). Erreurs par ligne (6 au plus), tout ou rien. Un fichier ou un lien illisible ouvre cette fenêtre avec son texte et ses erreurs.
    - Enregistrer : fenêtre « Enregistrer sous » du système (`showSaveFilePicker`, Chrome et Edge sur ordinateur, aussi en `file://`) pour choisir dossier et nom ; ailleurs (Firefox, Safari, tablettes), téléchargement. Annuler la fenêtre n'enregistre rien.
    - Ouvrir : `<input type="file">`, ou fichier déposé sur le schéma ; 100 ko au plus.
-   - Circuit importé : doit tenir dans la grille 20 × 12, **toujours centré**, condensateurs à leur charge au départ, liste des préréglages sur « Circuit importé », adresse `#c=<forme compacte>`. Un lien `#c=` est lu au démarrage avant le préréglage par défaut.
+   - Circuit importé : doit tenir dans la grille (40 × 30 depuis le 20 décembre), **toujours centré**, condensateurs à leur charge au départ, liste des préréglages sur « Circuit importé », adresse `#c=<forme compacte>`. Un lien `#c=` est lu au démarrage avant le préréglage par défaut.
    - Verrou : `editeur.verrouiller()` vide l'historique (Ctrl+Z ne déverrouille pas) ; palette désactivée ; Déverrouiller sans mot de passe (décidé : un élève pourrait de toute façon effacer la ligne VERROU).
    - Scénario simulé (22 vérifications) : aller-retour lisible, compacte et lien, erreurs, trop grand, recentrage, verrou, fichier bon et faux, copie ; lien `#c=` au démarrage, bon et faux.
 5. **Intégration** : bandeau Informations en mode d'emploi, option sens du courant, responsivité, `ARCHITECTURE.md`, carte d'accueil (thème Électricité, niveau Seconde), aperçu `.jpg`, `meta description`, `h1`, GoatCounter, sitemap, §8 et §9 de `CONTEXTE_PROJET.md`.
@@ -403,5 +405,5 @@ Chaque palier se termine par un commit sur la branche `circuits-continu`.
 - **Condensateur électrochimique polarisé** (claque s'il est branché à l'envers) : intéressant mais à décider.
 - ~~**Charge des condensateurs dans la signature**~~ : retenue (19 décembre) : option `u=6V` de la ligne C (tension au départ u = V(a) − V(b), 0 par défaut) ; le moteur en part quand la page ne lui donne pas d'autre tension.
 - **Chronomètre** affichant le temps écoulé depuis la dernière manœuvre, pour mesurer τ à la main.
-- **Taille de la grille** et zoom sur petit écran.
+- ~~**Taille de la grille** et zoom sur petit écran~~ : grille 40 × 30, vue ajustée, zoom et déplacement (20 décembre).
 - **Tactile** : gestes de l'éditeur au doigt sur tablette, à essayer dès le palier 2.

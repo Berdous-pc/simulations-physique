@@ -54,15 +54,15 @@
 
       <div class="panel-section">
         <div class="section-title">Contrôles</div>
-        <div class="btn-row">
+        <div class="btn-stack">
           <button class="btn btn-pause" id="btn-pause" onclick="basculerPause()" title="Figer le circuit pour lire les afficheurs">⏸ Pause</button>
-          <button class="btn btn-raz" onclick="toutDecharger()" title="Décharger tous les condensateurs">Tout décharger</button>
+          <div class="btn-row btn-row-egal">
+            <button class="btn btn-raz" id="btn-annuler" onclick="editeur.annuler()" title="Ctrl+Z">↶ Annuler</button>
+            <button class="btn btn-raz" id="btn-refaire" onclick="editeur.refaire()" title="Ctrl+Y">Refaire ↷</button>
+          </div>
+          <button class="btn btn-toggle-one" id="btn-decharger" onclick="toutDecharger()" title="Ramener à 0 la tension de tous les condensateurs" hidden>Décharger les condensateurs</button>
         </div>
         <div class="messages" id="messages" role="status" hidden></div>
-        <div class="btn-row btn-row-suite">
-          <button class="btn btn-raz" id="btn-annuler" onclick="editeur.annuler()" title="Ctrl+Z">↶ Annuler</button>
-          <button class="btn btn-raz" id="btn-refaire" onclick="editeur.refaire()" title="Ctrl+Y">↷ Refaire</button>
-        </div>
       </div>
 
       <div class="sep"></div>
@@ -133,8 +133,11 @@
         peut y être chargé au départ) ; un clic sur un interrupteur le bascule.
         <br><strong>Déplacer</strong> : faire glisser un composant le détache de ses fils ;
         en maintenant Maj, ses fils le suivent.
-        <br><strong>Pivoter</strong> : molette, n'importe où tant qu'une sélection est active,
-        sinon sur le composant (les fils ne bougent pas : un demi-tour le rebranche à l'envers). <strong>Supprimer</strong> : clic droit
+        <br><strong>Pivoter</strong> : cliquer sur le composant, puis molette (n'importe où tant
+        que la sélection est active ; les fils ne bougent pas : un demi-tour le rebranche à l'envers).
+        <br><strong>Zoomer, se déplacer</strong> : molette quand rien n'est sélectionné (ou boutons
+        +, − en bas du schéma ; ⤢ ajuste la vue au circuit) ; glisser avec le bouton droit ou la
+        molette enfoncée déplace la vue. Au doigt : pincer, glisser à deux doigts. <strong>Supprimer</strong> : clic droit
         sur le composant ou le fil.
         <br><strong>Sélectionner plusieurs éléments</strong> : faire glisser dans le vide (cadre)
         ou Ctrl + clic ; le groupe se déplace (saisi par un composant, un fil ou une borne),
@@ -151,7 +154,7 @@
         Ctrl+D = dupliquer, Ctrl+A = tout sélectionner.
         <br><strong>Calcul</strong> : le circuit est calculé en direct, en temps réel ; un composant
         qui n'est pas dans une boucle fermée est grisé. <strong>Pause</strong> fige le circuit pour lire
-        les afficheurs ; <strong>Tout décharger</strong> vide les condensateurs (un seul : sa bulle).
+        les afficheurs ; <strong>Décharger les condensateurs</strong> les vide tous (un seul : sa bulle).
         Une lampe ou une DEL grillée se remplace dans sa bulle ; les alertes (court-circuit,
         pile qui s'use) s'affichent sous les boutons.
       </div>

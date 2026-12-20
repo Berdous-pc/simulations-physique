@@ -570,7 +570,34 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   border-radius: 4px;
 }
 .messages > div + div { margin-top: 4px; }
-.btn-row-suite { margin-top: 6px; }
+/* Pause / Reprendre : pleine largeur, la taille ne change pas avec le texte */
+#btn-pause { width: 100%; }
+/* Annuler | Refaire : moitié-moitié */
+.btn-row-egal > .btn, .btn-row-egal > .btn-raz { flex: 1 1 0; }
+
+/* Boutons de la vue (zoom), en bas à droite du schéma */
+.zoom-vue {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.zoom-vue button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid #d8d0c4;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #5a6a78;
+  font: 600 19px/1 "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.zoom-vue button:hover { background: #fff; color: #2c3e50; border-color: #c8c0b4; }
 
 /* Menus Importer et Exporter : deux boutons côte à côte, chacun ouvre sa
    liste sous lui (celle d'Exporter alignée à droite, pour rester dans le panneau) */
