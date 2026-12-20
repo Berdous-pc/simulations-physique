@@ -5,7 +5,7 @@
 >
 > **État au 19 décembre 2026** : **paliers 1 et 2 faits** (socle commun `editeur-circuits/`,
 > moteur, préréglages, symboles et éditeur ; page `circuits-continu/index.html`, sans
-> physique branchée ; banc `circuits-continu/tests/tests.html`, 31 tests sur 31, cf. §9).
+> physique branchée ; banc `circuits-continu/tests/tests.html`, 37 tests sur 37, cf. §9).
 > Prochaine étape : essai de l'éditeur par l'auteur (écran, vidéoprojecteur, tablette),
 > puis palier 3 (branchement du moteur).
 >
@@ -166,6 +166,7 @@ La partie la plus lourde de la page, et celle dont dépend son intérêt : elle 
 | Sélectionner | Clic sur un dipôle ou un fil. **Plusieurs éléments** (décidé le 19 décembre) : glisser dans le vide trace un cadre, qui sélectionne ce qui y est **entièrement** (composants avec toutes leurs bornes, fils avec leurs deux bouts) ; **Ctrl + clic** ajoute ou retire un élément (sans basculer un interrupteur), Ctrl + cadre ajoute ; Ctrl+A tout ; clic dans le vide : rien |
 | Déplacer | Glisser un composant : **il est arraché de ses fils**, qui ne bougent pas (extrémités libres) ; reposé sur une extrémité de fil, il s'y rebranche. **Maj maintenue** (décidé le 19 décembre, d'abord Ctrl) : ses fils le suivent, reroutés ; Maj peut être enfoncée ou relâchée en cours de glissé. Glisser un élément d'une sélection multiple (composant, **fil ou borne** : décidé le 19 décembre, on ne part pas d'un fil du groupe, il faut d'abord désélectionner ; une sélection d'un seul fil permet toujours d'en partir) emmène tout le groupe : les fils internes le suivent tels quels, ceux qui le relient au reste sont arrachés (ou reroutés avec Maj) |
 | Groupe | Molette ou R sur un élément du groupe : quart de tour du groupe autour du centre de son cadre (fils extérieurs immobiles) ; Suppr : tout le groupe. À la place de la bulle, une **barre de groupe** (nombre d'éléments ; Pivoter, Dupliquer, Copier, Supprimer), nécessaire au doigt |
+| Nœud | **Clic sur un point** (jonction, extrémité de fil, borne ; décidé le 19 décembre) : le nœud est sélectionné, tout le nœud électrique (fils reliés entre eux) se colore en violet ; sa bulle donne un **nom** au point (proposé : le premier libre, A, B…), Entrée ou Nommer, Effacer le nom (ou Suppr). Plusieurs points d'un même nœud peuvent avoir chacun un nom (A et A' aux deux bouts d'un fil) ; la bulle cite les autres noms du nœud. Un clic au milieu d'un fil sélectionne le fil. Un nom suit son point quand on déplace, pivote ou copie (renommé au collage s'il est pris) et disparaît avec le dernier fil ou la dernière borne du point. Rangés à part (`circuit.noeuds`, `edition.js`) : ni le moteur ni le passage aux nœuds ne les voient |
 | Copier, coller | Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D (dupliquer, aussi bouton de la bulle ou de la barre) : le morceau collé suit le pointeur comme un composant de la palette, molette ou R le fait tourner, un clic le pose (fantôme rouge si impossible), Échap ou clic droit l'abandonne. Nouveaux noms (L3, L4…). Presse-papiers interne à la page (l'échange de texte est au palier 4) |
 | Pivoter | **Molette** : la sélection active tourne, où que soit le pointeur (décidé le 19 décembre) ; sans sélection, le composant sous le pointeur (vers le bas : sens horaire ; aussi pendant la pose), touche R ou bouton de la bulle. **Seul le composant tourne, les fils ne bougent pas** (décidé le 19 décembre) : un quart de tour le détache, un demi-tour le rebranche bornes inversées |
 | Supprimer | **Clic droit** sur le composant ou le fil (lui seul, même dans une sélection multiple), touche Suppr ou bouton de la bulle (clic droit pendant une pose : l'abandonner) |
@@ -219,13 +220,15 @@ K      4,0 3,0 5,0  1           ← inverseur : commun, contact 1, contact 2, po
 G      8,4 8,2  6V              ← générateur idéal (« continu » sous-entendu)
 D      0,6 2,6                  ← diode : a = anode ; seuil 0,6 V si omis
 DEL    4,6 6,6  rouge
+NOEUD  A 2,0                    ← nom d'un point du circuit (forme compacte : N=A,2,0)
 VERROU
 ```
 
 - Une ligne par élément : type, bornes, valeur(s). Mots-clés de type : `R`, `LAMPE`, `K`, `G` (générateur idéal), `PILE`, `C`, `D`, `DEL` (suivi de la couleur), `A`, `V`, `W` (fil), `M` (masse, facultative). Identifiants attribués dans l'ordre d'apparition **par préfixe** (R1, L1, P1, C1, D1, DEL1, A1, V1…) : la lampe a le préfixe L, comme la bobine de la page RLC ; le compteur étant tenu par préfixe, les identifiants restent uniques même si une page avait les deux.
 - Orientation : borne b = + pour un générateur ou une pile ; a = anode, b = cathode pour une diode ; **a = borne A ou V, b = COM** pour un appareil de mesure (écart au plan initial : la lecture est alors le courant ou la tension du dipôle en convention récepteur, sans changement de signe).
 - **Format commun aux deux pages** : même lecteur (`editeur-circuits/js/signature.js`), chaque page passe la liste des types qu'elle accepte (`OPTIONS_SIGNATURE` dans `js/sim.js`). Un type d'une autre page donne « composant « Bobine » non disponible sur cette page ». Le générateur n'accepte ici que `continu`. Les lignes propres à la page RLC (DISPOSITION, sondes) passeront par le crochet `ligneSpeciale`.
-- La **charge des condensateurs n'est pas écrite** : un circuit importé arrive déchargé (à rediscuter si le besoin apparaît, §12).
+- La **charge des condensateurs au départ** s'écrit `u=6V` sur la ligne C (0 par défaut, §12).
+- **Noms des nœuds** (décidé le 19 décembre) : `NOEUD nom x,y`, un nom par point (extrémité ou tracé d'un fil, borne), unique dans le circuit ; une lettre puis au plus deux lettres ou chiffres et deux apostrophes (A, B1, A'). Refusés : nom illisible, nom ou point déjà pris, point sur aucun fil ni aucune borne.
 - `#` pour un commentaire ; lignes vides ignorées ; majuscules et minuscules indifférentes pour les mots-clés seulement (`m` milli ≠ `M` méga).
 
 ### 5.2 Moyens d'échange
@@ -366,14 +369,14 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
 ## 11. Paliers
 
 1. ✅ **Moteur et signature** (sans interface, fait le 19 décembre) : socle commun `editeur-circuits/` (valeurs, catalogue, netlist, signature généralisée) ; copie allégée du moteur RLC, nouveaux timbres (lampe, pile, appareils, diodes à seuil), temps réel avec plafond de pas, court-circuits, conservation de la charge, grillage ; préréglages ; banc du §9, 19 / 19. Écarts au plan : ampèremètre de 1 µΩ au lieu d'une source nulle (§2.3), bornes des appareils a = A/V, b = COM (§5.1).
-2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 12 tests d'édition (31 / 31) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
+2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 18 tests d'édition (37 / 37) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
 3. **Branchement du moteur** : calcul en direct, boucle temps réel, lampes et DEL qui éclairent, afficheurs, interrupteurs au clic, grisé des composants isolés, court-circuits dessinés, grillage, Décharger. **Page montrable en classe.**
 4. **Import / export** : copier (avec repli), coller, enregistrer et ouvrir un `.txt`, verrou, lien.
 5. **Intégration** : bandeau Informations en mode d'emploi, option sens du courant, responsivité, `ARCHITECTURE.md`, carte d'accueil (thème Électricité, niveau Seconde), aperçu `.jpg`, `meta description`, `h1`, GoatCounter, sitemap, §8 et §9 de `CONTEXTE_PROJET.md`.
 
 **Second temps** (après la mise en ligne) :
 
-6. **Loi des nœuds** : nœuds nommés (A, B, C…, renommables), clic sur un nœud → courants qui arrivent et qui partent, et leur somme.
+6. **Loi des nœuds** : nœuds nommés (A, B, C…, renommables : fait au palier 2), clic sur un nœud → courants qui arrivent et qui partent, et leur somme, dans sa bulle.
 7. **Loi des mailles** : clic successif sur des nœuds pour parcourir une maille → « U_AB + U_BC + U_CA = 0 » avec les valeurs ; liste automatique des mailles en option.
 8. Éventuellement : **caractéristique I(U)** d'un dipôle (générateur balayé, un petit graphe).
 

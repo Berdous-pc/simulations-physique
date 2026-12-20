@@ -17,10 +17,11 @@
 //    K      0,2 0,0  ouvert
 //    LAMPE  0,0 2,0  6V 0,1A
 //    W      2,0 2,4
+//    NOEUD  A 2,0           (nom d'un point du circuit, cf. edition.js)
 //    VERROU
 //
 //  Forme compacte (une ligne, ASCII, pour un lien) :
-//    v1;PILE0,4,0,2,4.5,r=1.5;K0,2,0,0,ouvert;LAMPE0,0,2,0,6,0.1;W2,0,2,4
+//    v1;PILE0,4,0,2,4.5,r=1.5;K0,2,0,0,ouvert;LAMPE0,0,2,0,6,0.1;W2,0,2,4;N=A,2,0
 //
 //  Le texte lu est NON FIABLE : contrôle ligne par ligne, aucune évaluation
 //  de code, tout ou rien (un circuit invalide ne remplace jamais le
@@ -83,6 +84,7 @@ function _compacteVersLignes(texte, opt) {
     let t = null;
     if (i === 0 && /^v\d+$/i.test(item)) t = 'CIRCUIT ' + item;
     else if (item.toUpperCase() === 'VERROU') t = 'VERROU';
+    else if (/^N=/i.test(item)) { const c = item.slice(2).split(','); t = 'NOEUD ' + c[0] + ' ' + c.slice(1).join(','); }
     else if (opt.itemCompact) t = opt.itemCompact(item);
     if (t === null) {
       const m = /^([A-Za-z]+)(.*)$/.exec(item);
@@ -115,7 +117,8 @@ function lireSignature(texte, options) {
     : brut.split(/\r?\n/).map((l, i) => ({ no: i + 1, texte: l.replace(/#.*$/, '').trim() }));
   const lieu = no => (compacte ? 'élément ' : 'ligne ') + no;
 
-  const circuit = { version: SIGNATURE.VERSION, verrou: false, elements: [] };
+  const circuit = { version: SIGNATURE.VERSION, verrou: false, elements: [], noeuds: [] };
+  const ligneDuNom = new Map();   // nom → numéro de ligne (pour les erreurs)
   const compteurs = {};
   const nouvelId = prefixe => { compteurs[prefixe] = (compteurs[prefixe] || 0) + 1; return prefixe + compteurs[prefixe]; };
   let enTete = false;
@@ -142,6 +145,18 @@ function lireSignature(texte, options) {
     }
 
     if (mot === 'VERROU') { circuit.verrou = true; continue; }
+    if (mot === 'NOEUD') {
+      const m = jetons.length === 3 ? RE_POINT.exec(jetons[2]) : null;
+      if (!m) { err('attendu : NOEUD, le nom puis le point (ex. « NOEUD A 4,2 »)'); continue; }
+      const nom = jetons[1], p = [parseInt(m[1], 10), parseInt(m[2], 10)];
+      if (!RE_NOM_NOEUD.test(nom)) { err('nom de nœud « ' + nom + ' » : une lettre, puis au plus deux lettres ou chiffres (ex. A, B1, A\')'); continue; }
+      if (p[0] < 0 || p[1] < 0 || p[0] > opt.grilleX || p[1] > opt.grilleY) { err('point « ' + jetons[2] + ' » hors de la grille'); continue; }
+      if (circuit.noeuds.some(n => n.nom === nom)) { err('nom de nœud « ' + nom + ' » déjà donné'); continue; }
+      if (circuit.noeuds.some(n => n.p[0] === p[0] && n.p[1] === p[1])) { err('point « ' + jetons[2] + ' » déjà nommé'); continue; }
+      circuit.noeuds.push({ nom, p });
+      ligneDuNom.set(nom, no);
+      continue;
+    }
     if (opt.ligneSpeciale) {
       const r = opt.ligneSpeciale(mot, jetons, ligne, circuit);
       if (r !== null && r !== undefined) { if (r) err(r); continue; }
@@ -214,6 +229,14 @@ function lireSignature(texte, options) {
 
   if (!enTete && erreurs.length === 0) erreurs.push('signature vide');
 
+  // ── Noms de nœuds : chacun sur un fil ou une borne ──
+  for (const n of circuit.noeuds) {
+    const egal = q => q[0] === n.p[0] && q[1] === n.p[1];
+    const sur = circuit.elements.some(el => bornesDe(el).some(egal)
+      || (el.type === 'W' && pointsDuTrace(el.a, el.b).some(egal)));
+    if (!sur) erreurs.push(lieu(ligneDuNom.get(n.nom)) + ' : le point ' + n.p.join(',') + ' du nœud « ' + n.nom + ' » n\'est sur aucun fil ni aucune borne');
+  }
+
   // ── Limites ──
   const nComp = circuit.elements.filter(e => e.type !== 'W' && e.type !== 'M').length;
   const nFils = circuit.elements.filter(e => e.type === 'W').length;
@@ -242,15 +265,18 @@ function ecrireSignature(circuit, options) {
     items.push({ type: el.type, champs: bornesDe(el).map(pt).concat(entree.ecrire(el, v, opt)) });
   }
   const fin = opt.lignesFin ? opt.lignesFin(circuit, opt.compacte) : [];
+  const noms = circuit.noeuds || [];
 
   if (opt.compacte) {
     const parties = ['v' + SIGNATURE.VERSION];
     for (const it of items) parties.push(it.type + it.champs.join(','));
+    for (const n of noms) parties.push('N=' + n.nom + ',' + pt(n.p));
     if (circuit.verrou) parties.push('VERROU');
     return parties.concat(fin).join(';');
   }
   const lignes = ['CIRCUIT v' + SIGNATURE.VERSION];
   for (const it of items) lignes.push(it.type.padEnd(6) + ' ' + it.champs.join(' '));
+  for (const n of noms) lignes.push('NOEUD  ' + n.nom + ' ' + pt(n.p));
   if (circuit.verrou) lignes.push('VERROU');
   return lignes.concat(fin).join('\n');
 }

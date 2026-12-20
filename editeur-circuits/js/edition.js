@@ -159,6 +159,7 @@ function normaliser(circuit) {
     vus.add(k1);
     return true;
   });
+  _nettoyerNoms(circuit);
   return circuit;
 }
 
@@ -300,6 +301,7 @@ function transformerGroupe(circuit, ids, f) {
   if (anciens.every(p => _egal(f(p), p))) return true;
   const indice = new Map(anciens.map((p, i) => [cleDePoint(p), i]));
   const nouveaux = anciens.map(f);
+  const nomsMobiles = _nomsQuiSuivent(circuit, groupe, anciensMap);
 
   // Nœuds du circuit avant la transformation (fils seuls ; les composants
   // séparent les nœuds)
@@ -329,6 +331,7 @@ function transformerGroupe(circuit, ids, f) {
   }
   circuit.elements = circuit.elements.filter(e => !aRouter.some(r => r.w === e));
   for (const m of membres) for (const k of _champs(m)) m[k] = f(m[k]);
+  for (const n of nomsMobiles) n.p = f(n.p);
 
   // Occupation de la grille après le mouvement
   const occ = new Map();
@@ -376,12 +379,14 @@ function _direction(A, B) {
 // borne posée sur une extrémité de fil s'y raccorde (raccord par position).
 function _transformerSeul(circuit, ids, f) {
   const groupe = new Set(Array.isArray(ids) ? ids : [ids]);
+  const nomsMobiles = _nomsQuiSuivent(circuit, groupe, null);
   let n = 0;
   for (const el of circuit.elements) {
     if (!groupe.has(el.id)) continue;
     for (const k of _champs(el)) el[k] = f(el[k]);
     n++;
   }
+  for (const nm of nomsMobiles) nm.p = f(nm.p);
   normaliser(circuit);
   return n > 0;
 }
@@ -441,6 +446,7 @@ function supprimer(circuit, id) {
   const i = circuit.elements.findIndex(e => e.id === id);
   if (i < 0) return false;
   circuit.elements.splice(i, 1);
+  _nettoyerNoms(circuit);
   return true;
 }
 
@@ -448,6 +454,7 @@ function supprimerGroupe(circuit, ids) {
   const groupe = new Set(ids);
   const n = circuit.elements.length;
   circuit.elements = circuit.elements.filter(e => !groupe.has(e.id));
+  _nettoyerNoms(circuit);
   return circuit.elements.length < n;
 }
 
@@ -463,7 +470,9 @@ function extraireMorceau(circuit, ids) {
   if (!k) return null;
   const R = [Math.round((k.x0 + k.x1) / 2), Math.round((k.y0 + k.y1) / 2)];
   for (const el of elements) for (const c of _champs(el)) el[c] = [el[c][0] - R[0], el[c][1] - R[1]];
-  return { elements };
+  // Noms des points qui n'appartiennent qu'au morceau
+  const noeuds = _nomsQuiSuivent(circuit, groupe, null).map(n => ({ nom: n.nom, p: [n.p[0] - R[0], n.p[1] - R[1]] }));
+  return { elements, noeuds };
 }
 
 // Morceau tourné d'un quart de tour autour de son point de référence
@@ -474,7 +483,8 @@ function tournerMorceau(morceau, sens) {
     for (const c of _champs(x)) x[c] = f(x[c]).map(v => v + 0);   // + 0 : pas de -0
     return x;
   });
-  return { elements };
+  const noeuds = (morceau.noeuds || []).map(n => ({ nom: n.nom, p: f(n.p).map(v => v + 0) }));
+  return { elements, noeuds };
 }
 
 // Éléments du morceau placés au point P, avec de nouveaux identifiants
@@ -497,6 +507,13 @@ function placerMorceau(circuit, morceau, P) {
 function collerMorceau(circuit, morceau, P) {
   const nv = placerMorceau(circuit, morceau, P);
   circuit.elements.push(...nv);
+  // Noms collés : gardés s'ils sont libres, sinon un nouveau nom
+  for (const n of morceau.noeuds || []) {
+    const q = [n.p[0] + P[0], n.p[1] + P[1]];
+    if (nomDuPoint(circuit, q) !== null) continue;
+    const nom = nomsDe(circuit).some(x => x.nom === n.nom) ? nomLibre(circuit) : n.nom;
+    nomsDe(circuit).push({ nom, p: q });
+  }
   normaliser(circuit);
   const ids = new Set(circuit.elements.map(e => e.id));
   return nv.map(e => e.id).filter(id => ids.has(id));
@@ -513,6 +530,7 @@ function centrer(circuit, gx, gy) {
   for (const el of circuit.elements) {
     for (const k of ['a', 'b', 'c', 'p1', 'p2', 'p']) if (el[k]) el[k] = [el[k][0] + dx, el[k][1] + dy];
   }
+  for (const n of circuit.noeuds || []) n.p = [n.p[0] + dx, n.p[1] + dy];
   return circuit;
 }
 
@@ -524,4 +542,111 @@ function degresDesPoints(circuit) {
     for (const p of bornesDe(el)) { const k = cleDePoint(p); d.set(k, (d.get(k) || 0) + 1); }
   }
   return d;
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Noms des nœuds
+//  circuit.noeuds = [{ nom, p }] : un nom attaché à un point de la grille
+//  (extrémité ou tracé d'un fil, borne d'un composant). Il désigne le point,
+//  et à travers lui tout le nœud électrique (les fils reliés entre eux) ;
+//  plusieurs points d'un même nœud peuvent avoir chacun un nom (A et A′ aux
+//  deux bouts d'un fil). Les noms sont uniques dans le circuit.
+// ═══════════════════════════════════════════════════════════════════════
+// (RE_NOM_NOEUD : règle d'écriture d'un nom, dans catalogue.js)
+
+function nomsDe(circuit) { return circuit.noeuds || (circuit.noeuds = []); }
+
+// Éléments qui passent par le point p : fils (extrémités et tracé),
+// composants (bornes)
+function proprietairesDuPoint(circuit, p) {
+  return circuit.elements.filter(el => el.type === 'W'
+    ? _egal(el.a, p) || _egal(el.b, p) || pointsDuTrace(el.a, el.b).some(q => _egal(q, p))
+    : bornesDe(el).some(q => _egal(q, p)));
+}
+
+function pointSurCircuit(circuit, p) { return proprietairesDuPoint(circuit, p).length > 0; }
+
+// Noms qui suivent un groupe déplacé : ceux dont le point n'appartient
+// qu'au groupe, et (fils reroutés) ceux posés sur un point du groupe
+function _nomsQuiSuivent(circuit, groupe, pointsGroupe) {
+  return (circuit.noeuds || []).filter(n => {
+    if (pointsGroupe && pointsGroupe.has(cleDePoint(n.p))) return true;
+    const props = proprietairesDuPoint(circuit, n.p);
+    return props.length > 0 && props.every(e => groupe.has(e.id));
+  });
+}
+
+// Retire les noms dont le point n'est plus sur le circuit, et les doublons
+function _nettoyerNoms(circuit) {
+  if (!circuit.noeuds) return;
+  const vus = new Set();
+  circuit.noeuds = circuit.noeuds.filter(n => {
+    const k = cleDePoint(n.p);
+    if (vus.has(k) || !pointSurCircuit(circuit, n.p)) return false;
+    vus.add(k);
+    return true;
+  });
+}
+
+function nomDuPoint(circuit, p) {
+  const n = (circuit.noeuds || []).find(x => _egal(x.p, p));
+  return n ? n.nom : null;
+}
+
+// Message d'erreur si le nom ne peut pas être donné au point p, sinon null
+function verifierNom(circuit, p, nom) {
+  if (nom === '') return null;
+  if (!RE_NOM_NOEUD.test(nom)) return 'une lettre, puis au plus deux lettres ou chiffres et deux \' (ex. A, B1, A\')';
+  if ((circuit.noeuds || []).some(x => x.nom === nom && !_egal(x.p, p))) return 'nom déjà donné à un autre point';
+  if (!pointSurCircuit(circuit, p)) return 'ce point n\'est sur aucun fil ni aucune borne';
+  return null;
+}
+
+// Donne le nom au point p ('' : retire le nom). → message d'erreur ou null
+function nommerPoint(circuit, p, nom) {
+  nom = String(nom || '').trim();
+  const err = verifierNom(circuit, p, nom);
+  if (err) return err;
+  const noms = nomsDe(circuit);
+  const i = noms.findIndex(x => _egal(x.p, p));
+  if (nom === '') { if (i >= 0) noms.splice(i, 1); }
+  else if (i >= 0) noms[i].nom = nom;
+  else noms.push({ nom, p: p.slice() });
+  return null;
+}
+
+// Premier nom libre : A, B… Z, puis A1, B1…
+function nomLibre(circuit) {
+  const pris = new Set((circuit.noeuds || []).map(n => n.nom));
+  for (let i = 0; ; i++) {
+    const nom = String.fromCharCode(65 + i % 26) + (i >= 26 ? Math.floor(i / 26) : '');
+    if (!pris.has(nom)) return nom;
+  }
+}
+
+// Nœud électrique du point p : fils reliés entre eux (les composants, même
+// un interrupteur fermé, séparent les nœuds). → { points (clés), fils (ids) }
+function equipotentielle(circuit, p) {
+  const parent = new Map();
+  const trouver = k => { while (parent.has(k) && parent.get(k) !== k) k = parent.get(k); return k; };
+  const unir = (a, b) => { const ra = trouver(a), rb = trouver(b); if (ra !== rb) parent.set(ra, rb); };
+  const fils = circuit.elements.filter(e => e.type === 'W');
+  for (const w of fils) unir(cleDePoint(w.a), cleDePoint(w.b));
+  const depart = proprietairesDuPoint(circuit, p).find(e => e.type === 'W');
+  const points = new Set([cleDePoint(p)]), ids = new Set();
+  if (!depart) return { points, fils: ids };
+  const r = trouver(cleDePoint(depart.a));
+  for (const w of fils) {
+    if (trouver(cleDePoint(w.a)) !== r) continue;
+    ids.add(w.id);
+    for (const q of [w.a, w.b].concat(pointsDuTrace(w.a, w.b))) points.add(cleDePoint(q));
+  }
+  return { points, fils: ids };
+}
+
+// Noms portés par les points du nœud électrique de p
+function nomsDuNoeud(circuit, p) {
+  const eq = equipotentielle(circuit, p);
+  return (circuit.noeuds || []).filter(n => eq.points.has(cleDePoint(n.p)));
 }

@@ -539,6 +539,54 @@ essayer('groupes', () => {
     && JSON.stringify(m4) === JSON.stringify(m), 'collés : ' + colles.filter(id => !id.startsWith('W')).join(', '));
 });
 
+essayer('noms des nœuds', () => {
+  // Signature : lignes NOEUD lues et réécrites, dans les deux formes
+  const texte = 'CIRCUIT v1\nG 0,4 0,2 6V\nW 0,2 4,2\nLAMPE 4,2 4,4 6V 100mA\nW 4,4 0,4\nNOEUD A 0,2\nNOEUD B 4,2\nNOEUD C 2,4\n';
+  const r1 = lireCircuit(texte);
+  const lisible = r1.ok ? ecrireCircuit(r1.circuit) : '';
+  const compacte = r1.ok ? ecrireCircuit(r1.circuit, true) : '';
+  const r2 = lireCircuit(lisible), r3 = lireCircuit(compacte);
+  const noms = x => x && x.ok ? x.circuit.noeuds.map(n => n.nom + '@' + n.p.join(',')).join(' ') : '?';
+  verifier('Signature : noms de nœuds lus et réécrits', r1.ok && noms(r2) === noms(r1) && noms(r3) === noms(r1) && /N=A,0,2/.test(compacte),
+    noms(r1) + ' ; compacte : ' + compacte.split(';').filter(x => x.startsWith('N=')).join(';'));
+
+  // Erreurs : nom illisible, nom en double, point déjà nommé, point hors du circuit
+  const erreurs = ['NOEUD 1A 0,2', 'NOEUD A 0,2\nNOEUD A 4,2', 'NOEUD A 0,2\nNOEUD B 0,2', 'NOEUD A 3,3']
+    .map(l => lireCircuit('CIRCUIT v1\nG 0,4 0,2 6V\nW 0,2 4,2\n' + l));
+  verifier('Signature : noms de nœuds refusés', erreurs.every(x => !x.ok), erreurs.map(x => x.erreurs[0]).join(' | '));
+
+  // Nœud électrique : A (borne du générateur) et B (borne de la lampe) sont
+  // reliés par le fil du haut ; C est sur l'autre nœud
+  const c = r1.circuit;
+  const memeAB = nomsDuNoeud(c, [0, 2]).map(n => n.nom).sort().join(',');
+  const eqC = equipotentielle(c, [2, 4]);
+  verifier('Nœud électrique d\'un point', memeAB === 'A,B' && eqC.fils.size === 1 && !eqC.points.has('0,2'), 'nœud de A : ' + memeAB);
+
+  // Déplacer : le nom posé sur un fil qui ne bouge pas reste ; celui posé
+  // sur un fil du groupe le suit ; un fil supprimé emporte son nom
+  const x = copierCircuit(c);
+  const wBas = x.elements.find(e => e.type === 'W' && e.a[1] === 4 && e.b[1] === 4);
+  deplacerGroupe(x, ['L1', wBas.id], 2, 0);   // groupe : la lampe et le fil du bas (C dessus)
+  const ou = n => { const m = x.noeuds.find(k => k.nom === n); return m ? m.p.join(',') : 'aucun'; };
+  const y = copierCircuit(c);
+  supprimer(y, y.elements.find(e => e.type === 'W' && e.a[1] === 4 && e.b[1] === 4).id);   // C était au milieu
+  verifier('Noms qui suivent un déplacement, noms supprimés', ou('A') === '0,2' && ou('C') === '4,4' && y.noeuds.map(n => n.nom).join(',') === 'A,B',
+    'A ' + ou('A') + ', B ' + ou('B') + ', C ' + ou('C') + ' ; après suppression du fil du bas : ' + y.noeuds.map(n => n.nom).join(','));
+
+  // Copier-coller : noms recopiés, renommés s'ils sont pris
+  const z = copierCircuit(c);
+  const m = extraireMorceau(z, z.elements.map(e => e.id));
+  collerMorceau(z, m, [8, 3]);
+  const tousNoms = z.noeuds.map(n => n.nom).sort().join(',');
+  verifier('Copier-coller : noms renommés', tousNoms === 'A,B,C,D,E,F', tousNoms);
+
+  // Nommer : nom libre, refus d'un nom pris, effacement
+  const w = copierCircuit(c);
+  const e1 = nommerPoint(w, [4, 4], 'B'), e2 = nommerPoint(w, [4, 4], 'D'), e3 = nommerPoint(w, [0, 2], '');
+  verifier('Nommer, renommer, effacer', e1 && !e2 && !e3 && nomDuPoint(w, [4, 4]) === 'D' && nomDuPoint(w, [0, 2]) === null && nomLibre(w) === 'A',
+    'refus : ' + e1);
+});
+
 essayer('performance', () => {
   const m = creerMoteur(prereglage('charge-decharge'));
   const t0 = performance.now();

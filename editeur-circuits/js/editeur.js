@@ -43,6 +43,9 @@
 //    pointeur (ou le composant en cours de pose) ; les fils ne bougent pas ;
 //  - clic droit sur un composant ou un fil : le supprimer, lui seul (pendant
 //    une pose : abandonner la pose) ;
+//  - clic sur un point (jonction, extrémité de fil, borne) : sélection du
+//    nœud, coloré en entier (fils reliés entre eux) ; sa bulle donne un nom
+//    au point (A, B…) ; un clic au milieu d'un fil sélectionne le fil ;
 //  - R : pivoter, Suppr : supprimer, Échap : annuler le geste, Ctrl+Z / Ctrl+Y.
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -51,6 +54,7 @@ const EDITEUR = {
   RAYON_FIL: 0.22,      // pas : distance de prise d'un fil
   RAYON_CORPS: 0.45,    // pas : distance de prise du corps d'un dipôle
   SEUIL_GLISSER: 4,     // px : en dessous, c'est un clic
+  COULEUR_NOEUD: '#7a3fb0',   // nœud sélectionné et noms des points
   PAUSE_MOLETTE: 150,   // ms entre deux quarts de tour à la molette (pavés tactiles très bavards)
   HISTORIQUE: 100
 };
@@ -76,6 +80,7 @@ class EditeurCircuit {
     this.circuit = { version: 1, verrou: false, elements: [] };
     this.historique = []; this.futur = [];
     this.sel = new Set();         // identifiants sélectionnés
+    this.noeudSel = null;         // point [x, y] du nœud sélectionné (sélection vide)
     this.collage = null;          // { morceau, point } : morceau collé qui suit le pointeur
     this.pressePapier = null;     // morceau copié (extraireMorceau)
     this._dernierPoint = null;    // dernier point de grille survolé
@@ -109,10 +114,14 @@ class EditeurCircuit {
   // Identifiant sélectionné quand il y en a un seul, sinon null ;
   // l'affecter remplace la sélection par cet élément (ou la vide)
   get selection() { return this.sel.size === 1 ? [...this.sel][0] : null; }
-  set selection(id) { this.sel = new Set(id ? [id] : []); }
+  set selection(id) { this.sel = new Set(id ? [id] : []); this.noeudSel = null; }
+
+  // Nœud sélectionné (seulement quand aucun élément ne l'est)
+  get noeudActif() { return this.sel.size === 0 ? this.noeudSel : null; }
 
   _selectionner(ids) {
     this.sel = new Set(ids);
+    this.noeudSel = null;
     if (this.sel.size) this._ouvrirBulle(); else this._fermerBulle();
     this.demanderDessin();
   }
@@ -153,6 +162,8 @@ class EditeurCircuit {
       const ids = new Set(this.circuit.elements.map(e => e.id));
       for (const id of [...this.sel]) if (!ids.has(id)) this.sel.delete(id);
     }
+    // Nœud sélectionné dont le point a quitté le circuit
+    if (this.noeudSel && !pointSurCircuit(this.circuit, this.noeudSel)) { this.noeudSel = null; this._fermerBulle(); }
     this.demanderDessin();
     if (this.opt.quandModifie) this.opt.quandModifie(this.circuit, info);
   }
@@ -381,8 +392,8 @@ class EditeurCircuit {
       const ids = this.sel.has(t.id) && this.sel.size > 1 ? [...this.sel] : [t.id];
       this.geste = { genre: 'el', id: t.id, ids, g0: g, base: copierCircuit(this.circuit), bouge: false, x0, y0 };
     } else if (t && (t.genre === 'borne' || t.genre === 'fil')) {
-      // Circuit verrouillé : un clic sur une borne sélectionne son composant
-      this.geste = { genre: 'clic', id: t.id, x0, y0 };
+      // Circuit verrouillé : pas de fil ; un clic sélectionne le nœud ou le fil
+      this.geste = { genre: 'clic', id: t.id, cible: t, x0, y0 };
     } else {
       this.geste = { genre: 'cadre', g0: g, g1: g, ajout: false, x0, y0 };
     }
@@ -456,8 +467,9 @@ class EditeurCircuit {
     } else if (geste.genre === 'fil') {
       const { P, Q } = geste;
       if (P[0] === Q[0] && P[1] === Q[1]) {
-        // Simple clic sur une borne ou un fil : sélection
-        this._cliquer(geste.cible.id);
+        // Simple clic : sur un point, le nœud ; au milieu d'un fil, le fil
+        if (geste.cible.genre === 'borne') this._choisirNoeud(geste.cible.p);
+        else this._cliquer(geste.cible.id);
       } else {
         this._memoriser();
         const coude = choisirCoude(this.circuit, P, Q, geste.coude || 'h');
@@ -481,7 +493,8 @@ class EditeurCircuit {
       }
       this.canvas.style.cursor = 'grab';
     } else if (geste.genre === 'clic') {
-      this._cliquer(geste.id);
+      if (geste.cible && geste.cible.genre === 'borne') this._choisirNoeud(geste.cible.p);
+      else this._cliquer(geste.id);
     }
     this.demanderDessin();
   }
@@ -561,6 +574,14 @@ class EditeurCircuit {
     this.demanderDessin();
   }
 
+  // Sélection du nœud au point p (la sélection d'éléments est vidée)
+  _choisirNoeud(p) {
+    this.sel = new Set();
+    this.noeudSel = p.slice();
+    this._ouvrirBulle();
+    this.demanderDessin();
+  }
+
   // Clic sur un élément : sélection et bulle ; un interrupteur bascule
   _cliquer(id) {
     const el = this._el(id);
@@ -634,6 +655,7 @@ class EditeurCircuit {
     this.geste = null;
     this.collage = { morceau, point: this._dernierPoint };
     this.sel = new Set();
+    this.noeudSel = null;
     this._fermerBulle();
     this.demanderDessin();
   }
@@ -683,6 +705,7 @@ class EditeurCircuit {
       e.preventDefault();
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       if (this.sel.size) { this.supprimerSelection(); e.preventDefault(); }
+      else if (this.noeudActif && nomDuPoint(this.circuit, this.noeudActif) !== null) { this._nommer(this.noeudActif, ''); e.preventDefault(); }
     } else if (e.key === 'Escape') {
       if (this.geste) this._annulerGeste();
       else if (this.collage) this.collage = null;
@@ -707,6 +730,8 @@ class EditeurCircuit {
   _fermerBulle() { if (this.bulle) { this.bulle.hidden = true; this.bulle.innerHTML = ''; } }
 
   _ouvrirBulle() {
+    if (this.sel.size) this.noeudSel = null;
+    if (this.noeudSel) return this._ouvrirBulleNoeud();
     if (this.sel.size > 1) return this._ouvrirBarre();
     const el = this._el(this.selection);
     if (!el) return this._fermerBulle();
@@ -815,6 +840,68 @@ class EditeurCircuit {
     if (premierChamp && window.matchMedia('(pointer: fine)').matches) { premierChamp.focus({ preventScroll: true }); premierChamp.select(); }
   }
 
+  // Bulle d'un nœud : nom du point, autres noms du même nœud
+  _ouvrirBulleNoeud() {
+    const p = this.noeudSel, b = this.bulle;
+    b.innerHTML = '';
+    const nom = nomDuPoint(this.circuit, p);
+    const titre = document.createElement('div');
+    titre.className = 'bulle-titre';
+    titre.textContent = 'Nœud' + (nom ? ' ' + nom : '');
+    b.appendChild(titre);
+    const autres = nomsDuNoeud(this.circuit, p).filter(n => !_egal(n.p, p)).map(n => n.nom);
+    const eq = equipotentielle(this.circuit, p);
+    const detail = document.createElement('div');
+    detail.className = 'bulle-detail';
+    detail.textContent = autres.length ? 'Même nœud que ' + autres.join(', ')
+      : (eq.fils.size ? eq.fils.size + ' fil' + (eq.fils.size > 1 ? 's' : '') + ' relié' + (eq.fils.size > 1 ? 's' : '') : 'borne sans fil');
+    b.appendChild(detail);
+
+    const ligne = document.createElement('label');
+    ligne.className = 'bulle-ligne';
+    const lib = document.createElement('span');
+    lib.textContent = 'Nom du point';
+    const champ = document.createElement('input');
+    champ.type = 'text'; champ.className = 'bulle-champ'; champ.spellcheck = false; champ.maxLength = 5;
+    champ.value = nom || nomLibre(this.circuit);
+    const msg = document.createElement('span');
+    msg.className = 'bulle-erreur';
+    const appliquer = () => {
+      const err = this._nommer(p, champ.value.trim());
+      if (err) { champ.classList.add('invalide'); msg.textContent = err; }
+    };
+    champ.addEventListener('keydown', e => { if (e.key === 'Enter') appliquer(); });
+    ligne.append(lib, champ);
+    b.append(ligne, msg);
+
+    const boutons = document.createElement('div');
+    boutons.className = 'bulle-boutons';
+    const bouton = (texte, action, t) => {
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'btn btn-toggle-one'; x.textContent = texte; if (t) x.title = t;
+      x.addEventListener('click', action);
+      boutons.appendChild(x);
+    };
+    bouton(nom ? 'Renommer' : 'Nommer', appliquer, 'Entrée');
+    if (nom) bouton('Effacer le nom', () => this._nommer(p, ''), 'Touche Suppr');
+    b.appendChild(boutons);
+    b.hidden = false;
+    this._placerBulle();
+    if (window.matchMedia('(pointer: fine)').matches) { champ.focus({ preventScroll: true }); champ.select(); }
+  }
+
+  // Donne le nom au point p ('' : l'efface) → message d'erreur ou null
+  _nommer(p, nom) {
+    if (nom === (nomDuPoint(this.circuit, p) || '')) return null;
+    const err = verifierNom(this.circuit, p, nom);
+    if (err) return err;
+    this._memoriser();
+    nommerPoint(this.circuit, p, nom);
+    this._signaler({ type: 'valeur' });
+    if (this.noeudActif) this._ouvrirBulle();
+    return null;
+  }
+
   // Barre de groupe (plusieurs éléments sélectionnés) : à la place de la
   // bulle, indispensable au doigt (ni clavier ni molette)
   _ouvrirBarre() {
@@ -888,9 +975,11 @@ class EditeurCircuit {
   _placerBulle() {
     const els = [...this.sel].map(id => this._el(id)).filter(Boolean);
     const b = this.bulle;
-    if (!els.length || b.hidden) return;
+    const noeud = this.noeudActif;
+    if ((!els.length && !noeud) || b.hidden) return;
     const pts = [];
     for (const el of els) for (const p of bornesDe(el)) pts.push([this.vue.ox + p[0] * this.vue.pas, this.vue.oy + p[1] * this.vue.pas]);
+    if (noeud) pts.push([this.vue.ox + noeud[0] * this.vue.pas, this.vue.oy + noeud[1] * this.vue.pas]);
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const cr = this.conteneur.getBoundingClientRect(), vr = this.canvas.getBoundingClientRect();
     const dx = vr.left - cr.left, dy = vr.top - cr.top, m = 0.7 * this.vue.pas;
@@ -930,6 +1019,21 @@ class EditeurCircuit {
     const couleurDe = (el, e) => (this.sel.has(el.id) ? COULEURS_SCHEMA.selection
       : (e && e.couleur) || ((e && e.grise) ? COULEURS_SCHEMA.grise : COULEURS_SCHEMA.trait));
 
+    // ── Nœud sélectionné : tout le nœud électrique en surbrillance ──
+    const nd = this.noeudActif;
+    if (nd) {
+      const eq = equipotentielle(c, nd);
+      ctx.save();
+      ctx.strokeStyle = EDITEUR.COULEUR_NOEUD; ctx.globalAlpha = 0.3;
+      ctx.lineWidth = epaisseurTrait(p) * 5; ctx.lineCap = 'round';
+      for (const w of c.elements) {
+        if (!eq.fils.has(w.id)) continue;
+        ctx.beginPath(); ctx.moveTo(v.ox + w.a[0] * p, v.oy + w.a[1] * p); ctx.lineTo(v.ox + w.b[0] * p, v.oy + w.b[1] * p); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(v.ox + nd[0] * p, v.oy + nd[1] * p, p * 0.18, 0, 2 * Math.PI); ctx.fillStyle = EDITEUR.COULEUR_NOEUD; ctx.fill();
+      ctx.restore();
+    }
+
     // ── Fils, puis composants ──
     for (const el of c.elements) if (el.type === 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e }); }
     for (const el of c.elements) if (el.type !== 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e }); }
@@ -947,8 +1051,13 @@ class EditeurCircuit {
       }
     }
 
-    // ── Étiquettes ──
+    // ── Étiquettes, noms des points ──
     this._dessinerEtiquettes(ctx, c, etatDe);
+    this._dessinerNoms(ctx, c);
+    if (nd) {
+      ctx.strokeStyle = EDITEUR.COULEUR_NOEUD; ctx.lineWidth = Math.max(1.5, p * 0.06);
+      ctx.beginPath(); ctx.arc(v.ox + nd[0] * p, v.oy + nd[1] * p, p * 0.24, 0, 2 * Math.PI); ctx.stroke();
+    }
 
     // ── Survol d'une borne ou d'un fil : départ possible d'un fil ──
     const s = this.survol;
@@ -1003,6 +1112,39 @@ class EditeurCircuit {
       const ok = this._posable(el);
       dessinerSymbole(ctx, el, v, { couleur: ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA, fantome: true });
     }
+  }
+
+  // Noms des points : un point et le nom, dans le quart (haut-gauche de
+  // préférence) le moins encombré par les composants
+  _dessinerNoms(ctx, c) {
+    const noms = c.noeuds || [];
+    if (!noms.length) return;
+    const v = this.vue, p = v.pas;
+    const corps = c.elements.filter(e => estComposant(e) && e.a && e.b);
+    const quarts = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+    ctx.save();
+    ctx.font = 'bold ' + Math.max(11, Math.round(0.44 * p)) + 'px "Segoe UI", Arial, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (const n of noms) {
+      let meilleur = quarts[0], gene = Infinity;
+      for (const q of quarts) {
+        const centre = [n.p[0] + 0.45 * q[0], n.p[1] + 0.45 * q[1]];
+        let g = 0;
+        for (const d of corps) if (_distSegment(centre, d.a, d.b) < 0.5) g++;
+        for (const m of noms) if (m !== n && Math.hypot(m.p[0] - centre[0], m.p[1] - centre[1]) < 0.7) g++;
+        if (g < gene) { gene = g; meilleur = q; }
+      }
+      const X = v.ox + n.p[0] * p, Y = v.oy + n.p[1] * p;
+      ctx.fillStyle = EDITEUR.COULEUR_NOEUD;
+      ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.09), 0, 2 * Math.PI); ctx.fill();
+      ctx.textAlign = meilleur[0] < 0 ? 'right' : 'left';
+      const tx = X + meilleur[0] * 0.16 * p, ty = Y + meilleur[1] * 0.34 * p;
+      ctx.strokeStyle = 'rgba(253, 248, 240, 0.95)'; ctx.lineWidth = Math.max(3, p * 0.12);
+      ctx.strokeText(n.nom, tx, ty);
+      ctx.fillText(n.nom, tx, ty);
+    }
+    ctx.restore();
   }
 
   _dessinerEtiquettes(ctx, c, etatDe) {

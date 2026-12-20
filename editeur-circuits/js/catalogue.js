@@ -44,6 +44,10 @@ const BORNES_VALEURS = {
   U0: { unite: 'V',  min: 0,     max: 1000 }    // tension d'un condensateur au départ
 };
 
+// Nom d'un nœud (point nommé du circuit) : une lettre, puis au plus deux
+// lettres ou chiffres et deux apostrophes (A, B1, A', A'')
+const RE_NOM_NOEUD = /^[A-Za-z][A-Za-z0-9]{0,2}'{0,2}$/;
+
 const FORMES_GBF = {
   continu: 'continu', sin: 'sin', sinus: 'sin',
   creneau: 'creneau', 'créneau': 'creneau', triangle: 'triangle'
