@@ -191,13 +191,41 @@ function chargerPrereglage(cle, garderHistorique) {
 
 // Circuit lu (préréglage, collé, ouvert, lien) mis dans l'éditeur : les
 // condensateurs repartent de leur charge au départ, rien n'est grillé
-let titreCircuit = '';   // titre du préréglage d'origine (nom du fichier enregistré)
+// Nom du circuit (ligne TITRE de la signature) : gardé par la page, hors de
+// l'historique de l'éditeur (Ctrl+Z ne défait pas un changement de nom)
+let titreCircuit = '';
 function installerCircuit(circuit, garderHistorique, titre) {
+  delete circuit.titre;
   calcul.repartir = true;
   calcul.grillees.clear();
   titreCircuit = titre || '';
   editeur.charger(circuit, garderHistorique);
   majVerrou();
+  majTitre();
+}
+
+// Circuit de l'éditeur, avec son nom, pour l'écrire
+function circuitAExporter() { return Object.assign({}, editeur.circuit, { titre: titreCircuit }); }
+
+// Nom changé dans le menu Exporter. Un circuit tout prêt renommé n'est plus
+// présenté comme tel dans la liste : elle affiche son nouveau nom.
+function changerTitre(t) {
+  titreCircuit = titreValide(t);
+  const s = document.getElementById('sel-prereglage');
+  const p = PREREGLAGES[s.value];
+  if (!p || p.titre !== titreCircuit) {
+    s.value = '';
+    if (s.value === '' && /^#p=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }
+  majTitre(true);
+}
+
+// Liste des préréglages et champ Nom à jour
+function majTitre(depuisChamp) {
+  const perso = document.querySelector('#sel-prereglage option[value=""]');
+  perso.textContent = titreCircuit || 'Circuit sans nom';
+  const champ = document.getElementById('champ-titre');
+  if (!depuisChamp) champ.value = titreCircuit;
 }
 
 // Choix dans le panneau : annulable (Ctrl+Z ramène le circuit précédent)
@@ -206,7 +234,7 @@ function choisirPrereglage(cle) { chargerPrereglage(cle, true); }
 function remplirPrereglages() {
   const s = document.getElementById('sel-prereglage');
   const perso = document.createElement('option');   // affiché pour un circuit collé, ouvert ou reçu par lien
-  perso.value = ''; perso.textContent = 'Circuit importé'; perso.hidden = true;
+  perso.value = ''; perso.textContent = 'Circuit sans nom'; perso.hidden = true;
   s.appendChild(perso);
   for (const [cle, p] of Object.entries(PREREGLAGES)) {
     const o = document.createElement('option');
@@ -232,10 +260,8 @@ function compacteDuHash(h) {
 // ═══════════════════════════════════════════════════════════════════════
 //  Import / export (PLAN §5.2) : la signature texte du circuit
 // ═══════════════════════════════════════════════════════════════════════
-// Texte exporté : signature lisible, précédée du titre du préréglage d'origine
-function texteDuCircuit() {
-  return (titreCircuit ? '# ' + titreCircuit + '\n' : '') + ecrireCircuit(editeur.circuit);
-}
+// Texte exporté : signature lisible (avec la ligne TITRE)
+function texteDuCircuit() { return ecrireCircuit(circuitAExporter()); }
 
 // Lit un texte collé ou ouvert : signature lisible, forme compacte, ou lien
 // entier (…#c=…). Tout ou rien : un texte invalide ne change rien.
@@ -255,10 +281,9 @@ function importerTexte(texte) {
   const L = pts.length ? Math.max(...xs) - Math.min(...xs) : 0, H = pts.length ? Math.max(...ys) - Math.min(...ys) : 0;
   if (L > GRILLE.x || H > GRILLE.y) return ['circuit trop grand pour la grille : ' + L + ' × ' + H + ' pas, au plus ' + GRILLE.x + ' × ' + GRILLE.y];
   centrer(c, GRILLE.x, GRILLE.y);
-  const titre = (/^\s*#\s*(.+)$/m.exec(t.split(/\r?\n/).find(l => l.trim()) || '') || [])[1] || '';
-  installerCircuit(c, true, titre.trim());
+  installerCircuit(c, true, c.titre);
   document.getElementById('sel-prereglage').value = '';
-  history.replaceState(null, '', '#c=' + encodeURI(ecrireCircuit(editeur.circuit, true)));
+  history.replaceState(null, '', '#c=' + encodeURI(ecrireCircuit(circuitAExporter(), true)));
   return [];
 }
 
@@ -319,7 +344,7 @@ function copierTexte(texte, bouton) {
 function copierSignature(bouton) { copierTexte(texteDuCircuit(), bouton); }
 
 function copierLien(bouton) {
-  const lien = window.location.href.split('#')[0] + '#c=' + encodeURI(ecrireCircuit(editeur.circuit, true));
+  const lien = window.location.href.split('#')[0] + '#c=' + encodeURI(ecrireCircuit(circuitAExporter(), true));
   copierTexte(lien, bouton);
 }
 
@@ -370,6 +395,30 @@ function ouvrirFichier(fichier) {
     if (erreurs.length) ouvrirDialogue('coller', texte, ['fichier « ' + fichier.name + ' » :'].concat(erreurs));
   });
 }
+
+// ── Menus Importer et Exporter ──
+let menuOuvert = null;
+function basculerMenu(nom) {
+  const autre = menuOuvert;
+  fermerMenu();
+  if (autre === nom) return;
+  document.getElementById('menu-' + nom).hidden = false;
+  document.getElementById('btn-' + nom).setAttribute('aria-expanded', 'true');
+  document.getElementById('btn-' + nom).classList.add('active');
+  menuOuvert = nom;
+  document.querySelector('#menu-' + nom + ' [role=menuitem]').focus({ preventScroll: true });
+}
+
+function fermerMenu() {
+  if (!menuOuvert) return;
+  document.getElementById('menu-' + menuOuvert).hidden = true;
+  const b = document.getElementById('btn-' + menuOuvert);
+  b.setAttribute('aria-expanded', 'false');
+  b.classList.remove('active');
+  menuOuvert = null;
+}
+
+function choisirMenu(action) { fermerMenu(); action(); }
 
 // ── Verrou ──
 function basculerVerrou() {
@@ -438,6 +487,23 @@ function init() {
   zone.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); ouvrirFichier(e.dataTransfer.files[0]); } });
   document.getElementById('dialogue').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fermerDialogue(); } });
   document.getElementById('dialogue').addEventListener('pointerdown', e => { if (e.target.id === 'dialogue') fermerDialogue(); });
+  const champTitre = document.getElementById('champ-titre');
+  champTitre.maxLength = SIGNATURE.TITRE_MAX;
+  champTitre.addEventListener('input', () => changerTitre(champTitre.value));
+  champTitre.addEventListener('keydown', e => { if (e.key === 'Enter') fermerMenu(); });
+
+  // Menus : fermés par un clic ailleurs ou par Échap ; flèches haut / bas
+  document.addEventListener('pointerdown', e => { if (menuOuvert && !e.target.closest('.menu-conteneur')) fermerMenu(); });
+  document.addEventListener('keydown', e => {
+    if (!menuOuvert) return;
+    if (e.key === 'Escape') { const b = document.getElementById('btn-' + menuOuvert); fermerMenu(); b.focus(); e.stopPropagation(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const items = [...document.querySelectorAll('#menu-' + menuOuvert + ' [role=menuitem]')];
+      const i = items.indexOf(document.activeElement);
+      items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+      e.preventDefault();
+    }
+  }, true);
   document.getElementById('dialogue-texte').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) chargerDialogue(); });
   majBoutons();
   requestAnimationFrame(boucle);

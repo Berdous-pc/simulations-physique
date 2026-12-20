@@ -587,6 +587,22 @@ essayer('noms des nœuds', () => {
     'refus : ' + e1);
 });
 
+essayer('titre du circuit', () => {
+  const base = 'CIRCUIT v1\nG 0,4 0,2 6V\nW 0,2 0,0\n';
+  const t = "Charge d'un condensateur ; 50 % chargé";
+  const r1 = lireCircuit('CIRCUIT v1\nTITRE  ' + t + '\nG 0,4 0,2 6V\nW 0,2 0,0');
+  const lisible = r1.ok ? ecrireCircuit(r1.circuit) : '', compacte = r1.ok ? ecrireCircuit(r1.circuit, true) : '';
+  const r2 = lireCircuit(lisible), r3 = lireCircuit(compacte), r4 = lireCircuit(decodeURIComponent(encodeURI(compacte)));
+  verifier('Signature : titre lu et réécrit (lisible, compacte, lien)',
+    r1.ok && r1.circuit.titre === t && r2.ok && r2.circuit.titre === t && r3.ok && r3.circuit.titre === t && r4.ok && r4.circuit.titre === t && /^CIRCUIT v1\nTITRE  /.test(lisible),
+    compacte.split(';').slice(0, 2).join(';'));
+  const erreurs = ['TITRE', 'TITRE ' + 'x'.repeat(61), 'TITRE A\nTITRE B'].map(l => lireCircuit(base + l));
+  const sansTitre = lireCircuit(base);
+  verifier('Signature : titres refusés, titre facultatif', erreurs.every(x => !x.ok) && sansTitre.ok && !sansTitre.circuit.titre && !/TITRE/.test(ecrireCircuit(sansTitre.circuit)),
+    erreurs.map(x => x.erreurs[0]).join(' | '));
+  verifier('Titre écrivable', titreValide('  Lampe # 2\n  et  K ') === 'Lampe 2 et K' && titreValide('x'.repeat(80)).length === 60, titreValide('  Lampe # 2\n  et  K '));
+});
+
 essayer('performance', () => {
   const m = creerMoteur(prereglage('charge-decharge'));
   const t0 = performance.now();

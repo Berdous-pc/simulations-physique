@@ -75,16 +75,28 @@
         </div>
         <div class="btn-stack">
           <button class="btn btn-toggle-one" onclick="choisirPrereglage('vide')">Nouveau circuit</button>
-          <div class="btn-row">
-            <button class="btn btn-toggle-one" onclick="copierSignature(this)" title="Copier la signature du circuit (texte)">Copier</button>
-            <button class="btn btn-toggle-one" onclick="ouvrirDialogue('coller')" title="Charger un circuit à partir de sa signature ou d'un lien">Coller</button>
-          </div>
-          <div class="btn-row btn-row-petit">
-            <button class="btn btn-toggle-one" onclick="enregistrerFichier()" title="Enregistrer le circuit dans un fichier texte">Enregistrer</button>
-            <button class="btn btn-toggle-one" onclick="document.getElementById('fichier').click()" title="Ouvrir un fichier texte (ou le déposer sur le schéma)">Ouvrir</button>
+          <div class="btn-row menus-echange">
+            <div class="menu-conteneur">
+              <button class="btn btn-toggle-one" id="btn-importer" aria-haspopup="true" aria-expanded="false" aria-controls="menu-importer" onclick="basculerMenu('importer')">Importer ▾</button>
+              <div class="menu" id="menu-importer" role="menu" hidden>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => ouvrirDialogue('coller'))">Coller un texte ou un lien…<span>la signature d'un circuit, ou un lien vers cette page</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => document.getElementById('fichier').click())">Ouvrir un fichier…<span>un fichier .txt enregistré par cette page</span></button>
+                <div class="menu-note">ou déposer un fichier .txt sur le schéma</div>
+              </div>
+            </div>
+            <div class="menu-conteneur">
+              <button class="btn btn-toggle-one" id="btn-exporter" aria-haspopup="true" aria-expanded="false" aria-controls="menu-exporter" onclick="basculerMenu('exporter')">Exporter ▾</button>
+              <div class="menu menu-droite" id="menu-exporter" role="menu" hidden>
+                <label class="menu-champ">Nom du circuit
+                  <input type="text" id="champ-titre" placeholder="Sans nom" spellcheck="false" autocomplete="off">
+                </label>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => copierSignature(document.getElementById('btn-exporter')))">Copier le texte<span>à coller dans un message ou un document</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => copierLien(document.getElementById('btn-exporter')))">Copier le lien<span>une adresse qui ouvre la page avec ce circuit</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(enregistrerFichier)">Enregistrer dans un fichier…<span>un fichier .txt, à rouvrir avec Importer</span></button>
+              </div>
+            </div>
           </div>
           <input type="file" id="fichier" accept=".txt,text/plain" hidden>
-          <button class="btn btn-toggle-one" onclick="copierLien(this)" title="Copier un lien qui ouvre la page avec ce circuit">Copier le lien</button>
           <button class="btn btn-toggle-one" id="btn-verrou" onclick="basculerVerrou()">🔒 Verrouiller</button>
         </div>
       </div>
@@ -127,10 +139,11 @@
         <br><strong>Sélectionner plusieurs éléments</strong> : faire glisser dans le vide (cadre)
         ou Ctrl + clic ; le groupe se déplace (saisi par un composant, un fil ou une borne),
         pivote, se duplique ou se supprime d'un coup. Cliquer dans le vide pour désélectionner.
-        <br><strong>Échanger un circuit</strong> : Copier donne son texte (sa « signature »),
-        à coller dans un message ou un document ; Coller le recharge (texte ou lien).
-        Enregistrer et Ouvrir passent par un fichier .txt (on peut aussi déposer le fichier
-        sur le schéma). Copier le lien donne une adresse qui ouvre la page avec ce circuit.
+        <br><strong>Échanger un circuit</strong> : Exporter copie son texte (sa « signature »,
+        à coller dans un message ou un document), copie un lien qui ouvre la page avec ce
+        circuit, ou l'enregistre dans un fichier .txt ; Importer recharge un texte, un lien ou
+        un fichier (on peut aussi déposer le fichier sur le schéma).
+        Le nom du circuit se donne en haut du menu Exporter ; il suit le texte, le lien et le fichier.
         <br><strong>Verrouiller</strong> : le circuit ne peut plus être modifié, seulement
         utilisé (interrupteurs, réglages) ; le verrou suit le circuit copié, enregistré ou partagé.
         <br><strong>Raccourcis</strong> : R = pivoter, Suppr = supprimer, Échap = annuler le geste,

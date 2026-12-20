@@ -12,6 +12,7 @@
 //
 //  Forme lisible (une ligne par élément) :
 //    CIRCUIT v1
+//    TITRE  Charge d'un condensateur   (nom du circuit, facultatif)
 //    # commentaire
 //    PILE   0,4 0,2  4,5V r=1,5
 //    K      0,2 0,0  ouvert
@@ -21,7 +22,8 @@
 //    VERROU
 //
 //  Forme compacte (une ligne, ASCII, pour un lien) :
-//    v1;PILE0,4,0,2,4.5,r=1.5;K0,2,0,0,ouvert;LAMPE0,0,2,0,6,0.1;W2,0,2,4;N=A,2,0
+//    v1;T=Charge d'un condensateur;PILE0,4,0,2,4.5,r=1.5;K0,2,0,0,ouvert;LAMPE0,0,2,0,6,0.1;W2,0,2,4;N=A,2,0
+//    (dans le titre, « ; » s'écrit %3B et « % » s'écrit %25)
 //
 //  Le texte lu est NON FIABLE : contrôle ligne par ligne, aucune évaluation
 //  de code, tout ou rien (un circuit invalide ne remplace jamais le
@@ -42,6 +44,7 @@ const SIGNATURE = {
   VERSION: 1,
   MAX_COMPOSANTS: 60,
   MAX_FILS: 200,
+  TITRE_MAX: 60,       // caractères du nom du circuit (ligne TITRE)
   GRILLE_X: 40,
   GRILLE_Y: 30
 };
@@ -83,6 +86,7 @@ function _compacteVersLignes(texte, opt) {
     const no = i + 1;
     let t = null;
     if (i === 0 && /^v\d+$/i.test(item)) t = 'CIRCUIT ' + item;
+    else if (/^T=/i.test(item)) t = 'TITRE ' + item.slice(2).replace(/%3B/gi, ';').replace(/%25/g, '%');
     else if (item.toUpperCase() === 'VERROU') t = 'VERROU';
     else if (/^N=/i.test(item)) { const c = item.slice(2).split(','); t = 'NOEUD ' + c[0] + ' ' + c.slice(1).join(','); }
     else if (opt.itemCompact) t = opt.itemCompact(item);
@@ -145,6 +149,14 @@ function lireSignature(texte, options) {
     }
 
     if (mot === 'VERROU') { circuit.verrou = true; continue; }
+    if (mot === 'TITRE') {
+      const titre = ligne.slice(jetons[0].length).trim();
+      if (!titre) { err('attendu : TITRE puis le nom du circuit'); continue; }
+      if (titre.length > SIGNATURE.TITRE_MAX) { err('titre trop long (' + titre.length + ' caractères, au plus ' + SIGNATURE.TITRE_MAX + ')'); continue; }
+      if (circuit.titre) { err('titre déjà donné'); continue; }
+      circuit.titre = titre;
+      continue;
+    }
     if (mot === 'NOEUD') {
       const m = jetons.length === 3 ? RE_POINT.exec(jetons[2]) : null;
       if (!m) { err('attendu : NOEUD, le nom puis le point (ex. « NOEUD A 4,2 »)'); continue; }
@@ -266,17 +278,26 @@ function ecrireSignature(circuit, options) {
   }
   const fin = opt.lignesFin ? opt.lignesFin(circuit, opt.compacte) : [];
   const noms = circuit.noeuds || [];
+  const titre = titreValide(circuit.titre);
 
   if (opt.compacte) {
     const parties = ['v' + SIGNATURE.VERSION];
+    if (titre) parties.push('T=' + titre.replace(/%/g, '%25').replace(/;/g, '%3B'));
     for (const it of items) parties.push(it.type + it.champs.join(','));
     for (const n of noms) parties.push('N=' + n.nom + ',' + pt(n.p));
     if (circuit.verrou) parties.push('VERROU');
     return parties.concat(fin).join(';');
   }
   const lignes = ['CIRCUIT v' + SIGNATURE.VERSION];
+  if (titre) lignes.push('TITRE  ' + titre);
   for (const it of items) lignes.push(it.type.padEnd(6) + ' ' + it.champs.join(' '));
   for (const n of noms) lignes.push('NOEUD  ' + n.nom + ' ' + pt(n.p));
   if (circuit.verrou) lignes.push('VERROU');
   return lignes.concat(fin).join('\n');
+}
+
+// Nom de circuit écrivable : sur une ligne, sans « # » (début d'un
+// commentaire), espaces resserrés, au plus TITRE_MAX caractères ; '' si vide
+function titreValide(t) {
+  return String(t || '').replace(/[#\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, SIGNATURE.TITRE_MAX).trim();
 }

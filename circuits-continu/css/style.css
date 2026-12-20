@@ -572,8 +572,70 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .messages > div + div { margin-top: 4px; }
 .btn-row-suite { margin-top: 6px; }
 
-/* Ligne de boutons secondaires (Enregistrer, Ouvrir) : plus petits */
-.btn-row-petit > .btn { font-size: clamp(11px, 1vw, 13px); padding: 6px 4px; }
+/* Menus Importer et Exporter : deux boutons côte à côte, chacun ouvre sa
+   liste sous lui (celle d'Exporter alignée à droite, pour rester dans le panneau) */
+.menus-echange > .menu-conteneur { flex: 1 1 0; min-width: 0; position: relative; }
+.menus-echange .btn { width: 100%; }
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  width: calc(200% + 6px);   /* la largeur des deux boutons */
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #d8d0c4;
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+.menu-droite { left: auto; right: 0; }
+.menu[hidden] { display: none; }
+.menu [role=menuitem] {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  cursor: pointer;
+}
+.menu [role=menuitem] span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6a7a88;
+  margin-top: 1px;
+}
+.menu [role=menuitem]:hover, .menu [role=menuitem]:focus-visible { background: #f3ece2; outline: none; }
+.menu-champ {
+  display: block;
+  padding: 6px 9px 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #ece6dc;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5a6a78;
+}
+.menu-champ input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: #2c3e50;
+}
+.menu-champ input:focus { outline: none; border-color: #d07a10; }
+.menu-note { padding: 4px 9px 5px; font-size: 12px; font-style: italic; color: #8a96a0; }
 
 /* Fenêtre de texte (coller un circuit, ou copier quand le navigateur refuse) */
 .dialogue {
