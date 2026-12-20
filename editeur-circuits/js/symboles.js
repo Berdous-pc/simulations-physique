@@ -358,7 +358,7 @@ const MONTAGE = {
 // Débord d'un dessin de part et d'autre de l'axe (pas), dans son repère :
 // [vers le haut du dessin, vers le bas]
 const DEBORDS_MONTAGE = {
-  R: [0.25, 0.25], C: [0.3, 0.3], D: [0.15, 0.15], LAMPE: [0.96, 0.2], DEL: [0.74, 0.2],
+  R: [0.25, 0.25], C: [0.9, 0.2], D: [0.15, 0.15], LAMPE: [0.96, 0.2], DEL: [0.74, 0.2],
   K: [0.62, 0.22], G: [0.54, 0.56], A: [0.54, 0.56], V: [0.54, 0.56], PILE: [0.68, 0.48]
 };
 // Composants polarisés : le bouton Inverser échange leurs bornes
@@ -604,32 +604,50 @@ const DESSINS_MONTAGE = {
 
   // Condensateur électrochimique : cylindre bleu, valeur imprimée ; signes
   // + / − de la charge à côté de chaque armature (comme le schéma)
+  // Condensateur radial (comme en TP) : cylindre debout sur un support,
+  // ses deux pattes entrent dans le socle ; valeur écrite le long du
+  // cylindre, jamais à l'envers ; pas de bande « − » (non polarisé ici)
   C(ctx, el, vue, o) {
-    const L = _repereDipole(ctx, el, vue), p = vue.pas, s = 0.5 * p, h = 0.26 * p;
-    _patte(ctx, -L, 0, -s, 0, p); _patte(ctx, s, 0, L, 0, p);
-    _ombre(ctx, -s, -h, 2 * s, 2 * h, 0.1 * p, p);
-    const g = ctx.createLinearGradient(0, -h, 0, h);
-    g.addColorStop(0, '#5b8fd6'); g.addColorStop(0.45, '#2c5fa8'); g.addColorStop(1, '#1b3d70');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-s, -h, 2 * s, 2 * h, 0.1 * p); ctx.fill();
-    ctx.fillStyle = '#c9ced3'; ctx.fillRect(-s, -h * 0.9, 0.05 * p, 1.8 * h); ctx.fillRect(s - 0.05 * p, -h * 0.9, 0.05 * p, 1.8 * h);
-    // valeur, au plus un quart de tour
+    const L = _repereOriente(ctx, el, vue), p = vue.pas, s = 0.5 * p;
+    const w = 0.22 * p, y0 = -0.2 * p, y1 = -0.86 * p;   // demi-largeur, bas et haut du cylindre
+    _patte(ctx, -L, 0, -s * 0.8, 0, p); _patte(ctx, s * 0.8, 0, L, 0, p);
+    _patte(ctx, -0.08 * p, -0.1 * p, -0.08 * p, y0, p); _patte(ctx, 0.08 * p, -0.1 * p, 0.08 * p, y0, p);
+    // socle
+    ctx.fillStyle = '#3d4248'; ctx.beginPath(); ctx.roundRect(-s, -0.12 * p, 2 * s, 0.3 * p, 0.06 * p); ctx.fill();
+    _vis(ctx, -s * 0.78, 0.03 * p, 0.09 * p); _vis(ctx, s * 0.78, 0.03 * p, 0.09 * p);
+    ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = Math.max(1, 0.035 * p); ctx.lineCap = 'butt';
+    ctx.beginPath();   // symbole du condensateur sur le socle
+    ctx.moveTo(-0.16 * p, 0.03 * p); ctx.lineTo(-0.035 * p, 0.03 * p); ctx.moveTo(0.035 * p, 0.03 * p); ctx.lineTo(0.16 * p, 0.03 * p);
+    ctx.moveTo(-0.035 * p, -0.06 * p); ctx.lineTo(-0.035 * p, 0.12 * p); ctx.moveTo(0.035 * p, -0.06 * p); ctx.lineTo(0.035 * p, 0.12 * p);
+    ctx.stroke();
+    // cylindre : gaine bleue, reflet, bord du fond, dessus gris
+    _ombre(ctx, -w, y1, 2 * w, y0 - y1, 0.06 * p, p);
+    const g = ctx.createLinearGradient(-w, 0, w, 0);
+    g.addColorStop(0, '#1b3d70'); g.addColorStop(0.35, '#5b8fd6'); g.addColorStop(0.6, '#2c5fa8'); g.addColorStop(1, '#1b3d70');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w, y1, 2 * w, y0 - y1, 0.06 * p); ctx.fill();
+    ctx.fillStyle = '#c9ced3'; ctx.fillRect(-w, y1, 2 * w, 0.06 * p);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-w, y0 - 0.05 * p, 2 * w, 0.05 * p);
+    // valeur le long du cylindre, lue à l'endroit
     ctx.save();
-    const [ax, ay] = _px(vue, el.a), [bx, by] = _px(vue, el.b);
-    ctx.rotate(-Math.atan2(by - ay, bx - ax) + (Math.abs(bx - ax) < 0.5 ? -Math.PI / 2 : 0));
-    ctx.fillStyle = '#eaf1fb'; ctx.font = 'bold ' + Math.max(6, Math.round(0.17 * p)) + 'px "Segoe UI", sans-serif';
+    const m = ctx.getTransform(), d = ctx._dpr || 1, cyl = (y0 + y1) / 2;
+    const X = m.c * cyl + m.e, Y = m.d * cyl + m.f;
+    let ang = Math.atan2(-m.d, -m.c);   // direction écran du haut du cylindre
+    if (ang >= Math.PI / 2 - 1e-6) ang -= Math.PI; else if (ang < -Math.PI / 2 - 1e-6) ang += Math.PI;   // vertical : lu de bas en haut
+    ctx.setTransform(d, 0, 0, d, X, Y); ctx.rotate(ang);
+    const pe = Math.hypot(m.c, m.d) / d;   // pixels d'écran par unité locale
+    ctx.fillStyle = '#eaf1fb'; ctx.font = 'bold ' + Math.max(6, Math.round(0.16 * p * pe)) + 'px "Segoe UI", sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    _texteDans(ctx, fmtValeur(el.val, 'F', 3), 0, 0, 0.9 * p);
+    _texteDans(ctx, fmtValeur(el.val, 'F', 3), 0, 0, (y0 - y1) * 0.9 * pe);
     ctx.restore();
+    // charge : + et − au-dessus des vis (côté de chaque armature), jamais à l'envers
     const q = o.etat ? o.etat.charge : (el.u0 > 0 ? 1 : 0);
     if (q && Math.abs(q) > 0.02) {
       ctx.save();
-      ctx.font = 'bold ' + Math.round(0.34 * p) + 'px sans-serif';
+      ctx.font = 'bold ' + Math.max(8, Math.round(0.3 * p)) + 'px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.globalAlpha *= Math.min(1, Math.abs(q));
-      ctx.fillStyle = COULEURS_SCHEMA.plus;
-      _texteDroit(ctx, '+', (q > 0 ? -1 : 1) * 0.42 * p, -0.5 * p);
-      ctx.fillStyle = COULEURS_SCHEMA.moins;
-      _texteDroit(ctx, '−', (q > 0 ? 1 : -1) * 0.42 * p, -0.5 * p);
+      ctx.fillStyle = COULEURS_SCHEMA.plus; _texteDroit(ctx, '+', (q > 0 ? -1 : 1) * s * 0.78, -0.32 * p);
+      ctx.fillStyle = COULEURS_SCHEMA.moins; _texteDroit(ctx, '−', (q > 0 ? 1 : -1) * s * 0.78, -0.32 * p);
       ctx.restore();
     }
   },

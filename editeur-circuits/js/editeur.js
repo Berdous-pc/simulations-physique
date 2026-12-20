@@ -874,7 +874,12 @@ class EditeurCircuit {
   }
 
   _clavier(e) {
-    const t = e.target;
+    let t = e.target;
+    // Champ de la bulle qui a reçu le curseur à son ouverture, sans qu'on y
+    // ait encore tapé ni cliqué : les raccourcis d'édition visent le composant
+    const ctrl0 = (e.ctrlKey || e.metaKey) && !e.altKey;
+    if (ctrl0 && t && t.tagName === 'INPUT' && this.bulle && this.bulle.contains(t) && !t._utilise
+      && ['c', 'x', 'v', 'd', 'z', 'y'].includes(e.key.toLowerCase())) { t.blur(); t = null; }
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
       if (e.key === 'Escape') { t.blur(); this._fermerBulle(); }
       return;
@@ -916,7 +921,10 @@ class EditeurCircuit {
     const b = document.createElement('div');
     b.className = 'bulle';
     b.hidden = true;
-    b.addEventListener('pointerdown', e => e.stopPropagation());
+    b.addEventListener('pointerdown', e => { e.stopPropagation(); e.target._utilise = true; });
+    // Champ réellement utilisé (frappe, clic) : Ctrl+C, X, V… agissent sur
+    // son texte ; sinon, sur le composant (cf. _clavier)
+    b.addEventListener('input', e => { e.target._utilise = true; });
     this.conteneur.appendChild(b);
     this.bulle = b;
   }
