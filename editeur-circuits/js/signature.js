@@ -16,7 +16,8 @@
 //    # commentaire
 //    PILE   0,4 0,2  4,5V r=1,5
 //    K      0,2 0,0  ouvert
-//    LAMPE  0,0 2,0  6V 0,1A
+//    LAMPE  0,0 2,0  6V 0,1A retourne   (retourne, facultatif : en vue Montage,
+//                                        dessin à droite du sens a → b)
 //    W      2,0 2,4
 //    NOEUD  A 2,0           (nom d'un point du circuit, cf. edition.js)
 //    VUE    montage         (style d'affichage, facultatif : schema par défaut)
@@ -222,6 +223,14 @@ function lireSignature(texte, options) {
       el.a = pts[0]; el.b = pts[1];
     }
 
+    // ── Vue Montage : dessin à droite du sens a → b (dipôle seulement) ──
+    const iRet = args.findIndex(a => a.toLowerCase() === 'retourne');
+    if (iRet >= 0) {
+      if (!el.a || el.type === 'W') { err('« retourne » ne s\'applique qu\'à un dipôle'); continue; }
+      el.retourne = true;
+      args.splice(iRet, 1);
+    }
+
     // ── Valeurs (propres à chaque type, cf. catalogue.js) ──
     const nommes = {}, positionnels = [];
     for (const a of args) {
@@ -283,7 +292,7 @@ function ecrireSignature(circuit, options) {
   for (const el of circuit.elements) {
     const entree = CATALOGUE[el.type];
     if (!entree) continue;
-    items.push({ type: el.type, champs: bornesDe(el).map(pt).concat(entree.ecrire(el, v, opt)) });
+    items.push({ type: el.type, champs: bornesDe(el).map(pt).concat(entree.ecrire(el, v, opt), el.retourne ? ['retourne'] : []) });
   }
   const fin = opt.lignesFin ? opt.lignesFin(circuit, opt.compacte) : [];
   const noms = circuit.noeuds || [];

@@ -153,7 +153,9 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 Choisie après deux maquettes validées par l'auteur (20 décembre). `editeur.affichage.vue` vaut `'schema'` ou `'montage'` ; `dessinerSymbole` reçoit alors `opt.montage` et prend le dessin de `DESSINS_MONTAGE` (la masse et la bobine gardent leur symbole ; les icônes de la palette restent des symboles).
 
 - **Fils** : câbles bleus avec ombre et reflet, dans la couleur du nœud si l'option est cochée.
-- **Lampe** : ampoule sur sa douille, culot, filament ; allumée, verre jaune et lueur ; grillée, verre sombre et filament cassé. **DEL** : dôme de sa couleur sur deux pattes, halo allumée. Les deux pointent vers le haut sur une branche horizontale, **vers l'extérieur du circuit** sur une verticale (milieu de l'étendue horizontale du circuit ; au milieu : la gauche).
+- **Lampe** : ampoule sur sa douille, culot, filament ; allumée, verre jaune et lueur ; grillée, verre sombre et filament cassé. **DEL** : sur un support comme la lampe (socle, deux vis), ▶| imprimé sur le socle (sens passant ; sans les flèches de lumière, trop petites), dôme de sa couleur au-dessus sur deux pattes droites (une patte coudée, essayée, ressemblait à une flèche du sens du courant, à l'envers), halo allumée. **Diode** : symbole ▶| imprimé sur le corps, la barre du côté de la bague (cathode). **Grillée** (lampe, DEL) : verre ou dôme noirci et fendu, fumée qui monte ; dans les deux vues, étiquette rouge « grillée » sous le composant (sous son nom s'il est vertical).
+- **Orientation** (décidé le 20 décembre, après deux essais écartés : « vers l'extérieur du circuit », puis un bouton Retourner qui changeait le côté du dessin, incohérent avec la molette) : **le dessin tourne d'un bloc avec le composant** (molette, R, Pivoter) : son dessus (ampoule, dôme, levier, lamelles, écran) est à gauche du sens a → b, à droite si `el.retourne`. Seuls le générateur et les multimètres restent droits sur une branche horizontale (jamais d'écran à l'envers) ; sur une verticale, ils sont tournés d'un quart de tour, du côté de leur dessus. **⇄ Inverser** (bulle, dans les deux vues, composants polarisés : générateur, pile, DEL, diode, ampèremètre, voltmètre) échange les bornes sans déplacer le composant ni changer le côté de son dessin (a ↔ b et `el.retourne` basculé) ; il remplace le demi-tour pour rebrancher à l'envers. `retourne` s'écrit en fin de ligne dans la signature (dipôles seulement).
+- **Polarité lisible** : + et − en grand sur le générateur (entre l'écran et chaque douille), la pile et la DEL (+ près de l'anode, − près de la cathode, toujours à l'endroit).
 - **Résistance** : anneaux du code des couleurs calculés à partir de la valeur (deux chiffres, multiplicateur, or pour la tolérance), lus de gauche à droite ou de haut en bas.
 - **Multimètres** (variante choisie parmi trois) : boîtier sur le fil, écran avec la lecture (plus d'afficheur à côté), douilles en bas ; câble rouge de la borne A ou V, noir de COM, tendus **par-dessus** le boîtier jusqu'à leur douille. **Générateur** : alimentation de TP, même montage (rouge sur +).
 - **Pile** : pile plate, lamelles en haut (courte = +, longue = −, comme une vraie), une **pince croco** au bout du câble de chaque borne.
@@ -225,7 +227,8 @@ TITRE  Charge d'un condensateur   ← nom du circuit, facultatif (forme compacte
 # Charge d'un condensateur à travers une lampe
 PILE   0,4 0,2  4,5V r=1,5      ← borne a (−), borne b (+) ; r = 1,5 Ω si omis
 K      0,2 0,0  ouvert          ← interrupteur (ferme / ouvert)
-LAMPE  0,0 2,0  6V 0,1A         ← tension et intensité nominales
+LAMPE  0,0 2,0  6V 0,1A         ← tension et intensité nominales (« retourne » en fin de ligne : en vue
+                                  Montage, dessin à droite du sens a → b au lieu de gauche)
 W      2,0 4,0
 C      4,0 4,2  1000µ
 W      4,2 4,4

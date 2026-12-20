@@ -1023,6 +1023,7 @@ class EditeurCircuit {
     }
     if (!this.verrou) {
       if (estComposant(el)) bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R ou molette');
+      if (inversable(el)) bouton('⇄ Inverser', () => this.inverser(), 'Échanger ses bornes (+ et −) sans le déplacer');
       if (estComposant(el)) bouton('Dupliquer', () => this.dupliquerSelection(), 'Ctrl+D');
       bouton('Supprimer', () => this.supprimerSelection(), 'Touche Suppr');
     }
@@ -1274,12 +1275,10 @@ class EditeurCircuit {
       : (e && e.couleur) || (teintes && el.type === 'W' && teintes.fil.get(el.id))
       || ((e && e.grise) ? COULEURS_SCHEMA.grise : COULEURS_SCHEMA.trait));
     this._teinteDuPoint = q => (teintes && teintes.point.get(cleDePoint(q))) || EDITEUR.COULEUR_NOEUD;
-    // Vue Montage : côté extérieur du circuit de chaque composant (lampes et
-    // DEL des branches verticales s'y tournent)
+    // Vue Montage : dessins de paillasse (symboles.js)
     const montage = this.affichage.vue === 'montage';
-    const exterieurDe = montage ? this._exterieurs(c) : () => -1;
-    const optMontage = (el, e, couleur) => (montage ? {
-      montage: true, exterieur: exterieurDe(el),
+    const optMontage = (el, e) => (montage ? {
+      montage: true,
       cable: (teintes && el.type === 'W' && teintes.fil.get(el.id)) || (e && e.couleur) || null,
       halo: this.sel.has(el.id) ? COULEURS_SCHEMA.selection : null
     } : {});
@@ -1401,7 +1400,7 @@ class EditeurCircuit {
       const ok = this._collable(this.collage.point);
       const coul = ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA;
       const nv = placerMorceau(this.circuit, this.collage.morceau, this.collage.point);
-      const fm = el => (montage ? { montage: true, exterieur: -1, halo: coul } : {});
+      const fm = () => (montage ? { montage: true, halo: coul } : {});
       for (const el of nv) if (el.type === 'W') dessinerSymbole(ctx, el, v, Object.assign({ couleur: coul, fantome: true }, fm(el)));
       for (const el of nv) if (el.type !== 'W') dessinerSymbole(ctx, el, v, Object.assign({ couleur: coul, fantome: true }, fm(el)));
     }
@@ -1411,23 +1410,45 @@ class EditeurCircuit {
       const el = this._composantPose(this.pose.point);
       const ok = this._posable(el);
       const coul = ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA;
-      dessinerSymbole(ctx, el, v, Object.assign({ couleur: coul, fantome: true }, montage ? { montage: true, exterieur: exterieurDe(el), halo: coul } : {}));
+      dessinerSymbole(ctx, el, v, Object.assign({ couleur: coul, fantome: true }, montage ? { montage: true, halo: coul } : {}));
     }
   }
 
-  // Vue Montage : côté extérieur (−1 gauche, +1 droite) de chaque dipôle
-  // vertical, par rapport au milieu du circuit ; au milieu : la gauche
-  _exterieurs(c) {
-    const xs = [];
-    for (const el of c.elements) for (const q of bornesDe(el)) xs.push(q[0]);
-    const cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
-    return el => (el.a && (el.a[0] + el.b[0]) / 2 > cx + 0.25 ? 1 : -1);
+  // Étiquette rouge « grillée » en (X, Y) : vy 'haut' (Y = son bord du
+  // haut) ou 'milieu' ; bord 'gauche' (X = son bord gauche), 'droite' (X =
+  // son bord droit) ou centrée
+  _etiquetteGrillee(ctx, X, Y, vy, bord) {
+    const p = this.vue.pas, texte = 'grillée';
+    ctx.save();
+    ctx.font = 'bold ' + Math.max(10, Math.round(0.28 * p)) + 'px "Segoe UI", Arial, sans-serif';
+    const w = ctx.measureText(texte).width + 0.3 * p, h = Math.max(14, 0.42 * p);
+    const x0 = bord === 'gauche' ? X : (bord === 'droite' ? X - w : X - w / 2), y0 = vy === 'haut' ? Y : Y - h / 2;
+    ctx.fillStyle = '#c62828';
+    ctx.beginPath(); ctx.roundRect(x0, y0, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(texte, x0 + w / 2, y0 + h / 2 + 0.5);
+    ctx.restore();
+    if (this._zones) this._zones.push([x0, y0, x0 + w, y0 + h, 6]);
   }
 
   // Débord à l'écran d'un composant dessiné en vue Montage (pas), ou null
-  _debord(el, c) {
-    if (this.affichage.vue !== 'montage') return null;
-    return debordMontage(el, this._exterieurs(c || this.circuit)(el));
+  _debord(el) {
+    return this.affichage.vue === 'montage' ? debordMontage(el) : null;
+  }
+
+  // Inverse les bornes du composant polarisé sélectionné (a ↔ b) sans le
+  // déplacer ; le dessin de montage garde son côté (el.retourne basculé) ;
+  // annulable
+  inverser() {
+    const el = this._el(this.selection);
+    if (!el || this.verrou || !inversable(el)) return;
+    this._memoriser();
+    const c = copierCircuit(this.circuit), x = c.elements.find(e => e.id === el.id);
+    [x.a, x.b] = [x.b, x.a];
+    if (x.retourne) delete x.retourne; else x.retourne = true;
+    this.circuit = c;
+    this._signaler({ type: 'structure', id: el.id });
+    this._placerBulle();
   }
 
   // Couleur de chaque nœud électrique. Pour qu'un nœud garde sa couleur
@@ -1596,6 +1617,14 @@ class EditeurCircuit {
             : [gauche ? X - lt : X, Y - n * hl / 2, gauche ? X : X + lt, Y + n * hl / 2];
           this._flecheTension(ctx, el, e.tension, horizontal, gauche, cadre);
         }
+      }
+      // Composant grillé (lampe, DEL) : étiquette rouge « grillée », sous un
+      // dipôle horizontal, sous le nom et la valeur d'un vertical
+      if (e && e.grillee && el.a) {
+        const n = (nom ? 1 : 0) + (val ? 1 : 0), hl = tailleNom * 1.15;
+        const db = this._debord(el, c), m = milieuDipole(el);
+        if (horizontal) this._etiquetteGrillee(ctx, v.ox + m[0] * p, v.oy + (m[1] + (db ? db.bas : 0.45) + 0.12) * p, 'haut');
+        else this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n ? n * hl / 2 + 0.12 * p : 0), n ? 'haut' : 'milieu', gauche ? 'droite' : 'gauche');
       }
       if (!nom && !val && !appareil) continue;
       const X = v.ox + ax * p, Y = v.oy + ay * p;

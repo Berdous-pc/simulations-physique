@@ -331,9 +331,13 @@ function _appareil(ctx, el, vue, opt, lettre) {
 //  les mêmes bornes que le schéma (même grille, même calcul). Règles :
 //  - ce qui porte du texte (générateur, pile, multimètres) tourne au plus
 //    d'un quart de tour : jamais à l'envers (texte lu de bas en haut) ;
-//  - lampe et DEL pointent vers le haut sur une branche horizontale, vers
-//    l'extérieur du circuit sur une verticale (opt.exterieur : −1 gauche,
-//    +1 droite, donné par l'éditeur) ;
+//  - le dessin tourne d'un bloc avec le composant (molette, R) : son
+//    « dessus » (ampoule, dôme, levier, écran…) est à gauche du sens a → b,
+//    à droite si el.retourne ; seuls les boîtiers à écran (générateur,
+//    multimètres) restent droits sur une branche horizontale ;
+//  - Inverser (bulle) échange les bornes d'un composant polarisé sans le
+//    déplacer ni changer le côté de son dessin (a ↔ b, el.retourne basculé) ;
+//  - polarité lisible : + et − en grand sur le générateur, la pile, la DEL ;
 //  - multimètres et générateur : câble rouge ou noir de chaque borne
 //    jusqu'à sa douille, par-dessus le boîtier ;
 //  - fils : câbles (couleur du nœud si l'option est active).
@@ -348,20 +352,31 @@ const MONTAGE = {
 // Débord d'un dessin de part et d'autre de l'axe (pas), dans son repère :
 // [vers le haut du dessin, vers le bas]
 const DEBORDS_MONTAGE = {
-  R: [0.25, 0.25], C: [0.3, 0.3], D: [0.15, 0.15], LAMPE: [0.96, 0.2], DEL: [0.74, 0.08],
+  R: [0.25, 0.25], C: [0.3, 0.3], D: [0.15, 0.15], LAMPE: [0.96, 0.2], DEL: [0.74, 0.2],
   K: [0.62, 0.22], G: [0.54, 0.56], A: [0.54, 0.56], V: [0.54, 0.56], PILE: [0.68, 0.48]
 };
+// Composants polarisés : le bouton Inverser échange leurs bornes
+const INVERSABLES = ['G', 'PILE', 'A', 'V', 'D', 'DEL'];
+function inversable(el) { return !!el.a && !el.c && INVERSABLES.includes(el.type); }
+const BOITIERS = ['G', 'A', 'V'];
+
+// Direction, à l'écran, du « dessus » d'un dessin de montage : à gauche du
+// sens a → b (repère du dipôle, −y), à droite si el.retourne → [ux, uy]
+function dessusMontage(el) {
+  const ang = Math.atan2(el.b[1] - el.a[1], el.b[0] - el.a[0]), k = el.retourne ? -1 : 1;
+  return [Math.round(k * Math.sin(ang)), Math.round(-k * Math.cos(ang))];
+}
+
 // Débord d'un dipôle à l'écran, perpendiculairement à son axe (pas) :
 // { haut, bas } (horizontal) ou { gauche, droite } (vertical) ; null si le
 // type garde son symbole (masse, bobine, inverseur)
-function debordMontage(el, exterieur) {
+function debordMontage(el) {
   const d = !el.c && el.a && DEBORDS_MONTAGE[el.type];
   if (!d) return null;
-  const [dessus, dessous] = d;
-  if (el.a[1] === el.b[1]) return { haut: dessus, bas: dessous, gauche: 0, droite: 0 };
-  // Vertical : lampe, DEL vers l'extérieur ; interrupteur, appareils, pile vers la gauche
-  const versDroite = (el.type === 'LAMPE' || el.type === 'DEL') && exterieur > 0;
-  return { haut: 0, bas: 0, gauche: versDroite ? dessous : dessus, droite: versDroite ? dessus : dessous };
+  let [ux, uy] = dessusMontage(el);
+  if (BOITIERS.includes(el.type) && el.a[1] === el.b[1]) uy = -1;   // boîtier toujours droit
+  if (el.a[1] === el.b[1]) return uy < 0 ? { haut: d[0], bas: d[1], gauche: 0, droite: 0 } : { haut: d[1], bas: d[0], gauche: 0, droite: 0 };
+  return ux < 0 ? { haut: 0, bas: 0, gauche: d[0], droite: d[1] } : { haut: 0, bas: 0, gauche: d[1], droite: d[0] };
 }
 
 function _cable(ctx, pts, couleur, ep, p) {
@@ -399,23 +414,27 @@ function _texteDans(ctx, texte, x, y, largeur) {
   ctx.save(); ctx.translate(x, y); ctx.scale(largeur / l, 1); ctx.fillText(texte, 0, 0); ctx.restore();
 }
 
-// Repère « au plus un quart de tour » : origine au milieu ; dipôle vertical
-// → repère tourné de −90° (texte lu de bas en haut). Renvoie [L, sa] :
-// sa = −1 si la borne a est à gauche dans ce repère, +1 sinon.
+// Repère « jamais à l'envers » (texte) : origine au milieu, −y = dessus du
+// dessin ; branche verticale : tourné d'un quart de tour (dessus à gauche :
+// texte lu de bas en haut ; à droite : de haut en bas) ; horizontale :
+// droit. Renvoie [L, sa, sg] : sa = −1 si la borne a est à gauche dans ce
+// repère, +1 sinon ; sg = −1 si le dessus est en bas (horizontal).
 function _repereDroit(ctx, el, vue) {
   const [ax, ay] = _px(vue, el.a), [bx, by] = _px(vue, el.b), mx = (ax + bx) / 2, my = (ay + by) / 2;
   ctx.translate(mx, my);
-  const vertical = Math.abs(bx - ax) < 0.5;
-  if (vertical) ctx.rotate(-Math.PI / 2);
-  return [Math.hypot(bx - ax, by - ay) / 2, Math.sign(vertical ? my - ay : ax - mx) || -1];
+  const [ux, uy] = dessusMontage(el), L = Math.hypot(bx - ax, by - ay) / 2;
+  if (Math.abs(bx - ax) < 0.5) {
+    const t = ux < 0 ? -1 : 1;   // rotation de t × 90°
+    ctx.rotate(t * Math.PI / 2);
+    return [L, Math.sign(t * (ay - my)) || -1, 1];
+  }
+  return [L, Math.sign(ax - mx) || -1, uy > 0 ? -1 : 1];
 }
-// Repère du dipôle, retourné pour que le haut du dessin (−y) pointe vers le
-// haut (horizontal) ou du côté ext (vertical : −1 gauche, +1 droite)
-function _repereOriente(ctx, el, vue, ext) {
+// Repère du dipôle (axe x de a vers b), dessus du dessin (−y) à gauche du
+// sens a → b, à droite si el.retourne : le dessin tourne d'un bloc
+function _repereOriente(ctx, el, vue) {
   const L = _repereDipole(ctx, el, vue);
-  const [ax, ay] = _px(vue, el.a), [bx, by] = _px(vue, el.b);
-  const ang = Math.atan2(by - ay, bx - ax), vx = Math.sin(ang), vy = -Math.cos(ang);
-  if (Math.abs(vy) > 0.01 ? vy > 0 : Math.sign(vx) !== ext) ctx.scale(1, -1);
+  if (el.retourne) ctx.scale(1, -1);
   return L;
 }
 
@@ -423,19 +442,26 @@ function _repereOriente(ctx, el, vue, ext) {
 // en bas (celle de la borne a du côté de a), câbles tendus par-dessus
 function _boitierMontage(ctx, el, vue, m) {
   const [L, sa] = _repereDroit(ctx, el, vue), p = vue.pas;
-  const w = 0.62 * p, h = 0.5 * p;
-  const dA = [sa * 0.24 * p, h - 0.15 * p], dB = [-sa * 0.24 * p, h - 0.15 * p];
+  const w = 0.62 * p, h = 0.5 * p, sg = 1;   // boîtier : jamais la tête en bas (_repereDroit)
+  const dA = [sa * 0.24 * p, sg * (h - 0.15 * p)], dB = [-sa * 0.24 * p, sg * (h - 0.15 * p)];
   _ombre(ctx, -w, -h, 2 * w, 2 * h, 0.1 * p, p);
   ctx.fillStyle = m.coque; ctx.beginPath(); ctx.roundRect(-w, -h, 2 * w, 2 * h, 0.1 * p); ctx.fill();
   ctx.fillStyle = m.facade; ctx.beginPath(); ctx.roundRect(-w + 0.06 * p, -h + 0.06 * p, 2 * w - 0.12 * p, 2 * h - 0.12 * p, 0.07 * p); ctx.fill();
-  ctx.fillStyle = m.ecran; ctx.fillRect(-w + 0.13 * p, -h + 0.13 * p, 2 * w - 0.26 * p, 0.38 * p);
+  const ye = sg > 0 ? -h + 0.13 * p : h - 0.51 * p;
+  ctx.fillStyle = m.ecran; ctx.fillRect(-w + 0.13 * p, ye, 2 * w - 0.26 * p, 0.38 * p);
   ctx.fillStyle = m.chiffres; ctx.font = 'bold ' + Math.max(6, Math.round(0.24 * p)) + 'px monospace';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  _texteDans(ctx, m.texte, 0, -h + 0.32 * p, 2 * w - 0.34 * p);
-  ctx.font = 'bold ' + Math.max(5, Math.round(0.12 * p)) + 'px sans-serif';
-  for (const [d, col, t] of [[dA, m.couleurA, m.repereA], [dB, m.couleurB, m.repereB]]) {
+  _texteDans(ctx, m.texte, 0, ye + 0.19 * p, 2 * w - 0.34 * p);
+  for (const [d, t, coulT] of [[dA, m.repereA, m.texteA], [dB, m.repereB, m.texteB]]) {
     ctx.fillStyle = '#c8ccd0'; ctx.beginPath(); ctx.arc(d[0], d[1], 0.09 * p, 0, 2 * Math.PI); ctx.fill();
-    ctx.fillStyle = '#e8e8e8'; ctx.fillText(t, d[0], d[1] - 0.18 * p);
+    if (m.signes) {
+      // signe + ou − en grand, entre l'écran et la douille (le câble arrive de l'autre côté)
+      ctx.font = 'bold ' + Math.max(8, Math.round(0.28 * p)) + 'px sans-serif';
+      ctx.fillStyle = coulT; ctx.fillText(t, d[0], d[1] - sg * 0.21 * p);
+    } else {
+      ctx.font = 'bold ' + Math.max(5, Math.round(0.12 * p)) + 'px sans-serif';
+      ctx.fillStyle = '#e8e8e8'; ctx.fillText(t, d[0], d[1] - sg * 0.18 * p);
+    }
   }
   for (const [q, d, col] of [[[sa * L, 0], dA, m.couleurA], [[-sa * L, 0], dB, m.couleurB]]) {
     _cable(ctx, [q, d], col, 0.09, p);
@@ -465,6 +491,38 @@ function _levier(ctx, lg, p, poignee) {
   ctx.fillStyle = '#d4af37'; ctx.strokeStyle = '#8c6d1f'; ctx.lineWidth = Math.max(0.6, 0.018 * p);
   ctx.beginPath(); ctx.roundRect(0, -0.045 * p, lg, 0.09 * p, 0.03 * p); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#222'; ctx.beginPath(); ctx.roundRect(poignee, -0.08 * p, 0.22 * p, 0.16 * p, 0.05 * p); ctx.fill();
+}
+
+// Fissure claire sur un verre ou un dôme noirci (points en pas, repère local)
+function _fissure(ctx, pts, p) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(235,235,235,0.9)'; ctx.lineWidth = Math.max(0.8, 0.025 * p); ctx.lineJoin = 'round';
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x * p, y * p) : ctx.moveTo(x * p, y * p)); ctx.stroke();
+  ctx.restore();
+}
+// Petite fumée grise au-dessus d'un point (x, y) du repère local : elle
+// monte toujours vers le haut de l'écran, quel que soit le repère
+function _fumee(ctx, x, y, p) {
+  const m = ctx.getTransform(), d = ctx._dpr || 1;
+  const X = (m.a * x + m.c * y + m.e) / d, Y = (m.b * x + m.d * y + m.f) / d;
+  ctx.save();
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  for (const [dx, dy, rr, a] of [[0, 0, 0.13, 0.5], [0.1, -0.18, 0.16, 0.4], [-0.04, -0.38, 0.19, 0.28], [0.08, -0.6, 0.21, 0.16]]) {
+    ctx.fillStyle = 'rgba(90,90,95,' + a + ')';
+    ctx.beginPath(); ctx.arc(X + dx * p, Y + dy * p, rr * p, 0, 2 * Math.PI); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Symbole ▶| (sens passant, de a vers b) centré en (x, y) du repère local,
+// demi-longueur l (pas)
+function _symboleDiode(ctx, x, y, l, couleur, p) {
+  const s = l * p, h = 0.7 * s;
+  ctx.save();
+  ctx.fillStyle = couleur; ctx.strokeStyle = couleur; ctx.lineWidth = Math.max(1, 0.03 * p); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - s, y - h); ctx.lineTo(x + s * 0.7, y); ctx.lineTo(x - s, y + h); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x + s * 0.75, y - h); ctx.lineTo(x + s * 0.75, y + h); ctx.stroke();
+  ctx.restore();
 }
 
 const CODE_COULEURS = ['#1a1a1a', '#7a4a20', '#d42020', '#f08020', '#f2d020', '#2a9a40', '#2060d0', '#8040b0', '#8a8a8a', '#f4f4f4'];
@@ -509,7 +567,7 @@ const DESSINS_MONTAGE = {
 
   // Ampoule sur sa douille ; allumée : verre jaune et lueur ; grillée : verre sombre
   LAMPE(ctx, el, vue, o) {
-    const L = _repereOriente(ctx, el, vue, o.exterieur), p = vue.pas, s = 0.42 * p;
+    const L = _repereOriente(ctx, el, vue), p = vue.pas, s = 0.42 * p;
     const e = o.etat || {}, eclat = e.grillee ? 0 : Math.min(1.3, e.eclat || 0);
     _patte(ctx, -L, 0, -s * 0.8, 0, p); _patte(ctx, s * 0.8, 0, L, 0, p);
     if (eclat > 0.01) _lueur(ctx, 0, -0.62 * p, 1.5 * p * Math.min(1.2, 0.6 + 0.6 * Math.sqrt(eclat)), 'rgba(255,214,60,ALPHA)', Math.sqrt(eclat));
@@ -532,6 +590,10 @@ const DESSINS_MONTAGE = {
     for (let k = 0; k <= n; k++) ctx.lineTo(-0.09 * p + k * 0.03 * p, cy + (k % 2 ? -0.04 : 0.04) * p);
     if (!e.grillee) ctx.lineTo(0.07 * p, -0.36 * p);
     ctx.stroke();
+    if (e.grillee) {
+      _fissure(ctx, [[0.12, -0.86], [0.04, -0.72], [0.12, -0.62], [0.02, -0.5]], p);
+      _fumee(ctx, 0, -1.0 * p, p);
+    }
   },
 
   // Condensateur électrochimique : cylindre bleu, valeur imprimée ; signes
@@ -569,32 +631,38 @@ const DESSINS_MONTAGE = {
   // Alimentation de TP : écran de la tension, + (rouge) du côté b
   G(ctx, el, vue) {
     _boitierMontage(ctx, el, vue, { coque: '#5a6b7c', facade: '#e9ecef', ecran: '#1d2a33', chiffres: '#ff6a3d',
-      texte: fmtValeur(el.E, 'V', 3), couleurA: MONTAGE.noir, couleurB: MONTAGE.rouge, repereA: '−', repereB: '+' });
+      texte: fmtValeur(el.E, 'V', 3), couleurA: MONTAGE.noir, couleurB: MONTAGE.rouge, repereA: '−', repereB: '+',
+      signes: true, texteA: '#1f2a36', texteB: '#d42020' });
   },
 
   // Pile plate : lamelles en haut (courte = +, côté b ; longue = −), une
   // pince croco au bout du câble de chaque borne (rouge sur +, noire sur −)
   PILE(ctx, el, vue) {
-    const [L, sa] = _repereDroit(ctx, el, vue), p = vue.pas;
+    // lamelles du côté du dessus (en bas sur une horizontale si le dessin y est tourné)
+    const [L, sa, sg] = _repereDroit(ctx, el, vue), p = vue.pas, Y = y => sg * y;
     const w = 0.42 * p, h = 0.36 * p, cy = 0.1 * p;
     const xP = -sa * 0.17 * p, xM = sa * 0.17 * p;
     const hautP = cy - h - 0.2 * p, hautM = cy - h - 0.36 * p;
+    const rect = (x, y0, w0, y1) => [x, Math.min(Y(y0), Y(y1)), w0, Math.abs(Y(y1) - Y(y0))];
     for (const [x, haut] of [[xP, hautP], [xM, hautM]]) {
       ctx.fillStyle = '#d2d6da'; ctx.strokeStyle = '#8a9096'; ctx.lineWidth = Math.max(0.6, 0.018 * p);
-      ctx.beginPath(); ctx.rect(x - 0.05 * p, haut, 0.1 * p, cy - h - haut + 0.04 * p); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.rect(...rect(x - 0.05 * p, haut, 0.1 * p, cy - h + 0.04 * p)); ctx.fill(); ctx.stroke();
     }
-    _ombre(ctx, -w, cy - h, 2 * w, 2 * h, 0.06 * p, p);
+    const [, yc, , hc] = rect(0, cy - h, 0, cy + h);
+    _ombre(ctx, -w, yc, 2 * w, hc, 0.06 * p, p);
     const g = ctx.createLinearGradient(-w, 0, w, 0);
     g.addColorStop(0, '#c0392b'); g.addColorStop(0.5, '#e74c3c'); g.addColorStop(1, '#c0392b');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w, cy - h, 2 * w, 2 * h, 0.06 * p); ctx.fill();
-    ctx.fillStyle = '#1f2326'; ctx.fillRect(-w, cy + h * 0.2, 2 * w, h * 0.8);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.max(6, Math.round(0.21 * p)) + 'px "Segoe UI", sans-serif';
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w, yc, 2 * w, hc, 0.06 * p); ctx.fill();
+    // bande noire du côté opposé aux lamelles
+    ctx.fillStyle = '#1f2326'; ctx.fillRect(...rect(-w, cy + h * 0.2, 2 * w, cy + h));
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    _texteDans(ctx, fmtValeur(el.E, 'V', 3), 0, cy - h * 0.35, 2 * w - 0.08 * p);
-    ctx.fillStyle = '#f2c230'; ctx.font = 'bold ' + Math.max(6, Math.round(0.15 * p)) + 'px sans-serif';
-    ctx.fillText('+', xP, cy + h * 0.6); ctx.fillText('−', xM, cy + h * 0.6);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold ' + Math.max(6, Math.round(0.2 * p)) + 'px "Segoe UI", sans-serif';
+    _texteDans(ctx, fmtValeur(el.E, 'V', 3), 0, Y(cy - h * 0.38), 2 * w - 0.08 * p);
+    ctx.font = 'bold ' + Math.max(8, Math.round(0.26 * p)) + 'px sans-serif';
+    ctx.fillStyle = '#ff5a4a'; ctx.fillText('+', xP, Y(cy + h * 0.6));
+    ctx.fillStyle = '#e8e8e8'; ctx.fillText('−', xM, Y(cy + h * 0.6));
     for (const [x, haut, col, bx] of [[xP, hautP, MONTAGE.rouge, -sa * L], [xM, hautM, MONTAGE.noir, sa * L]]) {
-      const ym = haut + 0.07 * p, dir = Math.sign(x - bx) || 1, x0 = x - dir * 0.44 * p;
+      const ym = Y(haut + 0.07 * p), dir = Math.sign(x - bx) || 1, x0 = x - dir * 0.44 * p;
       _cable(ctx, [[bx, 0], [bx, ym], [x0, ym]], col, 0.09, p);
       _croco(ctx, x0, ym, dir, col, p);
     }
@@ -623,7 +691,7 @@ const DESSINS_MONTAGE = {
       _vis(ctx, cx, cy, 0.07 * p);
       return;
     }
-    const L = _repereOriente(ctx, el, vue, -1), s = 0.55 * p;
+    const L = _repereOriente(ctx, el, vue), s = 0.55 * p;
     _patte(ctx, -L, 0, -s, 0, p); _patte(ctx, s, 0, L, 0, p);
     _ombre(ctx, -s - 0.1 * p, -0.2 * p, 2 * s + 0.2 * p, 0.4 * p, 0.08 * p, p);
     ctx.fillStyle = '#2f5d8a'; ctx.beginPath(); ctx.roundRect(-s - 0.1 * p, -0.2 * p, 2 * s + 0.2 * p, 0.4 * p, 0.08 * p); ctx.fill();
@@ -645,27 +713,49 @@ const DESSINS_MONTAGE = {
     g.addColorStop(0, '#555'); g.addColorStop(0.4, '#1d1d1d'); g.addColorStop(1, '#0c0c0c');
     ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-s, -h, 2 * s, 2 * h, 0.05 * p); ctx.fill();
     ctx.fillStyle = '#d8dde2'; ctx.fillRect(s - 0.16 * p, -h, 0.08 * p, 2 * h);
+    // sens passant imprimé sur le corps : ▶| vers la bague (cathode)
+    _symboleDiode(ctx, -0.07 * p, 0, 0.1, '#e8e8e8', p);
   },
 
-  // DEL : dôme de sa couleur au bout de deux pattes ; allumée : halo
+  // DEL sur son support (comme la lampe) : socle sombre, deux vis, ▶|
+  // imprimé entre elles (sens passant, de l'anode a vers la cathode b) ; dôme de sa couleur au-dessus, + côté anode, − côté
+  // cathode ; allumée : halo ; grillée : dôme noirci et fendu, fumée
   DEL(ctx, el, vue, o) {
-    const L = _repereOriente(ctx, el, vue, o.exterieur), p = vue.pas, cy = -0.42 * p;
+    const L = _repereOriente(ctx, el, vue), p = vue.pas, s = 0.5 * p, cy = -0.42 * p;
     const e = o.etat || {}, eclat = e.grillee ? 0 : Math.min(1, e.eclat || 0);
     const c = (COULEURS_DEL[el.couleur] || COULEURS_DEL.rouge).couleur;
     const rgb = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-    _patte(ctx, -L, 0, -0.08 * p, 0, p); _patte(ctx, -0.08 * p, 0, -0.08 * p, cy + 0.1 * p, p);
-    _patte(ctx, L, 0, 0.08 * p, 0, p); _patte(ctx, 0.08 * p, 0, 0.08 * p, cy + 0.1 * p, p);
+    _patte(ctx, -L, 0, -s * 0.8, 0, p); _patte(ctx, s * 0.8, 0, L, 0, p);
     if (eclat > 0.01) _lueur(ctx, 0, cy - 0.1 * p, 1.2 * p, 'rgba(' + rgb.join(',') + ',ALPHA)', eclat);
+    // pattes de la DEL, du socle au dôme
+    _patte(ctx, -0.07 * p, -0.1 * p, -0.07 * p, cy + 0.1 * p, p); _patte(ctx, 0.07 * p, -0.1 * p, 0.07 * p, cy + 0.1 * p, p);
+    // socle
+    ctx.fillStyle = '#3d4248'; ctx.beginPath(); ctx.roundRect(-s, -0.12 * p, 2 * s, 0.3 * p, 0.06 * p); ctx.fill();
+    _vis(ctx, -s * 0.78, 0.03 * p, 0.09 * p); _vis(ctx, s * 0.78, 0.03 * p, 0.09 * p);
+    _symboleDiode(ctx, 0, 0.03 * p, 0.09, '#f2f2f2', p);
+    // dôme
     const r = 0.17 * p;
     ctx.save();
-    ctx.fillStyle = e.grillee ? '#4a4a4a' : (eclat > 0.01 ? c : _pastel(c));
+    ctx.fillStyle = e.grillee ? '#1e1e1e' : (eclat > 0.01 ? c : _pastel(c));
     ctx.globalAlpha *= eclat > 0.01 || e.grillee ? 1 : 0.85;
     ctx.beginPath(); ctx.moveTo(-r, cy + 0.12 * p); ctx.lineTo(-r, cy - 0.12 * p); ctx.arc(0, cy - 0.12 * p, r, Math.PI, 0); ctx.lineTo(r, cy + 0.12 * p); ctx.closePath(); ctx.fill();
     ctx.fillRect(-r - 0.03 * p, cy + 0.08 * p, 2 * r + 0.06 * p, 0.06 * p);
     ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = Math.max(0.5, 0.015 * p); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = eclat > 0.01 ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.5)';
-    ctx.beginPath(); ctx.ellipse(-0.06 * p, cy - 0.17 * p, 0.04 * p, 0.07 * p, 0, 0, 2 * Math.PI); ctx.fill();
+    if (e.grillee) {
+      _fissure(ctx, [[-0.1, cy / p - 0.2], [-0.02, cy / p - 0.1], [-0.07, cy / p - 0.02], [0.04, cy / p + 0.08]], p);
+      _fumee(ctx, 0, cy - 0.3 * p, p);
+    } else {
+      ctx.fillStyle = eclat > 0.01 ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.5)';
+      ctx.beginPath(); ctx.ellipse(-0.06 * p, cy - 0.17 * p, 0.04 * p, 0.07 * p, 0, 0, 2 * Math.PI); ctx.fill();
+    }
+    // signes de polarité au-dessus des vis, toujours à l'endroit
+    ctx.save();
+    ctx.font = 'bold ' + Math.max(8, Math.round(0.3 * p)) + 'px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = COULEURS_SCHEMA.plus; _texteDroit(ctx, '+', -s * 0.78, -0.32 * p);
+    ctx.fillStyle = COULEURS_SCHEMA.moins; _texteDroit(ctx, '−', s * 0.78, -0.32 * p);
+    ctx.restore();
   },
 
   A(ctx, el, vue, o) { _multimetre(ctx, el, vue, o, 'A'); },
@@ -682,7 +772,7 @@ function _multimetre(ctx, el, vue, o, lettre) {
 
 // Halo de sélection (ou du composant en cours de pose) sous un dessin de
 // montage, le long de son axe et du côté où il déborde
-function _haloMontage(ctx, el, vue, couleur, ext) {
+function _haloMontage(ctx, el, vue, couleur) {
   const p = vue.pas;
   ctx.save();
   ctx.strokeStyle = couleur; ctx.globalAlpha *= 0.28; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -693,7 +783,7 @@ function _haloMontage(ctx, el, vue, couleur, ext) {
     ctx.lineWidth = 0.75 * p;
     ctx.beginPath(); [el.c, el.p1, el.p2].forEach((q, i) => i ? ctx.lineTo(..._px(vue, q)) : ctx.moveTo(..._px(vue, q))); ctx.closePath(); ctx.stroke();
   } else if (el.a) {
-    const d = debordMontage(el, ext) || { haut: 0.3, bas: 0.3, gauche: 0.3, droite: 0.3 };
+    const d = debordMontage(el) || { haut: 0.3, bas: 0.3, gauche: 0.3, droite: 0.3 };
     const [ax, ay] = _px(vue, el.a), [bx, by] = _px(vue, el.b);
     const x0 = Math.min(ax, bx) - (ax === bx ? d.gauche * p : 0) - 0.12 * p, x1 = Math.max(ax, bx) + (ax === bx ? d.droite * p : 0) + 0.12 * p;
     const y0 = Math.min(ay, by) - (ay === by ? d.haut * p : 0) - 0.12 * p, y1 = Math.max(ay, by) + (ay === by ? d.bas * p : 0) + 0.12 * p;
@@ -707,7 +797,7 @@ function _haloMontage(ctx, el, vue, couleur, ext) {
 // ═══════════════════════════════════════════════════════════════════════
 //  Point d'entrée
 //  opt.montage : vue Montage (DESSINS_MONTAGE si le type y est), avec
-//    opt.exterieur (côté extérieur du circuit, −1 ou +1), opt.cable
+//    opt.cable
 //    (couleur du câble d'un fil), opt.halo (couleur du halo de sélection)
 // ═══════════════════════════════════════════════════════════════════════
 function dessinerSymbole(ctx, el, vue, opt) {
@@ -717,7 +807,7 @@ function dessinerSymbole(ctx, el, vue, opt) {
     ctx.save();
     if (o.fantome) ctx.globalAlpha = 0.5;
     else if (o.etat && o.etat.grise) ctx.globalAlpha = 0.45;
-    if (o.halo) _haloMontage(ctx, el, vue, o.halo, o.exterieur);
+    if (o.halo) _haloMontage(ctx, el, vue, o.halo);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     fm(ctx, el, vue, o);
     ctx.restore();
