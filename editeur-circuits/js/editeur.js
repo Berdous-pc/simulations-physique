@@ -827,7 +827,10 @@ class EditeurCircuit {
       boutons.appendChild(x);
     };
     if (el.type === 'K') bouton(el.c ? 'Basculer' : (el.ferme ? 'Ouvrir' : 'Fermer'), () => { this.basculer(el.id); this._ouvrirBulle(); });
-    for (const x of (this.opt.boutonsBulle ? this.opt.boutonsBulle(el) : [])) bouton(x.texte, () => { x.action(); this._ouvrirBulle(); }, x.titre);
+    for (const x of (this.opt.boutonsBulle ? this.opt.boutonsBulle(el) : [])) {
+      bouton(x.texte, () => { x.action(); this._ouvrirBulle(); }, x.titre);
+      if (x.remplacer) boutons.lastChild.dataset.remplacer = '';
+    }
     if (!this.verrou) {
       if (estComposant(el)) bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R ou molette');
       if (estComposant(el)) bouton('Dupliquer', () => this.dupliquerSelection(), 'Ctrl+D');

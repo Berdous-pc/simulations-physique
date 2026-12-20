@@ -41,8 +41,13 @@
       <div class="panel-title">Circuits électriques</div>
 
       <div class="panel-section">
-        <div class="section-title">Édition</div>
+        <div class="section-title">Contrôles</div>
         <div class="btn-row">
+          <button class="btn btn-pause" id="btn-pause" onclick="basculerPause()" title="Figer le circuit pour lire les afficheurs">⏸ Pause</button>
+          <button class="btn btn-raz" onclick="toutDecharger()" title="Décharger tous les condensateurs">Tout décharger</button>
+        </div>
+        <div class="messages" id="messages" role="status" hidden></div>
+        <div class="btn-row btn-row-suite">
           <button class="btn btn-raz" id="btn-annuler" onclick="editeur.annuler()" title="Ctrl+Z">↶ Annuler</button>
           <button class="btn btn-raz" id="btn-refaire" onclick="editeur.refaire()" title="Ctrl+Y">↷ Refaire</button>
         </div>
@@ -99,7 +104,11 @@
         <br><strong>Raccourcis</strong> : R = pivoter, Suppr = supprimer, Échap = annuler le geste,
         Ctrl+Z / Ctrl+Y = annuler / refaire, Ctrl+C / Ctrl+X / Ctrl+V = copier / couper / coller,
         Ctrl+D = dupliquer, Ctrl+A = tout sélectionner.
-        <br><strong>En construction</strong> : le calcul (lampes, appareils) n'est pas encore branché.
+        <br><strong>Calcul</strong> : le circuit est calculé en direct, en temps réel ; un composant
+        qui n'est pas dans une boucle fermée est grisé. <strong>Pause</strong> fige le circuit pour lire
+        les afficheurs ; <strong>Tout décharger</strong> vide les condensateurs (un seul : sa bulle).
+        Une lampe ou une DEL grillée se remplace dans sa bulle ; les alertes (court-circuit,
+        pile qui s'use) s'affichent sous les boutons.
       </div>
     </div>
   </div>

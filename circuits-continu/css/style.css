@@ -557,3 +557,17 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   .btn:active,
   .btn-toggle-one:active { transform: none; }
 }
+
+/* Messages du calcul (court-circuit, pile qui s'use, lampe grillée) */
+.messages {
+  margin-top: 8px;
+  padding: 7px 9px;
+  border-left: 3px solid #c0392b;
+  background: #fbeeea;
+  color: #8a2a1e;
+  font-size: clamp(12px, 1.1vw, 14px);
+  line-height: 1.35;
+  border-radius: 4px;
+}
+.messages > div + div { margin-top: 4px; }
+.btn-row-suite { margin-top: 6px; }

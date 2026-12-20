@@ -3,11 +3,11 @@
 > Document de planification. À relire avant chaque palier ; à fondre dans
 > `ARCHITECTURE.md` une fois la page terminée.
 >
-> **État au 19 décembre 2026** : **paliers 1 et 2 faits** (socle commun `editeur-circuits/`,
-> moteur, préréglages, symboles et éditeur ; page `circuits-continu/index.html`, sans
-> physique branchée ; banc `circuits-continu/tests/tests.html`, 37 tests sur 37, cf. §9).
-> Prochaine étape : essai de l'éditeur par l'auteur (écran, vidéoprojecteur, tablette),
-> puis palier 3 (branchement du moteur).
+> **État au 20 décembre 2026** : **paliers 1, 2 et 3 faits** (socle commun `editeur-circuits/`,
+> moteur, préréglages, symboles et éditeur ; page `circuits-continu/index.html`, calcul
+> en direct ; banc `circuits-continu/tests/tests.html`, 37 tests sur 37, cf. §9).
+> Prochaine étape : essai de la page par l'auteur (écran, vidéoprojecteur, tablette),
+> puis palier 4 (import / export).
 >
 > Page sœur, plus simple, de la page « Circuits RLC » (niveau CPGE, branche locale
 > `circuits-rlc`, dossier `circuits/`, en pause). **L'éditeur doit servir aux deux
@@ -370,7 +370,7 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
 
 1. ✅ **Moteur et signature** (sans interface, fait le 19 décembre) : socle commun `editeur-circuits/` (valeurs, catalogue, netlist, signature généralisée) ; copie allégée du moteur RLC, nouveaux timbres (lampe, pile, appareils, diodes à seuil), temps réel avec plafond de pas, court-circuits, conservation de la charge, grillage ; préréglages ; banc du §9, 19 / 19. Écarts au plan : ampèremètre de 1 µΩ au lieu d'une source nulle (§2.3), bornes des appareils a = A/V, b = COM (§5.1).
 2. ✅ **Schéma et éditeur, sans physique** (fait le 19 décembre) : squelette de la page (grille, panneau canonique), dessin des symboles, palette, pose, fils, nœuds, sélection, déplacement, rotation, suppression, bulle, annuler / refaire, préréglages et `#p=`. Banc : 18 tests d'édition (37 / 37) et un scénario de gestes simulés au pointeur (pose, fils, nœud, déplacement, rotation, bascule, annuler). Détails : §4.2. **À essayer par l'auteur sur son écran, au vidéoprojecteur et au doigt** avant d'aller plus loin : c'est l'ergonomie de l'éditeur qui fait la page.
-3. **Branchement du moteur** : calcul en direct, boucle temps réel, lampes et DEL qui éclairent, afficheurs, interrupteurs au clic, grisé des composants isolés, court-circuits dessinés, grillage, Décharger. **Page montrable en classe.**
+3. ✅ **Branchement du moteur** (fait le 20 décembre, `js/ui.js`) : à chaque modification de l'éditeur, nouveau moteur sur une copie du circuit, charge des condensateurs gardée par identifiant (une charge au départ changée dans la bulle repart de cette charge ; un préréglage chargé part des charges au départ), lampes et DEL grillées gardées jusqu'à Remplacer ; boucle `requestAnimationFrame` en temps réel, redessin seulement quand un état dessiné change (éclat au centième, texte des afficheurs, charge au 1/50) ; lampes et DEL qui éclairent, afficheurs à 3 chiffres significatifs zéros compris (« 4,50 V », « 400 mA », 0,00 sous 0,1 mA ou 0,1 mV), signes + / − du condensateur ∝ u / (plus grande f.é.m. ou charge au départ), composants pendants grisés, source en court-circuit en rouge et afficheurs à « — — — » ; boutons Décharger et Remplacer dans la bulle ; section Contrôles : Pause / Reprendre, Tout décharger, messages (court-circuit, pile qui s'use, composant grillé). Scénario simulé : fermeture de K, afficheurs, charge, charge gardée après modification, Décharger, court-circuit, DEL grillée et Remplacer, composant isolé grisé. Non fait : flèches du sens du courant (palier 5, option d'affichage). Chrome headless ne fait presque pas tourner `requestAnimationFrame` : le scénario avance le moteur à la main. **Page montrable en classe.**
 4. **Import / export** : copier (avec repli), coller, enregistrer et ouvrir un `.txt`, verrou, lien.
 5. **Intégration** : bandeau Informations en mode d'emploi, option sens du courant, responsivité, `ARCHITECTURE.md`, carte d'accueil (thème Électricité, niveau Seconde), aperçu `.jpg`, `meta description`, `h1`, GoatCounter, sitemap, §8 et §9 de `CONTEXTE_PROJET.md`.
 
