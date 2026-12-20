@@ -1823,7 +1823,18 @@ class EditeurCircuit {
     if (this.affichage.tensionsNom) {
       // U_AB : nom du point de chaque borne, sinon un nom de son nœud ;
       // il faut les deux, sinon le nom du dipôle (U_L1)
-      const nomDe = q => nomDuPoint(this.circuit, q) || ((nomsDuNoeud(this.circuit, q)[0] || {}).nom) || null;
+      // (point du nœud le plus proche de la borne : D plutôt que C pour la
+      // borne du générateur juste au-dessus de D)
+      const nomDe = q => {
+        const ici = nomDuPoint(this.circuit, q);
+        if (ici) return ici;
+        let meilleur = null, dmin = Infinity;
+        for (const n of nomsDuNoeud(this.circuit, q)) {
+          const d = Math.hypot(n.p[0] - q[0], n.p[1] - q[1]);
+          if (d < dmin) { dmin = d; meilleur = n.nom; }
+        }
+        return meilleur;
+      };
       const nA = nomDe(haut), nB = nomDe(bas);
       morceaux.push(['U', false], [nA && nB ? nA + nB : el.id, true]);
     }
