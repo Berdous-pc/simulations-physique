@@ -19,10 +19,11 @@
 //    LAMPE  0,0 2,0  6V 0,1A
 //    W      2,0 2,4
 //    NOEUD  A 2,0           (nom d'un point du circuit, cf. edition.js)
+//    VUE    montage         (style d'affichage, facultatif : schema par défaut)
 //    VERROU
 //
 //  Forme compacte (une ligne, ASCII, pour un lien) :
-//    v1;T=Charge d'un condensateur;PILE0,4,0,2,4.5,r=1.5;K0,2,0,0,ouvert;LAMPE0,0,2,0,6,0.1;W2,0,2,4;N=A,2,0
+//    v1;T=Charge d'un condensateur;PILE0,4,0,2,4.5,r=1.5;K0,2,0,0,ouvert;LAMPE0,0,2,0,6,0.1;W2,0,2,4;N=A,2,0;VUE=montage
 //    (dans le titre, « ; » s'écrit %3B et « % » s'écrit %25)
 //
 //  Le texte lu est NON FIABLE : contrôle ligne par ligne, aucune évaluation
@@ -88,6 +89,7 @@ function _compacteVersLignes(texte, opt) {
     if (i === 0 && /^v\d+$/i.test(item)) t = 'CIRCUIT ' + item;
     else if (/^T=/i.test(item)) t = 'TITRE ' + item.slice(2).replace(/%3B/gi, ';').replace(/%25/g, '%');
     else if (item.toUpperCase() === 'VERROU') t = 'VERROU';
+    else if (/^VUE=/i.test(item)) t = 'VUE ' + item.slice(4);
     else if (/^N=/i.test(item)) { const c = item.slice(2).split(','); t = 'NOEUD ' + c[0] + ' ' + c.slice(1).join(','); }
     else if (opt.itemCompact) t = opt.itemCompact(item);
     if (t === null) {
@@ -149,6 +151,13 @@ function lireSignature(texte, options) {
     }
 
     if (mot === 'VERROU') { circuit.verrou = true; continue; }
+    // Style d'affichage : schéma (par défaut) ou montage
+    if (mot === 'VUE') {
+      const vue = (jetons[1] || '').toLowerCase().replace('é', 'e');
+      if (jetons.length !== 2 || (vue !== 'schema' && vue !== 'montage')) { err('attendu : VUE schema ou VUE montage'); continue; }
+      circuit.vue = vue;
+      continue;
+    }
     if (mot === 'TITRE') {
       const titre = ligne.slice(jetons[0].length).trim();
       if (!titre) { err('attendu : TITRE puis le nom du circuit'); continue; }
@@ -285,6 +294,7 @@ function ecrireSignature(circuit, options) {
     if (titre) parties.push('T=' + titre.replace(/%/g, '%25').replace(/;/g, '%3B'));
     for (const it of items) parties.push(it.type + it.champs.join(','));
     for (const n of noms) parties.push('N=' + n.nom + ',' + pt(n.p));
+    if (circuit.vue === 'montage') parties.push('VUE=montage');
     if (circuit.verrou) parties.push('VERROU');
     return parties.concat(fin).join(';');
   }
@@ -292,6 +302,7 @@ function ecrireSignature(circuit, options) {
   if (titre) lignes.push('TITRE  ' + titre);
   for (const it of items) lignes.push(it.type.padEnd(6) + ' ' + it.champs.join(' '));
   for (const n of noms) lignes.push('NOEUD  ' + n.nom + ' ' + pt(n.p));
+  if (circuit.vue === 'montage') lignes.push('VUE    montage');
   if (circuit.verrou) lignes.push('VERROU');
   return lignes.concat(fin).join('\n');
 }

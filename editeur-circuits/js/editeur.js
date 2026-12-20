@@ -17,7 +17,9 @@
 //    boutonsBulle(el),                    // boutons propres à la page dans la bulle
 //  });
 //  ed.charger(circuit) ; ed.circuit ; ed.annuler() ; ed.refaire()
-//  ed.affichage = { noms, valeurs, noeuds, sens, tensions } ; ed.demanderDessin()
+//  ed.affichage = { vue, noms, valeurs, noeuds, sens, tensions } ; ed.demanderDessin()
+//    (vue : 'schema' ou 'montage' — composants dessinés comme sur la
+//    paillasse, cf. symboles.js ; même grille, mêmes gestes, même calcul)
 //    (tensions : flèche à côté de chaque dipôle, donnée par la page dans
 //    etatDe(id).tension = { versA, texte } ; tensionsNom, tensionsValeur :
 //    ce qui l'accompagne, U_AB ou U_L1 et la valeur)
@@ -98,7 +100,7 @@ class EditeurCircuit {
     this.ctx = this.canvas.getContext('2d');
     this.conteneur = opt.conteneur;
     this.grille = opt.grille || { x: 22, y: 14 };
-    this.affichage = { noms: true, valeurs: true, noeuds: false, sens: false, tensions: false, tensionsNom: true, tensionsValeur: true };
+    this.affichage = { vue: 'schema', noms: true, valeurs: true, noeuds: false, sens: false, tensions: false, tensionsNom: true, tensionsValeur: true };
     this._teintes = new Map();    // clé de point → indice de couleur du nœud (couleurs stables)
     this.circuit = { version: 1, verrou: false, elements: [] };
     this.historique = []; this.futur = [];
@@ -348,6 +350,15 @@ class EditeurCircuit {
       else if (el.type === 'M') d = Math.hypot(g[0] - el.p[0], g[1] - el.p[1] - 0.3);
       else d = _distSegment(g, el.a, el.b);
       if (d < EDITEUR.RAYON_CORPS) return { genre: 'el', id: el.id };
+      // Vue Montage : tout le dessin (ampoule, boîtier…) est cliquable
+      const db = el.a && !el.c ? this._debord(el, c) : null;
+      if (db) {
+        const x0 = Math.min(el.a[0], el.b[0]) - db.gauche, x1 = Math.max(el.a[0], el.b[0]) + db.droite;
+        const y0 = Math.min(el.a[1], el.b[1]) - db.haut, y1 = Math.max(el.a[1], el.b[1]) + db.bas;
+        const dedans = el.a[1] === el.b[1] ? (g[0] > x0 + 0.3 && g[0] < x1 - 0.3 && g[1] > y0 && g[1] < y1)
+          : (g[1] > y0 + 0.3 && g[1] < y1 - 0.3 && g[0] > x0 && g[0] < x1);
+        if (dedans) return { genre: 'el', id: el.id };
+      }
     }
     for (const el of c.elements) {
       if (el.type !== 'W') continue;
@@ -1263,6 +1274,15 @@ class EditeurCircuit {
       : (e && e.couleur) || (teintes && el.type === 'W' && teintes.fil.get(el.id))
       || ((e && e.grise) ? COULEURS_SCHEMA.grise : COULEURS_SCHEMA.trait));
     this._teinteDuPoint = q => (teintes && teintes.point.get(cleDePoint(q))) || EDITEUR.COULEUR_NOEUD;
+    // Vue Montage : côté extérieur du circuit de chaque composant (lampes et
+    // DEL des branches verticales s'y tournent)
+    const montage = this.affichage.vue === 'montage';
+    const exterieurDe = montage ? this._exterieurs(c) : () => -1;
+    const optMontage = (el, e, couleur) => (montage ? {
+      montage: true, exterieur: exterieurDe(el),
+      cable: (teintes && el.type === 'W' && teintes.fil.get(el.id)) || (e && e.couleur) || null,
+      halo: this.sel.has(el.id) ? COULEURS_SCHEMA.selection : null
+    } : {});
 
     // ── Nœud sélectionné : tout le nœud électrique en surbrillance ──
     const nd = this.noeudActif;
@@ -1280,7 +1300,7 @@ class EditeurCircuit {
     }
 
     // ── Fils, puis composants ──
-    for (const el of c.elements) if (el.type === 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e }); }
+    for (const el of c.elements) if (el.type === 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, Object.assign({ couleur: couleurDe(el, e), etat: e }, optMontage(el, e))); }
     // Couleur des nœuds : les pattes des composants prennent la couleur du
     // nœud de leur borne (sauf composant sélectionné ou coloré par la page)
     const pattes = (el, e) => {
@@ -1288,7 +1308,7 @@ class EditeurCircuit {
       const t = q => teintes.point.get(cleDePoint(q)) || null;
       return el.c ? [t(el.p1), t(el.p2), t(el.c)] : el.a ? [t(el.a), t(el.b)] : null;
     };
-    for (const el of c.elements) if (el.type !== 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, { couleur: couleurDe(el, e), etat: e, pattes: pattes(el, e) }); }
+    for (const el of c.elements) if (el.type !== 'W') { const e = etatDe(el.id); dessinerSymbole(ctx, el, v, Object.assign({ couleur: couleurDe(el, e), etat: e, pattes: pattes(el, e) }, optMontage(el, e))); }
 
     // ── Sens conventionnel du courant : une flèche au milieu de chaque fil
     //    parcouru par un courant (taille fixe, quelle que soit l'intensité) ──
@@ -1322,8 +1342,8 @@ class EditeurCircuit {
     for (const [k, n] of deg) {
       const [x, y] = k.split(',').map(Number), X = v.ox + x * p, Y = v.oy + y * p;
       if (n >= 3) {
-        ctx.fillStyle = (teintes && teintes.point.get(k)) || COULEURS_SCHEMA.trait;
-        ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.11), 0, 2 * Math.PI); ctx.fill();
+        ctx.fillStyle = (teintes && teintes.point.get(k)) || (montage ? MONTAGE.cable : COULEURS_SCHEMA.trait);
+        ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * (montage ? 0.12 : 0.11)), 0, 2 * Math.PI); ctx.fill();
       } else if (n === 1) {
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#8a96a0'; ctx.lineWidth = Math.max(1, p * 0.035);
         ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.1), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
@@ -1381,16 +1401,33 @@ class EditeurCircuit {
       const ok = this._collable(this.collage.point);
       const coul = ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA;
       const nv = placerMorceau(this.circuit, this.collage.morceau, this.collage.point);
-      for (const el of nv) if (el.type === 'W') dessinerSymbole(ctx, el, v, { couleur: coul, fantome: true });
-      for (const el of nv) if (el.type !== 'W') dessinerSymbole(ctx, el, v, { couleur: coul, fantome: true });
+      const fm = el => (montage ? { montage: true, exterieur: -1, halo: coul } : {});
+      for (const el of nv) if (el.type === 'W') dessinerSymbole(ctx, el, v, Object.assign({ couleur: coul, fantome: true }, fm(el)));
+      for (const el of nv) if (el.type !== 'W') dessinerSymbole(ctx, el, v, Object.assign({ couleur: coul, fantome: true }, fm(el)));
     }
 
     // ── Composant en cours de pose ──
     if (this.pose && this.pose.point) {
       const el = this._composantPose(this.pose.point);
       const ok = this._posable(el);
-      dessinerSymbole(ctx, el, v, { couleur: ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA, fantome: true });
+      const coul = ok ? COULEURS_SCHEMA.selection : COULEURS_SCHEMA.borneA;
+      dessinerSymbole(ctx, el, v, Object.assign({ couleur: coul, fantome: true }, montage ? { montage: true, exterieur: exterieurDe(el), halo: coul } : {}));
     }
+  }
+
+  // Vue Montage : côté extérieur (−1 gauche, +1 droite) de chaque dipôle
+  // vertical, par rapport au milieu du circuit ; au milieu : la gauche
+  _exterieurs(c) {
+    const xs = [];
+    for (const el of c.elements) for (const q of bornesDe(el)) xs.push(q[0]);
+    const cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
+    return el => (el.a && (el.a[0] + el.b[0]) / 2 > cx + 0.25 ? 1 : -1);
+  }
+
+  // Débord à l'écran d'un composant dessiné en vue Montage (pas), ou null
+  _debord(el, c) {
+    if (this.affichage.vue !== 'montage') return null;
+    return debordMontage(el, this._exterieurs(c || this.circuit)(el));
   }
 
   // Couleur de chaque nœud électrique. Pour qu'un nœud garde sa couleur
@@ -1513,6 +1550,9 @@ class EditeurCircuit {
         const gy = e.c || e.type === 'W' || Math.min(...ys) !== Math.max(...ys) ? (e.c || e.type === 'W' ? g : 0) : g;
         // fils : poids 3, un texte posé dessus le coupe (liseré) et ferait
         // croire à un circuit ouvert
+        // vue Montage : tout le dessin du composant
+        const db = e.type !== 'W' ? this._debord(e, c) : null;
+        if (db) return [[Math.min(...xs) - db.gauche * p, Math.min(...ys) - db.haut * p, Math.max(...xs) + db.droite * p, Math.max(...ys) + db.bas * p], 4];
         return [[Math.min(...xs) - gx, Math.min(...ys) - gy, Math.max(...xs) + gx, Math.max(...ys) + gy], e.type === 'W' ? 3 : 4];
       });
     }
@@ -1525,9 +1565,11 @@ class EditeurCircuit {
       if (!estComposant(el) || el.type === 'M') continue;
       const ent = CATALOGUE[el.type];
       const e = etatDe(el.id);
-      const appareil = el.type === 'A' || el.type === 'V';
+      // Appareil : afficheur à côté (schéma) ; en vue Montage, la valeur est
+      // sur l'écran du multimètre
+      const appareil = (el.type === 'A' || el.type === 'V') && this.affichage.vue !== 'montage';
       const nom = this.affichage.noms ? el.id : '';
-      let val = this.affichage.valeurs && !appareil ? ent.etiquette(el) : '';
+      let val = this.affichage.valeurs && el.type !== 'A' && el.type !== 'V' ? ent.etiquette(el) : '';
       // Position : au-dessus d'un dipôle horizontal, à droite d'un vertical
       let ax, ay, horizontal, gauche = false;
       if (el.type === 'K' && el.c) {
@@ -1537,7 +1579,10 @@ class EditeurCircuit {
         const m = milieuDipole(el);
         horizontal = el.a[1] === el.b[1];
         if (!horizontal) gauche = encombrement(el.a[0] - 1, el.a[1], el.b[1]) < encombrement(el.a[0] + 1, el.a[1], el.b[1]);
-        ax = m[0] + (horizontal ? 0 : (gauche ? -0.62 : 0.62)); ay = m[1] - (horizontal ? 0.72 : 0);
+        // Vue Montage : l'étiquette s'écarte d'autant que le dessin déborde
+        const db = this._debord(el, c), plus = k => (db ? Math.max(0, db[k] - 0.4) : 0);
+        ax = m[0] + (horizontal ? 0 : (gauche ? -0.62 - plus('gauche') : 0.62 + plus('droite')));
+        ay = m[1] - (horizontal ? 0.72 + plus('haut') : 0);
         // Flèche de la tension (de préférence du côté opposé à l'étiquette) ;
         // cadre de l'étiquette, pas encore écrite, donné comme obstacle
         if (this.affichage.tensions && e && e.tension) {

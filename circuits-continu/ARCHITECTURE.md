@@ -140,6 +140,7 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 
 ### 3.3 Options d'affichage (panneau)
 
+- **Schéma / Montage** (décidé le 20 décembre) : deux boutons en tête de la section Affichage. La vue Montage dessine les composants comme sur la paillasse, en dessins vectoriels (pas de photos), sur les mêmes bornes que le schéma : même grille, mêmes gestes, même calcul. Voir §3.4.
 - Valeurs des composants (affichées par défaut).
 - Noms des composants (affichés par défaut).
 - **Couleur des nœuds** (décidé le 20 décembre, masquée par défaut) : une couleur par **potentiel lu sur le schéma** (choix B du 20 décembre, sans physique) : points reliés par des fils, ou à travers un conducteur parfait — interrupteur fermé, contact actif d'un inverseur, ampèremètre ; un groupe est coloré s'il a un fil ou touche au moins deux composants (bornes qui se touchent directement). Ce n'est donc pas le nœud au sens strict (la loi des nœuds, palier 6, gardera les vrais nœuds), ni le potentiel calculé (une lampe sans courant garde deux couleurs ; écarté pour ne pas voir les couleurs fusionner pendant un transitoire). La lame d'un interrupteur fermé prend la couleur commune. Détails : les fils de chaque nœud électrique, ses jonctions et les noms de ses points dans une couleur propre (8 couleurs distinctes du bleu de sélection, du rouge du court-circuit et du gris ; au-delà, elles reviennent). Une couleur suit son nœud pendant qu'on construit : chaque nœud reprend celle que portaient le plus de ses points (le plus grand choisit d'abord). Les pattes des composants prennent aussi la couleur du nœud de leur borne, le corps restant noir (`opt.pattes` de `dessinerSymbole`, lu par `_arrivees` ; trois pattes pour l'inverseur). Sans l'option, le nœud sélectionné et les noms restent en violet.
@@ -147,6 +148,19 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 - **Tensions** (masqué par défaut, décidé le 20 décembre) : à côté de chaque dipôle, du côté opposé à son étiquette (dessous s'il est horizontal), une flèche verte parallèle à lui et la valeur de la tension à ses bornes. La flèche pointe vers la borne au potentiel le plus élevé, donc la valeur est toujours positive (convention récepteur pour un récepteur, vers le + pour un générateur). Rien sous 1 mV, ni pour les appareils de mesure (le voltmètre l'affiche), l'inverseur ou un composant isolé ; un interrupteur ouvert a la sienne. La page passe `etatDe(id).tension = { versA, texte }` ; l'éditeur dessine (`_flecheTension`) : flèche d'un côté ou de l'autre (de préférence à l'opposé de l'étiquette), texte à côté de la flèche, au-delà de l'une de ses extrémités ou au-delà d'une borne, à la place qui mord le moins sur les composants (poids 4), les fils (poids 3 : un texte posé sur un fil le coupe et ferait croire à un circuit ouvert), l'étiquette du dipôle et ce qui est déjà écrit. Sous le bouton, deux petites cases à cocher **Nom** et **Valeur** (cochées par défaut) choisissent le texte : « U<sub>AB</sub> = 4,50 V », « U<sub>AB</sub> », « 4,50 V » ou la flèche seule. Le nom est U<sub>AB</sub> (A : borne vers laquelle pointe la flèche) quand les deux bornes sont sur des points nommés (nom du point, sinon un nom de son nœud), sinon celui du dipôle (U<sub>L1</sub>), indice en petit et plus bas ; pour un dipôle vertical, nom et valeur sur deux lignes. Les tensions orientées au choix de l'élève, donc signées, viendront avec la loi des mailles (palier 7).
 
 ---
+### 3.4 Vue Montage (`DESSINS_MONTAGE` dans `symboles.js`)
+
+Choisie après deux maquettes validées par l'auteur (20 décembre). `editeur.affichage.vue` vaut `'schema'` ou `'montage'` ; `dessinerSymbole` reçoit alors `opt.montage` et prend le dessin de `DESSINS_MONTAGE` (la masse et la bobine gardent leur symbole ; les icônes de la palette restent des symboles).
+
+- **Fils** : câbles bleus avec ombre et reflet, dans la couleur du nœud si l'option est cochée.
+- **Lampe** : ampoule sur sa douille, culot, filament ; allumée, verre jaune et lueur ; grillée, verre sombre et filament cassé. **DEL** : dôme de sa couleur sur deux pattes, halo allumée. Les deux pointent vers le haut sur une branche horizontale, **vers l'extérieur du circuit** sur une verticale (milieu de l'étendue horizontale du circuit ; au milieu : la gauche).
+- **Résistance** : anneaux du code des couleurs calculés à partir de la valeur (deux chiffres, multiplicateur, or pour la tolérance), lus de gauche à droite ou de haut en bas.
+- **Multimètres** (variante choisie parmi trois) : boîtier sur le fil, écran avec la lecture (plus d'afficheur à côté), douilles en bas ; câble rouge de la borne A ou V, noir de COM, tendus **par-dessus** le boîtier jusqu'à leur douille. **Générateur** : alimentation de TP, même montage (rouge sur +).
+- **Pile** : pile plate, lamelles en haut (courte = +, longue = −, comme une vraie), une **pince croco** au bout du câble de chaque borne.
+- Ce qui porte du texte (générateur, pile, multimètres, valeur du condensateur) tourne **au plus d'un quart de tour** : jamais à l'envers, lu de bas en haut sur une branche verticale.
+- **Interrupteur** : levier sur socle, levé quand il est ouvert ; **inverseur** : socle mince entre les trois vis, levier vers le contact actif. **Condensateur** : cylindre bleu, valeur imprimée, signes + / − de la charge. **Diode** : cylindre noir, bague côté cathode.
+- Débord de chaque dessin de part et d'autre de son axe (`debordMontage`) : l'étiquette s'en écarte, les flèches de tension l'évitent, et tout le dessin est cliquable (`_toucher`). Sélection : halo bleu sous le dessin.
+- **Enregistré avec le circuit** : ligne `VUE montage` (forme compacte `VUE=montage`), écrite seulement en vue Montage. Un fichier ou un lien importé impose sa vue (sans ligne VUE : schéma) ; un circuit tout prêt garde la vue choisie.
 
 ## 4. Éditeur (`editeur.js`)
 
@@ -225,6 +239,7 @@ G      8,4 8,2  6V              ← générateur idéal (« continu » sous-ente
 D      0,6 2,6                  ← diode : a = anode ; seuil 0,6 V si omis
 DEL    4,6 6,6  rouge
 NOEUD  A 2,0                    ← nom d'un point du circuit (forme compacte : N=A,2,0)
+VUE    montage                  ← style d'affichage, facultatif (schema par défaut ; compacte : VUE=montage)
 VERROU
 ```
 
@@ -384,7 +399,8 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
    - Circuit importé : doit tenir dans la grille (40 × 30 depuis le 20 décembre), **toujours centré**, condensateurs à leur charge au départ, liste des préréglages sur « Circuit importé », adresse `#c=<forme compacte>`. Un lien `#c=` est lu au démarrage avant le préréglage par défaut.
    - Verrou : `editeur.verrouiller()` vide l'historique (Ctrl+Z ne déverrouille pas) ; palette désactivée ; Déverrouiller sans mot de passe (décidé : un élève pourrait de toute façon effacer la ligne VERROU).
    - Scénario simulé (22 vérifications) : aller-retour lisible, compacte et lien, erreurs, trop grand, recentrage, verrou, fichier bon et faux, copie ; lien `#c=` au démarrage, bon et faux.
-5. ✅ **Intégration** (fait le 20 décembre) : option Sens du courant (§3.3) ; bandeau Informations réécrit en mode d'emploi, avec une ligne Modèle (lampe de résistance constante, diodes à seuil, appareils presque idéaux) ; responsivité vérifiée (§8) ; ce fichier ; titre « Circuits électriques », `meta description`, `h1`, GoatCounter, `noindex` retiré ; carte d'accueil, aperçu `.jpg`, sitemap ; `CONTEXTE_PROJET.md` §7 (exception du socle commun) et §8.
+5. ✅ **Intégration** (fait le 20 décembre). Puis, avant la mise en ligne : flèches des tensions, couleur des nœuds par potentiel, **vue Montage** (§3.4).
+   Palier 5 : option Sens du courant (§3.3) ; bandeau Informations réécrit en mode d'emploi, avec une ligne Modèle (lampe de résistance constante, diodes à seuil, appareils presque idéaux) ; responsivité vérifiée (§8) ; ce fichier ; titre « Circuits électriques », `meta description`, `h1`, GoatCounter, `noindex` retiré ; carte d'accueil, aperçu `.jpg`, sitemap ; `CONTEXTE_PROJET.md` §7 (exception du socle commun) et §8.
 
 **Second temps** (après la mise en ligne) :
 

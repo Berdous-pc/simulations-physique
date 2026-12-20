@@ -221,6 +221,7 @@ function chargerPrereglage(cle, garderHistorique) {
 let titreCircuit = '';
 function installerCircuit(circuit, garderHistorique, titre) {
   delete circuit.titre;
+  delete circuit.vue;   // style d'affichage : appliqué par importerTexte
   calcul.repartir = true;
   calcul.grillees.clear();
   titreCircuit = titre || '';
@@ -230,7 +231,7 @@ function installerCircuit(circuit, garderHistorique, titre) {
 }
 
 // Circuit de l'éditeur, avec son nom, pour l'écrire
-function circuitAExporter() { return Object.assign({}, editeur.circuit, { titre: titreCircuit }); }
+function circuitAExporter() { return Object.assign({}, editeur.circuit, { titre: titreCircuit, vue: editeur.affichage.vue }); }
 
 // Nom changé dans le menu Exporter. Un circuit tout prêt renommé n'est plus
 // présenté comme tel dans la liste : elle affiche son nouveau nom.
@@ -306,6 +307,9 @@ function importerTexte(texte) {
   const L = pts.length ? Math.max(...xs) - Math.min(...xs) : 0, H = pts.length ? Math.max(...ys) - Math.min(...ys) : 0;
   if (L > GRILLE.x || H > GRILLE.y) return ['circuit trop grand pour la grille : ' + L + ' × ' + H + ' pas, au plus ' + GRILLE.x + ' × ' + GRILLE.y];
   centrer(c, GRILLE.x, GRILLE.y);
+  // Style d'affichage du fichier ou du lien (sans ligne VUE : schéma) ; un
+  // circuit tout prêt garde, lui, le style choisi
+  choisirVue(c.vue || 'schema');
   installerCircuit(c, true, c.titre);
   document.getElementById('sel-prereglage').value = '';
   history.replaceState(null, '', '#c=' + encodeURI(ecrireCircuit(circuitAExporter(), true)));
@@ -472,6 +476,15 @@ function basculerAffichage(quoi) {
   if (quoi === 'sens' || quoi === 'tensions') majEtats(true);
   if (quoi === 'tensions') document.getElementById('options-tensions').hidden = !editeur.affichage.tensions;
   document.getElementById('btn-' + quoi).classList.toggle('active', editeur.affichage[quoi]);
+  editeur.demanderDessin();
+}
+
+// Style d'affichage : schéma normalisé ou montage (composants dessinés
+// comme sur la paillasse) ; enregistré dans le texte exporté (ligne VUE)
+function choisirVue(vue) {
+  editeur.affichage.vue = vue;
+  document.getElementById('btn-vue-schema').classList.toggle('active', vue === 'schema');
+  document.getElementById('btn-vue-montage').classList.toggle('active', vue === 'montage');
   editeur.demanderDessin();
 }
 
