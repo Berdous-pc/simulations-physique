@@ -17,7 +17,8 @@
 //    boutonsBulle(el),                    // boutons propres à la page dans la bulle
 //  });
 //  ed.charger(circuit) ; ed.circuit ; ed.annuler() ; ed.refaire()
-//  ed.affichage = { noms, valeurs } ; ed.demanderDessin()
+//  ed.affichage = { noms, valeurs, noeuds } ; ed.demanderDessin()
+//    (noeuds : chaque nœud électrique dans sa couleur, cf. _teintesNoeuds)
 //
 //  Ne connaît aucune physique : la page reçoit chaque modification par
 //  quandModifie et fournit, si elle le veut, l'état à dessiner (éclat d'une
@@ -55,6 +56,9 @@ const EDITEUR = {
   RAYON_CORPS: 0.45,    // pas : distance de prise du corps d'un dipôle
   SEUIL_GLISSER: 4,     // px : en dessous, c'est un clic
   COULEUR_NOEUD: '#7a3fb0',   // nœud sélectionné et noms des points
+  // Couleurs des nœuds (option d'affichage) : distinctes du bleu de la
+  // sélection, du rouge du court-circuit et du gris des composants isolés
+  TEINTES_NOEUDS: ['#2a8a50', '#d07a10', '#7a3fb0', '#138a8a', '#c0307a', '#8a5a2a', '#6a8a10', '#b08a00'],
   PAUSE_MOLETTE: 150,   // ms entre deux quarts de tour à la molette (pavés tactiles très bavards)
   HISTORIQUE: 100
 };
@@ -76,7 +80,8 @@ class EditeurCircuit {
     this.ctx = this.canvas.getContext('2d');
     this.conteneur = opt.conteneur;
     this.grille = opt.grille || { x: 22, y: 14 };
-    this.affichage = { noms: true, valeurs: true };
+    this.affichage = { noms: true, valeurs: true, noeuds: false };
+    this._teintes = new Map();    // clé de point → indice de couleur du nœud (couleurs stables)
     this.circuit = { version: 1, verrou: false, elements: [] };
     this.historique = []; this.futur = [];
     this.sel = new Set();         // identifiants sélectionnés
@@ -1019,21 +1024,25 @@ class EditeurCircuit {
     }
 
     const etatDe = id => (this.opt.etatDe ? this.opt.etatDe(id) : null);
+    // Couleur de chaque nœud (option) : fil → couleur, point → couleur
+    const teintes = this.affichage.noeuds ? this._teintesNoeuds(c) : null;
     const couleurDe = (el, e) => (this.sel.has(el.id) ? COULEURS_SCHEMA.selection
-      : (e && e.couleur) || ((e && e.grise) ? COULEURS_SCHEMA.grise : COULEURS_SCHEMA.trait));
+      : (e && e.couleur) || (teintes && el.type === 'W' && teintes.fil.get(el.id))
+      || ((e && e.grise) ? COULEURS_SCHEMA.grise : COULEURS_SCHEMA.trait));
+    this._teinteDuPoint = q => (teintes && teintes.point.get(cleDePoint(q))) || EDITEUR.COULEUR_NOEUD;
 
     // ── Nœud sélectionné : tout le nœud électrique en surbrillance ──
     const nd = this.noeudActif;
     if (nd) {
       const eq = equipotentielle(c, nd);
       ctx.save();
-      ctx.strokeStyle = EDITEUR.COULEUR_NOEUD; ctx.globalAlpha = 0.3;
+      ctx.strokeStyle = this._teinteDuPoint(nd); ctx.globalAlpha = 0.3;
       ctx.lineWidth = epaisseurTrait(p) * 5; ctx.lineCap = 'round';
       for (const w of c.elements) {
         if (!eq.fils.has(w.id)) continue;
         ctx.beginPath(); ctx.moveTo(v.ox + w.a[0] * p, v.oy + w.a[1] * p); ctx.lineTo(v.ox + w.b[0] * p, v.oy + w.b[1] * p); ctx.stroke();
       }
-      ctx.beginPath(); ctx.arc(v.ox + nd[0] * p, v.oy + nd[1] * p, p * 0.18, 0, 2 * Math.PI); ctx.fillStyle = EDITEUR.COULEUR_NOEUD; ctx.fill();
+      ctx.beginPath(); ctx.arc(v.ox + nd[0] * p, v.oy + nd[1] * p, p * 0.18, 0, 2 * Math.PI); ctx.fillStyle = this._teinteDuPoint(nd); ctx.fill();
       ctx.restore();
     }
 
@@ -1046,7 +1055,7 @@ class EditeurCircuit {
     for (const [k, n] of deg) {
       const [x, y] = k.split(',').map(Number), X = v.ox + x * p, Y = v.oy + y * p;
       if (n >= 3) {
-        ctx.fillStyle = COULEURS_SCHEMA.trait;
+        ctx.fillStyle = (teintes && teintes.point.get(k)) || COULEURS_SCHEMA.trait;
         ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.11), 0, 2 * Math.PI); ctx.fill();
       } else if (n === 1) {
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#8a96a0'; ctx.lineWidth = Math.max(1, p * 0.035);
@@ -1058,7 +1067,7 @@ class EditeurCircuit {
     this._dessinerEtiquettes(ctx, c, etatDe);
     this._dessinerNoms(ctx, c);
     if (nd) {
-      ctx.strokeStyle = EDITEUR.COULEUR_NOEUD; ctx.lineWidth = Math.max(1.5, p * 0.06);
+      ctx.strokeStyle = this._teinteDuPoint(nd); ctx.lineWidth = Math.max(1.5, p * 0.06);
       ctx.beginPath(); ctx.arc(v.ox + nd[0] * p, v.oy + nd[1] * p, p * 0.24, 0, 2 * Math.PI); ctx.stroke();
     }
 
@@ -1117,6 +1126,34 @@ class EditeurCircuit {
     }
   }
 
+  // Couleur de chaque nœud électrique. Pour qu'un nœud garde sa couleur
+  // pendant qu'on construit le circuit, chacun reprend la couleur que
+  // portaient le plus de ses points au dessin précédent (si elle est
+  // libre) ; les plus grands nœuds choisissent d'abord. Deux nœuds fusionnés
+  // gardent celle du plus grand ; un nœud coupé en deux : la moitié la plus
+  // grande la garde. → { fil: Map(id → couleur), point: Map(clé → couleur) }
+  _teintesNoeuds(c) {
+    const T = EDITEUR.TEINTES_NOEUDS;
+    const noeuds = noeudsElectriques(c).sort((a, b) => b.points.size - a.points.size);
+    const usage = new Array(T.length).fill(0), choix = [];
+    for (const n of noeuds) {
+      const votes = new Map();
+      for (const k of n.points) { const i = this._teintes.get(k); if (i !== undefined) votes.set(i, (votes.get(i) || 0) + 1); }
+      let i = -1, meilleur = 0;
+      for (const [j, nb] of votes) if (usage[j] === 0 && (nb > meilleur || (nb === meilleur && j < i))) { i = j; meilleur = nb; }
+      if (i < 0) i = usage.indexOf(Math.min(...usage));   // la première couleur libre (ou la moins prise)
+      usage[i]++;
+      choix.push(i);
+    }
+    this._teintes = new Map();
+    const fil = new Map(), point = new Map();
+    noeuds.forEach((n, j) => {
+      for (const k of n.points) { this._teintes.set(k, choix[j]); point.set(k, T[choix[j]]); }
+      for (const id of n.fils) fil.set(id, T[choix[j]]);
+    });
+    return { fil, point };
+  }
+
   // Noms des points : un point et le nom, dans le quart (haut-gauche de
   // préférence) le moins encombré par les composants
   _dessinerNoms(ctx, c) {
@@ -1139,7 +1176,7 @@ class EditeurCircuit {
         if (g < gene) { gene = g; meilleur = q; }
       }
       const X = v.ox + n.p[0] * p, Y = v.oy + n.p[1] * p;
-      ctx.fillStyle = EDITEUR.COULEUR_NOEUD;
+      ctx.fillStyle = this._teinteDuPoint(n.p);
       ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.09), 0, 2 * Math.PI); ctx.fill();
       ctx.textAlign = meilleur[0] < 0 ? 'right' : 'left';
       const tx = X + meilleur[0] * 0.16 * p, ty = Y + meilleur[1] * 0.34 * p;

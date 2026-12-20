@@ -650,3 +650,24 @@ function nomsDuNoeud(circuit, p) {
   const eq = equipotentielle(circuit, p);
   return (circuit.noeuds || []).filter(n => eq.points.has(cleDePoint(n.p)));
 }
+
+// Nœuds électriques du circuit : fils reliés entre eux (comme
+// equipotentielle, pour tout le circuit d'un coup). Les nœuds sans fil
+// (deux bornes qui se touchent) ne sont pas listés.
+// → [{ fils: Set d'ids, points: Set de clés « x,y » }]
+function noeudsElectriques(circuit) {
+  const parent = new Map();
+  const trouver = k => { while (parent.has(k) && parent.get(k) !== k) k = parent.get(k); return k; };
+  const unir = (a, b) => { const ra = trouver(a), rb = trouver(b); if (ra !== rb) parent.set(ra, rb); };
+  const fils = circuit.elements.filter(e => e.type === 'W');
+  for (const w of fils) unir(cleDePoint(w.a), cleDePoint(w.b));
+  const parRacine = new Map();
+  for (const w of fils) {
+    const r = trouver(cleDePoint(w.a));
+    let n = parRacine.get(r);
+    if (!n) parRacine.set(r, n = { fils: new Set(), points: new Set() });
+    n.fils.add(w.id);
+    for (const q of [w.a, w.b].concat(pointsDuTrace(w.a, w.b))) n.points.add(cleDePoint(q));
+  }
+  return [...parRacine.values()];
+}

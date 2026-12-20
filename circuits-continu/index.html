@@ -73,6 +73,7 @@
         <div class="btn-stack">
           <button class="btn btn-toggle-one active" id="btn-noms" onclick="basculerAffichage('noms')">Noms des composants</button>
           <button class="btn btn-toggle-one active" id="btn-valeurs" onclick="basculerAffichage('valeurs')">Valeurs des composants</button>
+          <button class="btn btn-toggle-one" id="btn-noeuds" onclick="basculerAffichage('noeuds')" title="Les fils d'un même nœud dans une même couleur">Couleur des nœuds</button>
         </div>
       </div>
     </div>
@@ -91,6 +92,8 @@
         une autre borne ; partir d'un fil, ou y arriver, crée un nœud.
         <br><strong>Nommer un point</strong> : cliquer sur une jonction, un bout de fil ou une borne
         sélectionne son nœud (en violet) ; sa bulle lui donne un nom (A, B…).
+        <br><strong>Couleur des nœuds</strong> (Affichage) : les fils reliés entre eux, donc au même
+        potentiel, ont la même couleur ; chaque nœud a la sienne.
         <br><strong>Régler</strong> : cliquer sur un composant ouvre sa bulle (un condensateur
         peut y être chargé au départ) ; un clic sur un interrupteur le bascule.
         <br><strong>Déplacer</strong> : faire glisser un composant le détache de ses fils ;

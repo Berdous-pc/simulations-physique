@@ -143,6 +143,7 @@ Les factorisations sont gardées **par combinaison d'états** des diodes : avec 
 
 - Valeurs des composants (affichées par défaut).
 - Noms des composants (affichés par défaut).
+- **Couleur des nœuds** (décidé le 20 décembre, masquée par défaut) : les fils de chaque nœud électrique, ses jonctions et les noms de ses points dans une couleur propre (8 couleurs distinctes du bleu de sélection, du rouge du court-circuit et du gris ; au-delà, elles reviennent). Une couleur suit son nœud pendant qu'on construit : chaque nœud reprend celle que portaient le plus de ses points (le plus grand choisit d'abord). Sans l'option, le nœud sélectionné et les noms restent en violet.
 - **Sens conventionnel du courant** : petites flèches sur les fils, de taille fixe (masqué par défaut).
 
 ---
