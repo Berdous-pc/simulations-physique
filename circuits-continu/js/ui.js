@@ -183,12 +183,21 @@ function chargerPrereglage(cle, garderHistorique) {
   if (!p) return false;
   const r = lireCircuit(p.signature);
   if (!r.ok) { console.error(cle, r.erreurs); return false; }
-  calcul.repartir = true;
-  calcul.grillees.clear();
-  editeur.charger(centrer(r.circuit, GRILLE.x, GRILLE.y), garderHistorique);
+  installerCircuit(centrer(r.circuit, GRILLE.x, GRILLE.y), garderHistorique, cle === 'vide' ? '' : p.titre);
   document.getElementById('sel-prereglage').value = cle;
   history.replaceState(null, '', '#p=' + cle);
   return true;
+}
+
+// Circuit lu (préréglage, collé, ouvert, lien) mis dans l'éditeur : les
+// condensateurs repartent de leur charge au départ, rien n'est grillé
+let titreCircuit = '';   // titre du préréglage d'origine (nom du fichier enregistré)
+function installerCircuit(circuit, garderHistorique, titre) {
+  calcul.repartir = true;
+  calcul.grillees.clear();
+  titreCircuit = titre || '';
+  editeur.charger(circuit, garderHistorique);
+  majVerrou();
 }
 
 // Choix dans le panneau : annulable (Ctrl+Z ramène le circuit précédent)
@@ -196,6 +205,9 @@ function choisirPrereglage(cle) { chargerPrereglage(cle, true); }
 
 function remplirPrereglages() {
   const s = document.getElementById('sel-prereglage');
+  const perso = document.createElement('option');   // affiché pour un circuit collé, ouvert ou reçu par lien
+  perso.value = ''; perso.textContent = 'Circuit importé'; perso.hidden = true;
+  s.appendChild(perso);
   for (const [cle, p] of Object.entries(PREREGLAGES)) {
     const o = document.createElement('option');
     o.value = cle; o.textContent = p.titre;
@@ -203,10 +215,173 @@ function remplirPrereglages() {
   }
 }
 
-// #p=<préréglage> (PLAN §10.1 ; #c=<forme compacte> viendra au palier 4)
+// #p=<préréglage> ou #c=<forme compacte> (PLAN §10.1)
 function lireHash() {
   const m = /(?:^#|&)p=([\w-]+)/.exec(window.location.hash);
   return m && PREREGLAGES[m[1]] ? m[1] : PREREGLAGE_DEFAUT;
+}
+
+// Forme compacte du lien, ou null
+function compacteDuHash(h) {
+  const m = /(?:^|#|&)c=([^&]*)/.exec(h);
+  if (!m) return null;
+  try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Import / export (PLAN §5.2) : la signature texte du circuit
+// ═══════════════════════════════════════════════════════════════════════
+// Texte exporté : signature lisible, précédée du titre du préréglage d'origine
+function texteDuCircuit() {
+  return (titreCircuit ? '# ' + titreCircuit + '\n' : '') + ecrireCircuit(editeur.circuit);
+}
+
+// Lit un texte collé ou ouvert : signature lisible, forme compacte, ou lien
+// entier (…#c=…). Tout ou rien : un texte invalide ne change rien.
+// → liste des erreurs (vide si le circuit est chargé)
+function importerTexte(texte) {
+  let t = String(texte || '').trim();
+  if (!t) return ['texte vide : coller une signature (elle commence par « CIRCUIT v1 ») ou un lien'];
+  if (/#c=/.test(t) && !/\n/.test(t)) t = compacteDuHash(t.slice(t.indexOf('#'))) || '';
+  const r = lireCircuit(t);
+  if (!r.ok) return r.erreurs;
+  const c = r.circuit;
+  // Étendue du circuit : elle doit tenir dans la grille ; il est centré (un
+  // circuit écrit à la main à partir de 0,0 ne reste pas dans le coin)
+  const pts = [];
+  for (const el of c.elements) for (const q of bornesDe(el)) pts.push(q);
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const L = pts.length ? Math.max(...xs) - Math.min(...xs) : 0, H = pts.length ? Math.max(...ys) - Math.min(...ys) : 0;
+  if (L > GRILLE.x || H > GRILLE.y) return ['circuit trop grand pour la grille : ' + L + ' × ' + H + ' pas, au plus ' + GRILLE.x + ' × ' + GRILLE.y];
+  centrer(c, GRILLE.x, GRILLE.y);
+  const titre = (/^\s*#\s*(.+)$/m.exec(t.split(/\r?\n/).find(l => l.trim()) || '') || [])[1] || '';
+  installerCircuit(c, true, titre.trim());
+  document.getElementById('sel-prereglage').value = '';
+  history.replaceState(null, '', '#c=' + encodeURI(ecrireCircuit(editeur.circuit, true)));
+  return [];
+}
+
+// ── Fenêtre de texte (coller, ou copier quand le navigateur refuse) ──
+function ouvrirDialogue(mode, texte, erreurs) {
+  const d = document.getElementById('dialogue');
+  const zone = document.getElementById('dialogue-texte');
+  const copie = mode === 'copier';
+  document.getElementById('dialogue-titre').textContent = copie ? 'Copier le circuit' : 'Coller un circuit';
+  document.getElementById('dialogue-aide').textContent = copie
+    ? 'Le navigateur n\'a pas permis la copie : le texte est sélectionné, Ctrl+C le copie.'
+    : 'Coller une signature (elle commence par « CIRCUIT v1 ») ou un lien vers cette page, puis Charger.';
+  zone.value = texte || '';
+  zone.readOnly = copie;
+  document.getElementById('dialogue-charger').hidden = copie;
+  afficherErreurs(erreurs || []);
+  d.hidden = false;
+  zone.focus();
+  if (copie) zone.select();
+}
+
+function fermerDialogue() { document.getElementById('dialogue').hidden = true; }
+
+function afficherErreurs(erreurs) {
+  const z = document.getElementById('dialogue-erreurs');
+  z.innerHTML = '';
+  const max = 6;
+  for (const e of erreurs.slice(0, max)) { const l = document.createElement('div'); l.textContent = e; z.appendChild(l); }
+  if (erreurs.length > max) { const l = document.createElement('div'); l.textContent = '… et ' + (erreurs.length - max) + ' autre(s) erreur(s)'; z.appendChild(l); }
+  z.hidden = erreurs.length === 0;
+}
+
+function chargerDialogue() {
+  const erreurs = importerTexte(document.getElementById('dialogue-texte').value);
+  if (erreurs.length) afficherErreurs(erreurs);
+  else fermerDialogue();
+}
+
+// Bref « ✓ Copié » sur le bouton
+function confirmer(bouton, texte) {
+  const avant = bouton.dataset.texte || bouton.textContent;
+  bouton.dataset.texte = avant;
+  bouton.textContent = texte;
+  clearTimeout(bouton._minuteur);
+  bouton._minuteur = setTimeout(() => { bouton.textContent = avant; }, 1500);
+}
+
+// Copie dans le presse-papiers ; repli : texte sélectionné dans la fenêtre
+// (sans réponse au bout d'une seconde — page sans le focus — : repli aussi)
+function copierTexte(texte, bouton) {
+  let fini = false;
+  const repli = () => { if (!fini) { fini = true; ouvrirDialogue('copier', texte); } };
+  if (!navigator.clipboard || !window.isSecureContext) { repli(); return; }
+  setTimeout(repli, 1000);
+  navigator.clipboard.writeText(texte).then(() => { if (!fini) { fini = true; confirmer(bouton, '✓ Copié'); } }, repli);
+}
+
+function copierSignature(bouton) { copierTexte(texteDuCircuit(), bouton); }
+
+function copierLien(bouton) {
+  const lien = window.location.href.split('#')[0] + '#c=' + encodeURI(ecrireCircuit(editeur.circuit, true));
+  copierTexte(lien, bouton);
+}
+
+// ── Fichier .txt ──
+function nomDeFichier() {
+  const base = titreCircuit.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+  return 'circuit' + (base ? '-' + base : '') + '.txt';
+}
+
+// Chrome et Edge (ordinateur) : fenêtre « Enregistrer sous » du système, on
+// choisit le dossier et le nom. Ailleurs (Firefox, Safari, tablettes) :
+// téléchargement, dans le dossier réglé dans le navigateur.
+function enregistrerFichier() {
+  const texte = texteDuCircuit();
+  if (window.showSaveFilePicker) {
+    window.showSaveFilePicker({
+      suggestedName: nomDeFichier(),
+      types: [{ description: 'Circuit (texte)', accept: { 'text/plain': ['.txt'] } }]
+    }).then(async fichier => {
+      const flux = await fichier.createWritable();
+      await flux.write(texte);
+      await flux.close();
+    }).catch(e => { if (e && e.name !== 'AbortError') telecharger(texte); });   // Annuler : rien
+    return;
+  }
+  telecharger(texte);
+}
+
+function telecharger(texte) {
+  const blob = new Blob([texte], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nomDeFichier();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// Fichier choisi ou déposé sur le schéma ; en cas d'erreur, le texte est
+// montré dans la fenêtre Coller avec les erreurs, pour le corriger
+function ouvrirFichier(fichier) {
+  if (!fichier) return;
+  if (fichier.size > 100000) { ouvrirDialogue('coller', '', ['fichier « ' + fichier.name + ' » trop gros pour un circuit']); return; }
+  fichier.text().then(texte => {
+    const erreurs = importerTexte(texte);
+    if (erreurs.length) ouvrirDialogue('coller', texte, ['fichier « ' + fichier.name + ' » :'].concat(erreurs));
+  });
+}
+
+// ── Verrou ──
+function basculerVerrou() {
+  editeur.verrouiller(!editeur.verrou);
+  majVerrou();
+}
+
+function majVerrou() {
+  const b = document.getElementById('btn-verrou');
+  b.textContent = editeur.verrou ? '🔓 Déverrouiller' : '🔒 Verrouiller';
+  b.classList.toggle('active', editeur.verrou);
+  b.title = editeur.verrou ? 'Rendre le circuit modifiable' : 'Empêcher de modifier le circuit (interrupteurs et réglages restent possibles)';
 }
 
 
@@ -245,7 +420,25 @@ function init() {
     boutonsBulle
   });
   remplirPrereglages();
+  // Lien vers un circuit (#c=…) : chargé à la place du préréglage (lu
+  // avant que le préréglage ne réécrive l'adresse)
+  const compacte = compacteDuHash(window.location.hash);
   chargerPrereglage(lireHash(), false);
+  if (compacte !== null) {
+    const erreurs = importerTexte(compacte);
+    if (erreurs.length) ouvrirDialogue('coller', compacte, ['lien illisible :'].concat(erreurs));
+    else { editeur.historique = []; editeur.futur = []; }
+  }
+
+  // Fichier .txt choisi, ou déposé sur le schéma
+  const choix = document.getElementById('fichier');
+  choix.addEventListener('change', () => { ouvrirFichier(choix.files[0]); choix.value = ''; });
+  const zone = document.getElementById('zone-schema');
+  zone.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+  zone.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); ouvrirFichier(e.dataTransfer.files[0]); } });
+  document.getElementById('dialogue').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); fermerDialogue(); } });
+  document.getElementById('dialogue').addEventListener('pointerdown', e => { if (e.target.id === 'dialogue') fermerDialogue(); });
+  document.getElementById('dialogue-texte').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) chargerDialogue(); });
   majBoutons();
   requestAnimationFrame(boucle);
   // Onglet caché : la boucle s'arrête d'elle-même ; au retour, pas de rattrapage

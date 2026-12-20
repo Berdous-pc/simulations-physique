@@ -571,3 +571,54 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 }
 .messages > div + div { margin-top: 4px; }
 .btn-row-suite { margin-top: 6px; }
+
+/* Ligne de boutons secondaires (Enregistrer, Ouvrir) : plus petits */
+.btn-row-petit > .btn { font-size: clamp(11px, 1vw, 13px); padding: 6px 4px; }
+
+/* Fenêtre de texte (coller un circuit, ou copier quand le navigateur refuse) */
+.dialogue {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(44, 62, 80, 0.25);
+}
+.dialogue[hidden] { display: none; }
+.dialogue-boite {
+  width: min(560px, 92%);
+  max-height: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #d8d0c4;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.dialogue-titre { font-weight: 700; color: #2c3e50; font-size: 16px; }
+.dialogue-aide { color: #5a6a78; font-size: 13px; line-height: 1.4; }
+.dialogue textarea {
+  flex: 1 1 auto;
+  min-height: 160px;
+  resize: vertical;
+  font: 13px/1.4 monospace;
+  padding: 8px;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 4px;
+  color: #2c3e50;
+}
+.dialogue-erreurs {
+  max-height: 120px;
+  overflow: auto;
+  padding: 6px 9px;
+  border-left: 3px solid #c0392b;
+  background: #fbeeea;
+  color: #8a2a1e;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.dialogue-boutons { display: flex; gap: 8px; justify-content: flex-end; }
+.dialogue-boutons > .btn { width: auto; padding: 8px 18px; }

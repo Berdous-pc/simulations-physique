@@ -12,7 +12,7 @@
 //    canvas, palette, conteneur,          // éléments du DOM
 //    items: [{ type: 'R' }, { type: 'K', variante: 'inverseur' }, …],
 //    grille: { x: 22, y: 14 },
-//    quandModifie(circuit, info),         // info.type : 'structure' | 'valeur' | 'bascule'
+//    quandModifie(circuit, info),         // info.type : 'structure' | 'valeur' | 'bascule' | 'verrou'
 //    etatDe(id),                          // état physique à dessiner (palier 3), ou null
 //    boutonsBulle(el),                    // boutons propres à la page dans la bulle
 //  });
@@ -116,6 +116,16 @@ class EditeurCircuit {
 
   get verrou() { return !!this.circuit.verrou; }
 
+  // Verrouille (ou déverrouille) le circuit. L'historique est vidé : un
+  // retour en arrière ne doit pas rendre modifiable un circuit verrouillé.
+  verrouiller(oui) {
+    this.circuit.verrou = !!oui;
+    this.historique = []; this.futur = [];
+    this.selection = null; this._fermerBulle();
+    this.pose = null; this.collage = null;
+    this._signaler({ type: 'verrou' });
+  }
+
   // Identifiant sélectionné quand il y en a un seul, sinon null ;
   // l'affecter remplace la sélection par cet élément (ou la vide)
   get selection() { return this.sel.size === 1 ? [...this.sel][0] : null; }
@@ -169,6 +179,7 @@ class EditeurCircuit {
     }
     // Nœud sélectionné dont le point a quitté le circuit
     if (this.noeudSel && !pointSurCircuit(this.circuit, this.noeudSel)) { this.noeudSel = null; this._fermerBulle(); }
+    this._majPalette();
     this.demanderDessin();
     if (this.opt.quandModifie) this.opt.quandModifie(this.circuit, info);
   }
