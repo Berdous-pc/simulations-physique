@@ -66,7 +66,13 @@ function _arrivees(ctx, L, s) {
   ctx.strokeStyle = trait;
 }
 
+// Lueur autour des lampes et DEL allumées (affichage.lueur === false : aucune ;
+// en montage, l'ampoule ou le dôme restent allumés ; en schéma, symboles
+// sans couleur : rond de la lampe et triangle de la DEL blancs) ; réglé par
+// l'éditeur à chaque dessin
+const LUEURS = { actives: true };
 function _lueur(ctx, x, y, r, couleur, force) {
+  if (!LUEURS.actives) return;
   const a = Math.max(0, Math.min(1, force));
   if (a <= 0.01) return;
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -138,7 +144,7 @@ const DESSINS = {
     const e = opt.etat || {};
     _lueur(ctx, 0, 0, 1.6 * p * Math.min(1.3, 0.55 + 0.6 * Math.sqrt(e.eclat || 0)), 'rgba(255,214,60,ALPHA)', Math.sqrt(e.eclat || 0));
     _arrivees(ctx, L, r);
-    ctx.fillStyle = e.grillee ? '#5a5a5a' : (e.eclat > 0.02 ? 'rgba(255,240,170,' + Math.min(1, e.eclat).toFixed(3) + ')' : COULEURS_SCHEMA.fond);
+    ctx.fillStyle = e.grillee ? '#5a5a5a' : (e.eclat > 0.02 && LUEURS.actives ? 'rgba(255,240,170,' + Math.min(1, e.eclat).toFixed(3) + ')' : COULEURS_SCHEMA.fond);
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
     const k = r * Math.SQRT1_2;
     ctx.beginPath();
@@ -281,7 +287,7 @@ function _diode(ctx, el, vue, opt, del) {
   ctx.beginPath();
   ctx.moveTo(-s, -h); ctx.lineTo(s, 0); ctx.lineTo(-s, h); ctx.closePath();
   ctx.fillStyle = e.grillee ? '#5a5a5a'
-    : (del && e.eclat > 0.01 ? couleur.couleur : (del ? _pastel(couleur.couleur) : COULEURS_SCHEMA.fond));
+    : (del && LUEURS.actives ? (e.eclat > 0.01 ? couleur.couleur : _pastel(couleur.couleur)) : COULEURS_SCHEMA.fond);
   ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(s, -h); ctx.lineTo(s, h); ctx.stroke();
   if (del) {

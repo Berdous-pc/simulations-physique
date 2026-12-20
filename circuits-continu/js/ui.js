@@ -80,8 +80,11 @@ function texteLecture(v, unite) {
   return t.replace('.', ',') + ' ' + pre + unite;
 }
 
-// État à dessiner de chaque composant, et messages du panneau
-function majEtats(force) {
+// État à dessiner de chaque composant pour un affichage donné (aff : sens,
+// tensions) ; sans les mesures (image d'exercice) : ni lecture, ni éclat,
+// ni charge, ni composant grillé ou grisé, seulement le sens des flèches
+// → { etats, morceaux } (morceaux : clé de ce qui a changé)
+function calculerEtats(aff, mesures) {
   const m = calcul.moteur, etats = new Map();
   const isoles = new Set(m.isoles);
   const enCourt = new Set(m.sourcesEnCourtCircuit || []);
@@ -95,13 +98,20 @@ function majEtats(force) {
   for (const el of m.circuit.elements) {
     if (el.type === 'W' || el.type === 'M') continue;
     const e = {};
+    if (!mesures) {
+      if (aff.tensions && m.valide && !isoles.has(el.id) && el.type !== 'A' && el.type !== 'V' && !el.c) {
+        const U = m.tension(el.id);
+        if (isFinite(U) && Math.abs(U) >= 1e-3) e.tension = { versA: U > 0, texte: '' };
+      }
+      etats.set(el.id, e);
+      continue;
+    }
     if (isoles.has(el.id)) e.grise = true;
     if (enCourt.has(el.id)) e.couleur = '#c0392b';
     if (el.type === 'LAMPE' || el.type === 'DEL') {
       e.eclat = m.eclat(el.id);
       const et = m.etat(el.id);
       e.grillee = et ? et.grillee : false;
-      if (e.grillee) calcul.grillees.add(el.id);
       morceaux.push(Math.round(e.eclat * 100), e.grillee ? 1 : 0);
     } else if (el.type === 'D') {
       const et = m.etat(el.id);
@@ -118,7 +128,7 @@ function majEtats(force) {
     // Tension aux bornes (option d'affichage) : flèche vers la borne au
     // potentiel le plus élevé, valeur positive ; rien sous 1 mV, ni pour les
     // appareils (le voltmètre l'affiche déjà), l'inverseur ou un composant isolé
-    if (editeur.affichage.tensions && m.valide && !e.grise && el.type !== 'A' && el.type !== 'V' && !el.c) {
+    if (aff.tensions && m.valide && !e.grise && el.type !== 'A' && el.type !== 'V' && !el.c) {
       const U = m.tension(el.id);
       if (isFinite(U) && Math.abs(U) >= 1e-3) {
         e.tension = { versA: U > 0, texte: texteLecture(Math.abs(U), 'V') };
@@ -130,7 +140,7 @@ function majEtats(force) {
   }
   // Sens du courant dans les fils (option d'affichage) : loi des nœuds sur
   // les fils ; en dessous de 0,1 mA, pas de flèche
-  if (editeur.affichage.sens && m.valide) {
+  if (aff.sens && m.valide) {
     const courants = courantsDesFils(m.circuit, el => {
       const I = m.courant(el.id);
       if (!isFinite(I)) return null;
@@ -142,6 +152,13 @@ function majEtats(force) {
       morceaux.push(sens);
     }
   }
+  return { etats, morceaux };
+}
+
+// État à dessiner de chaque composant, et messages du panneau
+function majEtats(force) {
+  const { etats, morceaux } = calculerEtats(editeur.affichage, true);
+  for (const [id, e] of etats) if (e.grillee) calcul.grillees.add(id);
   calcul.etats = etats;
   const cle = morceaux.join('|');
   if (force || cle !== calcul.cle) {

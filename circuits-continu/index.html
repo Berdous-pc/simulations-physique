@@ -20,6 +20,44 @@
 
 <main>
 
+  <!-- Exporter sous forme d'image : options, aperçu, copier / PNG / PDF -->
+  <div class="dialogue dialogue-fenetre" id="dialogue-image" hidden>
+    <div class="dialogue-boite dialogue-image" role="dialog" aria-modal="true" aria-labelledby="img-titre-fenetre">
+      <div class="dialogue-titre" id="img-titre-fenetre">Exporter sous forme d'image</div>
+      <div class="image-corps">
+        <div class="image-apercu" id="img-apercu" aria-label="Aperçu de l'image"></div>
+        <div class="image-options">
+          <div class="image-groupe">Style</div>
+          <div class="btn-row btn-row-egal" role="group" aria-label="Style de l'image">
+            <button class="btn btn-toggle-one" id="img-vue-schema" onclick="optionImage('vue', 'schema')">Schéma</button>
+            <button class="btn btn-toggle-one" id="img-vue-montage" onclick="optionImage('vue', 'montage')">Montage</button>
+          </div>
+          <div class="image-groupe">Afficher</div>
+          <label><input type="checkbox" id="img-noms"> Noms des composants</label>
+          <label><input type="checkbox" id="img-valeurs"> Valeurs des composants</label>
+          <label title="Noms donnés aux points du circuit (A, B…)"><input type="checkbox" id="img-points"> Noms des points</label>
+          <label title="Valeurs lues sur les appareils, lampes et DEL allumées, condensateurs chargés, valeurs des tensions. Décoché : image d'exercice, appareils à « — — — »."><input type="checkbox" id="img-mesures"> Mesures</label>
+          <label title="Halo autour des lampes et DEL allumées ; en Schéma, aussi la couleur de leur symbole. Seulement avec les mesures."><input type="checkbox" id="img-lueur"> Lueur des lampes et DEL</label>
+          <label><input type="checkbox" id="img-tensions"> Tensions</label>
+          <div class="sous-options" id="img-tensions-options">
+            <label><input type="checkbox" id="img-tensionsNom"> Nom</label>
+            <label title="Seulement avec les mesures"><input type="checkbox" id="img-tensionsValeur"> Valeur</label>
+          </div>
+          <label><input type="checkbox" id="img-sens"> Sens du courant</label>
+          <label><input type="checkbox" id="img-noeuds"> Couleur des nœuds</label>
+          <label><input type="checkbox" id="img-titre"> Nom du circuit au-dessus</label>
+        </div>
+      </div>
+      <div class="dialogue-aide" id="img-aide" hidden></div>
+      <div class="dialogue-boutons">
+        <button class="btn btn-green" id="img-copier" onclick="copierImage()" title="Pour la coller dans un traitement de texte ou un diaporama">Copier l'image</button>
+        <button class="btn btn-green" onclick="enregistrerPNG()">Enregistrer l'image (.png)</button>
+        <button class="btn btn-green" onclick="enregistrerPDF()">Enregistrer en PDF</button>
+        <button class="btn btn-raz" onclick="fermerExportImage()" title="Échap">Fermer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ══════════════════════════════════════════════
        COLONNE GAUCHE : palette des composants + schéma
   ══════════════════════════════════════════════ -->
@@ -92,6 +130,7 @@
                 <button type="button" role="menuitem" onclick="choisirMenu(() => copierSignature(document.getElementById('btn-exporter')))">Copier le texte<span>à coller dans un message ou un document</span></button>
                 <button type="button" role="menuitem" onclick="choisirMenu(() => copierLien(document.getElementById('btn-exporter')))">Copier le lien<span>une adresse qui ouvre la page avec ce circuit</span></button>
                 <button type="button" role="menuitem" onclick="choisirMenu(enregistrerFichier)">Enregistrer dans un fichier…<span>un fichier .txt, à rouvrir avec Importer</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(ouvrirExportImage)">Exporter sous forme d'image…<span>pour un cours ou un exercice : image ou PDF, sur fond blanc</span></button>
               </div>
             </div>
           </div>
@@ -174,7 +213,10 @@
         pile, DEL, diode, ampèremètre, voltmètre), échange ses bornes sans le déplacer.
         <br><strong>Échanger un circuit</strong> : Exporter copie son texte (à coller dans un
         message ou un document), copie un lien qui ouvre la page avec ce circuit, ou l'enregistre
-        dans un fichier .txt ; le nom du circuit se donne en haut de ce menu. Importer recharge un
+        dans un fichier .txt ; le nom du circuit se donne en haut de ce menu. « Exporter sous forme
+        d'image… » ouvre un aperçu sur fond blanc : choisir ce qui est affiché (décocher Mesures donne
+        une image d'exercice, appareils sans valeur ; Lueur des lampes et DEL retire leur halo, et en Schéma leur couleur), puis copier l'image ou l'enregistrer en PNG ou
+        en PDF. Importer recharge un
         texte, un lien ou un fichier (on peut aussi déposer le fichier sur le schéma).
         <br><strong>Verrouiller</strong> : le circuit ne peut plus être modifié, seulement utilisé
         (interrupteurs, réglages) ; le verrou suit le circuit copié, enregistré ou partagé.
@@ -201,6 +243,7 @@
 <script src="js/moteur.js"></script>
 <script src="js/prereglages.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/export-image.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"

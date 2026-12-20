@@ -18,6 +18,10 @@
 //  });
 //  ed.charger(circuit) ; ed.circuit ; ed.annuler() ; ed.refaire()
 //  ed.affichage = { vue, noms, valeurs, noeuds, sens, tensions } ; ed.demanderDessin()
+//    (points : noms des points, A, B…, affichés sauf si false ; lueur :
+//    lueur des lampes et DEL allumées, sauf si false)
+//  ed.rendreImage({ affichage, etatDe, echelle }) → canvas : image du circuit
+//    sur fond blanc, sans grille ni sélection, recadrée (export)
 //    (vue : 'schema' ou 'montage' — composants dessinés comme sur la
 //    paillasse, cf. symboles.js ; même grille, mêmes gestes, même calcul)
 //    (tensions : flèche à côté de chaque dipôle, donnée par la page dans
@@ -1252,11 +1256,14 @@ class EditeurCircuit {
   dessiner() {
     const ctx = this.ctx, v = this.vue, p = v.pas;
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    ctx.clearRect(0, 0, w, h);
+    const exp = this._export;   // rendu d'une image (rendreImage) : ni grille ni bornes libres, fond déjà blanc
+    LUEURS.actives = this.affichage.lueur !== false;
+    if (!exp) ctx.clearRect(0, 0, w, h);
     const c = this.apercu || this.circuit;
     this._zones = [];   // étiquettes, afficheurs, noms dessinés : [x0, y0, x1, y1, poids] (canvas), pour placer la bulle
 
     // ── Grille de points ──
+    if (!exp) {
     ctx.fillStyle = '#d6cdbf';
     const r = Math.max(1, p * 0.045);
     const [lw, lh] = this._taille || [this.canvas.clientWidth, this.canvas.clientHeight];
@@ -1266,6 +1273,7 @@ class EditeurCircuit {
       for (let j = j0; j <= j1; j++) {
         ctx.beginPath(); ctx.arc(v.ox + i * p, v.oy + j * p, r, 0, 2 * Math.PI); ctx.fill();
       }
+    }
     }
 
     const etatDe = id => (this.opt.etatDe ? this.opt.etatDe(id) : null);
@@ -1343,7 +1351,7 @@ class EditeurCircuit {
       if (n >= 3) {
         ctx.fillStyle = (teintes && teintes.point.get(k)) || (montage ? MONTAGE.cable : COULEURS_SCHEMA.trait);
         ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * (montage ? 0.12 : 0.11)), 0, 2 * Math.PI); ctx.fill();
-      } else if (n === 1) {
+      } else if (n === 1 && !exp) {
         ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#8a96a0'; ctx.lineWidth = Math.max(1, p * 0.035);
         ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.1), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
       }
@@ -1351,7 +1359,7 @@ class EditeurCircuit {
 
     // ── Étiquettes, noms des points ──
     this._dessinerEtiquettes(ctx, c, etatDe);
-    this._dessinerNoms(ctx, c);
+    if (this.affichage.points !== false) this._dessinerNoms(ctx, c);
     if (nd) {
       ctx.strokeStyle = this._teinteDuPoint(nd); ctx.lineWidth = Math.max(1.5, p * 0.06);
       ctx.beginPath(); ctx.arc(v.ox + nd[0] * p, v.oy + nd[1] * p, p * 0.24, 0, 2 * Math.PI); ctx.stroke();
@@ -1431,9 +1439,78 @@ class EditeurCircuit {
     if (this._zones) this._zones.push([x0, y0, x0 + w, y0 + h, 6]);
   }
 
-  // Débord à l'écran d'un composant dessiné en vue Montage (pas), ou null
+  // ─────────────────────────────────────────────────────────────────────
+  //  Image du circuit (export) : fond blanc, sans grille, sans sélection,
+  //  recadrée sur ce qui est dessiné (marge d'un demi-pas).
+  //  opt : { affichage (remplace en partie this.affichage), etatDe (état à
+  //  dessiner, sinon celui de la page), echelle (pixels de l'image par
+  //  pixel d'écran, 3 par défaut), pas (40 px par défaut) }
+  //  → canvas, ou null si le circuit est vide
+  // ─────────────────────────────────────────────────────────────────────
+  rendreImage(opt) {
+    const o = opt || {}, pas = o.pas || 40;
+    const pts = [];
+    for (const el of this.circuit.elements) for (const q of bornesDe(el)) pts.push(q);
+    for (const n of this.circuit.noeuds || []) pts.push(n.p);
+    if (!pts.length) return null;
+    // Zone dessinée large (étiquettes, afficheurs, dessins de montage), puis
+    // recadrage sur les pixels non blancs d'un premier rendu à petite échelle
+    const m = 4, gx0 = Math.min(...pts.map(q => q[0])) - m, gy0 = Math.min(...pts.map(q => q[1])) - m;
+    const W = (Math.max(...pts.map(q => q[0])) + m - gx0) * pas, H = (Math.max(...pts.map(q => q[1])) + m - gy0) * pas;
+    const rendu = (k, x0, y0, w, h) => {
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(k, 0, 0, k, 0, 0); ctx._dpr = k;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+      this._rendreDans(ctx, { pas, ox: -gx0 * pas - x0, oy: -gy0 * pas - y0 }, o);
+      return cv;
+    };
+    const k0 = 0.5, brouillon = rendu(k0, 0, 0, W, H);
+    const d = brouillon.getContext('2d').getImageData(0, 0, brouillon.width, brouillon.height).data;
+    let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
+    for (let j = 0; j < brouillon.height; j++) {
+      for (let i = 0; i < brouillon.width; i++) {
+        const q = (j * brouillon.width + i) * 4;
+        if (d[q] < 248 || d[q + 1] < 248 || d[q + 2] < 248) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+      }
+    }
+    if (x1 < 0) return null;
+    const marge = 0.75 * pas;
+    const cx0 = x0 / k0 - marge, cy0 = y0 / k0 - marge, cw = (x1 + 1 - x0) / k0 + 2 * marge, ch = (y1 + 1 - y0) / k0 + 2 * marge;
+    // Échelle : au plus ~24 millions de pixels (limite des navigateurs)
+    const k = Math.min(o.echelle || 3, Math.sqrt(2.4e7 / (cw * ch)));
+    return rendu(k, cx0, cy0, cw, ch);
+  }
+
+  // Dessine le circuit dans un autre contexte, avec une autre vue et
+  // d'autres options d'affichage, sans toucher à l'éditeur
+  _rendreDans(ctx, vue, o) {
+    const garde = {
+      ctx: this.ctx, vue: this.vue, affichage: this.affichage, sel: this.sel, noeudSel: this.noeudSel,
+      survol: this.survol, geste: this.geste, pose: this.pose, collage: this.collage, apercu: this.apercu,
+      opt: this.opt, _teintes: this._teintes, _zones: this._zones, _obstaclesTension: this._obstaclesTension
+    };
+    Object.assign(this, {
+      ctx, vue, affichage: Object.assign({}, this.affichage, o.affichage || {}), sel: new Set(), noeudSel: null,
+      survol: null, geste: null, pose: null, collage: null, apercu: null,
+      opt: o.etatDe ? Object.assign({}, this.opt, { etatDe: o.etatDe }) : this.opt,
+      _teintes: new Map(this._teintes), _export: true
+    });
+    const fond = COULEURS_SCHEMA.fond;
+    COULEURS_SCHEMA.fond = '#ffffff';   // intérieur des symboles : blanc comme le fond de l'image
+    try { this.dessiner(); }
+    finally { Object.assign(this, garde); this._export = false; COULEURS_SCHEMA.fond = fond; }
+  }
+
+  // Débord à l'écran d'un composant (pas) : dessin de la vue Montage, ou en
+  // Schéma flèches de lumière de la DEL (à gauche du sens a → b) ; null sinon
   _debord(el) {
-    return this.affichage.vue === 'montage' ? debordMontage(el) : null;
+    if (this.affichage.vue === 'montage') return debordMontage(el);
+    if (el.type !== 'DEL' || !el.a || el.c) return null;
+    const ang = Math.atan2(el.b[1] - el.a[1], el.b[0] - el.a[0]);
+    const ux = Math.round(Math.sin(ang)), uy = Math.round(-Math.cos(ang)), f = 0.68, d = 0.3;
+    return { haut: uy < 0 ? f : (uy ? d : 0), bas: uy > 0 ? f : (uy ? d : 0), gauche: ux < 0 ? f : (ux ? d : 0), droite: ux > 0 ? f : (ux ? d : 0) };
   }
 
   // Inverse les bornes du composant polarisé sélectionné (a ↔ b) sans le
@@ -1537,7 +1614,7 @@ class EditeurCircuit {
       ctx.beginPath(); ctx.arc(X, Y, Math.max(2.5, p * 0.09), 0, 2 * Math.PI); ctx.fill();
       ctx.textAlign = meilleur[0] < 0 ? 'right' : 'left';
       const tx = X + meilleur[0] * 0.16 * p, ty = Y + meilleur[1] * 0.34 * p;
-      ctx.strokeStyle = 'rgba(253, 248, 240, 0.95)'; ctx.lineWidth = Math.max(3, p * 0.12);
+      ctx.strokeStyle = (this._export ? 'rgba(255, 255, 255, 0.95)' : 'rgba(253, 248, 240, 0.95)'); ctx.lineWidth = Math.max(3, p * 0.12);
       ctx.strokeText(n.nom, tx, ty);
       const ln = ctx.measureText(n.nom).width, nx0 = ctx.textAlign === 'right' ? tx - ln : tx;
       this._zones.push([nx0, ty - 0.3 * p, nx0 + ln, ty + 0.3 * p, 2]);
@@ -1582,48 +1659,123 @@ class EditeurCircuit {
       for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) if (occupes.has(cleDePoint([x, y]))) n++;
       return n;
     };
+    // 1er passage : place de chaque étiquette (nom, valeur) ; leurs cadres
+    // sont des obstacles pour toutes les flèches de tension, même celles
+    // écrites avant elles
+    // Boîtes des composants (pixels) : une étiquette évite de s'y poser
+    const pxl = q => [v.ox + q[0] * p, v.oy + q[1] * p];
+    const boites = c.elements.filter(e => e.type !== 'W' && e.type !== 'M').map(e => {
+      const pts = bornesDe(e).map(pxl), db = e.a && !e.c ? this._debord(e, c) : null;
+      const xs2 = pts.map(q => q[0]), ys2 = pts.map(q => q[1]), g = 0.42 * p, h = xs2[0] === xs2[1] ? 'v' : 'h';
+      const d = db || { haut: h === 'h' ? 0.42 : 0, bas: h === 'h' ? 0.42 : 0, gauche: h === 'v' ? 0.42 : 0, droite: h === 'v' ? 0.42 : 0 };
+      if (e.c) return { id: e.id, r: [Math.min(...xs2) - g, Math.min(...ys2) - g, Math.max(...xs2) + g, Math.max(...ys2) + g] };
+      return { id: e.id, r: [Math.min(...xs2) - d.gauche * p, Math.min(...ys2) - d.haut * p, Math.max(...xs2) + d.droite * p, Math.max(...ys2) + d.bas * p] };
+    });
+    const recouvre = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const tailleAff = Math.max(10, Math.round(0.38 * p));
+    // Place de l'étiquette d'un composant d'un côté donné (cote : −1 gauche
+    // ou dessus, +1 droite ou dessous) → { ax, ay, gauche, dessous, cadre }
+    // (cadre en pixels, afficheur d'un appareil compris)
+    const placer = (el, horizontal, cote, nom, val, appareil) => {
+      const m = milieuDipole(el), db = this._debord(el, c), plus = k => (db ? Math.max(0, db[k] - 0.4) : 0);
+      const gauche = !horizontal && cote < 0, dessous = horizontal && cote > 0;
+      const ax = m[0] + (horizontal ? 0 : (gauche ? -0.62 - plus('gauche') : 0.62 + plus('droite')));
+      const ay = m[1] + (horizontal ? (dessous ? 0.72 + plus('bas') : -0.72 - plus('haut')) : 0);
+      const hl = tailleNom * 1.15, n = (nom ? 1 : 0) + (val ? 1 : 0);
+      let lt = 0, cadre = null;
+      if (nom) { ctx.font = 'bold ' + tailleNom + 'px monospace'; lt = Math.max(lt, ctx.measureText(nom).width); }
+      if (val) { ctx.font = tailleVal + 'px "Segoe UI", Arial, sans-serif'; lt = Math.max(lt, ctx.measureText(val).width); }
+      const X = v.ox + ax * p, Y = v.oy + ay * p;
+      if (n) cadre = horizontal ? (dessous ? [X - lt / 2, Y - hl / 2, X + lt / 2, Y + (n - 0.5) * hl] : [X - lt / 2, Y - (n - 0.5) * hl, X + lt / 2, Y + hl / 2])
+        : [gauche ? X - lt : X, Y - n * hl / 2, gauche ? X : X + lt, Y + n * hl / 2];
+      if (appareil) {
+        ctx.font = 'bold ' + tailleAff + 'px monospace';
+        const w = ctx.measureText('400 mA').width + 0.4 * p, h = 0.58 * p;
+        const ya = horizontal && !dessous ? Y - n * hl - 0.12 * p - h / 2 : Y + (horizontal ? (n - 0.5) * hl : n * hl / 2) + 0.1 * p;
+        const xa = horizontal ? X - w / 2 : (gauche ? X - w : X);
+        const r = [xa, ya, xa + w, ya + h];
+        cadre = cadre ? [Math.min(cadre[0], r[0]), Math.min(cadre[1], r[1]), Math.max(cadre[2], r[2]), Math.max(cadre[3], r[3])] : r;
+      }
+      return { ax, ay, gauche, dessous, cadre };
+    };
+    // Centre du circuit : étiquettes vers l'intérieur, flèches de tension
+    // vers l'extérieur. Composants du bord d'abord (intérieur, sauf si
+    // l'étiquette y mord trop sur un composant), puis ceux des branches du
+    // milieu : côté où l'étiquette mord le moins sur les autres étiquettes
+    // et les composants (à égalité, le moins encombré)
+    const xs = [], ys = [];
+    for (const el of c.elements) for (const q of bornesDe(el)) { xs.push(q[0]); ys.push(q[1]); }
+    const x0c = Math.min(...xs), x1c = Math.max(...xs), y0c = Math.min(...ys), y1c = Math.max(...ys);
+    const cx = (x0c + x1c) / 2, cy = (y0c + y1c) / 2;
+    const items = [];
     for (const el of c.elements) {
       if (!estComposant(el) || el.type === 'M') continue;
       const ent = CATALOGUE[el.type];
-      const e = etatDe(el.id);
       // Appareil : afficheur à côté (schéma) ; en vue Montage, la valeur est
       // sur l'écran du multimètre
       const appareil = (el.type === 'A' || el.type === 'V') && this.affichage.vue !== 'montage';
       const nom = this.affichage.noms ? el.id : '';
-      let val = this.affichage.valeurs && el.type !== 'A' && el.type !== 'V' ? ent.etiquette(el) : '';
-      // Position : au-dessus d'un dipôle horizontal, à droite d'un vertical
-      let ax, ay, horizontal, gauche = false;
+      const val = this.affichage.valeurs && el.type !== 'A' && el.type !== 'V' ? ent.etiquette(el) : '';
       if (el.type === 'K' && el.c) {
         const ce = centreElement(el);
-        ax = ce[0]; ay = Math.min(el.c[1], el.p1[1], el.p2[1]) - 0.55; horizontal = true;
-      } else {
-        const m = milieuDipole(el);
-        horizontal = el.a[1] === el.b[1];
-        if (!horizontal) gauche = encombrement(el.a[0] - 1, el.a[1], el.b[1]) < encombrement(el.a[0] + 1, el.a[1], el.b[1]);
-        // Vue Montage : l'étiquette s'écarte d'autant que le dessin déborde
-        const db = this._debord(el, c), plus = k => (db ? Math.max(0, db[k] - 0.4) : 0);
-        ax = m[0] + (horizontal ? 0 : (gauche ? -0.62 - plus('gauche') : 0.62 + plus('droite')));
-        ay = m[1] - (horizontal ? 0.72 + plus('haut') : 0);
-        // Flèche de la tension (de préférence du côté opposé à l'étiquette) ;
-        // cadre de l'étiquette, pas encore écrite, donné comme obstacle
-        if (this.affichage.tensions && e && e.tension) {
-          const hl = tailleNom * 1.15, n = (nom ? 1 : 0) + (val ? 1 : 0);
-          let lt = 0;
-          if (nom) { ctx.font = 'bold ' + tailleNom + 'px monospace'; lt = Math.max(lt, ctx.measureText(nom).width); }
-          if (val) { ctx.font = tailleVal + 'px "Segoe UI", Arial, sans-serif'; lt = Math.max(lt, ctx.measureText(val).width); }
-          const X = v.ox + ax * p, Y = v.oy + ay * p;
-          let cadre = null;
-          if (n) cadre = horizontal ? [X - lt / 2, Y - (n - 0.5) * hl, X + lt / 2, Y + hl / 2]
-            : [gauche ? X - lt : X, Y - n * hl / 2, gauche ? X : X + lt, Y + n * hl / 2];
-          this._flecheTension(ctx, el, e.tension, horizontal, gauche, cadre);
-        }
+        items.push({ el, nom, val, appareil, horizontal: true, fixe: { ax: ce[0], ay: Math.min(el.c[1], el.p1[1], el.p2[1]) - 0.55, gauche: false, dessous: false, cadre: null } });
+        continue;
       }
+      const m = milieuDipole(el), horizontal = el.a[1] === el.b[1];
+      const bord = horizontal ? (m[1] <= y0c + 0.01 || m[1] >= y1c - 0.01) : (m[0] <= x0c + 0.01 || m[0] >= x1c - 0.01);
+      let cote = null;
+      if (bord && (horizontal ? Math.abs(m[1] - cy) > 0.01 : Math.abs(m[0] - cx) > 0.01)) cote = horizontal ? (m[1] < cy ? 1 : -1) : (m[0] > cx ? -1 : 1);
+      // préférence d'une branche du milieu : côté le moins encombré (au-dessus, à droite à égalité)
+      const db = this._debord(el, c), plus = k => (db ? Math.max(0, db[k] - 0.4) : 0);
+      const encLigne = (y, xa, xb) => { let n = 0; for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) if (occupes.has(cleDePoint([x, y]))) n++; return n; };
+      const pref = horizontal
+        ? (encLigne(el.a[1] + 1, el.a[0], el.b[0]) + plus('bas') < encLigne(el.a[1] - 1, el.a[0], el.b[0]) + plus('haut') ? 1 : -1)
+        : (encombrement(el.a[0] - 1, el.a[1], el.b[1]) + plus('gauche') < encombrement(el.a[0] + 1, el.a[1], el.b[1]) + plus('droite') ? -1 : 1);
+      // bord : l'intérieur, sauf si l'étiquette y mordrait trop sur un composant ou une autre étiquette
+      items.push({ el, nom, val, appareil, horizontal, bord: !!cote, pref: cote || pref, prix: cote ? 0.5 * p * p : 1 });
+    }
+    const cadres = [];
+    const choisir = it => {
+      if (it.fixe) return it.fixe;
+      let meilleur = null;
+      for (const cote of [it.pref, -it.pref]) {
+        const pl = placer(it.el, it.horizontal, cote, it.nom, it.val, it.appareil);
+        let sc = cote === it.pref ? 0 : it.prix;
+        if (pl.cadre) {
+          const g = [pl.cadre[0] - 6, pl.cadre[1] - 3, pl.cadre[2] + 6, pl.cadre[3] + 3];   // deux étiquettes collées se lisent comme une seule
+          for (const k of cadres) sc += 10 * recouvre(g, k);
+          for (const b of boites) if (b.id !== it.el.id) sc += 4 * recouvre(pl.cadre, b.r);
+        }
+        if (!meilleur || sc < meilleur.sc) meilleur = Object.assign(pl, { sc });
+      }
+      return meilleur;
+    };
+    const places = [];
+    for (const passe of [true, false]) {
+      for (const it of items) {
+        if (!!(it.fixe || it.bord) !== passe) continue;
+        const pl = choisir(it);
+        if (pl.cadre) {
+          cadres.push(pl.cadre);
+          // texte sur texte : illisible, même de quelques pixels (cadre élargi, poids fort)
+          if (this._obstaclesTension) this._obstaclesTension.push([[pl.cadre[0] - 4, pl.cadre[1] - 2, pl.cadre[2] + 4, pl.cadre[3] + 2], 40]);
+        }
+        places.push(Object.assign({ el: it.el, nom: it.nom, val: it.val, appareil: it.appareil, horizontal: it.horizontal }, pl));
+      }
+    }
+    // 2e passage : flèches de tension (de préférence du côté opposé à
+    // l'étiquette), étiquettes « grillée », puis noms et valeurs
+    for (const { el, nom, val, appareil, ax, ay, horizontal, gauche, dessous, cadre } of places) {
+      const e = etatDe(el.id);
+      const cote = horizontal ? (dessous ? 1 : -1) : (gauche ? -1 : 1);
+      if (this.affichage.tensions && e && e.tension && !(el.type === 'K' && el.c)) this._flecheTension(ctx, el, e.tension, horizontal, cote, cadre);
       // Composant grillé (lampe, DEL) : étiquette rouge « grillée », sous un
       // dipôle horizontal, sous le nom et la valeur d'un vertical
       if (e && e.grillee && el.a) {
         const n = (nom ? 1 : 0) + (val ? 1 : 0), hl = tailleNom * 1.15;
         const db = this._debord(el, c), m = milieuDipole(el);
-        if (horizontal) this._etiquetteGrillee(ctx, v.ox + m[0] * p, v.oy + (m[1] + (db ? db.bas : 0.45) + 0.12) * p, 'haut');
+        if (horizontal && dessous && n) this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n - 0.5) * hl + 0.12 * p, 'haut');
+        else if (horizontal) this._etiquetteGrillee(ctx, v.ox + m[0] * p, v.oy + (m[1] + (db ? db.bas : 0.45) + 0.12) * p, 'haut');
         else this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n ? n * hl / 2 + 0.12 * p : 0), n ? 'haut' : 'milieu', gauche ? 'droite' : 'gauche');
       }
       if (!nom && !val && !appareil) continue;
@@ -1633,11 +1785,12 @@ class EditeurCircuit {
       const lignes = [];
       if (nom) lignes.push(['bold ' + tailleNom + 'px monospace', nom]);
       if (val) lignes.push([tailleVal + 'px "Segoe UI", Arial, sans-serif', val]);
-      // Lignes empilées vers le haut (horizontal) ou centrées (vertical).
-      // Afficheur d'un appareil : au-dessus du nom (horizontal), en
-      // dessous (vertical), toujours du côté de l'étiquette.
+      // Lignes empilées vers le haut (horizontal, au-dessus), vers le bas
+      // (horizontal, en dessous) ou centrées (vertical).
+      // Afficheur d'un appareil : au-dessus du nom (horizontal au-dessus), en
+      // dessous sinon, toujours du côté de l'étiquette.
       const hl = tailleNom * 1.15;
-      let y0 = horizontal ? Y - (lignes.length - 1) * hl : Y - (lignes.length - 1) * hl / 2 - (appareil ? hl * 0.7 : 0);
+      let y0 = horizontal ? (dessous ? Y : Y - (lignes.length - 1) * hl) : Y - (lignes.length - 1) * hl / 2 - (appareil ? hl * 0.7 : 0);
       for (const [f, t] of lignes) {
         ctx.font = f; ctx.fillText(t, X, y0);
         const lt = ctx.measureText(t).width, ax0 = ctx.textAlign === 'center' ? X - lt / 2 : (ctx.textAlign === 'right' ? X - lt : X);
@@ -1645,7 +1798,7 @@ class EditeurCircuit {
         y0 += hl;
       }
       if (appareil) {
-        const yA = horizontal ? Y - (lignes.length ? lignes.length * hl : 0) - 0.12 * p : y0 + 0.1 * p;
+        const yA = horizontal && !dessous ? Y - (lignes.length ? lignes.length * hl : 0) - 0.12 * p : y0 + 0.1 * p;
         this._afficheur(ctx, el, e, horizontal ? 'centre' : (gauche ? 'gauche' : 'droite'), X, yA, p);
       }
     }
@@ -1656,7 +1809,7 @@ class EditeurCircuit {
   // sur un côté (de préférence à l'opposé de l'étiquette), pointe vers la
   // borne au potentiel le plus élevé ; flèche et texte à la place qui mord le
   // moins sur le reste du schéma
-  _flecheTension(ctx, el, t, horizontal, gauche, cadreEtiquette) {
+  _flecheTension(ctx, el, t, horizontal, coteEtiquette, cadreEtiquette) {
     const v = this.vue, p = v.pas;
     const m = milieuDipole(el), d = 0.62;
     const haut = t.versA ? el.a : el.b, bas = t.versA ? el.b : el.a;
@@ -1703,10 +1856,28 @@ class EditeurCircuit {
       const x = align === 'center' ? ax - bw / 2 : (align === 'right' ? ax - bw : ax);
       return [x, ay - bh / 2, x + bw, ay + bh / 2];
     };
-    const defaut = horizontal ? 1 : (gauche ? 1 : -1);
+    let defaut = -coteEtiquette;   // à l'opposé de l'étiquette (+1 : droite ou dessous)
+    // Sans étiquette : de préférence vers l'extérieur du circuit, où la place ne manque pas
+    if (!cadreEtiquette) {
+      const xs = [], ys = [];
+      for (const x of this.circuit.elements) for (const q of bornesDe(x)) { xs.push(q[0]); ys.push(q[1]); }
+      const c = horizontal ? (Math.min(...ys) + Math.max(...ys)) / 2 : (Math.min(...xs) + Math.max(...xs)) / 2;
+      const ecart = (horizontal ? m[1] : m[0]) - c;
+      if (Math.abs(ecart) > 0.01) defaut = Math.sign(ecart);
+    }
+    // La flèche passe au-delà du dessin (montage) ou des flèches de lumière d'une DEL (schéma)
+    const db = this._debord(el), d0 = d;
     let choix = null;
     for (const sgn of [defaut, -defaut]) {
       const [nx, ny] = horizontal ? [0, sgn] : [sgn, 0];
+      let d = db ? Math.max(d0, db[horizontal ? (sgn > 0 ? 'bas' : 'haut') : (sgn > 0 ? 'droite' : 'gauche')] + 0.28) : d0;
+      // Du côté de l'étiquette : au-delà d'elle (l'image s'agrandit d'autant)
+      if (cadreEtiquette) {
+        const [cx, cy] = [v.ox + m[0] * p, v.oy + m[1] * p], k = cadreEtiquette;
+        const ext = horizontal ? (sgn > 0 ? k[3] - cy : cy - k[1]) : (sgn > 0 ? k[2] - cx : cx - k[0]);
+        const cote = horizontal ? (sgn > 0 ? k[1] > cy : k[3] < cy) : (sgn > 0 ? k[0] > cx : k[2] < cx);
+        if (cote) d = Math.max(d, ext / p + 0.3);
+      }
       const [x0, y0] = P(m[0] + nx * d - ux * h, m[1] + ny * d - uy * h);
       const [x1, y1] = P(m[0] + nx * d + ux * h, m[1] + ny * d + uy * h);
       const rf = [Math.min(x0, x1) - tp * 0.6, Math.min(y0, y1) - tp * 0.6, Math.max(x0, x1) + tp * 0.6, Math.max(y0, y1) + tp * 0.6];
@@ -1764,7 +1935,7 @@ class EditeurCircuit {
           x += ctx.measureText(txt).width;
           return q;
         });
-        ctx.strokeStyle = 'rgba(253, 248, 240, 0.95)';
+        ctx.strokeStyle = (this._export ? 'rgba(255, 255, 255, 0.95)' : 'rgba(253, 248, 240, 0.95)');
         for (const [txt, sub, qx, qy] of pos) { ctx.font = police(sub); ctx.strokeText(txt, qx, qy); }
         for (const [txt, sub, qx, qy] of pos) { ctx.font = police(sub); ctx.fillText(txt, qx, qy); }
       });
