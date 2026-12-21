@@ -27,7 +27,7 @@ const ITEMS_PALETTE = [
 // Grille de l'éditeur (points de 0 à x et de 0 à y)
 const GRILLE = { x: 40, y: 30 };   // grande grille : la vue s'ajuste au circuit, zoom et déplacement
 
-const PREREGLAGE_DEFAUT = 'lampe-interrupteur';
+const PREREGLAGE_DEFAUT = 'vide';   // page ouverte sans circuit dans l'adresse : grille vide
 
 let editeur = null;
 
@@ -248,7 +248,8 @@ function chargerPrereglage(cle, garderHistorique) {
   if (!r.ok) { console.error(cle, r.erreurs); return false; }
   installerCircuit(centrer(r.circuit, GRILLE.x, GRILLE.y), garderHistorique, cle === 'vide' ? '' : p.titre);
   document.getElementById('sel-prereglage').value = cle;
-  history.replaceState(null, '', '#p=' + cle);
+  // circuit vide : adresse sans # (celle de la page nue)
+  history.replaceState(null, '', cle === 'vide' ? location.pathname + location.search : '#p=' + cle);
   return true;
 }
 

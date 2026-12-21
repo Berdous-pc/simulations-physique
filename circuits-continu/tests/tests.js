@@ -349,7 +349,8 @@ essayer('préréglages', () => {
   for (const cle of Object.keys(PREREGLAGES)) {
     const m = creerMoteur(prereglage(cle));
     jouer(m, 0.2);
-    if (!m.valide || m.nonConvergence || m.erreurNumerique) fautes.push(cle);
+    // circuit vide : rien à calculer (valide reste false), seulement aucune erreur
+    if ((cle === 'vide' ? m.erreurs.length > 0 : !m.valide) || m.nonConvergence || m.erreurNumerique) fautes.push(cle);
   }
   verifier('Tous les préréglages se calculent', fautes.length === 0, fautes.join(', ') || Object.keys(PREREGLAGES).length + ' préréglages');
 });

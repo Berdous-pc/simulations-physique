@@ -17,9 +17,8 @@
 const PREREGLAGES = {
 
   'vide': {
-    titre: 'Circuit vide (un générateur)',
-    signature: `CIRCUIT v1
-G      0,4 0,2  6V`
+    titre: 'Circuit vide',
+    signature: `CIRCUIT v1`
   },
 
   'lampe-interrupteur': {

@@ -281,7 +281,7 @@ VERROU
 
 Signatures, au même format que les circuits de l'élève (l'import est ainsi testé en permanence) :
 
-- Circuit vide (avec un générateur).
+- Circuit vide (aucun composant depuis le 21 décembre ; un générateur auparavant).
 - Lampe et interrupteur.
 - Deux lampes en série ; deux lampes en dérivation.
 - Lampe court-circuitée par un fil.
@@ -395,7 +395,7 @@ Pas de `schema.js` propre à la page (écart au plan initial) : le dessin du cir
 
 ### 10.1 Deep-linking
 
-`#p=<préréglage>` ou `#c=<forme compacte>`, lu au chargement et mis à jour par `history.replaceState` au changement de préréglage. Par défaut : `#p=lampe-interrupteur`. La carte de la page d'accueil ouvre `#p=mesure-intensite` (aperçu `assets/previews/circuits-continu.jpg`).
+`#p=<préréglage>` ou `#c=<forme compacte>`, lu au chargement et mis à jour par `history.replaceState` au changement de préréglage. Par défaut (adresse nue, carte de la page d'accueil, Nouveau circuit) : **circuit vide**, sans aucun composant, adresse sans `#` (décidé le 21 décembre ; auparavant `#p=lampe-interrupteur`, et la carte ouvrait `#p=mesure-intensite`). L'aperçu `assets/previews/circuits-continu.jpg` montre toujours le préréglage « Mesure d'intensités ».
 
 ---
 
