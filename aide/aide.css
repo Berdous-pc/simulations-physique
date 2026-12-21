@@ -225,12 +225,25 @@
   background: #fdf8f0;
   border: 1.5px solid #c8c0b4;
   border-radius: 8px;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
 }
-.aide-carte:hover, .aide-carte:focus-visible { border-color: #2a6aaa; background: #f2f7fd; outline: none; }
 .aide-carte-titre { font-size: clamp(14px, 1.25vw, 18px); font-weight: 700; color: #2a6aaa; }
 .aide-carte-texte { font-size: clamp(12px, 1.05vw, 15px); color: #5a6a78; line-height: 1.4; }
+/* Boutons de la carte, alignés en bas d'une carte à l'autre */
+.aide-carte-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+.aide-carte-illustrer, .aide-carte-details {
+  font-family: inherit;
+  font-size: clamp(12px, 1.05vw, 14px);
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.aide-carte-illustrer { color: #fff; background: #2a8a50; border: 1.5px solid #2a8a50; }
+.aide-carte-illustrer:hover { background: #237a45; border-color: #237a45; }
+.aide-carte-details { color: #2a6aaa; background: #fff; border: 1.5px solid #c8d4dc; }
+.aide-carte-details:hover { border-color: #2a6aaa; background: #f2f7fd; }
+.aide-carte-illustrer:focus-visible, .aide-carte-details:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 2px; }
 
 /* Fiche d'une notion */
 /* Badges de niveau : couleurs de la page d'accueil (.level-…) */
@@ -292,6 +305,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel-pied-btn, .aide-carte, .aide-illustrer { transition: none; }
+  .panel-pied-btn, .aide-carte-illustrer, .aide-carte-details, .aide-illustrer { transition: none; }
   .aide-illustrer:active { transform: none; }
 }

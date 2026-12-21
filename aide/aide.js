@@ -295,12 +295,23 @@ const Aide = (function () {
       'Chaque notion règle la simulation en un clic pour l\'illustrer en classe.'));
     const grille = el('div', 'aide-cartes');
     for (const n of notionsVues) {
-      const c = el('button', 'aide-carte');
-      c.type = 'button';
+      // La carte n'est pas cliquable elle-même : seuls ses deux boutons agissent
+      const c = el('div', 'aide-carte');
       c.appendChild(el('span', 'aide-carte-titre', n.titre));
       c.appendChild(badges(n));
       if (n.resume) c.appendChild(el('span', 'aide-carte-texte', n.resume));
-      c.addEventListener('click', () => afficher('notion-' + n.id));
+      const actions = el('div', 'aide-carte-actions');
+      const ill = el('button', 'aide-carte-illustrer', '▶ Illustrer');
+      ill.type = 'button';
+      ill.title = 'Régler la simulation pour cette notion';
+      ill.addEventListener('click', () => illustrer(n));
+      const det = el('button', 'aide-carte-details', 'Détails');
+      det.type = 'button';
+      det.title = 'Voir la fiche de la notion';
+      det.addEventListener('click', () => afficher('notion-' + n.id));
+      actions.appendChild(ill);
+      actions.appendChild(det);
+      c.appendChild(actions);
       grille.appendChild(c);
     }
     contenu.appendChild(grille);
