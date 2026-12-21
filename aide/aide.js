@@ -13,10 +13,24 @@
 //    Aide.init({
 //      titre: 'Circuits électriques',
 //      pause: { enPause: () => …, basculer: () => … },   // facultatif
-//      notions:   [{ id, titre, consigne, reglages: [texte…],
-//                    sections: [titre de section…], illustrer() }],
-//      rubriques: [{ id, titre, motsCles, html }]
+//      onglet: () => 'corde',                            // facultatif
+//      notions:   [{ id, titre, niveaux: ['seconde'…], resume,
+//                    parametres: [texte…], reglages: [texte…], note,
+//                    sections: [titre de section…], illustrer(),
+//                    onglets: ['corde'] }],
+//      rubriques: [{ id, titre, motsCles, html, onglets: ['son', 'corde'] }]
 //    });
+//
+//  Pages à onglets : une aide PAR ONGLET. La page dit quel onglet est
+//  affiché (onglet()) ; une notion ou une rubrique qui porte une liste
+//  onglets n'apparaît que dans ces onglets (sans liste : dans tous). Le
+//  titre peut être une fonction de l'onglet. La pause (pause.enPause,
+//  pause.basculer) vise la simulation de l'onglet affiché.
+//
+//  Fiche d'une notion (destinée d'abord aux profs) : titre de la notion
+//  dans les mots du programme, badge(s) de niveau, paramètre(s) pour
+//  lesquels la fiche a été pensée, mise en place, bouton Illustrer. Ni
+//  conclusion physique ni déroulé : seulement le réglage.
 //
 //  Index : « Explorer une notion » toujours en tête, puis les rubriques du
 //  mode d'emploi. Recherche sans accents ni majuscules, mots surlignés.
@@ -39,9 +53,13 @@ const Aide = (function () {
   let inertes = [];              // éléments rendus inertes à l'ouverture
   let entrees = [];              // tout ce qui peut s'afficher à droite
   let selection = null;          // id de l'entrée affichée
+  let onglet;                    // onglet pour lequel les entrées sont prêtes (undefined : pas encore)
+  let notionsVues = [];          // notions de l'onglet affiché
+  let titreEl;                   // titre de la fenêtre (suit l'onglet)
   let mots = [];                 // mots recherchés (normalisés)
 
-  const APERCU = 'explorer';     // id de la page d'accueil « Explorer une notion »
+  const APERCU = 'explorer';
+  const NIVEAUX = { seconde: 'Seconde', premiere: 'Première', terminale: 'Terminale', cpge: 'CPGE' };     // id de la page d'accueil « Explorer une notion »
 
 
   // ═════════════════════════════════════════════════════════════════════
@@ -114,8 +132,9 @@ const Aide = (function () {
     fenetre.setAttribute('aria-labelledby', 'aide-titre');
 
     const entete = el('div', 'aide-entete');
-    const titre = el('div', 'aide-titre', 'Aide' + (cfg.titre ? ' — ' + cfg.titre : ''));
+    const titre = el('div', 'aide-titre', 'Aide');
     titre.id = 'aide-titre';
+    titreEl = titre;
     const fermer = el('button', 'aide-fermer', '✕');
     fermer.type = 'button';
     fermer.title = 'Fermer l\'aide (Échap)';
@@ -153,7 +172,8 @@ const Aide = (function () {
 
   // Entrées affichables : aperçu des notions, notions, rubriques
   function preparerEntrees() {
-    const notions = cfg.notions || [];
+    const dansOnglet = x => !x.onglets || !onglet || x.onglets.includes(onglet);
+    const notions = notionsVues = (cfg.notions || []).filter(dansOnglet);
     entrees = [];
     if (notions.length) {
       entrees.push({
@@ -163,11 +183,12 @@ const Aide = (function () {
       for (const n of notions) {
         entrees.push({
           id: 'notion-' + n.id, type: 'notion', groupe: 'Explorer une notion', titre: n.titre, notion: n,
-          texte: normaliser([n.titre, n.consigne, (n.reglages || []).join(' '), n.motsCles || ''].join(' '))
+          texte: normaliser([n.titre, n.resume || '', (n.parametres || []).join(' '), (n.reglages || []).join(' '),
+                             (n.niveaux || []).map(v => NIVEAUX[v] || v).join(' '), n.motsCles || ''].join(' '))
         });
       }
     }
-    for (const r of cfg.rubriques || []) {
+    for (const r of (cfg.rubriques || []).filter(dansOnglet)) {
       entrees.push({
         id: r.id, type: 'rubrique', groupe: 'Mode d\'emploi', titre: r.titre, rubrique: r,
         texte: normaliser([r.titre, r.motsCles || '', texteDe(r.html)].join(' '))
@@ -194,9 +215,9 @@ const Aide = (function () {
       if (e.type === 'apercu') { liste.appendChild(bouton(e, 'aide-item-groupe')); groupe = e.groupe; continue; }
       if (e.groupe !== groupe) {
         groupe = e.groupe;
-        liste.appendChild(el('div', 'aide-groupe', groupe));
+        liste.appendChild(el('div', 'aide-groupe-titre', groupe));
       }
-      liste.appendChild(bouton(e, e.type === 'notion' ? 'aide-item-notion' : ''));
+      liste.appendChild(bouton(e, 'aide-item-sous'));   // décalé sous le titre de son groupe
     }
     marquerSelection();
   }
@@ -261,34 +282,50 @@ const Aide = (function () {
     if (!sansFocus) { /* focus laissé sur l'index : les flèches continuent d'y naviguer */ }
   }
 
+  // Badges de niveau, aux couleurs de la page d'accueil
+  function badges(n) {
+    const b = el('span', 'aide-badges');
+    for (const v of n.niveaux || []) b.appendChild(el('span', 'aide-badge aide-badge-' + v, NIVEAUX[v] || v));
+    return b;
+  }
+
   function dessinerApercu() {
     contenu.appendChild(el('h2', 'aide-h2', 'Explorer une notion'));
     contenu.appendChild(el('p', 'aide-intro',
-      'Choisir une notion pour voir sa fiche. Le bouton Illustrer prépare ensuite la simulation.'));
+      'Chaque notion règle la simulation en un clic pour l\'illustrer en classe.'));
     const grille = el('div', 'aide-cartes');
-    for (const n of cfg.notions) {
+    for (const n of notionsVues) {
       const c = el('button', 'aide-carte');
       c.type = 'button';
       c.appendChild(el('span', 'aide-carte-titre', n.titre));
-      c.appendChild(el('span', 'aide-carte-texte', n.consigne));
+      c.appendChild(badges(n));
+      if (n.resume) c.appendChild(el('span', 'aide-carte-texte', n.resume));
       c.addEventListener('click', () => afficher('notion-' + n.id));
       grille.appendChild(c);
     }
     contenu.appendChild(grille);
   }
 
+  function liste_(titre, items, classe) {
+    if (!items || !items.length) return;
+    contenu.appendChild(el('div', 'aide-sous-titre', titre));
+    const ul = el('ul', classe);
+    for (const r of items) ul.appendChild(el('li', '', r));
+    contenu.appendChild(ul);
+  }
+
   function dessinerNotion(n) {
-    contenu.appendChild(el('h2', 'aide-h2', n.titre));
-    const faire = el('div', 'aide-consigne');
-    faire.appendChild(el('div', 'aide-consigne-titre', 'À faire'));
-    faire.appendChild(el('div', '', n.consigne));
-    contenu.appendChild(faire);
-    if (n.reglages && n.reglages.length) {
-      contenu.appendChild(el('div', 'aide-sous-titre', 'Le bouton Illustrer :'));
-      const ul = el('ul', 'aide-reglages');
-      for (const r of n.reglages) ul.appendChild(el('li', '', r));
-      contenu.appendChild(ul);
+    contenu.appendChild(el('h2', 'aide-h2 aide-h2-notion', n.titre));
+    contenu.appendChild(badges(n));
+    if (n.parametres && n.parametres.length) {
+      const p = el('div', 'aide-parametres');
+      p.appendChild(el('div', 'aide-sous-titre', n.parametres.length > 1 ? 'Paramètres à faire varier' : 'Paramètre à faire varier'));
+      const ul = el('ul', '');
+      for (const r of n.parametres) ul.appendChild(el('li', '', r));
+      p.appendChild(ul);
+      contenu.appendChild(p);
     }
+    liste_('Mise en place', n.reglages, 'aide-reglages');
     const b = el('button', 'aide-illustrer', '▶ Illustrer dans la simulation');
     b.type = 'button';
     b.addEventListener('click', () => illustrer(n));
@@ -332,6 +369,11 @@ const Aide = (function () {
   function ouvrirAide(id) {
     if (ouvert) { if (id) afficher(id); return; }
     ouvert = true;
+    // Onglet affiché : entrées et titre de cet onglet
+    const o = cfg.onglet ? cfg.onglet() : null;
+    if (o !== onglet) { onglet = o; preparerEntrees(); selection = null; }
+    const t = typeof cfg.titre === 'function' ? cfg.titre(onglet) : cfg.titre;
+    titreEl.textContent = 'Aide' + (t ? ' — ' + t : '');
     focusAvant = document.activeElement;
     // Le reste de la page devient inerte : ni clic, ni focus, ni Tab
     inertes = [...document.body.children].filter(e => e !== fond && !e.inert && e.tagName !== 'SCRIPT');
@@ -343,7 +385,8 @@ const Aide = (function () {
     champ.value = '';
     mots = [];
     dessinerSommaire();
-    afficher(id || selection || entrees[0].id, true);
+    const voulu = [id, selection].find(x => x && entrees.some(e => e.id === x));
+    afficher(voulu || entrees[0].id, true);
     champ.focus({ preventScroll: true });
   }
 
@@ -410,7 +453,7 @@ const Aide = (function () {
   // ═════════════════════════════════════════════════════════════════════
   function init(config) {
     cfg = config;
-    preparerEntrees();
+    // entrées préparées à l'ouverture, pour l'onglet affiché à ce moment-là
     construire();
     installerIsolement();
   }

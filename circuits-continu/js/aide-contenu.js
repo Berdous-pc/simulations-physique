@@ -8,38 +8,44 @@
 //  aide-contenu.js — Contenu de la fenêtre d'aide de la page (aide/aide.js)
 //
 //  Deux parties :
-//  - NOTIONS : « Explorer une notion », toujours en tête de l'index. Chaque
-//    notion charge un circuit tout prêt, règle l'affichage et déplie les
-//    sections utiles. La consigne dit quoi faire, jamais ce qu'on doit
-//    constater (l'aide explique la page, pas la physique).
-//  - RUBRIQUES : le mode d'emploi de la page, une rubrique par geste.
+//  - NOTIONS : « Explorer une notion », toujours en tête de l'index,
+//    destinée d'abord aux profs. Chaque notion charge un circuit tout prêt
+//    et règle l'affichage pour l'illustrer au mieux en classe. Sa fiche dit
+//    la notion (mots du programme), le niveau, les paramètres pour lesquels
+//    elle a été pensée et la mise en place ; ni conclusion ni déroulé.
+//  - RUBRIQUES : le mode d'emploi de la page, pour tous, une rubrique par geste.
 //
 //  Chargé après ui.js (il utilise chargerPrereglage, basculerAffichage,
 //  choisirVue, basculerPause) et avant sections-repliables.js.
 // ═══════════════════════════════════════════════════════════════════════
 
 // Affichage voulu pour une notion : ce qui n'est pas demandé est remis à
-// sa valeur par défaut (schéma, noms et valeurs, rien d'autre)
+// sa valeur par défaut (schéma, noms et valeurs des composants, tensions
+// avec nom et valeur quand elles sont affichées, rien d'autre)
 function reglerAffichageAide(voulu) {
-  const v = Object.assign({ vue: 'schema', noms: true, valeurs: true, sens: false, tensions: false, noeuds: false }, voulu);
+  const v = Object.assign({ vue: 'schema', noms: true, valeurs: true, sens: false, tensions: false, noeuds: false,
+                            tensionsNom: true, tensionsValeur: true }, voulu);
   choisirVue(v.vue);
   for (const quoi of ['noms', 'valeurs', 'sens', 'tensions', 'noeuds']) {
     if (!!editeur.affichage[quoi] !== v[quoi]) basculerAffichage(quoi);
   }
+  // Nom et Valeur des flèches de tension : cases du panneau tenues à jour
+  for (const quoi of ['tensionsNom', 'tensionsValeur']) {
+    if (!!editeur.affichage[quoi] !== v[quoi]) {
+      document.getElementById('btn-' + quoi).checked = v[quoi];
+      basculerAffichage(quoi);
+    }
+  }
 }
 
-// Description lisible de ce que règle une notion
-const NOMS_AFFICHAGE_AIDE = { sens: 'le sens du courant', tensions: 'les flèches de tension', noeuds: 'la couleur des potentiels' };
-
-// Notion à partir de sa définition : circuit tout prêt, affichage, sections
+// Notion à partir de sa définition : circuit tout prêt et affichage.
+// d.reglages : ce que la mise en place montre, en plus du circuit chargé.
 function notionAide(d) {
   const p = PREREGLAGES[d.circuit];
-  const reglages = ['Charge le circuit « ' + p.titre + ' ».'];
-  const options = Object.keys(d.affichage || {}).filter(k => NOMS_AFFICHAGE_AIDE[k] && d.affichage[k]).map(k => NOMS_AFFICHAGE_AIDE[k]);
-  if (options.length) reglages.push('Affiche ' + options.join(' et ') + '.');
-  if (d.sections && d.sections.length) reglages.push('Déplie la section ' + d.sections.join(', ') + ' du panneau.');
   return {
-    id: d.id, titre: d.titre, consigne: d.consigne, motsCles: d.motsCles, reglages, sections: d.sections,
+    id: d.id, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
+    motsCles: d.motsCles, sections: d.sections || [],
+    reglages: ['Charge le circuit « ' + p.titre + ' ».'].concat(d.reglages || []),
     note: 'Le circuit en cours est remplacé. Ctrl+Z permet de le retrouver.',
     illustrer() {
       chargerPrereglage(d.circuit, true);
@@ -51,43 +57,68 @@ function notionAide(d) {
 
 // ═══════════════════════════════════════════════════════════════════════
 //  Explorer une notion (programme de Seconde)
+//  Les paramètres à faire varier sont tous dans les bulles des composants :
+//  aucune section du panneau n'est dépliée.
 // ═══════════════════════════════════════════════════════════════════════
 const NOTIONS_AIDE = [
+  // Deux lampes différentes (0,1 A et 0,3 A nominaux) : les trois
+  // ampèremètres lisent 75,0 mA partout, alors que les lampes diffèrent.
   notionAide({
-    id: 'intensite-serie', titre: 'Intensité dans un circuit en série',
-    circuit: 'intensite-serie', affichage: { sens: true }, sections: ['Affichage'],
-    consigne: 'Comparer les valeurs affichées par les trois ampèremètres. Modifier ensuite une lampe dans sa bulle, puis comparer à nouveau.',
-    motsCles: 'serie unicite ampèremetre courant'
+    id: 'intensite-serie', titre: 'Intensité dans un circuit en série', niveaux: ['seconde'],
+    circuit: 'intensite-serie', affichage: { sens: true },
+    resume: 'Deux lampes en série, trois ampèremètres.',
+    parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
+    reglages: ['Affiche le sens du courant.'],
+    motsCles: 'serie unicite intensite ampèremetre courant'
   }),
+  // Lampes de 0,1 A et 0,3 A : 100 mA + 300 mA = 400 mA, valeurs rondes.
   notionAide({
-    id: 'loi-noeuds', titre: 'Loi des nœuds',
-    circuit: 'mesure-intensite', affichage: { sens: true }, sections: ['Affichage'],
-    consigne: 'Lire l\'intensité dans la branche principale. La comparer aux intensités mesurées dans les deux branches.',
-    motsCles: 'derivation intensite noeud branche ampèremetre'
+    id: 'loi-noeuds', titre: 'Loi des nœuds', niveaux: ['seconde'],
+    circuit: 'mesure-intensite', affichage: { sens: true },
+    resume: 'Deux lampes en dérivation, un ampèremètre par branche.',
+    parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
+    reglages: ['Affiche le sens du courant.'],
+    motsCles: 'derivation intensite noeud branche ampèremetre additivite'
   }),
+  // Points A, B, C nommés : les flèches portent U_AC, U_AB et U_BC ; les
+  // voltmètres donnent les valeurs, les flèches seulement les noms (pas de
+  // valeur affichée deux fois).
   notionAide({
-    id: 'loi-mailles', titre: 'Loi des mailles',
-    circuit: 'mesure-tension', affichage: { tensions: true }, sections: ['Affichage'],
-    consigne: 'Lire la tension aux bornes du générateur. La comparer aux tensions mesurées aux bornes des deux lampes.',
-    motsCles: 'additivite tensions serie voltmetre maille'
+    id: 'loi-mailles', titre: 'Loi des mailles', niveaux: ['seconde'],
+    circuit: 'mesure-tension', affichage: { tensions: true, tensionsValeur: false },
+    resume: 'Deux lampes en série, points A, B, C nommés, deux voltmètres.',
+    parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
+    reglages: ['Affiche les flèches de tension entre A, B et C, avec leur nom.'],
+    motsCles: 'additivite tensions serie voltmetre maille UAB'
   }),
+  // Deux lampes différentes en dérivation, un voltmètre sur chacune.
   notionAide({
-    id: 'tensions-derivation', titre: 'Tensions en dérivation',
-    circuit: 'tensions-derivation', affichage: { tensions: true }, sections: ['Affichage'],
-    consigne: 'Comparer les tensions mesurées aux bornes des deux lampes. Les comparer ensuite à la tension aux bornes du générateur.',
-    motsCles: 'derivation parallele voltmetre maille'
+    id: 'tensions-derivation', titre: 'Tensions en dérivation', niveaux: ['seconde'],
+    circuit: 'tensions-derivation', affichage: { tensions: true, tensionsValeur: false },
+    resume: 'Deux lampes en dérivation, un voltmètre sur chacune.',
+    parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
+    reglages: ['Affiche les flèches de tension, avec leur nom.'],
+    motsCles: 'derivation parallele voltmetre maille tension'
   }),
+  // R = 100 Ω : I = U / 100, des valeurs qui se lisent de tête
+  // (6 V → 60,0 mA).
   notionAide({
-    id: 'loi-ohm', titre: 'Loi d\'Ohm',
+    id: 'loi-ohm', titre: 'Loi d\'Ohm', niveaux: ['seconde'],
     circuit: 'loi-ohm', affichage: {},
-    consigne: 'Cliquer sur le générateur pour changer sa tension. Pour chaque réglage, relever la tension U aux bornes de la résistance et l\'intensité I qui la traverse.',
-    motsCles: 'resistance caracteristique proportionnalite U = R I'
+    resume: 'Une résistance de 100 Ω, un ampèremètre et un voltmètre.',
+    parametres: ['Tension du générateur, dans sa bulle.', 'Valeur de la résistance R1, dans sa bulle.'],
+    reglages: ['Résistance de 100 Ω : l\'intensité se calcule de tête.'],
+    motsCles: 'resistance caracteristique proportionnalite U = R I dipole ohmique'
   }),
+  // Une diode dans chaque sens, une lampe en série avec chacune : une
+  // branche allumée, l'autre éteinte, d'un seul coup d'œil.
   notionAide({
-    id: 'diode', titre: 'Sens passant d\'une diode',
-    circuit: 'diode-deux-sens', affichage: { sens: true }, sections: ['Affichage'],
-    consigne: 'Comparer les deux branches. Cliquer ensuite sur une diode, puis sur ⇄ Inverser dans sa bulle.',
-    motsCles: 'diode bloquant passant caracteristique dipole'
+    id: 'diode', titre: 'Diode : sens passant et sens bloquant', niveaux: ['seconde'],
+    circuit: 'diode-deux-sens', affichage: { sens: true },
+    resume: 'Deux branches, une diode dans chaque sens.',
+    parametres: ['Sens d\'une diode, avec ⇄ Inverser dans sa bulle.'],
+    reglages: ['Affiche le sens du courant.'],
+    motsCles: 'diode bloquant passant caracteristique dipole seuil'
   })
 ];
 

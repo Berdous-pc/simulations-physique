@@ -184,7 +184,10 @@ V      0,0 2,0
 W      2,0 2,2
 W      4,2 4,0
 V      4,0 6,0
-W      6,0 6,2`
+W      6,0 6,2
+POINT  A 0,2
+POINT  B 2,2
+POINT  C 6,2`
   },
 
   'del-protection': {

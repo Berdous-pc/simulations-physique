@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/ondes/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
   <!-- Évite le flash de la zone graphe (visible puis masquée) au refresh
        sur les onglets Son et Corde : le graphe y est masqué par défaut,
        mais ui.js ne s'exécute qu'après le parsing du body. On pose la
@@ -795,66 +796,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Instructions — Son ────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-son">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-son"
-                onclick="toggleHint('son')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-son-body">
-        <strong>Son :</strong> choisissez le mode de la source — <em>Impulsion</em>
-        ou <em>Sinusoïdale</em> — dans le sélecteur, puis appuyez
-        sur <em>Activer</em>. En mode Impulsion, chaque appui envoie une nouvelle perturbation.
-        Ajustez ρ et K pour modifier la vitesse de l'onde.
-        Activez les <strong>balises</strong> (Balise 1/2) puis basculez en mode
-        <em>ΔP(t)</em> pour observer l'évolution de la surpression au fil du temps.
-      </div>
-    </div>
-
-    <!-- ── Bandeau Instructions — Corde ──────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-corde" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-corde"
-                onclick="toggleHint('corde')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-corde-body">
-        <strong>Corde :</strong> choisissez le mode de la source — <em>Impulsion</em>, <em>Sinusoïdale</em>,
-        <em>Périodique</em> (train d'impulsions) ou <em>Libre</em> (dessinez le mouvement à la souris) —
-        puis cliquez sur <em>Activer</em>.<br>
-        Le pot vibrant (à gauche) met l'extrémité de la corde en mouvement vertical.<br>
-        Ajustez μ (masse linéique) et T (tension) pour modifier la célérité, et l'<strong>atténuation</strong>
-        pour simuler une perte d'énergie le long du parcours.<br>
-        Cliquez sur <em>Afficher graphe</em> pour ouvrir la zone graphe sous l'animation.<br>
-        Activez les <strong>balises</strong> (Balise 1/2) puis basculez en mode <em>y(t)</em> pour observer
-        le déplacement transversal au fil du temps.
-      </div>
-    </div>
-
-    <!-- ── Bandeau Instructions — Vagues ─────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-vagues" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-vagues"
-                onclick="toggleHint('vagues')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-vagues-body">
-        <strong>Vagues :</strong> la source S, fixe au centre, émet des ondes
-        circulaires. Le bouton <strong>Activer</strong> la met en marche et
-        l'arrête — les vagues déjà émises poursuivent leur route.
-        La ligne pointillée horizontale est l'axe x passant par S — le graphe
-        <em>y(x)</em> montre l'amplitude le long de cet axe.
-        Activez les <strong>balises</strong> puis faites-les glisser dans le plan pour
-        observer le graphe <em>y(t)</em> en un point.
-        Ajustez h et g pour modifier la célérité c = √(g·h).
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -869,6 +814,8 @@
 <script src="js/graph.js"></script>
 <script src="js/vagues.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"

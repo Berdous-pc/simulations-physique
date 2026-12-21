@@ -76,8 +76,10 @@ Structure HTML pure, aucune logique. En CSS Grid :
 
 - `#left-col` : `#anim-area` (box source + canvas) → `#left-splitter`
   draggable → `#graph-area` (barre de contrôle + canvas graphe)
-- `#panel` : onglets Corde/Son/Vagues, sections `#section-*`, et un bandeau
-  Instructions repliable par onglet (`#panel-hint-*`)
+- `#panel` : onglets Corde/Son/Vagues, sections `#section-*`, et en bas la
+  barre `.panel-pied` (Accueil, ? Aide). L'aide est la fenêtre commune du
+  site (`../aide/aide.js`, `../aide/aide.css`) ; son contenu, une aide par
+  onglet, est dans `js/aide-contenu.js`
 
 Les boutons au-dessus du canvas portent des classes `.son-only` / `.vagues-only`
 qui pilotent leur visibilité selon l'onglet ; les boutons Balise sont communs
@@ -89,8 +91,8 @@ aux trois.
 
 Tout le CSS. Sections : reset et grille principale, `#anim-area`, `#source-box`,
 `#tube-container`, `#left-splitter`, `#graph-area`, panneau droit
-(`.panel-main-tabs`, `.btn`, `.param-row`, `.readout`), bandeau `.panel-hint`
-repliable (même motif que les pages titrage et radioactivité).
+(`.panel-main-tabs`, `.btn`, `.param-row`, `.readout`). La barre du bas et la
+fenêtre d'aide sont stylées par `../aide/aide.css`.
 
 **Colonne source en Vagues : overlay, pas colonne.** En `.vagues-layout` la
 grille de `#anim-area` se réduit à une cellule ; `#source-col` y est **empilé
@@ -1760,7 +1762,19 @@ while (simCorde.simTime - lastSrcUpdate >= SRC_DT) {
 
 Contrôles : `sendImpulse*`, `toggleSinusoidal*`, `togglePause*`,
 `resetSimAnim*`, `onSlider*`, `toggleBeaconActive`,
-`toggleSelect`, `togglePressureColor`, `setMainTab`, `toggleHint`.
+`toggleSelect`, `togglePressureColor`, `setMainTab`.
+
+## `js/aide-contenu.js`
+
+Contenu de la fenêtre d'aide, chargé après `ui.js` et avant
+`sections-repliables.js`. Une aide par onglet : chaque notion et chaque
+rubrique porte la liste `onglets` où elle apparaît, et `Aide.init` reçoit
+`onglet: () => activeTab`. Les notions (« Explorer une notion ») passent par
+`reglerOngletAide(onglet, r)`, qui remet l'onglet dans un état connu (RAZ,
+milieu par défaut) puis règle source, vitesse, graphe, flèche λ, balises,
+chronomètre lié et, pour le Son, coloriage et particules suivies, toujours via
+les fonctions des boutons et curseurs. La pause pendant l'aide vise la
+simulation de l'onglet affiché.
 
 `_syncUIToSim()` recale au chargement tous les curseurs et readouts sur l'état
 initial des trois objets, puis ouvre l'onglet indiqué par le hash de l'URL

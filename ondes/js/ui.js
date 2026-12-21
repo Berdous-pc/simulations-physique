@@ -1483,12 +1483,6 @@ function setMainTab(tab) {
         if (buttons[idx])  buttons[idx].classList.toggle('active', t === tab);
     });
 
-    // ── Bandeau Instructions ──────────────────────────────────────────
-    var allHints = document.querySelectorAll('.panel-hint');
-    allHints.forEach(function(h) { h.style.display = 'none'; });
-    var hint = document.getElementById('panel-hint-' + tab);
-    if (hint) hint.style.display = '';
-
     // ── Box source : afficher la bonne version ────────────────────────
     var srcSon    = document.getElementById('source-son');
     var srcCorde  = document.getElementById('source-corde');
@@ -1572,22 +1566,6 @@ function setMainTab(tab) {
         resizeVagues();
     }
     resizeGraph();
-}
-
-// ══════════════════════════════════════════════════════════════════════
-//  Bandeau Instructions (collapsible)
-// ══════════════════════════════════════════════════════════════════════
-
-function toggleHint(id) {
-    var hint = document.getElementById('panel-hint-' + id);
-    if (!hint) return;
-    hint.classList.toggle('collapsed');
-    var btn = document.getElementById('btn-hint-' + id);
-    if (btn) {
-        btn.title = hint.classList.contains('collapsed')
-            ? 'Afficher les instructions'
-            : 'Masquer les instructions';
-    }
 }
 
 // ══════════════════════════════════════════════════════════════════════
