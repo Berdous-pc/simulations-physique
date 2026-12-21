@@ -753,8 +753,14 @@ index.html
                        expose : updateParam, updateMaskShape, appliquerBorneD, setLightSource,
                                  toggleRays, toggleLengths, cycleBeamMode, toggleGraphIntensite,
                                  setView, setMainTab, updateReadouts, resetSim,
-                                 toggleHint, resize, init
+                                 resize, init
                        démarre : init() → requestAnimationFrame(loop)
+  │
+  └── ../aide/aide.js puis js/aide-contenu.js  (fenêtre d'aide commune du site,
+                       bouton « ? Aide » de la barre du bas .panel-pied ; une aide
+                       par onglet, notions « Explorer une notion » qui règlent
+                       l'onglet via resetSim/resetSurfaces puis les curseurs et
+                       boutons du panneau) — chargés avant sections-repliables.js
 ```
 
 > Tous les fichiers utilisent le scope global (pas de modules ES). L'ordre de chargement est critique.

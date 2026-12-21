@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/diffraction/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation 3D de la diffraction de la lumière par une fente simple</h1>
@@ -312,34 +313,10 @@
 
    </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Instructions — onglet Ondes lumineuses ── -->
-    <div class="panel-hint collapsed" id="panel-hint-lumineuses">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint('lumineuses')" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Réglez la longueur d'onde λ, la largeur de la fente a et la distance à l'écran D pour observer
-        la figure de diffraction. La souris permet de faire pivoter la vue 3D (clic-glissé) et de zoomer
-        (molette) ; les boutons <strong>Dessus / Profil / Écran</strong> basculent sur des vues fixes
-        précises. Le graphe I(x) en bas se lit directement en vis-à-vis de l'écran en vue <strong>Écran</strong>.
-      </div>
-    </div>
-
-    <!-- ── Bandeau Instructions — onglet Ondes de surfaces ── -->
-    <div class="panel-hint collapsed" id="panel-hint-surfaces" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint('surfaces')" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Une onde plane traverse une ouverture et diffracte. Réglez λ et a, et faites glisser le
-        point <strong>M</strong> ou l'axe de coupe pour afficher leurs graphes respectifs.
-        Le <strong>zoom</strong> (slider ou molette sur le bassin) change la largeur de vue sans
-        toucher à l'échelle des longueurs : la barre graduée en bas à gauche sert de repère.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -354,6 +331,8 @@
 <script src="js/graph.js"></script>
 <script src="js/surfaces.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>

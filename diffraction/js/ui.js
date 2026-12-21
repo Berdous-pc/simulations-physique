@@ -352,10 +352,6 @@ function resetSim() {
   drawIntensityGraph();
 }
 
-function toggleHint(tab) {
-  const hint = document.getElementById('panel-hint-' + tab);
-  if (hint) hint.classList.toggle('collapsed');
-}
 
 // ─────────────────────────────────────────────────────────────────────
 //  Onglets principaux du panneau : Ondes de surfaces / Ondes lumineuses.
@@ -365,7 +361,6 @@ function setMainTab(tab) {
   ['surfaces', 'lumineuses'].forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('section-' + t).style.display = (t === tab) ? '' : 'none';
-    document.getElementById('panel-hint-' + t).style.display = (t === tab) ? '' : 'none';
   });
   document.getElementById('lumineuses-area').style.display = (tab === 'lumineuses') ? '' : 'none';
   document.getElementById('surfaces-area').style.display = (tab === 'surfaces') ? '' : 'none';
