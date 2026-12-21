@@ -528,12 +528,6 @@ function choisirVue(vue) {
   editeur.demanderDessin();
 }
 
-function toggleHint() {
-  const hint = document.getElementById('panel-hint');
-  if (hint) hint.classList.toggle('collapsed');
-}
-
-
 // ═══════════════════════════════════════════════════════════════════════
 //  Initialisation
 // ═══════════════════════════════════════════════════════════════════════

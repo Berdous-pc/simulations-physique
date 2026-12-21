@@ -122,6 +122,53 @@ W      6,4 6,6
 W      6,6 0,6`
   },
 
+  'intensite-serie': {
+    titre: 'Mesure d\'intensités (série)',
+    signature: `CIRCUIT v1
+G      0,6 0,4  6V
+W      0,4 0,2
+A      0,2 0,0
+W      0,0 2,0
+LAMPE  2,0 4,0  6V 0,1A
+A      4,0 6,0
+W      6,0 8,0
+LAMPE  8,0 8,2  6V 0,3A
+W      8,2 8,4
+A      8,4 8,6
+W      8,6 0,6`
+  },
+
+  'tensions-derivation': {
+    titre: 'Mesure de tensions (dérivation)',
+    signature: `CIRCUIT v1
+G      0,4 0,2  6V
+W      0,2 0,0
+W      0,0 8,0
+LAMPE  2,0 2,2  6V 0,1A
+W      2,2 2,4
+V      4,0 4,2
+W      2,2 4,2
+LAMPE  6,0 6,2  6V 0,3A
+W      6,2 6,4
+V      8,0 8,2
+W      6,2 8,2
+W      6,4 0,4`
+  },
+
+  'loi-ohm': {
+    titre: 'Résistance, ampèremètre et voltmètre (loi d\'Ohm)',
+    signature: `CIRCUIT v1
+G      0,4 0,2  6V
+W      0,2 0,0
+A      0,0 2,0
+W      2,0 6,0
+R      4,0 4,2  100
+W      4,2 4,4
+W      4,4 0,4
+V      6,0 6,2
+W      4,2 6,2`
+  },
+
   'mesure-tension': {
     titre: 'Mesure de tensions (série)',
     signature: `CIRCUIT v1

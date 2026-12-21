@@ -1,0 +1,426 @@
+// ═══════════════════════════════════════════════════════════════════════
+//  Simulation pédagogique — Physique-Chimie Lycée
+//  Auteur  : Mathieu Berdous
+//  Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+// ═══════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════
+//  aide.js — Fenêtre d'aide commune à toutes les pages (dossier aide/)
+//
+//  Remplace l'ancien bandeau « Informations » du bas du panneau. La page
+//  garde son propre contenu (js/aide-contenu.js) et le donne à Aide.init :
+//
+//    Aide.init({
+//      titre: 'Circuits électriques',
+//      pause: { enPause: () => …, basculer: () => … },   // facultatif
+//      notions:   [{ id, titre, consigne, reglages: [texte…],
+//                    sections: [titre de section…], illustrer() }],
+//      rubriques: [{ id, titre, motsCles, html }]
+//    });
+//
+//  Index : « Explorer une notion » toujours en tête, puis les rubriques du
+//  mode d'emploi. Recherche sans accents ni majuscules, mots surlignés.
+//  Fenêtre ouverte : le reste de la page est inerte (attribut inert) et
+//  aucune touche, aucun geste n'atteint la simulation (écouteurs posés en
+//  capture sur window, qui passent avant tous ceux de la page) ; la
+//  simulation est mise en pause et repart à la fermeture.
+//
+//  Chargé après les scripts de la page et avant sections-repliables.js.
+// ═══════════════════════════════════════════════════════════════════════
+
+const Aide = (function () {
+  'use strict';
+
+  let cfg = null;
+  let fond, liste, contenu, champ;
+  let ouvert = false;
+  let pauseParAide = false;      // vrai si c'est l'aide qui a mis la simulation en pause
+  let focusAvant = null;         // élément qui avait le focus avant l'ouverture
+  let inertes = [];              // éléments rendus inertes à l'ouverture
+  let entrees = [];              // tout ce qui peut s'afficher à droite
+  let selection = null;          // id de l'entrée affichée
+  let mots = [];                 // mots recherchés (normalisés)
+
+  const APERCU = 'explorer';     // id de la page d'accueil « Explorer une notion »
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Outils
+  // ═════════════════════════════════════════════════════════════════════
+  // Texte comparable : sans accents, en minuscules
+  function normaliser(s) {
+    return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  function el(tag, classe, texte) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+
+  function texteDe(html) {
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    return d.textContent;
+  }
+
+  // Surligne les mots recherchés dans les textes d'un élément
+  function surligner(racine) {
+    if (!mots.length) return;
+    const parcours = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
+    const noeuds = [];
+    while (parcours.nextNode()) noeuds.push(parcours.currentNode);
+    for (const n of noeuds) {
+      if (n.parentNode.closest('button')) continue;   // pas dans le bouton Illustrer
+      const t = n.nodeValue;
+      // texte normalisé et, pour chaque caractère, sa place dans l'original
+      let norm = '';
+      const place = [];
+      for (let i = 0; i < t.length; i++) {
+        for (const c of normaliser(t[i])) { norm += c; place.push(i); }
+      }
+      const plages = [];
+      for (const m of mots) {
+        for (let p = norm.indexOf(m); p >= 0; p = norm.indexOf(m, p + m.length)) {
+          plages.push([place[p], place[p + m.length - 1] + 1]);
+        }
+      }
+      if (!plages.length) continue;
+      plages.sort((a, b) => a[0] - b[0]);
+      const frag = document.createDocumentFragment();
+      let fin = 0;
+      for (const [a, b] of plages) {
+        if (a < fin) continue;   // chevauchement : la première plage suffit
+        if (a > fin) frag.appendChild(document.createTextNode(t.slice(fin, a)));
+        frag.appendChild(el('mark', 'aide-mark', t.slice(a, b)));
+        fin = b;
+      }
+      if (fin < t.length) frag.appendChild(document.createTextNode(t.slice(fin)));
+      n.parentNode.replaceChild(frag, n);
+    }
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Construction de la fenêtre
+  // ═════════════════════════════════════════════════════════════════════
+  function construire() {
+    fond = el('div', 'aide-fond');
+    fond.hidden = true;
+    const fenetre = el('div', 'aide-fenetre');
+    fenetre.setAttribute('role', 'dialog');
+    fenetre.setAttribute('aria-modal', 'true');
+    fenetre.setAttribute('aria-labelledby', 'aide-titre');
+
+    const entete = el('div', 'aide-entete');
+    const titre = el('div', 'aide-titre', 'Aide' + (cfg.titre ? ' — ' + cfg.titre : ''));
+    titre.id = 'aide-titre';
+    const fermer = el('button', 'aide-fermer', '✕');
+    fermer.type = 'button';
+    fermer.title = 'Fermer l\'aide (Échap)';
+    fermer.setAttribute('aria-label', 'Fermer l\'aide');
+    fermer.addEventListener('click', fermerAide);
+    entete.append(titre, fermer);
+
+    const corps = el('div', 'aide-corps');
+    const index = el('nav', 'aide-index');
+    index.setAttribute('aria-label', 'Sommaire de l\'aide');
+    const recherche = el('div', 'aide-recherche');
+    champ = el('input', 'aide-champ');
+    champ.type = 'search';
+    champ.placeholder = 'Rechercher…';
+    champ.setAttribute('aria-label', 'Rechercher dans l\'aide');
+    champ.spellcheck = false;
+    champ.autocomplete = 'off';
+    champ.addEventListener('input', rechercher);
+    recherche.appendChild(champ);
+    liste = el('div', 'aide-liste');
+    index.append(recherche, liste);
+
+    contenu = el('article', 'aide-contenu');
+    contenu.tabIndex = -1;
+    contenu.setAttribute('aria-live', 'polite');
+
+    corps.append(index, contenu);
+    fenetre.append(entete, corps);
+    fond.appendChild(fenetre);
+    document.body.appendChild(fond);
+
+    // Clic sur le fond assombri (hors de la fenêtre) : fermeture
+    fond.addEventListener('click', e => { if (e.target === fond) fermerAide(); });
+  }
+
+  // Entrées affichables : aperçu des notions, notions, rubriques
+  function preparerEntrees() {
+    const notions = cfg.notions || [];
+    entrees = [];
+    if (notions.length) {
+      entrees.push({
+        id: APERCU, type: 'apercu', groupe: 'Explorer une notion', titre: 'Explorer une notion',
+        texte: normaliser('Explorer une notion ' + notions.map(n => n.titre).join(' '))
+      });
+      for (const n of notions) {
+        entrees.push({
+          id: 'notion-' + n.id, type: 'notion', groupe: 'Explorer une notion', titre: n.titre, notion: n,
+          texte: normaliser([n.titre, n.consigne, (n.reglages || []).join(' '), n.motsCles || ''].join(' '))
+        });
+      }
+    }
+    for (const r of cfg.rubriques || []) {
+      entrees.push({
+        id: r.id, type: 'rubrique', groupe: 'Mode d\'emploi', titre: r.titre, rubrique: r,
+        texte: normaliser([r.titre, r.motsCles || '', texteDe(r.html)].join(' '))
+      });
+    }
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Index (sommaire ou résultats de recherche)
+  // ═════════════════════════════════════════════════════════════════════
+  function bouton(entree, classe) {
+    const b = el('button', 'aide-item ' + (classe || ''), entree.titre);
+    b.type = 'button';
+    b.dataset.id = entree.id;
+    b.addEventListener('click', () => afficher(entree.id));
+    return b;
+  }
+
+  function dessinerSommaire() {
+    liste.innerHTML = '';
+    let groupe = null;
+    for (const e of entrees) {
+      if (e.type === 'apercu') { liste.appendChild(bouton(e, 'aide-item-groupe')); groupe = e.groupe; continue; }
+      if (e.groupe !== groupe) {
+        groupe = e.groupe;
+        liste.appendChild(el('div', 'aide-groupe', groupe));
+      }
+      liste.appendChild(bouton(e, e.type === 'notion' ? 'aide-item-notion' : ''));
+    }
+    marquerSelection();
+  }
+
+  function rechercher() {
+    mots = normaliser(champ.value).split(/[^a-z0-9]+/).filter(m => m.length >= 2);
+    if (!mots.length) {
+      mots = [];
+      dessinerSommaire();
+      if (selection) afficher(selection, true);
+      return;
+    }
+    // Toutes les entrées qui contiennent tous les mots ; titres d'abord
+    const trouvees = entrees.filter(e => e.type !== 'apercu' && mots.every(m => e.texte.includes(m)));
+    trouvees.sort((a, b) => {
+      const ta = mots.every(m => normaliser(a.titre).includes(m)) ? 0 : 1;
+      const tb = mots.every(m => normaliser(b.titre).includes(m)) ? 0 : 1;
+      return ta - tb;
+    });
+    liste.innerHTML = '';
+    liste.appendChild(el('div', 'aide-groupe', trouvees.length
+      ? trouvees.length + (trouvees.length > 1 ? ' résultats' : ' résultat') : 'Aucun résultat'));
+    for (const e of trouvees) {
+      const b = bouton(e);
+      b.appendChild(el('span', 'aide-item-ou', e.groupe));
+      liste.appendChild(b);
+    }
+    if (trouvees.length) afficher(trouvees[0].id, true);
+    else { contenu.innerHTML = ''; contenu.appendChild(el('p', 'aide-vide', 'Aucune rubrique ne contient « ' + champ.value.trim() + ' ».')); selection = null; marquerSelection(); }
+  }
+
+  function marquerSelection() {
+    for (const b of liste.querySelectorAll('.aide-item')) {
+      const actif = b.dataset.id === selection;
+      b.classList.toggle('actif', actif);
+      if (actif) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    }
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Contenu (zone de droite)
+  // ═════════════════════════════════════════════════════════════════════
+  function afficher(id, sansFocus) {
+    const e = entrees.find(x => x.id === id);
+    if (!e) return;
+    selection = id;
+    contenu.innerHTML = '';
+    contenu.scrollTop = 0;
+    if (e.type === 'apercu') dessinerApercu();
+    else if (e.type === 'notion') dessinerNotion(e.notion);
+    else {
+      contenu.appendChild(el('h2', 'aide-h2', e.titre));
+      const d = el('div', 'aide-texte');
+      d.innerHTML = e.rubrique.html;
+      contenu.appendChild(d);
+    }
+    surligner(contenu);
+    marquerSelection();
+    const b = liste.querySelector('.aide-item.actif');
+    if (b) b.scrollIntoView({ block: 'nearest' });
+    if (!sansFocus) { /* focus laissé sur l'index : les flèches continuent d'y naviguer */ }
+  }
+
+  function dessinerApercu() {
+    contenu.appendChild(el('h2', 'aide-h2', 'Explorer une notion'));
+    contenu.appendChild(el('p', 'aide-intro',
+      'Choisir une notion pour voir sa fiche. Le bouton Illustrer prépare ensuite la simulation.'));
+    const grille = el('div', 'aide-cartes');
+    for (const n of cfg.notions) {
+      const c = el('button', 'aide-carte');
+      c.type = 'button';
+      c.appendChild(el('span', 'aide-carte-titre', n.titre));
+      c.appendChild(el('span', 'aide-carte-texte', n.consigne));
+      c.addEventListener('click', () => afficher('notion-' + n.id));
+      grille.appendChild(c);
+    }
+    contenu.appendChild(grille);
+  }
+
+  function dessinerNotion(n) {
+    contenu.appendChild(el('h2', 'aide-h2', n.titre));
+    const faire = el('div', 'aide-consigne');
+    faire.appendChild(el('div', 'aide-consigne-titre', 'À faire'));
+    faire.appendChild(el('div', '', n.consigne));
+    contenu.appendChild(faire);
+    if (n.reglages && n.reglages.length) {
+      contenu.appendChild(el('div', 'aide-sous-titre', 'Le bouton Illustrer :'));
+      const ul = el('ul', 'aide-reglages');
+      for (const r of n.reglages) ul.appendChild(el('li', '', r));
+      contenu.appendChild(ul);
+    }
+    const b = el('button', 'aide-illustrer', '▶ Illustrer dans la simulation');
+    b.type = 'button';
+    b.addEventListener('click', () => illustrer(n));
+    contenu.appendChild(b);
+    if (n.note) contenu.appendChild(el('p', 'aide-note', n.note));
+  }
+
+  // Met la simulation en place, ferme l'aide, déplie les sections utiles
+  function illustrer(n) {
+    fermerAide();
+    try { n.illustrer(); } catch (err) { console.error('Aide : notion « ' + n.titre + ' »', err); }
+    deplierSections(n.sections || [], true);
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Sections repliables du panneau
+  // ═════════════════════════════════════════════════════════════════════
+  // Déplie les sections dont le titre est donné (et plie les autres si
+  // plierAutres), puis fait défiler le panneau jusqu'à la première. Passe
+  // par le bouton chevron de sections-repliables.js : l'événement
+  // sectionrepliee est émis comme pour un clic de l'utilisateur.
+  function deplierSections(titres, plierAutres) {
+    const voulus = titres.map(normaliser);
+    let premiere = null;
+    document.querySelectorAll('#panel-body .section-title[data-repliable]').forEach(t => {
+      const btn = t.querySelector('.section-toggle');
+      if (!btn) return;
+      const veut = voulus.includes(normaliser(t.textContent.trim()));
+      const deplie = btn.getAttribute('aria-expanded') === 'true';
+      if (veut !== deplie && (veut || plierAutres)) btn.click();
+      if (veut && !premiere) premiere = t.closest('.panel-section') || t;
+    });
+    if (premiere) premiere.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Ouverture, fermeture, isolement de la page
+  // ═════════════════════════════════════════════════════════════════════
+  function ouvrirAide(id) {
+    if (ouvert) { if (id) afficher(id); return; }
+    ouvert = true;
+    focusAvant = document.activeElement;
+    // Le reste de la page devient inerte : ni clic, ni focus, ni Tab
+    inertes = [...document.body.children].filter(e => e !== fond && !e.inert && e.tagName !== 'SCRIPT');
+    for (const e of inertes) e.inert = true;
+    // Pause de la simulation (reprise à la fermeture)
+    pauseParAide = false;
+    if (cfg.pause && !cfg.pause.enPause()) { cfg.pause.basculer(); pauseParAide = true; }
+    fond.hidden = false;
+    champ.value = '';
+    mots = [];
+    dessinerSommaire();
+    afficher(id || selection || entrees[0].id, true);
+    champ.focus({ preventScroll: true });
+  }
+
+  function fermerAide() {
+    if (!ouvert) return;
+    ouvert = false;
+    fond.hidden = true;
+    for (const e of inertes) e.inert = false;
+    inertes = [];
+    if (pauseParAide && cfg.pause && cfg.pause.enPause()) cfg.pause.basculer();
+    pauseParAide = false;
+    if (focusAvant && focusAvant.focus && document.contains(focusAvant)) focusAvant.focus({ preventScroll: true });
+  }
+
+  // Touches pendant que l'aide est ouverte : elles ne vont jamais à la page
+  function touche(e) {
+    if (!ouvert) return;
+    e.stopImmediatePropagation();
+    if (e.type !== 'keydown') return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (champ.value && document.activeElement === champ) { champ.value = ''; rechercher(); }
+      else fermerAide();
+      return;
+    }
+    // Flèches haut / bas : parcourir l'index (depuis la recherche ou l'index)
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && (document.activeElement === champ || liste.contains(document.activeElement))) {
+      e.preventDefault();
+      const items = [...liste.querySelectorAll('.aide-item')];
+      if (!items.length) return;
+      let i = items.indexOf(document.activeElement);
+      if (i < 0) i = items.findIndex(b => b.dataset.id === selection);
+      if (document.activeElement === champ) i = e.key === 'ArrowDown' ? Math.max(0, i) : items.length - 1;
+      else i = (i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+      items[i].focus();
+      afficher(items[i].dataset.id, true);
+      return;
+    }
+    // Entrée dans la recherche : aller au premier résultat
+    if (e.key === 'Enter' && document.activeElement === champ) {
+      e.preventDefault();
+      const b = liste.querySelector('.aide-item.actif') || liste.querySelector('.aide-item');
+      if (b) b.focus();
+    }
+  }
+
+  // Gestes de souris, molette, glisser-déposer : arrêtés avant la page
+  function geste(e) {
+    if (!ouvert) return;
+    e.stopImmediatePropagation();
+    if (e.type === 'dragover' || e.type === 'drop') e.preventDefault();   // pas d'ouverture du fichier par le navigateur
+  }
+
+  function installerIsolement() {
+    for (const t of ['keydown', 'keyup', 'keypress']) window.addEventListener(t, touche, true);
+    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mouseup', 'contextmenu', 'wheel', 'dragover', 'drop', 'touchstart', 'touchmove']) {
+      window.addEventListener(t, geste, { capture: true, passive: false });
+    }
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Interface publique
+  // ═════════════════════════════════════════════════════════════════════
+  function init(config) {
+    cfg = config;
+    preparerEntrees();
+    construire();
+    installerIsolement();
+  }
+
+  return {
+    init,
+    ouvrir: ouvrirAide,
+    fermer: fermerAide,
+    estOuverte: () => ouvert,
+    deplierSections,
+    normaliser
+  };
+})();

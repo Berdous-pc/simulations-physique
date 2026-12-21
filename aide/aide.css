@@ -1,0 +1,270 @@
+/* ══════════════════════════════════════════════════
+   Simulation pédagogique — Physique-Chimie Lycée
+   Auteur  : Mathieu Berdous
+   Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+══════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════
+   aide.css — Fenêtre d'aide commune (aide/aide.js)
+   et barre du bas du panneau (☰ Menu, ? Aide), qui
+   remplace l'ancien bandeau « Informations ».
+══════════════════════════════════════════════════ */
+
+/* ── Barre du bas du panneau ─────────────────────── */
+.panel-pied {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #fff;
+  border-top: 1.5px solid #b0a898;
+}
+.panel-pied-btn {
+  flex: 1 1 0;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+  background: #f0f4f7;
+  border: 1px solid #c8d4dc;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: clamp(12px, 1.1vw, 14px);
+  font-weight: 700;
+  color: #4a5a68;
+  padding: 6px 8px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.panel-pied-btn:hover { background: #dde6ec; color: #2a6aaa; }
+.panel-pied-aide { background: #e4eef8; border-color: #a8c4e0; color: #2a6aaa; }
+.panel-pied-aide:hover { background: #d0e2f4; }
+
+/* ── Fond assombri et fenêtre ────────────────────── */
+.aide-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(44, 62, 80, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+.aide-fond[hidden] { display: none; }
+
+.aide-fenetre {
+  width: min(1100px, 92vw);
+  height: min(780px, 86vh);
+  height: min(780px, 86dvh);
+  display: flex;
+  flex-direction: column;
+  background: #fdf8f0;
+  border: 1.5px solid #b0a898;
+  border-radius: 10px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  color: #2c3e50;
+}
+
+.aide-entete {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(8px, 1vw, 12px) clamp(12px, 1.4vw, 18px);
+  background: #e8e4de;
+  border-bottom: 1.5px solid #c8c0b4;
+}
+.aide-titre {
+  font-size: clamp(15px, 1.5vw, 20px);
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aide-fermer {
+  flex: none;
+  width: 34px; height: 34px;
+  font-size: 18px;
+  font-family: inherit;
+  color: #5a6a78;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.aide-fermer:hover { background: #dedad2; color: #b04020; }
+
+.aide-corps {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(190px, 26%, 300px) 1fr;
+}
+
+/* ── Index (à gauche) ────────────────────────────── */
+.aide-index {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #f3f0ea;
+  border-right: 1.5px solid #c8c0b4;
+}
+.aide-recherche { flex-shrink: 0; padding: 10px; }
+.aide-champ {
+  width: 100%;
+  font-family: inherit;
+  font-size: clamp(13px, 1.2vw, 16px);
+  padding: 7px 10px;
+  border: 1px solid #c8c0b4;
+  border-radius: 6px;
+  background: #fff;
+  color: #2c3e50;
+}
+.aide-champ:focus { outline: 2px solid #2a6aaa; outline-offset: -1px; }
+
+.aide-liste {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 6px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d4dc transparent;
+}
+.aide-groupe {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #7a8a96;
+  padding: 12px 8px 4px;
+}
+.aide-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  font-size: clamp(13px, 1.15vw, 16px);
+  color: #2c3e50;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 8px;
+  cursor: pointer;
+  line-height: 1.3;
+}
+.aide-item:hover { background: #e4dfd6; }
+.aide-item:focus-visible { outline: 2px solid #2a6aaa; outline-offset: -2px; }
+.aide-item.actif { background: #2a6aaa; color: #fff; }
+.aide-item-groupe { font-weight: 700; margin-top: 2px; }
+.aide-item-notion { padding-left: 20px; }
+.aide-item-ou { display: block; font-size: 0.78em; opacity: 0.7; }
+
+/* ── Contenu (à droite) ──────────────────────────── */
+.aide-contenu {
+  min-height: 0;
+  overflow-y: auto;
+  padding: clamp(14px, 2vw, 28px) clamp(16px, 2.4vw, 36px);
+  font-size: clamp(14px, 1.25vw, 18px);
+  line-height: 1.55;
+  background: #fff;
+  scrollbar-width: thin;
+  scrollbar-color: #c8d4dc transparent;
+}
+.aide-contenu:focus { outline: none; }
+.aide-h2 {
+  font-size: clamp(18px, 1.8vw, 25px);
+  margin: 0 0 0.7em;
+  color: #2c3e50;
+}
+/* Une rubrique : un paragraphe par but, « But : phrases courtes » */
+.aide-texte p { margin: 0 0 0.8em; }
+.aide-texte ul { margin: 0 0 0.8em; padding-left: 1.3em; }
+.aide-texte li { margin-bottom: 0.4em; }
+.aide-texte strong, .aide-contenu strong { color: #2c3e50; }
+.aide-texte kbd {
+  font-family: inherit;
+  font-size: 0.85em;
+  padding: 1px 6px;
+  border: 1px solid #c8c0b4;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #f3f0ea;
+  white-space: nowrap;
+}
+.aide-texte table { border-collapse: collapse; margin-bottom: 0.8em; }
+.aide-texte td { padding: 3px 14px 3px 0; vertical-align: top; }
+.aide-mark { background: #fde8a0; color: inherit; border-radius: 2px; }
+.aide-vide, .aide-intro { color: #5a6a78; }
+
+/* Cartes des notions (page « Explorer une notion ») */
+.aide-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 1em;
+}
+.aide-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-family: inherit;
+  padding: 12px 14px;
+  background: #fdf8f0;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.aide-carte:hover, .aide-carte:focus-visible { border-color: #2a6aaa; background: #f2f7fd; outline: none; }
+.aide-carte-titre { font-size: clamp(14px, 1.25vw, 18px); font-weight: 700; color: #2a6aaa; }
+.aide-carte-texte { font-size: clamp(12px, 1.05vw, 15px); color: #5a6a78; line-height: 1.4; }
+
+/* Fiche d'une notion */
+.aide-consigne {
+  background: #f2f7fd;
+  border-left: 4px solid #2a6aaa;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 1em;
+}
+.aide-consigne-titre, .aide-sous-titre {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #7a8a96;
+  margin-bottom: 4px;
+}
+.aide-reglages { margin: 0 0 1.2em; padding-left: 1.3em; color: #5a6a78; }
+.aide-reglages li { margin-bottom: 0.25em; }
+.aide-illustrer {
+  font-family: inherit;
+  font-size: clamp(14px, 1.4vw, 18px);
+  font-weight: 700;
+  color: #fff;
+  background: #2a8a50;
+  border: none;
+  border-radius: 6px;
+  padding: 11px 22px;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.aide-illustrer:hover { background: #237a45; }
+.aide-illustrer:active { transform: scale(0.97); }
+.aide-note { font-size: 0.85em; color: #7a8a96; margin-top: 0.8em; }
+
+/* ── Petite fenêtre : index au-dessus du contenu ─── */
+@media (max-width: 700px), (max-height: 480px) and (max-width: 900px) {
+  .aide-fenetre { width: 96vw; height: 92vh; height: 92dvh; }
+  .aide-corps { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .aide-index { border-right: none; border-bottom: 1.5px solid #c8c0b4; max-height: 38%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-pied-btn, .aide-carte, .aide-illustrer { transition: none; }
+  .aide-illustrer:active { transform: none; }
+}

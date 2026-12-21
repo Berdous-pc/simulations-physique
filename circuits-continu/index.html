@@ -14,6 +14,7 @@
   <meta name="description" content="Simulation interactive (Seconde) : construire et tester des circuits électriques en courant continu (lampes, résistances, interrupteurs, piles, condensateurs, diodes, DEL), mesurer intensités et tensions avec ampèremètres et voltmètres, en temps réel.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Circuits électriques en courant continu — éditeur de circuits avec lampes, résistances, interrupteurs, condensateurs, diodes et appareils de mesure</h1>
@@ -162,76 +163,10 @@
       </div>
     </div>
 
-    <div class="panel-hint collapsed" id="panel-hint">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint()" title="Afficher les informations">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>Poser</strong> : faire glisser un composant de la palette sur la grille (ou cliquer
-        dessus, puis sur la grille ; la molette ou R le fait tourner avant de le poser). Posé sur un
-        fil, il s'y insère.
-        <br><strong>Relier</strong> : partir d'une borne (rond blanc) et faire glisser jusqu'à une
-        autre borne ; partir d'un fil, ou y arriver, crée un nœud.
-        <br><strong>Régler</strong> : cliquer sur un composant ouvre sa bulle (valeurs, modèle ;
-        un condensateur peut y être chargé au départ) ; un clic sur un interrupteur le bascule.
-        <br><strong>Déplacer</strong> : faire glisser un composant le détache de ses fils ; en
-        maintenant Maj, ses fils le suivent.
-        <br><strong>Pivoter</strong> : cliquer sur le composant, puis molette ou R (les fils ne
-        bougent pas : un demi-tour le rebranche à l'envers).
-        <br><strong>Supprimer</strong> : clic droit sur le composant ou le fil, ou touche Suppr.
-        <br><strong>Sélectionner plusieurs éléments</strong> : faire glisser dans le vide (cadre) ou
-        Ctrl + clic ; le groupe se déplace, pivote, se duplique ou se supprime d'un coup. Cliquer
-        dans le vide pour désélectionner.
-        <br><strong>Zoomer, se déplacer</strong> : molette quand rien n'est sélectionné, ou boutons
-        +, − en bas du schéma (⤢ ajuste la vue au circuit) ; glisser avec le bouton droit ou la
-        molette enfoncée déplace la vue. Au doigt : pincer, glisser à deux doigts.
-        <br><strong>Calcul</strong> : le circuit est calculé en direct, en temps réel ; un composant
-        qui n'est pas dans une boucle fermée est grisé. <strong>Pause</strong> fige le circuit pour
-        lire les afficheurs ; <strong>Décharger les condensateurs</strong> les vide tous (un seul :
-        sa bulle). Une lampe ou une DEL grillée, un fusible fondu, se remplacent dans leur bulle ;
-        la bulle d'un moteur permet de le bloquer (et de le débloquer). Les alertes
-        (court-circuit, pile qui s'use, moteur bloqué) s'affichent sous les boutons.
-        <br><strong>Points</strong> : cliquer sur une jonction, un bout de fil ou une borne
-        sélectionne ce point ; sa bulle lui donne un nom (A, B…). Affichage, Couleur des
-        potentiels : une couleur par potentiel lu sur le schéma ; les fils reliés entre eux ont la même
-        couleur, et un interrupteur fermé, le contact actif d'un inverseur ou un ampèremètre
-        (qui se comportent comme un fil) donnent la même couleur à leurs deux côtés.
-        <br><strong>Sens du courant</strong> (Affichage) : une flèche sur chaque fil parcouru par un
-        courant, dans le sens conventionnel.
-        <br><strong>Tensions</strong> (Affichage) : à côté de chaque dipôle, une flèche de la tension
-        à ses bornes, pointée vers la borne au potentiel le plus élevé (vers le + d'un générateur) ;
-        Nom et Valeur choisissent ce qui l'accompagne (U<sub>AB</sub> = 4,50 V, U<sub>AB</sub>, 4,50 V
-        ou la flèche seule). Le nom est U<sub>AB</sub> quand les deux bornes sont sur des points
-        nommés, sinon celui du dipôle (U<sub>L1</sub>). Rien pour les appareils de mesure ni sous 1 mV.
-        <br><strong>Schéma / Montage</strong> (Affichage) : symboles normalisés, ou composants
-        dessinés comme sur la paillasse (ampoule sur sa douille, résistance avec ses anneaux de
-        couleur, multimètres avec leur écran et leurs câbles rouge et noir) ; le circuit, les gestes
-        et les mesures sont les mêmes ; le dessin tourne avec le composant (molette ou R). Le choix
-        est enregistré avec le circuit exporté.
-        <br><strong>Inverser</strong> : ⇄ Inverser, dans la bulle d'un composant polarisé (générateur,
-        pile, DEL, diode, ampèremètre, voltmètre, moteur), échange ses bornes sans le déplacer : un
-        moteur inversé tourne dans l'autre sens.
-        <br><strong>Échanger un circuit</strong> : Exporter copie son texte (à coller dans un
-        message ou un document), copie un lien qui ouvre la page avec ce circuit, ou l'enregistre
-        dans un fichier .txt ; le nom du circuit se donne en haut de ce menu. « Exporter sous forme
-        d'image… » ouvre un aperçu sur fond blanc : choisir ce qui est affiché (décocher Mesures donne
-        une image d'exercice, appareils sans valeur ; Lueur des lampes et DEL retire leur halo, et en Schéma leur couleur), puis copier l'image ou l'enregistrer en PNG ou
-        en PDF. Importer recharge un
-        texte, un lien ou un fichier (on peut aussi déposer le fichier sur le schéma).
-        <br><strong>Verrouiller</strong> : le circuit ne peut plus être modifié, seulement utilisé
-        (interrupteurs, réglages) ; le verrou suit le circuit copié, enregistré ou partagé.
-        <br><strong>Raccourcis</strong> : R = pivoter, Suppr = supprimer, Échap = annuler le geste,
-        Ctrl+Z / Ctrl+Y = annuler / refaire, Ctrl+C / Ctrl+X / Ctrl+V = copier / couper / coller,
-        Ctrl+D = dupliquer, Ctrl+A = tout sélectionner.
-        <br><strong>Modèle</strong> : lampe de résistance constante (grille au-delà de 1,5 fois sa
-        puissance nominale) ; diode et DEL à seuil (DEL grillée au-delà de 40 mA) ; ampèremètre et
-        voltmètre presque idéaux ; pile de résistance interne r, générateur idéal ; moteur
-        réglé par sa tension et son intensité nominales (à vide), qui consomme davantage au
-        démarrage et bloqué, et ne démarre pas sous un courant trop faible ; fusible qui fond
-        rapidement au-delà de son calibre.
-      </div>
+    <!-- Barre du bas : retour au menu du site, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour au menu principal">☰ Menu</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de la page et notions à explorer">? Aide</button>
     </div>
   </div>
 
@@ -249,6 +184,8 @@
 <script src="js/prereglages.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/export-image.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
