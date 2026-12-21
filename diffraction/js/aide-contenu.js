@@ -57,6 +57,7 @@ function reglerLumineusesAide(r) {
 // r : { lambda (cm), a (cm), angle, graphe }
 function reglerSurfacesAide(r) {
   resetSurfaces();   // λ, a, cadrage, graphe et angle par défaut, animation relancée
+  togglePauseSurfaces();   // à l'arrêt à t = 0 : le prof lance l'animation
   curseurAide('sl-speed-surf', 3);
   curseurAide('sl-lambda-surf', r.lambda);
   curseurAide('sl-a-surf', r.a);
@@ -149,7 +150,7 @@ const NOTIONS_AIDE = [
     sections: ['Paramètres', 'Options'],
     resume: 'Ouverture de la taille de la longueur d\'onde : λ = a = 4 cm.',
     parametres: ['Largeur de l\'ouverture a.'],
-    reglages: ['Longueur d\'onde de 4 cm, ouverture de 4 cm.', 'Sections Paramètres et Options dépliées, graphe éteint.'],
+    reglages: ['Longueur d\'onde de 4 cm, ouverture de 4 cm.', 'Animation à l\'arrêt, prête à être lancée.', 'Sections Paramètres et Options dépliées, graphe éteint.'],
     motsCles: 'diffraction onde mecanique cuve a ondes ouverture vagues'
   }),
   // λ = 3 cm, a = 6 cm : sin θ = 0,5, θ = 30°, bien lisible sur le bassin.
@@ -160,7 +161,7 @@ const NOTIONS_AIDE = [
     sections: ['Paramètres', 'Options', 'Valeurs'],
     resume: 'Angle de diffraction tracé, θ = 30° au départ.',
     parametres: ['Largeur de l\'ouverture a.', 'Longueur d\'onde λ.'],
-    reglages: ['Longueur d\'onde de 3 cm, ouverture de 6 cm : sin θ = 0,5.', 'Angle de diffraction tracé.', 'Sections Paramètres, Options et Valeurs dépliées, graphe éteint.'],
+    reglages: ['Longueur d\'onde de 3 cm, ouverture de 6 cm : sin θ = 0,5.', 'Animation à l\'arrêt, prête à être lancée.', 'Angle de diffraction tracé.', 'Sections Paramètres, Options et Valeurs dépliées, graphe éteint.'],
     motsCles: 'ecart angulaire angle theta rapport lambda a'
   })
 ];

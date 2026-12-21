@@ -37,7 +37,7 @@ function curseurAide(id, v) {
 
 // ── Interférences en 1D ──
 // r : { vue: 'spatiale' | 'temporelle', lambda (m), xM (m), options:
-//       {showEnv, showReperes, showCotes, showDelta}, lancer,
+//       {showEnv, showReperes, showCotes, showDelta},
 //       repr: 'signal' | 'particules' | 'lesdeux', amplitude (des deux sources),
 //       T (ms), dt (ms), tempo: {showT, showDt, showCmp} }
 function reglerPrincipeAide(r) {
@@ -59,8 +59,7 @@ function reglerPrincipeAide(r) {
   if (!!simPrin.showDelta !== !!o.showDelta) togglePrinDelta();
   if (simPrin.hideBeyondMic) togglePrinHideBeyondMic();
   for (const cle of ['y1', 'y2', 'som']) if (simPrin.graphs[cle].open) togglePrinGraph(cle);
-  setPrinRepresentation(r.repr || 'signal');
-  if (r.lancer) togglePausePrincipe();
+  setPrinRepresentation(r.repr || 'signal');   // RAZ : animation à l'arrêt, le prof la lance
 
   // Représentation temporelle : réglée elle aussi, affichée si demandée
   curseurAide('sl-T-temp', r.T || 2);
@@ -80,6 +79,7 @@ function reglerPrincipeAide(r) {
 //       'destructive' | 'both', dist: 'none' | 'cm' | 'lambda', graphe }
 function reglerSurfacesAide(r) {
   resetSurfaces();   // λ, b, cadrage, vue, options, sources, animation relancée
+  togglePauseSurfaces();   // à l'arrêt à t = 0 : le prof lance l'animation
   curseurAide('sl-speed-surf', 3);
   curseurAide('sl-lambda-surf', r.lambda);
   curseurAide('sl-b-surf', r.b);
@@ -140,11 +140,11 @@ const NOTIONS_AIDE = [
   notionAide({
     id: 'visualiser', onglet: 'principe', niveaux: ['terminale'],
     titre: 'Visualiser les interférences de deux ondes sonores',
-    r: { repr: 'particules', lambda: 1.00, amplitude: 1, xM: 2.00, lancer: true },
+    r: { repr: 'particules', lambda: 1.00, amplitude: 1, xM: 2.00 },
     sections: ['Paramètres'],
     resume: 'Deux sources face à face, le gaz en représentation Particules.',
     parametres: ['Représentation : « Les deux » ajoute la courbe de surpression au gaz.', 'Longueur d\'onde λ.'],
-    reglages: ['Représentation Particules.', 'Longueur d\'onde de 1,00 m, amplitudes de 1 pour les deux sources.', 'Sources aux deux bouts de l\'axe, micro au milieu.', 'Animation en marche.', 'Section Paramètres dépliée.'],
+    reglages: ['Représentation Particules.', 'Longueur d\'onde de 1,00 m, amplitudes de 1 pour les deux sources.', 'Sources aux deux bouts de l\'axe, micro au milieu.', 'Animation à l\'arrêt, prête à être lancée.', 'Section Paramètres dépliée.'],
     motsCles: 'visualiser particules gaz compression detente zones agitees calmes son haut-parleur'
   }),
   // Représentation temporelle, T = 2 ms. Δt = 0 au départ : signaux en
@@ -170,11 +170,11 @@ const NOTIONS_AIDE = [
   notionAide({
     id: 'difference-marche', onglet: 'principe', niveaux: ['terminale'],
     titre: 'Interférences constructives et destructives : différence de marche',
-    r: { lambda: 1.00, xM: 2.00, options: { showCotes: true, showDelta: true }, lancer: true },
+    r: { lambda: 1.00, xM: 2.00, options: { showCotes: true, showDelta: true } },
     sections: ['Paramètres', 'Graphes temporels', 'Valeurs'],
     resume: 'Deux sources face à face, micro M au milieu, S₁M, S₂M et δ affichés.',
     parametres: ['Position du micro M, en le faisant glisser : il s\'aimante sur les positions remarquables.', 'Longueur d\'onde λ.'],
-    reglages: ['Longueur d\'onde de 1,00 m : un ventre tous les 50 cm, un nœud entre deux.', 'Sources aux deux bouts de l\'axe, micro au milieu.', 'S₁M, S₂M et δ affichés, interférences non repérées.', 'Animation en marche.', 'Sections Paramètres, Graphes temporels et Valeurs dépliées, graphes fermés.'],
+    reglages: ['Longueur d\'onde de 1,00 m : un ventre tous les 50 cm, un nœud entre deux.', 'Sources aux deux bouts de l\'axe, micro au milieu.', 'S₁M, S₂M et δ affichés, interférences non repérées.', 'Animation à l\'arrêt, prête à être lancée.', 'Sections Paramètres, Graphes temporels et Valeurs dépliées, graphes fermés.'],
     motsCles: 'difference de marche delta k lambda constructive destructive ventre noeud micro haut-parleur son'
   }),
 
@@ -189,7 +189,7 @@ const NOTIONS_AIDE = [
     sections: ['Paramètres', 'Options'],
     resume: 'Deux sources synchrones écartées de 3λ.',
     parametres: ['Écartement des sources b.', 'Longueur d\'onde λ.'],
-    reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Sections Paramètres et Options dépliées, zones d\'interférences non tracées.'],
+    reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Animation à l\'arrêt, prête à être lancée.', 'Sections Paramètres et Options dépliées, zones d\'interférences non tracées.'],
     motsCles: 'cuve a ondes deux sources synchrones figure d interferences franges hyperboles'
   }),
   // Mêmes λ et b. Distances au point M en longueurs d'onde : δ se lit
@@ -204,7 +204,7 @@ const NOTIONS_AIDE = [
     sections: ['Options', 'Valeurs'],
     resume: 'Distances au point M en longueurs d\'onde.',
     parametres: ['Position du point M, en le faisant glisser.'],
-    reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Distances S₁M et S₂M en longueurs d\'onde.', 'Zones d\'interférences non tracées, graphe éteint.', 'Sections Options et Valeurs dépliées.'],
+    reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Animation à l\'arrêt, prête à être lancée.', 'Distances S₁M et S₂M en longueurs d\'onde.', 'Zones d\'interférences non tracées, graphe éteint.', 'Sections Options et Valeurs dépliées.'],
     motsCles: 'difference de marche delta k lambda constructive destructive point M distance'
   }),
 

@@ -150,10 +150,10 @@ const NOTIONS_AIDE = [
   notionAide({
     id: 'compressions', onglet: 'son', niveaux: ['seconde', 'premiere'],
     titre: 'Onde sonore : compressions et dilatations',
-    r: { mode: 'sinus', frequence: 0.95, pression: true, graphe: 'dpx', activer: true },
-    resume: 'Onde sinusoïdale en marche, tube colorié selon la pression, graphe ΔP(x).',
+    r: { mode: 'sinus', frequence: 0.95, pression: true, graphe: 'dpx' },
+    resume: 'Source sinusoïdale prête, tube colorié selon la pression, graphe ΔP(x).',
     parametres: ['Fréquence de la source.'],
-    reglages: ['Source sinusoïdale en marche à 0,95 Hz : environ trois longueurs d\'onde dans le tube.', 'Tube colorié selon la pression.', 'Graphe ΔP(x) affiché sous le tube.'],
+    reglages: ['Source sinusoïdale à 0,95 Hz, prête : elle part au clic sur Activer. Environ trois longueurs d\'onde dans le tube.', 'Tube colorié selon la pression.', 'Graphe ΔP(x) affiché sous le tube.'],
     motsCles: 'onde sonore pression surpression depression longitudinale'
   }),
   // Impulsion, chronomètre lancé avec la source ; la section du milieu est
@@ -193,41 +193,41 @@ const NOTIONS_AIDE = [
     reglages: ['Source en impulsion, prête : elle part au clic sur Activer.', 'Animation ralentie ×0,50.', 'Balises 1 et 2 posées sur la corde.', 'Graphe y(t) des deux balises.'],
     motsCles: 'retard tau balise graphe temps distance onde progressive'
   }),
-  // Sinusoïdale en marche à 1,5 Hz (λ ≈ 1,33 m : près de 4 longueurs
+  // Sinusoïdale à 1,5 Hz (λ ≈ 1,33 m : près de 4 longueurs
   // d'onde sur 5 m), flèche λ, une balise et les deux graphes côte à côte.
   notionAide({
     id: 'double-periodicite', onglet: 'corde', niveaux: ['premiere', 'terminale'],
     titre: 'Onde périodique : période et longueur d\'onde',
-    r: { mode: 'sinus', balises: [1], graphe: 'both', lambda: true, activer: true },
-    resume: 'Onde sinusoïdale en marche, graphes y(x) et y(t) côte à côte.',
+    r: { mode: 'sinus', balises: [1], graphe: 'both', lambda: true },
+    resume: 'Source sinusoïdale prête, graphes y(x) et y(t) côte à côte.',
     parametres: ['Fréquence de la source.'],
-    reglages: ['Source sinusoïdale en marche à 1,5 Hz : près de quatre longueurs d\'onde sur la corde.', 'Flèche de longueur d\'onde et balise 1 affichées.', 'Graphes y(x) et y(t) côte à côte.'],
+    reglages: ['Source sinusoïdale à 1,5 Hz, prête : elle part au clic sur Activer. Près de quatre longueurs d\'onde sur la corde.', 'Flèche de longueur d\'onde et balise 1 affichées.', 'Graphes y(x) et y(t) côte à côte.'],
     motsCles: 'double periodicite spatiale temporelle lambda periode frequence sinusoidale v = lambda / T'
   }),
-  // Sinusoïdale en marche à 1 Hz : λ = 2 m tout rond (c = 2 m/s). Balises
+  // Sinusoïdale à 1 Hz : λ = 2 m tout rond (c = 2 m/s). Balises
   // à 1 m et 3 m, soit un écart de λ : en phase au départ. La balise 2
   // glissée à 2 m (écart λ/2) les met en opposition de phase. Graphe y(t)
   // des deux balises, flèche λ pour juger l'écart sur la corde.
   notionAide({
     id: 'phase', onglet: 'corde', niveaux: ['premiere', 'terminale'],
     titre: 'Points en phase et en opposition de phase',
-    r: { mode: 'sinus', frequence: 1, balises: [1, 2], positions: { 1: 0.2, 2: 0.6 }, graphe: 'dpt', lambda: true, activer: true },
+    r: { mode: 'sinus', frequence: 1, balises: [1, 2], positions: { 1: 0.2, 2: 0.6 }, graphe: 'dpt', lambda: true },
     resume: 'Onde sinusoïdale de λ = 2 m, deux balises distantes de λ, graphe y(t).',
     parametres: ['Position de la balise 2, en la faisant glisser : à 2 m, l\'écart vaut λ/2.'],
-    reglages: ['Source sinusoïdale en marche à 1 Hz : longueur d\'onde de 2 m.', 'Balise 1 à 1 m, balise 2 à 3 m : écart d\'une longueur d\'onde.', 'Flèche de longueur d\'onde affichée.', 'Graphe y(t) des deux balises.'],
+    reglages: ['Source sinusoïdale à 1 Hz, prête : elle part au clic sur Activer. Longueur d\'onde de 2 m.', 'Balise 1 à 1 m, balise 2 à 3 m : écart d\'une longueur d\'onde.', 'Flèche de longueur d\'onde affichée.', 'Graphe y(t) des deux balises.'],
     motsCles: 'phase opposition de phase dephasage balise lambda demi longueur d onde'
   }),
 
   // ── Vagues ──
-  // Sinusoïdale en marche, flèche λ et graphe y(x) le long de l'axe : λ se
+  // Sinusoïdale, flèche λ et graphe y(x) le long de l'axe : λ se
   // lit sur les cercles et sur la courbe.
   notionAide({
     id: 'lambda-frequence', onglet: 'vagues', niveaux: ['premiere'],
     titre: 'Longueur d\'onde et fréquence',
-    r: { mode: 'sinus', lambda: true, graphe: 'dpx', activer: true },
-    resume: 'Ondes circulaires en marche, flèche λ, graphe y(x) le long de l\'axe.',
+    r: { mode: 'sinus', lambda: true, graphe: 'dpx' },
+    resume: 'Source sinusoïdale prête, flèche λ, graphe y(x) le long de l\'axe.',
     parametres: ['Fréquence de la source.'],
-    reglages: ['Source sinusoïdale en marche.', 'Flèche de longueur d\'onde affichée.', 'Graphe y(x) le long de l\'axe qui passe par la source.'],
+    reglages: ['Source sinusoïdale, prête : elle part au clic sur Activer.', 'Flèche de longueur d\'onde affichée.', 'Graphe y(x) le long de l\'axe qui passe par la source.'],
     motsCles: 'lambda frequence periode relation celerite cercles v = lambda / T'
   }),
   // Impulsion, chronomètre lié ; la section du milieu est dépliée pour
