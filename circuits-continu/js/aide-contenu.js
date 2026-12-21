@@ -130,7 +130,7 @@ const RUBRIQUES_AIDE = [
     id: 'calcul', titre: 'Calcul et mesures',
     motsCles: 'calcul temps reel pause grise boucle ampèremetre voltmetre afficheur court-circuit grille fondu remplacer condensateur decharger moteur bloquer alerte',
     html: `
-      <p><strong>Lire les mesures</strong> : le circuit est calculé en temps réel, à chaque modification. Les ampèremètres et les voltmètres affichent leur mesure comme au laboratoire. Ils se branchent par leurs bornes COM et A, ou COM et V.</p>
+      <p><strong>Lire les mesures</strong> : les grandeurs du circuit sont calculées en temps réel. Les ampèremètres et les voltmètres affichent leur mesure comme au laboratoire. Ils se branchent par leurs bornes COM et A, ou COM et V.</p>
       <p><strong>Repérer un composant hors circuit</strong> : un composant grisé n'est pas dans une boucle fermée. Aucun courant ne le traverse.</p>
       <p><strong>Figer le circuit</strong> : cliquer sur Pause. Les afficheurs ne changent plus, ce qui laisse le temps de les lire.</p>
       <p><strong>Décharger les condensateurs</strong> : cliquer sur Décharger les condensateurs pour les vider tous. Pour n'en vider qu'un, utiliser le bouton Décharger de sa bulle.</p>
