@@ -1166,7 +1166,7 @@ immédiatement — le temps ne doit pas avancer dans le dos de l'élève.
 - `resetSim()` : ajoute la remise à zéro du slider `b`.
 - `setMainTab(tab)` généralisée à **3 onglets** (`MAIN_TABS = ['principe','surfaces',
   'lumineuses']`, parcourus en boucle) plutôt que les 2 branches hardcodées de `diffraction/` —
-  chaque onglet suit la convention d'ID `tab-{t}`/`section-{t}`/`panel-hint-{t}`/`{t}-area`,
+  chaque onglet suit la convention d'ID `tab-{t}`/`section-{t}`/`{t}-area`,
   aucun cas particulier par onglet. Elle termine par un `resize()` **inconditionnel** : les trois
   zones portent désormais un canvas, et aucune n'a de dimensions exploitables tant qu'elle est
   `display:none`.
@@ -1247,8 +1247,14 @@ index.html
                        expose : updateParam, updateMaskShape, appliquerBorneD, setLightSource,
                                  toggleRays, toggleLengths, cycleBeamMode, toggleGraphIntensite,
                                  setView, setMainTab, updateReadouts, resetSim,
-                                 toggleHint, resize, init
+                                 resize, init
                        démarre : init() → requestAnimationFrame(loop)
+  │
+  └── ../aide/aide.js puis js/aide-contenu.js  (fenêtre d'aide commune du site,
+                       bouton « ? Aide » de la barre du bas .panel-pied ; une aide
+                       par onglet, notions « Explorer une notion » qui règlent
+                       l'onglet puis passent par les curseurs et boutons du
+                       panneau) — chargés avant sections-repliables.js
 ```
 
 > Tous les fichiers utilisent le scope global (pas de modules ES). L'ordre de chargement est critique.

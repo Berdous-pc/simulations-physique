@@ -363,11 +363,6 @@ function resetSim() {
   drawIntensityGraph();
 }
 
-function toggleHint(tab) {
-  const hint = document.getElementById('panel-hint-' + tab);
-  if (hint) hint.classList.toggle('collapsed');
-}
-
 // ─────────────────────────────────────────────────────────────────────
 //  Onglets principaux du panneau : Interférences en 1D / Ondes de surface / Ondes lumineuses.
 // ─────────────────────────────────────────────────────────────────────
@@ -377,7 +372,6 @@ function setMainTab(tab) {
   MAIN_TABS.forEach(t => {
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
     document.getElementById('section-' + t).style.display = (t === tab) ? '' : 'none';
-    document.getElementById('panel-hint-' + t).style.display = (t === tab) ? '' : 'none';
     document.getElementById(t + '-area').style.display = (t === tab) ? '' : 'none';
   });
 

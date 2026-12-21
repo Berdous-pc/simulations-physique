@@ -364,7 +364,9 @@ const Aide = (function () {
     let premiere = null;
     document.querySelectorAll('#panel-body .section-title[data-repliable]').forEach(t => {
       const btn = t.querySelector('.section-toggle');
-      if (!btn) return;
+      // Sections affichées seulement : un autre onglet, ou une autre
+      // représentation, peut avoir des sections de même titre
+      if (!btn || !t.getClientRects().length) return;
       const veut = voulus.includes(normaliser(t.textContent.trim()));
       const deplie = btn.getAttribute('aria-expanded') === 'true';
       if (veut !== deplie && (veut || plierAutres)) btn.click();

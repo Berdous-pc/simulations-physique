@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/interferences/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation 3D des interférences lumineuses par des fentes ou des trous d'Young</h1>
@@ -610,62 +611,10 @@
 
    </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Instructions — onglet Interférences en 1D ── -->
-    <div class="panel-hint collapsed" id="panel-hint-principe" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint('principe')" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Faites glisser les sources <strong>S₁</strong>, <strong>S₂</strong> ou le micro
-        <strong>M</strong> le long de l'axe pour changer leur position.<br>
-        Les deux premières lignes montrent chaque onde seule, la troisième leur
-        <strong>superposition</strong>.<br>
-        Le sélecteur <strong>Représentation</strong> bascule entre les courbes de
-        <strong>surpression</strong> (ce que mesure un micro) et un <strong>gaz de particules</strong>,
-        où les interférences se lisent en zones de compression et de détente.<br>
-        Les <strong>graphes temporels</strong> affichent l'évolution de la surpression au niveau de S₁, S₂ et M au
-        cours du temps.<br>
-        En mode particules, le bouton <strong>Sélectionner des particules</strong> permet de marquer
-        un paquet d'un clic pour suivre son mouvement (Ctrl+clic pour en ajouter un, Maj+clic pour
-        en retirer un).
-      </div>
-    </div>
-
-    <!-- ── Bandeau Instructions — onglet Ondes de surface ── -->
-    <div class="panel-hint collapsed" id="panel-hint-surfaces" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint('surfaces')" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Deux sources ponctuelles synchrones émettent chacune une onde circulaire ; le bassin
-        affiche leur superposition. Réglez λ et l'écartement <strong>b</strong>, et faites
-        glisser le point <strong>M</strong> ou l'axe de coupe pour afficher leurs graphes
-        respectifs. Le bouton <strong>Afficher les zones d'interférences</strong> trace en
-        pointillés les zones constructives et/ou destructives. La molette (ou le curseur
-        <strong>Zoom</strong>) resserre ou élargit le cadrage ; la barre d'échelle en bas à gauche
-        du bassin donne la distance correspondante. Aux petites longueurs d'onde, la fréquence
-        <em>f</em> = <em>c</em>/λ est élevée et l'animation peut sembler saccadée : réduisez le
-        curseur <strong>Vitesse</strong> pour la ralentir, sans modifier la figure observée.
-      </div>
-    </div>
-
-    <!-- ── Bandeau Instructions — onglet Ondes lumineuses ── -->
-    <div class="panel-hint collapsed" id="panel-hint-lumineuses">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint('lumineuses')" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Réglez la longueur d'onde λ, la largeur des fentes a et leur écartement b pour observer
-        la figure d'interférence. La souris permet de faire pivoter la vue 3D (clic-glissé) et de zoomer
-        (molette) ; les boutons <strong>Dessus / Profil / Écran</strong> basculent sur des vues fixes
-        précises. Le graphe I(x) en bas se lit directement en vis-à-vis de l'écran en vue <strong>Écran</strong>.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -681,6 +630,8 @@
 <script src="js/principe.js"></script>
 <script src="js/temporel.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
