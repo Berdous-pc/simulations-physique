@@ -721,12 +721,15 @@ grille verticale de la bande.
 **Membranes** : la source garde son libellé et son ergot de position à l'abscisse **exacte** x₁/x₂,
 jamais sur la membrane qui bouge — sinon la cote S₁M paraîtrait respirer. La caisse **suit** la
 face de la membrane, faute de quoi celle-ci laisserait derrière elle une bande de fond nu large de
-tout son débattement. Le déplacement de la membrane est lu dans le champ **de la bande** et non
-dans la seule contribution de sa propre source : sur les lignes 1 et 2 cela revient au même, mais
-sur la ligne somme prendre u₁ seul ferait glisser le gaz *à travers* la membrane de S₁, de tout ce
-que vaut u₂ à cette abscisse. Contrepartie : sur la ligne somme la membrane réagit aussi à l'onde
-qui lui arrive d'en face, ce qui est bien ce que décrit le modèle affiché (superposition libre,
-sans réflexion sur les sources).
+tout son débattement. Les membranes n'existent que sur les lignes 1 et 2, où elles suivent le champ
+de leur seule source. **La ligne somme n'a pas de membrane** : une caisse fixe estompée, face en
+tireté (`fantome` de `_prinDrawMembraneSrc`). Une membrane mue par u₁ + u₂ se figeait dès que
+x₂ − x₁ = k·λ (nœud de déplacement, ventre de pression) et l'onde semblait ne venir de nulle part ;
+mue par sa seule source, elle aurait laissé le gaz la traverser. Les sources du modèle étant
+transparentes l'une pour l'autre (superposition libre, sans réflexion), la ligne somme est une
+**fenêtre fixe** sur [x₁, x₂] que le gaz franchit : les parcelles au repos juste au-delà des bords
+sont gardées sur une marge égale au débattement maximal et translatées comme le gaz du bord
+(`_prinGazMargeM`, `_prinGazDeplAff`), si bien qu'aucune bande vide n'apparaît.
 
 #### La membrane du micro (`_prinDrawMembraneMicro`)
 
@@ -1104,15 +1107,16 @@ qui pose `simPrin.vue` et échange `#prin-scene-area` ↔ `#prin-temp-area` et
 - **État indépendant** (`simTemp` : T, Δt, A₁, A₂, options) : on retrouve chaque représentation
   telle qu'on l'a laissée. Pendant la représentation temporelle, `tickPrincipe()` sort sans
   avancer `simTime` (et remet `_prinLastFrameT` à null : pas de saut au retour).
-- **Réglages** : Δt de 0 à 10 ms (pas 0,01), **aimanté** sur les multiples de T/2 (rayon
+- **Réglages** : Δt de 0 à n·T, n = ⌊(10 − T/4)/T⌋ (`_tempDtMax`, recalculé quand T change, Δt
+  ramené dans la plage), pour que la crête de y₂ en T/4 + Δt reste dans la fenêtre (pas 0,01), **aimanté** sur les multiples de T/2 (rayon
   `min(0,1 ms, T/12)`) **à la souris / au doigt seulement** : au clavier, le pas de 0,01 ms est
   plus petit que le rayon et l'aimant ramènerait sans fin sur le même cran (`_tempDtClavier`,
   posé par `keydown`, levé par `pointerdown`) ; T de 0,5 à 5 ms (200 Hz – 2 kHz) ; Δt est gardé en ms quand T change.
 - **Options** : double flèche **T** entre les deux premières crêtes de y₁ (t = T/4 et T/4 + T),
   au niveau des crêtes ; double flèche **Δt** dans la gouttière y₁/y₂ (élargie à 4·fs, réservée
   en permanence), entre deux pointillés partant de la crête de y₁ en T/4 et de la crête
-  correspondante de y₂ en T/4 + Δt. Si celle-ci sort de la fenêtre, on recule de k périodes et la
-  flèche est libellée « Δt − kT » (`_tempCreteDt`).
+  correspondante de y₂ en T/4 + Δt. Le curseur étant borné, elle reste dans la fenêtre ; le recul de
+  k périodes de `_tempCreteDt` (flèche « Δt − kT ») n'est plus qu'un filet de sécurité.
 - **Case « Montrer la comparaison entre Δt et T »** (décochée, grisée tant que la flèche Δt est
   masquée — état conservé) : une seule double flèche Δt (pointes aux deux bouts), coupée par de
   petits traits verticaux à chaque période ; sous elle, une rangée de petits libellés (corps
