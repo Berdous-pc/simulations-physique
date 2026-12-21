@@ -83,44 +83,35 @@ function notionAide(d) {
 const NOTIONS_AIDE = [
 
   // ── Ondes lumineuses ──
-  // Vue Écran : la figure de face, étalée perpendiculairement à la fente.
-  // (En vue 3D, à D = 3 m, l'écran est trop loin pour voir la figure.)
-  // D = 3 m (banc entier) et a = 80 µm : tache centrale de 4,7 cm, que
-  // la réduction de a élargit nettement.
+  // Vue 3D, faisceau visible : tout le montage, et le faisceau qui s'ouvre
+  // après la fente. D = 3 m (banc entier) et a = 80 µm : tache centrale
+  // de 4,7 cm. Options dépliée pour changer l'allure du faisceau ou
+  // afficher les longueurs.
   notionAide({
     id: 'diffraction-lumiere', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Diffraction de la lumière par une fente',
-    r: { d: 0.15, D: 3, a: 80, lambda: 633, vue: 'screen' },
-    sections: ['Paramètres expérimentaux'],
-    resume: 'Laser rouge, fente de 80 µm, figure vue de face.',
-    parametres: ['Largeur de la fente a.'],
-    reglages: ['Laser de 633 nm, fente verticale de 80 µm.', 'Écran à D = 3,0 m, la plus grande distance du banc.', 'Vue Écran : la figure de face.', 'Section Paramètres expérimentaux dépliée.'],
+    r: { d: 0.15, D: 3, a: 80, lambda: 633, faisceau: 'visible', vue: '3d' },
+    sections: ['Paramètres expérimentaux', 'Options'],
+    resume: 'Laser rouge, fente de 80 µm, montage en vue 3D, faisceau visible.',
+    parametres: ['Largeur de la fente a.', 'Options d\'affichage du faisceau.'],
+    reglages: ['Laser de 633 nm, fente verticale de 80 µm.', 'Écran à D = 3,0 m, la plus grande distance du banc.', 'Vue 3D, faisceau visible.', 'Sections Paramètres expérimentaux et Options dépliées.'],
     motsCles: 'diffraction lumiere fente laser tache centrale ouverture'
   }),
-  // Vue Dessus avec l'échelle adaptée à l'angle : θ devient visible ;
-  // rayons vers les premiers minima ; valeur de θ = λ/a dans Valeurs.
+  // Vue Dessus, échelle adaptée à l'angle : la fente, l'axe et l'écran
+  // forment le triangle rectangle de la tangente (côtés D et L/2, angle θ
+  // sur la fente). Rayons vers les premiers minima, flèches D et L, θ = λ/a
+  // dans Valeurs : L/2D = 3,17 / 400 = 0,0079 rad = θ. D = 2 m au départ
+  // (et non 3 m) : D est ici un paramètre, à augmenter ou diminuer ;
+  // d = 0,15 m permet d'aller jusqu'à 3 m.
   notionAide({
     id: 'ecart-angulaire', onglet: 'lumineuses', niveaux: ['terminale'],
-    titre: 'Écart angulaire de diffraction θ = λ / a',
-    r: { d: 0.15, D: 3, a: 80, lambda: 633, faisceau: 'visible', vue: 'top', echelle: true, angle: true },
-    sections: ['Paramètres expérimentaux', 'Valeurs'],
-    resume: 'Vue de dessus, angle de diffraction tracé, valeur de θ affichée.',
-    parametres: ['Largeur de la fente a.', 'Longueur d\'onde λ.'],
-    reglages: ['Laser de 633 nm, fente de 80 µm, écran à D = 3,0 m.', 'Vue de dessus, échelle adaptée à l\'angle.', 'Angle de diffraction tracé, faisceau visible.', 'Sections Paramètres expérimentaux et Valeurs dépliées.'],
-    motsCles: 'ecart angulaire angle theta lambda a relation demi angle'
-  }),
-  // Vue de dessus, échelle adaptée : D, L et l'angle θ forment le
-  // triangle de la tangente. D = 2 m au départ pour pouvoir l'augmenter
-  // ou le diminuer ; d = 0,15 m pour aller jusqu'à 3 m.
-  notionAide({
-    id: 'relation-L-D', onglet: 'lumineuses', niveaux: ['terminale'],
-    titre: 'Démonstration de la relation θ = L / 2D',
+    titre: 'Écart angulaire : θ = λ / a et θ = L / 2D',
     r: { d: 0.15, D: 2, a: 80, lambda: 633, faisceau: 'visible', vue: 'top', echelle: true, angle: true, longueurs: true },
     sections: ['Paramètres expérimentaux', 'Valeurs'],
     resume: 'Vue de dessus, angle θ tracé, longueurs D et L affichées.',
-    parametres: ['Distance fente-écran D.', 'Largeur de la fente a.'],
+    parametres: ['Largeur de la fente a et longueur d\'onde λ, pour θ = λ / a.', 'Distance fente-écran D, pour θ = L / 2D.'],
     reglages: ['Laser de 633 nm, fente de 80 µm, écran à D = 2,0 m.', 'Vue de dessus, échelle adaptée à l\'angle.', 'Angle de diffraction tracé, longueurs d, D et L affichées.', 'Sections Paramètres expérimentaux et Valeurs dépliées.'],
-    motsCles: 'tangente tan theta L 2D largeur tache centrale approximation petits angles demonstration'
+    motsCles: 'ecart angulaire angle theta lambda a tangente tan L 2D largeur tache centrale petits angles demonstration relation'
   }),
   // Vue Écran, a = 50 µm et D = 3 m : tache de 7,6 cm à 633 nm, plusieurs
   // taches secondaires de chaque côté ; elle passe à 4,8 cm à 400 nm.
