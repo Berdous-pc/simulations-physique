@@ -119,7 +119,8 @@ Les pages les plus récentes (`ondes/`, `champ_uniforme/`, `dissolution/`) font 
   │           │     └── contenu : .mode-tabs, .param-row, .btn-row, .btn…, .readout, .check-row…
   │           ├── .sep              ← séparateur, ENTRE deux .panel-section (jamais dedans)
   │           └── .panel-section …
-  └── .panel-hint                   ← « Informations », collé en bas, hors scroll
+  └── .panel-pied                   ← barre du bas, hors scroll : « Accueil » + « ? Aide » (§10)
+                                       (pages pas encore migrées : ancien bandeau .panel-hint « Informations »)
 ```
 
 **HTML type :**
@@ -160,7 +161,7 @@ Les pages les plus récentes (`ondes/`, `champ_uniforme/`, `dissolution/`) font 
 
     </div>
   </div>
-  <div class="panel-hint">…</div>
+  <div class="panel-pied">…</div>   <!-- barre Accueil + ? Aide, cf. §10 -->
 </div>
 ```
 
@@ -368,7 +369,24 @@ Tous les boutons partagent : `width: 100%`, `border-radius: 6px`, `font-weight: 
 - `.ro-label` : `font-size: clamp(11px, 1vw, 13px); color: #7a8a96`
 - `.ro-value` : `font-size: clamp(15px, 1.6vw, 20px); font-weight: 700; color: #2a5080; font-variant-numeric: tabular-nums`
 
-### Hint bas de panneau (`.panel-hint`)
+### Barre du bas (`.panel-pied`) — remplace le bandeau « Informations »
+
+Depuis décembre 2026, le bandeau `.panel-hint` est remplacé, page par page, par une barre de deux boutons et le menu d'aide commun (§10). **Toute nouvelle page utilise la barre, jamais le bandeau.**
+
+```html
+<!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+<div class="panel-pied">
+  <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+  <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
+</div>
+```
+
+- Dernier enfant de `#panel`, hors scroll. Styles dans `aide/aide.css`, rien à ajouter dans le CSS de la page.
+- Libellé **« Accueil » sans symbole** (le ⌂ a été jugé moche).
+
+### Ancien bandeau bas de panneau (`.panel-hint`)
+
+Règles conservées pour les pages pas encore migrées vers la barre du bas. À la migration, supprimer le bloc HTML, le bloc CSS « BANDEAU INSTRUCTIONS » et le code JS `toggleHint` (et ses appels dans la bascule d'onglets).
 
 - Label du bandeau : **"Informations"** (renommé depuis "Instructions" sur toutes les pages)
 - Hors scroll, collé en bas de `#panel`
@@ -507,6 +525,19 @@ editeur-circuits/js/
 ```
 
 Scripts classiques en scope global, chargés **avant** le `sim.js` de la page par des chemins relatifs `../editeur-circuits/js/…` (double-clic préservé). **Le socle ne connaît aucune physique** : la page lui donne l'état de chaque composant (`etatDe(id)`) et reçoit ses modifications (`quandModifie`), chaque page garde son propre moteur de calcul. Toute modification du socle doit être essayée sur les deux pages — voir `circuits-continu/ARCHITECTURE.md` §10.
+
+### Menu d'aide commun (`aide/`)
+
+Troisième exception à la règle « aucun fichier commun entre deux pages » : le dossier racine **`aide/`** contient la fenêtre d'aide qui remplace le bandeau « Informations ».
+
+```
+aide/
+├── aide.css   ← barre du bas (.panel-pied), fenêtre, index, fiches, cartes, badges de niveau
+└── aide.js    ← objet global Aide : init, ouvrir, fermer ; index, recherche, pause, Illustrer
+```
+
+**Le socle ne contient aucun texte propre à une page** : chaque page écrit son contenu dans `js/aide-contenu.js` et le donne à `Aide.init(...)`. Toute modification de `aide/` doit être essayée sur toutes les pages déjà migrées. Règles de conception et de contenu : §10.
+
 
 ### Règles générales
 
@@ -792,10 +823,113 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 5. Ajouter la `<meta name="description">`, le `<h1 class="sr-only">` et la règle CSS `.sr-only` (voir §7 « Référencement (SEO) »)
 6. Ajouter le script GoatCounter juste avant `</body>` (voir §7 « Suivi d'audience »)
 7. **Ajouter l'URL du dossier dans `sitemap.xml`** (voir §7 « Référencement (SEO) ») — étape la plus souvent oubliée
+8. Barre du bas « Accueil / ? Aide » et `js/aide-contenu.js` : mode d'emploi et notions à explorer (voir §10)
 
 ---
 
-## 10. Environnement
+## 10. Menu d'aide et notions à explorer
+
+Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`. Les autres gardent l'ancien bandeau jusqu'à leur migration.
+
+### Pourquoi
+
+L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au même endroit, dans un petit cadre. Le bouton « ? Aide » ouvre une vraie fenêtre, avec un index, une zone de contenu, une recherche, et surtout une entrée **« Explorer une notion »**.
+
+**Public visé : d'abord les profs.** Le site sert à illustrer une notion en classe. Les simulations sont très complètes, donc longues à régler. Une notion règle en un clic tout ce qu'il faut pour que le phénomène soit bien visible au tableau, sans fouiller dix paramètres répartis dans quatre sections.
+
+### Fenêtre
+
+- Grande, centrée, sur un fond assombri.
+- **Page entièrement inerte** tant que l'aide est ouverte : aucun clic, aucune touche, aucun raccourci n'atteint la simulation.
+- **Pause automatique** à l'ouverture, reprise à la fermeture, sauf si la simulation était déjà en pause.
+- **Pages à onglets : une aide par onglet.** L'index, les notions et le titre ne concernent que l'onglet affiché. Le titre de la fenêtre est « Aide — <titre de l'onglet> ».
+
+### Index
+
+- **« Explorer une notion » toujours en premier**, en gras et cliquable : il ouvre l'aperçu des cartes. Les notions sont listées dessous, en retrait.
+- Puis **« Mode d'emploi »**, en gras mais non cliquable, avec ses rubriques en retrait.
+- Recherche insensible aux accents et aux majuscules, mots trouvés surlignés. Elle porte aussi sur le résumé, les paramètres, la mise en place, les niveaux et les `motsCles`.
+
+### Mode d'emploi (rubriques)
+
+- **Écrit pour tout le monde**, élèves compris. Il explique **comment utiliser la page**, jamais la physique.
+- **Une rubrique par section du panneau**, dans l'ordre du panneau. Plus une rubrique par zone hors panneau : scène, vues, graphes, éléments à faire glisser, chronomètre…
+- **Style imposé** : un paragraphe par geste, écrit `<p><strong>But</strong> : phrases.</p>`. Le but est en gras noir, suivi de deux-points et d'une minuscule. Verbes à l'**infinitif**. Phrases courtes, **une seule idée par phrase**. Pas de parenthèses, pas de points-virgules, pas de « On peut aussi… ». Une précision de vocabulaire va dans sa propre phrase.
+- Pas de halo ni d'animation sur les sections dépliées par l'aide (refusé).
+
+### Choisir les notions
+
+- **Pour savoir quelles notions préparer, aller lire les programmes officiels** sur les chapitres concernés par la page : Seconde, Première spécialité et Terminale spécialité physique-chimie. Pour la CPGE, les filières **MPSI/MP et PCSI/PC** font référence. La liste des notions en découle : chaque notion du programme que la simulation peut illustrer est une candidate. Ne pas travailler de mémoire.
+- Le titre est **la notion dans les mots du programme** : c'est lui qui porte le sens, et la recherche s'appuie dessus. Les badges de niveau suivent les programmes où la notion apparaît.
+- **Liste courte par onglet**, deux à quatre notions, pour ne pas faire peur.
+- Deux notions trop proches, par exemple avec la même vue et les mêmes réglages, sont **fusionnées**.
+- Claude propose la liste, l'auteur valide avant le codage.
+
+### Fiche d'une notion
+
+Dans l'ordre :
+
+1. **Titre**, dans les mots du programme.
+2. **Badge(s) de niveau** : Seconde, Première, Terminale ou CPGE, aux couleurs de la page d'accueil. Plusieurs badges sont possibles.
+3. Encadré **« Paramètre(s) à faire varier »** : ce pour quoi la fiche a été pensée, et que le prof modifiera en direct.
+4. **« Mise en place »** : la liste des réglages appliqués.
+5. Bouton **« ▶ Illustrer dans la simulation »**, puis une note courte, par exemple « Les réglages en cours sont remplacés. ».
+
+**Jamais** de conclusion ni de message physique : les profs le connaissent. **Jamais** de déroulé en étapes : c'est la liberté pédagogique du prof. Aucune consigne adressée aux élèves.
+
+Un clic sur une notion dans l'index **ouvre sa fiche**, sans rien appliquer.
+
+### Aperçu « Explorer une notion » (cartes)
+
+- Intro : « Chaque notion règle la simulation en un clic pour l'illustrer en classe. »
+- Une carte par notion, avec le titre, les badges et un **résumé** d'une ligne : ce qu'on voit, pas ce qu'on en conclut.
+- Deux boutons par carte : **« ▶ Illustrer »** en vert, qui applique la notion et ferme l'aide, et **« Détails »**, qui ouvre la fiche. La carte elle-même n'est pas cliquable.
+
+### Règles du réglage — le cœur du travail
+
+- **Priorité absolue : les valeurs.** Chaque paramètre est choisi pour que la notion soit **la plus visible possible** en projection. Il faut justifier chaque valeur en commentaire dans `aide-contenu.js`, et l'essayer à l'écran avec deux ou trois valeurs candidates avant de la retenir.
+- **Départ propre** : remettre la simulation à zéro, puis appliquer les réglages. Le résultat ne doit pas dépendre de ce que l'utilisateur avait fait avant.
+- **Afficher ce qui sert la notion** : noms de points, flèches, valeurs, longueurs. **Masquer le reste**.
+- **Ne déplier que les sections où le prof modifiera un paramètre**, et replier les autres. Seules les sections affichées sont concernées, car d'autres onglets peuvent avoir des sections de même titre.
+- **Section Valeurs** : dépliée quand la valeur lue fait partie de la démonstration, par exemple θ ou l'interfrange.
+- **Graphes** : affichés d'emblée s'ils servent à comprendre directement le phénomène. S'ils ne font que renforcer dans un second temps, déplier leur section sans les afficher. Exemple : en lumière blanche, l'écran est visible, la section du bouton qui sépare les taches est dépliée, et le graphe est éteint.
+- **Le prof lance lui-même l'animation.** Chaque notion laisse la simulation **à l'arrêt à t = 0**, ou la source **prête mais non activée**, comme le bouton Activer d'Ondes. Cela vaut aussi pour les bassins d'ondes de surface. « Mise en place » le dit : « Animation à l'arrêt, prête à être lancée. » ou « … prête : elle part au clic sur Activer. ». Le prof présente d'abord le montage, puis montre l'arrivée de l'onde. De même, quand un bouton fait le geste clé, comme « Décomposer » en lumière blanche, la notion le laisse prêt sans le presser.
+- **Pas de spoil** : ni zones ni repères d'interférences constructives ou destructives quand les élèves doivent les découvrir.
+- **Lumière, diffraction et interférences : D le plus grand possible**, soit d = 0,15 m et D = 3 m, sauf si D est lui-même le paramètre de la notion. C'est ce qu'on répète aux élèves en TP.
+- **Vue** : celle qui montre le mieux la notion. Pour la notion d'entrée sur un montage, garder la vue 3D, avec la section Options dépliée.
+
+### Intégration technique (checklist de migration)
+
+1. `index.html` :
+   - ajouter `<link rel="stylesheet" href="../aide/aide.css" />` ;
+   - remplacer le `.panel-hint` par la barre `.panel-pied` (§5) ;
+   - charger `../aide/aide.js` puis `js/aide-contenu.js` **après `ui.js` et avant `sections-repliables.js`**.
+2. Supprimer l'ancien bandeau : HTML, CSS « BANDEAU INSTRUCTIONS », `toggleHint` et ses appels.
+3. Écrire `js/aide-contenu.js` :
+   ```js
+   Aide.init({
+     titre: o => TITRES_AIDE[o],            // ou une chaîne si pas d'onglets
+     onglet: () => …,                       // onglet affiché (pages à onglets)
+     pause: { enPause: () => …, basculer: () => … },
+     notions: NOTIONS_AIDE,                 // { id, titre, niveaux, resume, parametres, reglages,
+                                            //   note, sections, illustrer(), motsCles, onglets }
+     rubriques: RUBRIQUES_AIDE              // { id, titre, motsCles, html, onglets }
+   });
+   ```
+   - Un **réglage par onglet**, par exemple `reglerSurfacesAide(r)`. Il remet à zéro, règle les curseurs par `curseurAide(id, v)`, qui pose la valeur et émet `input`. Il pousse les boutons à bascule **jusqu'à l'état voulu**, en comparant l'état avant de cliquer. Puis il laisse l'animation à l'arrêt.
+   - `enPause` doit être vrai quand rien n'avance, par exemple une vue statique ou un onglet sans animation. Sinon l'aide relancerait la simulation à la fermeture.
+4. Mettre à jour `ARCHITECTURE.md` de la page : IDs, arbre des dépendances.
+5. Tester en Chrome headless. Il faut vérifier :
+   - l'index et le titre de chaque onglet ;
+   - la pause à l'ouverture et à la fermeture ;
+   - pour chaque notion, l'état obtenu et les sections dépliées ;
+   - l'absence d'erreur JS.
+
+   Pour **voir** une notion animée, faire avancer le temps à la main, car le budget virtuel de Chrome ne fait pas avancer `requestAnimationFrame`. Poser le temps simulé, ou appeler la boucle avec des instants fabriqués, puis redessiner. Ajouter `--use-angle=swiftshader --enable-unsafe-swiftshader` pour les canvas WebGL ou accélérés.
+
+---
+
+## 11. Environnement
 
 | Élément | Valeur |
 |---|---|
