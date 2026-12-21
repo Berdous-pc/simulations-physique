@@ -426,6 +426,8 @@ function _tempDrawFlecheDecoupee(ctx, cr, yLigne, yLabel) {
 // Première crête de y₁ : t = T/4 (y₁ = A₁·sin). La crête correspondante de y₂
 // est en T/4 + Δt. Si elle sort de la fenêtre, on remonte d'un nombre entier
 // de périodes : la flèche montre alors Δt − k·T, et le dit.
+// Le curseur étant borné (cf. _tempDtMax), k reste nul ; ce recul n'est
+// plus qu'un filet de sécurité.
 function _tempCreteDt() {
     var s = simTemp, ta = s.T / 4;
     var k = Math.max(0, Math.ceil((ta + s.dt - TEMP_FENETRE_MS) / s.T - 1e-9));
@@ -543,14 +545,38 @@ var _tempDtClavier = false;
     if (!sl) return;
     sl.addEventListener('keydown',     function () { _tempDtClavier = true;  });
     sl.addEventListener('pointerdown', function () { _tempDtClavier = false; });
+    _tempSyncDtMax();
 })();
+
+// ── Borne du curseur Δt ───────────────────────────────────────────────
+// La pastille de y₂ est sur la crête en T/4 + Δt (cf. _tempCreteDt). Le
+// curseur s'arrête au plus grand nombre ENTIER de périodes qui la laisse
+// dans la fenêtre : au-delà, la crête devait reculer d'une période et la
+// flèche ne montrait plus Δt. Recalculée à chaque changement de T, Δt étant
+// ramené dans la nouvelle plage si besoin.
+function _tempDtMax() {
+    var s = simTemp;
+    var n = Math.max(0, Math.floor((TEMP_FENETRE_MS - s.T / 4) / s.T + 1e-9));
+    return Math.round(n * s.T * 100) / 100;
+}
+
+function _tempSyncDtMax() {
+    var s = simTemp, max = _tempDtMax();
+    var sl = document.getElementById('sl-dt-temp');
+    if (sl) sl.max = max;
+    if (s.dt > max) {
+        s.dt = max;
+        if (sl) sl.value = max;
+        _tempSetLabel('lbl-dt-temp', max);
+    }
+}
 
 function onSliderDtTemp(v) {
     var s = simTemp, dt = parseFloat(v);
     var demi = s.T / 2;
     var cible = Math.round(dt / demi) * demi;
     if (!_tempDtClavier &&
-        Math.abs(dt - cible) < Math.min(0.1, s.T / 12) && cible <= TEMP_FENETRE_MS + 1e-9) {
+        Math.abs(dt - cible) < Math.min(0.1, s.T / 12) && cible <= _tempDtMax() + 1e-9) {
         dt = cible;
         var sl = document.getElementById('sl-dt-temp');
         if (sl) sl.value = dt;
@@ -563,6 +589,7 @@ function onSliderDtTemp(v) {
 function onSliderTTemp(v) {
     simTemp.T = parseFloat(v);
     _tempSetLabel('lbl-T-temp', simTemp.T);
+    _tempSyncDtMax();
     _tempRefresh();
 }
 

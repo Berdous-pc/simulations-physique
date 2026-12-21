@@ -1720,8 +1720,8 @@ function _prinGazSelect(pxEcran, pyEcran, mods) {
     // Clic sans modifieur : on repart de zéro, sur les TROIS bandes.
     if (!ctrl && !shift) _prinGazClearSel();
 
-    var g = _prinGazGain(), fu = _prinGazDepl(r, s.simTime);
-    var bornes = _prinGazBoundsM(r);
+    var g = _prinGazGain(), fu = _prinGazDeplAff(r, s.simTime);
+    var bornes = _prinGazBoundsM(r), marge = _prinGazMargeM(r);
 
     // Particule AFFICHÉE la plus proche du clic, et non conversion directe de
     // l'abscisse écran : l'onde a déplacé les particules, remonter par
@@ -1729,7 +1729,9 @@ function _prinGazSelect(pxEcran, pyEcran, mods) {
     var best = -1, bestD = Infinity;
     for (var j = 0; j < arr.length; j++) {
         var x0 = arr[j].x0;
-        if (x0 < bornes[0] || x0 > bornes[1]) continue;
+        if (x0 < bornes[0] - marge || x0 > bornes[1] + marge) continue;
+        var px0 = _prinXpx(x0) + fu(x0) * g;
+        if (px0 < _prinXpx(bornes[0]) || px0 > _prinXpx(bornes[1])) continue;
         var d = Math.abs(_prinXpx(x0) + fu(x0) * g - pxEcran);
         if (d < bestD) { bestD = d; best = j; }
     }
@@ -1871,6 +1873,31 @@ function _prinGazBoundsM(r) {
     return [s.x1, s.x2];
 }
 
+// ── Ligne somme : des bords FIXES, que le gaz traverse ────────────────
+// Le modèle superpose deux ondes libres : chaque source est transparente à
+// l'onde de l'autre. Une membrane mue par le champ de la bande se figeait
+// donc dès que x₂ − x₁ = k·λ (nœud de déplacement, ventre de pression),
+// et plus rien ne semblait produire l'onde. La ligne somme n'a donc plus de
+// membrane : c'est une FENÊTRE fixe sur [x₁, x₂], que le gaz franchit.
+// Les parcelles au repos juste au-delà des bords sont gardées sur une marge
+// égale au débattement maximal, et translatées comme le gaz du bord : la
+// fenêtre ne découvre ainsi jamais de bande vide. Une translation uniforme
+// ne change aucune densité, le voile reste juste.
+function _prinGazMargeM(r) {
+    if (r !== 2) return 0;
+    var s = simPrin;
+    return (2 * (s.a1 + s.a2) * _prinGazGain() + _prinGazRayon() * 2) / s.pxPerM;
+}
+
+// Déplacement AFFICHÉ d'une parcelle : celui du champ de la bande, pris au
+// bord le plus proche pour les parcelles de la marge (ligne somme seule).
+function _prinGazDeplAff(r, t) {
+    var fu = _prinGazDepl(r, t);
+    if (r !== 2) return fu;
+    var s = simPrin;
+    return function (x) { return fu(Math.min(s.x2, Math.max(s.x1, x))); };
+}
+
 // ── Voile de densité ──────────────────────────────────────────────────
 //
 //  Un halo dans la couleur des particules sous les cœurs de compression. Il
@@ -1982,16 +2009,18 @@ function _prinDrawGazBande(ctx, r, t) {
     var rad  = _prinGazRayon();
     var yTop = row.y0 - row.half, hB = row.half * 2;
     var g    = _prinGazGain();
-    var fu   = _prinGazDepl(r, t);
+    var fu   = _prinGazDeplAff(r, t);
+    var marge = _prinGazMargeM(r);
 
     // ── Bords du gaz ──────────────────────────────────────────────────
     // Là où une membrane borne la bande, le bord SUIT sa face : le clip doit
     // se déplacer avec elle, sinon le fluide qu'elle pousse se fait couper
     // (ou découvre une bande vide) de tout son débattement. Là où le gaz
     // s'arrête sur le bord de la vue — extrémité libre des lignes 1 et 2, ou
-    // coupure du micro masqué — le bord reste fixe.
-    var memG = (r === 0 || r === 2);      // S₁ borne la gauche
-    var memD = (r === 1 || r === 2);      // S₂ borne la droite
+    // coupure du micro masqué — le bord reste fixe. Sur la ligne somme, les
+    // deux bords sont fixes (cf. _prinGazMargeM).
+    var memG = (r === 0);                 // S₁ borne la gauche
+    var memD = (r === 1);                 // S₂ borne la droite
     var x0px = _prinXpx(bounds[0]) + (memG ? fu(bounds[0]) * g : 0);
     var x1px = _prinXpx(bounds[1]) + (memD ? fu(bounds[1]) * g : 0);
     if (x1px - x0px < 2) return;
@@ -2029,7 +2058,7 @@ function _prinDrawGazBande(ctx, r, t) {
         // c'est ici qu'on écarte ce qui est derrière une membrane. Le clip
         // n'y suffirait pas : une particule au repos juste derrière S₁ tombe
         // du bon côté du bord dès que la membrane recule.
-        if (c.x0 < bounds[0] || c.x0 > bounds[1]) continue;
+        if (c.x0 < bounds[0] - marge || c.x0 > bounds[1] + marge) continue;
         if (bouge) _prinGazWander(c, wSt, wMx, spd);
         var px = _prinXpx(c.x0) + fu(c.x0) * g + c.wx;
         var py = yTop + rad + c.ry * yBand + c.wy;
@@ -2074,7 +2103,12 @@ function _prinCaisseW()   { return Math.max(10, simPrin.srcH * 0.95); }
 //  Le libellé et l'ergot de position restent à l'abscisse EXACTE de la
 //  source, jamais sur la membrane qui bouge — sans quoi la cote S₁M
 //  paraîtrait respirer au rythme de l'onde.
-function _prinDrawMembraneSrc(ctx, row, xpx, dispPx, sens, color, label) {
+//
+//  `fantome` (ligne somme) : caisse fixe et estompée, sans membrane, face
+//  marquée d'un tireté — la source est située, mais rien ne prétend pousser
+//  le gaz de cette ligne, qui n'est que la superposition des deux autres
+//  (cf. _prinGazMargeM).
+function _prinDrawMembraneSrc(ctx, row, xpx, dispPx, sens, color, label, fantome) {
     var lw = _prinLW();
     var ep = _prinMemEp(), wc = _prinCaisseW();
     var yTop = row.y0 - row.half, h = row.half * 2;
@@ -2083,8 +2117,13 @@ function _prinDrawMembraneSrc(ctx, row, xpx, dispPx, sens, color, label) {
     var mx   = (sens > 0) ? face - ep : face;      // bord gauche de la membrane
     var cx0  = (sens > 0) ? xpx - wc : mx + ep;    // caisse : du fond à la membrane
     var cx1  = (sens > 0) ? mx : xpx + wc;
+    if (fantome) {
+        cx0 = (sens > 0) ? xpx - wc : xpx;
+        cx1 = (sens > 0) ? xpx : xpx + wc;
+    }
 
     ctx.save();
+    if (fantome) ctx.globalAlpha = 0.4;
 
     // Caisse — même famille de gris métallique que _prinDrawHautParleur.
     if (cx1 - cx0 > 0.5) {
@@ -2118,6 +2157,22 @@ function _prinDrawMembraneSrc(ctx, row, xpx, dispPx, sens, color, label) {
             ctx.fill();
             ctx.restore();
         }
+    }
+
+    if (fantome) {
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4 * lw;
+        ctx.setLineDash([4 * lw, 3 * lw]);
+        ctx.beginPath();
+        ctx.moveTo(xpx, yTop);
+        ctx.lineTo(xpx, yTop + h);
+        ctx.stroke();
+        ctx.restore();
+        _prinText(ctx, label, xpx, row.y0 + simPrin.srcH * 0.80, color,
+                  'bold ' + (_prinFont() * 1.05) + 'px "Segoe UI", Arial, sans-serif',
+                  'center', 'top', PRIN_COL_BAND);
+        return;
     }
 
     // Membrane — couleur d'identité de la source, comme le pavillon l'est
@@ -2546,22 +2601,19 @@ function drawPrincipe() {
         // EXACTE de la source : la membrane est plaquée dessus, il n'y a plus
         // de pavillon dont la pointe serait décalée (cf. PRIN_SRC_TIP_RATIO).
         //
-        // Le déplacement de la membrane est lu dans le champ DE LA BANDE, et
-        // non dans la seule contribution de sa propre source. Sur les lignes 1
-        // et 2 cela revient au même ; sur la ligne somme, non — et prendre u₁
-        // seul y ferait glisser le gaz À TRAVERS la membrane de S₁, de tout ce
-        // que vaut u₂ à cette abscisse (jusqu'à une trentaine de pixels).
-        // Lire le champ de la bande garantit que la face de la membrane et le
-        // fluide qu'elle touche ont, par construction, exactement le même
-        // déplacement. La contrepartie est que sur la ligne somme la membrane
-        // réagit aussi à l'onde qui lui arrive d'en face — ce qui est bien ce
-        // que décrit le modèle affiché (superposition libre, sans réflexion
-        // sur les sources).
+        // Lignes 1 et 2 : la membrane suit le champ de sa bande, qui est celui
+        // de sa seule source. Ligne somme : PAS de membrane, une caisse fixe
+        // estompée. Une membrane mue par u₁ + u₂ se figeait dès que
+        // x₂ − x₁ = k·λ, et l'onde semblait ne venir de nulle part ; mue par
+        // sa seule source, elle aurait laissé le gaz la traverser. Les sources
+        // du modèle sont transparentes l'une pour l'autre (superposition
+        // libre, sans réflexion) : la ligne somme est donc une fenêtre fixe
+        // sur [x₁, x₂], que le gaz franchit (cf. _prinGazMargeM).
         var fuBande = gaz ? _prinGazDepl(r, t) : null;
         if (r === 0 || r === 2) {
             if (gaz) {
-                _prinDrawMembraneSrc(ctx, row, xS1, fuBande(s.x1) * gGaz, 1,
-                                     PRIN_COL_S1, 'S₁ (' + formatFr(s.x1, 2) + ' m)');
+                _prinDrawMembraneSrc(ctx, row, xS1, r === 2 ? 0 : fuBande(s.x1) * gGaz, 1,
+                                     PRIN_COL_S1, 'S₁ (' + formatFr(s.x1, 2) + ' m)', r === 2);
                 _prinDrawSourceMark(ctx, xS1, row.y0, PRIN_COL_S1);
             } else {
                 _prinDrawHautParleur(ctx, xS1, row.y0, srcH, PRIN_COL_S1,
@@ -2571,8 +2623,8 @@ function drawPrincipe() {
         }
         if (r === 1 || r === 2) {
             if (gaz) {
-                _prinDrawMembraneSrc(ctx, row, xS2, fuBande(s.x2) * gGaz, -1,
-                                     PRIN_COL_S2, 'S₂ (' + formatFr(s.x2, 2) + ' m)');
+                _prinDrawMembraneSrc(ctx, row, xS2, r === 2 ? 0 : fuBande(s.x2) * gGaz, -1,
+                                     PRIN_COL_S2, 'S₂ (' + formatFr(s.x2, 2) + ' m)', r === 2);
                 _prinDrawSourceMark(ctx, xS2, row.y0, PRIN_COL_S2);
             } else {
                 _prinDrawHautParleur(ctx, xS2, row.y0, srcH, PRIN_COL_S2,
