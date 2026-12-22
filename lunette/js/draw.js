@@ -814,15 +814,12 @@ function drawFinalImage() {
   const yA = sim.axisY;
   const yB = hToPx(h2);
 
-  const isReal = O2A2 > 0;
-  const col    = isReal ? '#2a6aaa' : '#b04020';
-  const dash   = isReal ? [] : [5, 4];
+  const col = '#2a6aaa';   // même couleur, réelle ou virtuelle
   const arrowDir = h2 >= 0 ? 1 : -1;
 
   ctx.save();
-  ctx.strokeStyle = col; ctx.lineWidth = fs(4); ctx.setLineDash(dash.map(fs));
+  ctx.strokeStyle = col; ctx.lineWidth = fs(4);
   ctx.beginPath(); ctx.moveTo(x, yA); ctx.lineTo(x, yB); ctx.stroke();
-  ctx.setLineDash([]);   // pointe toujours en trait plein
   ctx.beginPath();
   ctx.moveTo(x - fs(7), yB + arrowDir * fs(12));
   ctx.lineTo(x, yB);
