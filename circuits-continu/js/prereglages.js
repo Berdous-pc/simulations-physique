@@ -109,85 +109,121 @@ W        4,4 0,4`
   'mesure-intensite': {
     titre: 'Mesure d\'intensités (dérivation)',
     signature: `CIRCUIT v1
-G      0,6 0,4  6V
-W      0,4 0,2
-A      0,2 0,0
-W      0,0 6,0
-LAMPE  2,0 2,2  6V 0,1A
-A      2,2 2,4
-W      2,4 2,6
-LAMPE  6,0 6,2  6V 0,3A
-A      6,2 6,4
-W      6,4 6,6
-W      6,6 0,6`
+G      1,0 3,0  6V
+A      3,0 5,0
+W      6,3 6,5
+LAMPE  3,3 1,3  6V 0,1A
+A      5,3 3,3
+W      1,3 0,3
+LAMPE  3,5 1,5  6V 0,3A
+A      5,5 3,5
+W      0,5 0,3
+W      0,2 0,0
+W      0,0 1,0
+W      6,0 5,0
+K      6,0 6,2  ouvert
+W      5,3 6,3
+W      0,5 1,5
+W      5,5 6,5
+W      6,2 6,3
+W      0,2 0,3`
   },
 
   'intensite-serie': {
     titre: 'Mesure d\'intensités (série)',
     signature: `CIRCUIT v1
-G      0,6 0,4  6V
-W      0,4 0,2
+G      1,0 3,0  6V
+A      3,0 5,0
+LAMPE  3,4 5,4  6V 0,1A
+A      3,4 1,4
+LAMPE  0,4 0,2  6V 0,3A
 A      0,2 0,0
-W      0,0 2,0
-LAMPE  2,0 4,0  6V 0,1A
-A      4,0 6,0
-W      6,0 8,0
-LAMPE  8,0 8,2  6V 0,3A
-W      8,2 8,4
-A      8,4 8,6
-W      8,6 0,6`
+W      5,0 6,0
+W      6,0 6,1
+K      6,1 6,3  ouvert
+W      6,3 6,4
+W      6,4 5,4
+W      1,0 0,0
+W      1,4 0,4`
   },
 
   'tensions-derivation': {
     titre: 'Mesure de tensions (dérivation)',
     signature: `CIRCUIT v1
-G      0,4 0,2  6V
+G      1,0 3,0  6V
+W      3,0 4,0
+W      4,2 4,4
+W      4,4 4,5
+LAMPE  3,2 1,2  6V 0,1A
+W      1,2 0,2
+V      3,3 1,3
+LAMPE  3,5 1,5  6V 0,3A
+V      3,6 1,6
+W      0,5 0,2
 W      0,2 0,0
-W      0,0 8,0
-LAMPE  2,0 2,2  6V 0,1A
-W      2,2 2,4
-V      4,0 4,2
-W      2,2 4,2
-LAMPE  6,0 6,2  6V 0,3A
-W      6,2 6,4
-V      8,0 8,2
-W      6,2 8,2
-W      6,4 0,4`
+W      3,2 4,2
+W      1,5 0,5
+W      3,5 4,5
+W      0,0 1,0
+K      4,0 4,2  ouvert
+W      1,3 1,2
+W      3,3 3,2
+W      1,6 1,5
+W      3,6 3,5
+POINT  A 4,0
+POINT  B 4,2
+POINT  C 4,5
+POINT  D 0,5
+POINT  E 0,2
+POINT  F 0,0`
   },
 
   'loi-ohm': {
     titre: 'Résistance, ampèremètre et voltmètre (loi d\'Ohm)',
     signature: `CIRCUIT v1
-G      0,4 0,2  6V
-W      0,2 0,0
-A      0,0 2,0
-W      2,0 6,0
-R      4,0 4,2  100
-W      4,2 4,4
-W      4,4 0,4
-V      6,0 6,2
-W      4,2 6,2`
+G      2,0 4,0  6V
+W      5,0 6,0
+W      6,2 6,3
+R      3,3 1,3  100
+W      1,0 2,0
+K      6,0 6,2  ouvert
+A      6,3 4,3
+W      0,3 0,0
+W      0,0 1,0
+W      0,3 1,3
+V      3,4 1,4
+W      1,4 1,3
+W      3,3 4,3
+W      3,4 3,3
+W      4,0 5,0`
   },
 
   'mesure-tension': {
     titre: 'Mesure de tensions (série)',
     signature: `CIRCUIT v1
-G      0,6 0,4  6V
-W      0,4 0,2
-LAMPE  0,2 2,2  6V 0,1A
-W      2,2 4,2
-LAMPE  4,2 6,2  6V 0,3A
-W      6,2 6,6
-W      6,6 0,6
-W      0,2 0,0
-V      0,0 2,0
-W      2,0 2,2
-W      4,2 4,0
-V      4,0 6,0
-W      6,0 6,2
-POINT  A 0,2
-POINT  B 2,2
-POINT  C 6,2`
+G      4,0 6,0  6V
+LAMPE  6,4 4,4  6V 0,1A
+LAMPE  2,3 2,1  6V 0,3A
+V      6,6 4,6
+V      0,3 0,1
+W      6,0 7,0
+K      8,1 8,3  ouvert
+W      7,0 8,0
+W      4,0 2,0
+W      4,4 2,4
+W      2,0 2,1
+W      8,3 8,4
+W      2,3 2,4
+W      8,0 8,1
+W      0,1 2,1
+W      0,3 2,3
+W      4,4 4,6
+W      6,4 6,6
+W      6,4 8,4
+POINT  A 8,0
+POINT  B 8,4
+POINT  C 2,4
+POINT  D 2,0`
   },
 
   'del-protection': {
@@ -217,16 +253,23 @@ W      4,4 0,4`
   'diode-deux-sens': {
     titre: 'Diode dans les deux sens',
     signature: `CIRCUIT v1
-G      0,6 0,4  6V
-W      0,4 0,0
-W      0,0 6,0
-D      2,0 2,2
-LAMPE  2,2 2,4  6V 0,1A
-W      2,4 2,6
-D      6,2 6,0
-LAMPE  6,2 6,4  6V 0,1A
-W      6,4 6,6
-W      6,6 0,6`
+G      2,0 4,0  6V
+W      4,0 6,0
+W      6,2 6,3
+W      6,3 6,5
+D      5,3 3,3
+LAMPE  3,3 1,3  6V 0,1A
+W      1,3 0,3
+D      3,5 5,5
+LAMPE  3,5 1,5  6V 0,1A
+W      0,5 0,3
+W      0,3 0,2
+W      0,2 0,0
+W      0,0 2,0
+K      6,0 6,2  ouvert
+W      1,5 0,5
+W      6,5 5,5
+W      5,3 6,3`
   },
 
   'condensateur-lampe': {

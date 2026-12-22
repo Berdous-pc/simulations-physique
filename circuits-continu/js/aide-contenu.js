@@ -63,61 +63,66 @@ function notionAide(d) {
 const NOTIONS_AIDE = [
   // Deux lampes différentes (0,1 A et 0,3 A nominaux) : les trois
   // ampèremètres lisent 75,0 mA partout, alors que les lampes diffèrent.
+  // K1 ouvert au départ : le prof présente le montage, puis ferme le circuit.
   notionAide({
     id: 'intensite-serie', titre: 'Intensité dans un circuit en série', niveaux: ['seconde'],
     circuit: 'intensite-serie', affichage: { sens: true },
-    resume: 'Deux lampes en série, trois ampèremètres.',
+    resume: 'Deux lampes en série, un interrupteur et trois ampèremètres.',
     parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
-    reglages: ['Affiche le sens du courant.'],
+    reglages: ['Affiche le sens du courant.', 'Laisse l\'interrupteur K1 ouvert : un clic dessus ferme le circuit.'],
     motsCles: 'serie unicite intensite ampèremetre courant'
   }),
   // Lampes de 0,1 A et 0,3 A : 100 mA + 300 mA = 400 mA, valeurs rondes.
+  // K1 ouvert au départ, dans la branche principale.
   notionAide({
     id: 'loi-noeuds', titre: 'Loi des nœuds', niveaux: ['seconde'],
     circuit: 'mesure-intensite', affichage: { sens: true },
-    resume: 'Deux lampes en dérivation, un ampèremètre par branche.',
+    resume: 'Deux lampes en dérivation, un ampèremètre par branche, un interrupteur dans la branche principale.',
     parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
-    reglages: ['Affiche le sens du courant.'],
+    reglages: ['Affiche le sens du courant.', 'Laisse l\'interrupteur K1 ouvert : un clic dessus ferme le circuit.'],
     motsCles: 'derivation intensite noeud branche ampèremetre additivite'
   }),
-  // Points A, B, C nommés : les flèches portent U_AC, U_AB et U_BC ; les
+  // Points A, B, C, D nommés : les flèches portent U_AD (générateur), U_AB
+  // (interrupteur), U_BC et U_CD (lampes) ; K1 ouvert au départ. Les
   // voltmètres donnent les valeurs, les flèches seulement les noms (pas de
   // valeur affichée deux fois).
   notionAide({
     id: 'loi-mailles', titre: 'Loi des mailles', niveaux: ['seconde'],
     circuit: 'mesure-tension', affichage: { tensions: true, tensionsValeur: false },
-    resume: 'Deux lampes en série, points A, B, C nommés, deux voltmètres.',
+    resume: 'Deux lampes en série, un interrupteur, points A, B, C, D nommés, deux voltmètres.',
     parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
-    reglages: ['Affiche les flèches de tension entre A, B et C, avec leur nom.'],
+    reglages: ['Affiche les flèches de tension entre A, B, C et D, avec leur nom.', 'Laisse l\'interrupteur K1 ouvert : un clic dessus ferme le circuit.'],
     motsCles: 'additivite tensions serie voltmetre maille UAB'
   }),
   // Deux lampes différentes en dérivation, un voltmètre sur chacune.
+  // Points A à F nommés ; K1 ouvert au départ, dans la branche principale.
   notionAide({
     id: 'tensions-derivation', titre: 'Tensions en dérivation', niveaux: ['seconde'],
-    circuit: 'tensions-derivation', affichage: { tensions: true, tensionsValeur: false },
-    resume: 'Deux lampes en dérivation, un voltmètre sur chacune.',
-    parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
-    reglages: ['Affiche les flèches de tension, avec leur nom.'],
+    circuit: 'tensions-derivation', affichage: { noms: false, tensions: true, tensionsValeur: false },
+    resume: 'Deux lampes en dérivation, un voltmètre sur chacune, un interrupteur dans la branche principale, points A à F nommés.',
+    parametres: ['Caractéristiques des deux lampes, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
+    reglages: ['Affiche les flèches de tension, avec leur nom.', 'Masque les noms des composants.', 'Laisse l\'interrupteur ouvert : un clic dessus ferme le circuit.'],
     motsCles: 'derivation parallele voltmetre maille tension'
   }),
   // R = 100 Ω : I = U / 100, des valeurs qui se lisent de tête
-  // (6 V → 60,0 mA).
+  // (6 V → 60,0 mA). K1 ouvert au départ.
   notionAide({
     id: 'loi-ohm', titre: 'Loi d\'Ohm', niveaux: ['seconde'],
-    circuit: 'loi-ohm', affichage: {},
-    resume: 'Une résistance de 100 Ω, un ampèremètre et un voltmètre.',
-    parametres: ['Tension du générateur, dans sa bulle.', 'Valeur de la résistance R1, dans sa bulle.'],
-    reglages: ['Résistance de 100 Ω : l\'intensité se calcule de tête.'],
+    circuit: 'loi-ohm', affichage: { noms: false },
+    resume: 'Une résistance de 100 Ω, un interrupteur, un ampèremètre et un voltmètre.',
+    parametres: ['Tension du générateur, dans sa bulle.', 'Valeur de la résistance, dans sa bulle.'],
+    reglages: ['Résistance de 100 Ω : l\'intensité se calcule de tête.', 'Masque les noms des composants.', 'Laisse l\'interrupteur ouvert : un clic dessus ferme le circuit.'],
     motsCles: 'resistance caracteristique proportionnalite U = R I dipole ohmique'
   }),
   // Une diode dans chaque sens, une lampe en série avec chacune : une
   // branche allumée, l'autre éteinte, d'un seul coup d'œil.
+  // K1 ouvert au départ, dans la branche principale.
   notionAide({
     id: 'diode', titre: 'Diode : sens passant et sens bloquant', niveaux: ['seconde'],
     circuit: 'diode-deux-sens', affichage: { sens: true },
-    resume: 'Deux branches, une diode dans chaque sens.',
+    resume: 'Deux branches avec une lampe et une diode, une diode dans chaque sens, un interrupteur dans la branche principale.',
     parametres: ['Sens d\'une diode, avec ⇄ Inverser dans sa bulle.'],
-    reglages: ['Affiche le sens du courant.'],
+    reglages: ['Affiche le sens du courant.', 'Laisse l\'interrupteur K1 ouvert : un clic dessus ferme le circuit.'],
     motsCles: 'diode bloquant passant caracteristique dipole seuil'
   })
 ];

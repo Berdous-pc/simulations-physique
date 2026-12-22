@@ -161,9 +161,11 @@ W 2,4 0,4
 
 essayer('appareils', () => {
   const mi = creerMoteur(prereglage('mesure-intensite'));
+  mi.basculer('K1');   // livré ouvert
   jouer(mi, 0.05);
   const e1 = Math.max(ecart(mi.lecture('A1'), 0.4), ecart(mi.lecture('A2'), 0.1), ecart(mi.lecture('A3'), 0.3));
   const mt = creerMoteur(prereglage('mesure-tension'));
+  mt.basculer('K1');
   jouer(mt, 0.05);
   const e2 = Math.max(ecart(mt.lecture('V1'), 4.5), ecart(mt.lecture('V2'), 1.5));
   // Voltmètre en série : lampe éteinte, lecture ≈ E ; ampèremètre inversé : lecture négative
