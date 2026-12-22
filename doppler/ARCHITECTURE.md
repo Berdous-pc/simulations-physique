@@ -15,15 +15,18 @@ doppler/
 ├── ARCHITECTURE.md         ← ce fichier
 ├── css/
 │   └── style.css           dérivé de refraction/ (panneau canonique)
+├── aide-captures.js        images fléchées de l'aide (outil local, aide/captures.py)
+├── images/aide/            images produites par cet outil
 └── js/
     ├── sim.js       état simD + modèle analytique de l'onglet Principe
     ├── profil.js    rendu canvas de la scène, frise des instants, glisser sur la frise
     ├── dessus.js    onglet Effet Doppler : état simV, modèle, rendu, oscilloscopes, interactions
     ├── ui.js        onglets, lecture / étapes, curseurs, démonstration écrite, resize
+    ├── aide-contenu.js  notions et mode d'emploi, une aide par onglet (fenêtre commune aide/aide.js)
     └── sections-repliables.js  copie de titrage/ (chargé en dernier)
 ```
 
-Scope global, pas de modules ES. Ordre de chargement : `sim → profil → dessus → ui`.
+Scope global, pas de modules ES. Ordre de chargement : `sim → profil → dessus → ui → aide → aide-contenu`.
 Deep-linking : `#demonstration` (Principe) / `#vue-de-dessus` (Effet Doppler) ;
 les identifiants internes gardent les anciens noms d'onglet.
 
@@ -254,8 +257,11 @@ de large, hauteur déduite du canvas, y = 0 au milieu.
     se replace de même ; tant que l'émetteur est tenu, `simV.coupe` coupe son
     signal (pas de crête, échantillons d'historique `saut`, trace émise à 0) ;
     l'émission reprend au lâcher.
-  - Position initiale (et RAZ) : E en (3 m, 0), R en (9 m, 0), sur la même
-    horizontale.
+  - Position initiale (et RAZ), dans `_vdDepart` : E en (3 m, 0), R en (9 m, 0),
+    sur la même horizontale. Une notion de l'aide pose ses propres positions de
+    départ, que RAZ reprend ensuite (`reglerDessusAide()`, aide-contenu.js).
+- La section *Mouvement* est repliable (dépliée à l'ouverture) : la notion
+  « Détermination d'une vitesse » la replie, car elle affiche v_E.
 - **Historique de l'émetteur** `_vdH` (date, position, phase, **célérité c**), un échantillon
   par pas de calcul, élagué au-delà de la traversée de la scène (E et R y
   restent, donc c·(t − τ) ≤ diagonale). Un déplacement à l'arrêt y pose un

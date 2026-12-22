@@ -81,6 +81,9 @@ var _vdBal = { e: { deb: NaN, prec: NaN }, r: { deb: NaN, prec: NaN } };
 var _vdFige = null;                       // copie des écrans au moment où on les fige
 var _vdPhiRetPrec = NaN, _vdTPrec = 0;    // phase retardée au pas précédent (mesure de f_R)
 
+// Positions et directions de départ, reprises par RAZ (une notion de l'aide pose les siennes)
+var _vdDepart = { E: { x: 3, y: 0, dir: 0 }, R: { x: 9, y: 0, dir: Math.PI } };
+
 var cvDessus = null, ctxDessus = null;
 var _vdGeo = null;                        // géométrie de la dernière image
 var _vdRaf = null, _vdDernierTs = 0, _vdDernierReadout = 0;
@@ -99,8 +102,8 @@ function _vdLacher(o) { o.saisi = false; o.cible = null; o.vm = 0; }
 function vdRaz() {
   vdArreter();
   simV.t = 0; simV.phase = 0; simV.fR = NaN; simV.coupe = false;
-  simV.E.x = 3; simV.E.y = 0;   simV.E.dir = 0;
-  simV.R.x = 9; simV.R.y = 0;   simV.R.dir = Math.PI;
+  Object.assign(simV.E, _vdDepart.E);
+  Object.assign(simV.R, _vdDepart.R);
   _vdLacher(simV.E); _vdLacher(simV.R);
   _vdH = { t: [], x: [], y: [], p: [], c: [], saut: [] };
   _vdCretes = [];

@@ -829,7 +829,7 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 
 ## 10. Menu d'aide et notions à explorer
 
-Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/`, `derivee/`, `courant/` (sans notion), `pression/` (notions dans l'onglet Transformations seulement) et `lunette/`. Il ne reste que `doppler/`, qui garde l'ancien bandeau jusqu'à la refonte d'un de ses onglets.
+Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/`, `derivee/`, `courant/` (sans notion), `pression/` (notions dans l'onglet Transformations seulement), `lunette/` et `doppler/` (notions dans l'onglet Effet Doppler seulement). **Toutes les pages sont migrées.**
 
 ### Pourquoi
 
@@ -857,6 +857,7 @@ L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au 
 - **Écrit pour tout le monde**, élèves compris. Il explique **comment utiliser la page**, jamais la physique.
 - **Une rubrique par section du panneau**, dans l'ordre du panneau. Plus une rubrique par zone hors panneau : scène, vues, graphes, éléments à faire glisser, chronomètre…
 - **Style imposé** : un paragraphe par geste, écrit `<p><strong>But</strong> : phrases.</p>`. Le but est en gras noir, suivi de deux-points et d'une minuscule. Verbes à l'**infinitif**. Phrases courtes, **une seule idée par phrase**. Pas de parenthèses, pas de points-virgules, pas de « On peut aussi… ». Une précision de vocabulaire va dans sa propre phrase.
+- **Ne pas prendre le lecteur pour un idiot.** Quand la flèche montre une chose évidente, écrire seulement son nom : `<strong>Échelle</strong>`, `<strong>Date</strong>`, `<strong>Fréquence émise</strong>`. Jamais « Mesurer une distance : utiliser l'échelle » ni « Lancer : cliquer sur Lecture ». Une phrase ne suit que si elle apprend quelque chose : un geste qui ne se devine pas, un comportement inattendu, une condition. Modèle : `doppler/`.
 - Pas de halo ni d'animation sur les sections dépliées par l'aide (refusé).
 
 ### Images fléchées du mode d'emploi

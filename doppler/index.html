@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/doppler/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de l'effet Doppler — Principe : démonstration animée de la formule ; Effet Doppler : onde sonore vue de dessus avec émetteur et récepteur mobiles (Terminale)</h1>
@@ -283,7 +284,7 @@
         <div class="sep"></div>
 
         <div class="panel-section">
-          <div class="section-title">Mouvement</div>
+          <div class="section-title" data-repliable="ouvert">Mouvement</div>
           <div class="mode-tabs">
             <button class="mode-tab active" id="vd-mode-auto" onclick="vdSetMode('auto')">Automatique</button>
             <button class="mode-tab" id="vd-mode-souris" onclick="vdSetMode('souris')">À la souris</button>
@@ -403,7 +404,7 @@
         <div class="panel-section">
           <div class="section-title" data-repliable>Affichage</div>
           <label class="check-row">
-            <input type="checkbox" checked onchange="vdToggleCentres(this.checked)">
+            <input type="checkbox" id="vd-cb-centres" checked onchange="vdToggleCentres(this.checked)">
             Points d'émission des crêtes
           </label>
         </div>
@@ -412,69 +413,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Informations Principe ──────── -->
-    <div class="panel-hint collapsed" id="panel-hint-demonstration">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('demonstration')"
-                title="Afficher les informations">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>Mode</strong> : <em>Démonstration</em> compare un émetteur immobile et un émetteur mobile, étape par étape ;
-        <em>Libre</em> montre un seul émetteur, immobile au départ. Sa vitesse et sa fréquence se règlent
-        pendant la lecture, et seule l'onde émise ensuite change. Changer de sens replace l'émetteur au départ. Quand il atteint le récepteur ou quitte l'écran,
-        l'animation revient au départ avec les mêmes réglages : cliquez de nouveau sur <em>Lecture</em>.
-        Les options d'<em>Affichage</em> y sont décochées au départ.<br>
-        <strong>Type d'onde</strong> : <em>Vague</em> montre l'onde à la surface de l'eau ; <em>Son</em> montre la même
-        onde dans l'air, avec une membrane qui vibre à la place de l'émetteur et des particules à la place de l'eau.
-        On peut changer à tout moment : la date et les réglages sont conservés. En mode Son,
-        chaque début de motif correspond à une zone où les particules sont resserrées.<br>
-        <strong>Lecture</strong> déroule toute l'animation ; en mode Démonstration, <strong>Étape ▶</strong> s'arrête à l'instant clé suivant
-        (début du motif 2, arrivée du front au récepteur, arrivée du début du motif 2, puis fin de l'animation :
-        la dernière étape laisse défiler les motifs suivants). Les émetteurs et les
-        récepteurs clignotent à chaque début de motif ; le récepteur du haut clignote au rythme de l'émission.<br>
-        <strong>Temps</strong> : faites glisser le curseur du panneau, ou la <strong>frise du temps</strong> en bas de la scène,
-        pour parcourir l'animation à la main. Sur la frise, les ronds bleus concernent le front de l'onde, les ronds
-        ocre le début du motif 2 ; elle peut être masquée dans <em>Affichage</em>, où l'on peut aussi
-        relier chaque émission à sa réception.<br>
-        <strong>Émetteur</strong>, en mode Démonstration : choisissez s'il se rapproche ou s'éloigne du récepteur R (l'animation repart
-        alors de t = 0), puis réglez sa vitesse et sa fréquence ; la scène se met à jour sans changer d'étape.<br>
-        <strong>Deux bandes</strong>, en mode Démonstration : en haut l'émetteur immobile (témoin), en bas l'émetteur mobile ;
-        les deux émettent en même temps. En mode Vague, un gros point marque le début de chaque motif ; le trait vert au bas de la bande
-        repère où se trouvait l'émetteur à ce moment-là.<br>
-        La <strong>démonstration écrite</strong> s'affiche en cochant la case dans <em>Affichage</em> ;
-        ses lignes s'allument au fil de l'animation.
-      </div>
-    </div>
-
-    <!-- ── Bandeau Informations Effet Doppler ─── -->
-    <div class="panel-hint collapsed" id="panel-hint-vue-de-dessus" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('vue-de-dessus')"
-                title="Afficher les informations">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>Lecture</strong> lance l'émission ; l'animation est un fort <strong>ralenti</strong>, réglable.
-        À l'arrêt, faites glisser E ou R pour les replacer.<br>
-        <strong>Mouvement automatique</strong> : donnez une vitesse à E ou à R avec les curseurs, puis orientez
-        le mouvement en tirant la pointe ronde de la flèche. L'objet rebondit sur les bords.
-        Pendant la lecture, un objet de vitesse nulle peut encore être déplacé en le faisant glisser ;
-        tant que vous tenez l'émetteur, il n'émet plus.<br>
-        <strong>Mouvement à la souris</strong> : pendant la lecture, maintenez le clic sur E ou R et bougez la souris.
-        Un élastique pointillé relie l'objet au pointeur : l'objet court vers le pointeur à une vitesse
-        proportionnelle à leur distance (pointeur proche : faible vitesse ; à 3 m ou plus : vitesse maximale,
-        0,9 c, ou 2 c si vous autorisez le supersonique). La vitesse s'affiche au-dessus de l'objet. Si la main
-        s'arrête, l'objet rattrape le pointeur en ralentissant ; il s'arrête net si vous lâchez.<br>
-        <strong>c et f<sub>E</sub></strong> ne changent que l'onde émise ensuite : l'onde déjà partie garde les siens.<br>
-        <strong>Oscilloscopes</strong> : comme en TP, le spot balaie l'écran puis repart quand le signal passe par zéro
-        en montant ; un signal périodique paraît donc immobile. Les deux écrans ont la même base de temps.
-        <em>Figer les écrans</em> garde leur image pour compter les périodes ; déplacez-les par leur barre de titre.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de la page et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -482,12 +424,14 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → profil → dessus → ui
+     Ordre de chargement : sim → profil → dessus → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/profil.js"></script>
 <script src="js/dessus.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
