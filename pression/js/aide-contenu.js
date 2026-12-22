@@ -263,28 +263,28 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/recipient.webp',
     html: `
       <p data-fleche="1"><strong>Changer le volume</strong> : faire glisser le piston vers le haut ou vers le bas.</p>
-      <p data-fleche="2"><strong>Lire l'état du gaz</strong> : le tableau rappelle la température, la quantité de matière et le volume.</p>
-      <p data-fleche="3"><strong>Compter les chocs</strong> : le nombre de chocs par seconde est donné pour chaque paroi. La paroi du haut est le piston.</p>
-      <p data-fleche="4"><strong>Lire la moyenne</strong> : elle porte sur les quatre parois.</p>`
+      <p data-fleche="2"><strong>État du gaz</strong></p>
+      <p data-fleche="3"><strong>Chocs par seconde sur chaque paroi</strong> : la paroi du haut est le piston.</p>
+      <p data-fleche="4"><strong>Moyenne des quatre parois</strong></p>`
   },
   {
     id: 'controle-pression', onglets: ['pression'], titre: 'Contrôle',
     motsCles: 'pause reprendre reinitialiser vitesse ralenti raccourcis clavier touche espace',
     image: 'images/aide/controle-pression.webp',
     html: `
-      <p data-fleche="1"><strong>Arrêter ou reprendre</strong> : cliquer sur Pause, ou appuyer sur la barre d'espace.</p>
-      <p data-fleche="2"><strong>Revenir aux réglages d'ouverture</strong> : cliquer sur Réinitialiser, ou appuyer sur la touche R.</p>
-      <p data-fleche="3"><strong>Ralentir l'animation</strong> : déplacer le curseur. Le ralenti aide à suivre une molécule jusqu'à la paroi.</p>`
+      <p data-fleche="1"><strong>Pause</strong> : la barre d'espace fait de même.</p>
+      <p data-fleche="2"><strong>Réglages d'ouverture</strong> : la touche R fait de même.</p>
+      <p data-fleche="3"><strong>Vitesse d'animation</strong> : le ralenti aide à suivre une molécule jusqu'à la paroi.</p>`
   },
   {
     id: 'parametres-pression', onglets: ['pression'], titre: 'Paramètres',
     motsCles: 'temperature quantite de matiere mol volume litre pesanteur gravite',
     image: 'images/aide/parametres-pression.webp',
     html: `
-      <p data-fleche="1"><strong>Régler la température</strong> : la vitesse des molécules change aussitôt.</p>
-      <p data-fleche="2"><strong>Régler la quantité de matière</strong> : des molécules sont ajoutées ou retirées. Pour 0,10 mol, 100 molécules sont dessinées.</p>
-      <p data-fleche="3"><strong>Régler le volume</strong> : le piston se déplace.</p>
-      <p data-fleche="4"><strong>Ajouter la pesanteur</strong> : elle est nulle au départ.</p>`
+      <p data-fleche="1"><strong>Température</strong> : la vitesse des molécules change aussitôt.</p>
+      <p data-fleche="2"><strong>Quantité de matière</strong> : pour 0,10 mol, 100 molécules sont dessinées.</p>
+      <p data-fleche="3"><strong>Volume</strong></p>
+      <p data-fleche="4"><strong>Pesanteur</strong> : elle est nulle au départ.</p>`
   },
 
   // ── Onglet Transformations ──
@@ -293,31 +293,31 @@ const RUBRIQUES_AIDE = [
     motsCles: 'piston verin pince source isolant manometre chronometre temps molecules tranches modele limites echelle masse',
     image: 'images/aide/cylindre.webp',
     html: `
-      <p data-fleche="1"><strong>Suivre le piston</strong> : sa hauteur se lit sur la graduation. Le vérin le saisit quand il est tenu.</p>
-      <p data-fleche="2"><strong>Lire la pression de l'air</strong> : le manomètre indique celle de l'air au-dessus du piston.</p>
-      <p data-fleche="3"><strong>Lire la durée</strong> : le chronomètre mesure les transformations et s'arrête à l'équilibre. La vitesse d'animation est écrite dessous.</p>
-      <p data-fleche="4"><strong>Observer le gaz</strong> : il est rouge quand il est plus chaud que 20 °C, bleu quand il est plus froid.</p>
-      <p data-fleche="5"><strong>Repérer la source</strong> : sa température est écrite dessus. La paroi du fond apparaît entre elle et le gaz.</p>
-      <p><strong>Connaître les limites du modèle</strong> : le gaz est calculé en 80 tranches, les molécules ne font que l'illustrer. Les échanges de chaleur sont accélérés, et le cylindre est élargi sur le dessin.</p>`
+      <p data-fleche="1"><strong>Hauteur du piston</strong> : le vérin le saisit quand il est tenu.</p>
+      <p data-fleche="2"><strong>Pression de l'air</strong> : le manomètre indique celle de l'air au-dessus du piston.</p>
+      <p data-fleche="3"><strong>Durée</strong> : le chronomètre mesure les transformations et s'arrête à l'équilibre. La vitesse d'animation est écrite dessous.</p>
+      <p data-fleche="4"><strong>Gaz</strong> : il est rouge quand il est plus chaud que 20 °C, bleu quand il est plus froid.</p>
+      <p data-fleche="5"><strong>Source</strong> : la paroi du fond apparaît entre elle et le gaz.</p>
+      <p><strong>Limites du modèle</strong> : le gaz est calculé en 80 tranches, les molécules ne font que l'illustrer. Les échanges de chaleur sont accélérés, et le cylindre est élargi sur le dessin.</p>`
   },
   {
     id: 'controle-tf', onglets: ['transformations'], titre: 'Contrôle',
     motsCles: 'pause reprendre raz vitesse ralenti accelere auto raccourcis clavier touche espace',
     image: 'images/aide/controle-tf.webp',
     html: `
-      <p data-fleche="1"><strong>Arrêter ou reprendre</strong> : cliquer sur Pause, ou appuyer sur la barre d'espace.</p>
-      <p data-fleche="2"><strong>Recommencer</strong> : cliquer sur RAZ, ou appuyer sur la touche R. Le gaz revient en A et les étapes sont effacées.</p>
-      <p data-fleche="3"><strong>Changer la vitesse d'animation</strong> : déplacer le curseur, de ×1/5000 à ×10 000.</p>
-      <p data-fleche="4"><strong>Laisser la page choisir la vitesse</strong> : garder Auto activé. Chaque transformation dure alors quelques secondes à l'écran.</p>`
+      <p data-fleche="1"><strong>Pause</strong> : la barre d'espace fait de même.</p>
+      <p data-fleche="2"><strong>Remise à zéro</strong> : la touche R fait de même. Le gaz revient en A et les étapes sont effacées.</p>
+      <p data-fleche="3"><strong>Vitesse d'animation</strong></p>
+      <p data-fleche="4"><strong>Vitesse automatique</strong> : chaque transformation dure alors quelques secondes à l'écran.</p>`
   },
   {
     id: 'etat-initial', onglets: ['transformations'], titre: 'État initial',
     motsCles: 'dispositif air enceinte masses gaz monoatomique diatomique polyatomique gamma point de depart pression volume temperature',
     image: 'images/aide/etat-initial.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir comment la pression s'exerce</strong> : par l'air de l'enceinte, ou par des masses posées sur le piston.</p>
-      <p data-fleche="2"><strong>Choisir le gaz</strong> : la valeur de γ s'affiche au-dessus.</p>
-      <p data-fleche="3"><strong>Régler le point de départ A</strong> : taper les valeurs, ou cliquer sur − et +.</p>
+      <p data-fleche="1"><strong>Origine de la pression</strong> : l'air de l'enceinte, ou des masses posées sur le piston.</p>
+      <p data-fleche="2"><strong>Gaz</strong> : la valeur de γ s'affiche au-dessus.</p>
+      <p data-fleche="3"><strong>État de départ A</strong></p>
       <p>Si des étapes sont déjà faites, le changement attend un clic sur Recommencer depuis A.</p>`
   },
   {
@@ -325,9 +325,9 @@ const RUBRIQUES_AIDE = [
     motsCles: 'piston libre tenu verin source temperature paroi isolante conductrice peu conductrice thermostat',
     image: ['images/aide/montage.webp', 'images/aide/source.webp'],
     html: `
-      <p data-fleche="1"><strong>Tenir ou libérer le piston</strong> : cliquer sur Tenu pour garder le volume constant, ou sur Libre.</p>
-      <p data-fleche="2"><strong>Changer de source</strong> : cliquer sur Source 1 ou Source 2.</p>
-      <p data-fleche="3"><strong>Choisir la paroi du fond</strong> : Isolant bloque la chaleur. Peu conductrice la laisse passer lentement. Conductrice la laisse passer.</p>
+      <p data-fleche="1"><strong>Piston tenu ou libre</strong> : tenu, il garde le volume constant.</p>
+      <p data-fleche="2"><strong>Source au contact du gaz</strong></p>
+      <p data-fleche="3"><strong>Paroi du fond</strong> : Isolant bloque la chaleur. Peu conductrice la laisse passer lentement. Conductrice la laisse passer.</p>
       <p>Un changement qui agit sur le gaz commence une nouvelle étape.</p>
       <hr>
       <p data-fleche="4"><strong>Régler la température d'une source</strong> : cliquer sur sa flèche, puis taper la valeur.</p>
@@ -338,36 +338,36 @@ const RUBRIQUES_AIDE = [
     motsCles: 'viser valeur appliquer nombre de pas brutal reversible infinitesimal a la main voyant equilibre compression detente chauffage interrompre',
     image: ['images/aide/viser.webp', 'images/aide/main.webp'],
     html: `
-      <p data-fleche="1"><strong>Choisir la manière d'agir</strong> : Viser une valeur, ou agir À la main.</p>
-      <p data-fleche="2"><strong>Choisir sur quoi agir</strong> : le piston ou la source. La source demande une paroi non isolante.</p>
-      <p data-fleche="3"><strong>Régler la valeur visée</strong> : c'est une pression ou une masse si le piston est libre, une hauteur s'il est tenu. La liste reprend la valeur d'un état déjà noté.</p>
+      <p data-fleche="1"><strong>Manière d'agir</strong> : en visant une valeur, ou à la main.</p>
+      <p data-fleche="2"><strong>Objet de l'action</strong> : le piston ou la source. La source demande une paroi non isolante.</p>
+      <p data-fleche="3"><strong>Valeur visée</strong> : c'est une pression ou une masse si le piston est libre, une hauteur s'il est tenu. La liste reprend la valeur d'un état déjà noté.</p>
       <p>L'état d'arrivée prévu s'affiche dessous. Il est aussi marqué en orange sur les diagrammes.</p>
-      <p data-fleche="4"><strong>Choisir le nombre de pas</strong> : 1 donne une transformation brutale, ∞ une transformation réversible.</p>
-      <p data-fleche="5"><strong>Lancer</strong> : cliquer sur Appliquer. Un carré rouge permet d'interrompre.</p>
+      <p data-fleche="4"><strong>Nombre de pas</strong> : 1 donne une transformation brutale, ∞ une transformation réversible.</p>
+      <p data-fleche="5"><strong>Lancer</strong> : un carré rouge permet d'interrompre.</p>
       <hr>
-      <p data-fleche="6"><strong>Attendre l'équilibre</strong> : à la main, le voyant passe au vert quand le gaz est à l'équilibre.</p>
-      <p data-fleche="7"><strong>Faire un pas</strong> : cliquer sur un des deux boutons. Garder le bouton appuyé enchaîne les pas.</p>
-      <p data-fleche="8"><strong>Régler la taille du pas</strong> : déplacer le curseur.</p>`
+      <p data-fleche="6"><strong>Voyant d'équilibre</strong> : à la main, il passe au vert quand le gaz est à l'équilibre.</p>
+      <p data-fleche="7"><strong>Faire un pas</strong> : garder le bouton appuyé enchaîne les pas.</p>
+      <p data-fleche="8"><strong>Taille du pas</strong></p>`
   },
   {
     id: 'cycles', onglets: ['transformations'], titre: 'Cycles',
     motsCles: 'aller-retour carnot stirling lenoir moteur etape suivante tout le cycle nombre de pas',
     image: 'images/aide/cycles.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir un cycle</strong> : cliquer sur son nom. Le cycle idéal s'affiche en gris sur les diagrammes. Un second clic le retire.</p>
-      <p data-fleche="2"><strong>Régler le cycle</strong> : taper ses valeurs extrêmes. Les températures des sources se règlent dans Montage.</p>
-      <p data-fleche="3"><strong>Suivre les étapes</strong> : l'étape à faire est mise en avant.</p>
-      <p data-fleche="4"><strong>Choisir le nombre de pas</strong> : il vaut pour chaque étape du cycle.</p>
-      <p data-fleche="5"><strong>Faire une étape</strong> : cliquer sur Étape suivante.</p>
-      <p data-fleche="6"><strong>Parcourir le cycle entier</strong> : cliquer sur Tout le cycle.</p>`
+      <p data-fleche="1"><strong>Choix du cycle</strong> : le cycle idéal s'affiche en gris sur les diagrammes. Un second clic le retire.</p>
+      <p data-fleche="2"><strong>Valeurs extrêmes du cycle</strong> : les températures des sources se règlent dans Montage.</p>
+      <p data-fleche="3"><strong>Étape à faire</strong></p>
+      <p data-fleche="4"><strong>Nombre de pas</strong> : il vaut pour chaque étape du cycle.</p>
+      <p data-fleche="5"><strong>Faire une étape</strong></p>
+      <p data-fleche="6"><strong>Parcourir le cycle entier</strong></p>`
   },
   {
     id: 'etapes', onglets: ['transformations'], titre: 'Étapes',
     motsCles: 'journal frise etat lettre revenir annuler derniere',
     image: 'images/aide/etapes.webp',
     html: `
-      <p data-fleche="1"><strong>Annuler la dernière étape</strong> : cliquer sur Annuler la dernière.</p>
-      <p data-fleche="2"><strong>Revenir à un état</strong> : cliquer sur ↺ et sa lettre. Les étapes suivantes sont effacées.</p>
+      <p data-fleche="1"><strong>Annuler la dernière étape</strong></p>
+      <p data-fleche="2"><strong>Revenir à un état</strong> : les étapes suivantes sont effacées.</p>
       <p data-fleche="3"><strong>Mettre une étape en évidence</strong> : cliquer sur elle. Son bilan s'affiche dans la section Bilan.</p>
       <p data-fleche="4"><strong>Déplacer les courbes de référence</strong> : cliquer sur un état pour qu'elles passent par lui.</p>`
   },
@@ -376,10 +376,10 @@ const RUBRIQUES_AIDE = [
     motsCles: 'premier principe deuxieme principe energie interne travail chaleur entropie creee echangee rendement cycle reversible irreversible',
     image: 'images/aide/bilan.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir la durée du bilan</strong> : la dernière étape, depuis A, ou un cycle fermé.</p>
-      <p data-fleche="2"><strong>Lire l'énergie</strong> : ΔU, W et Q sont en joules, comptés positivement quand le gaz reçoit.</p>
-      <p data-fleche="3"><strong>Lire l'entropie</strong> : S<sub>e</sub> est échangée avec la source, S<sub>c</sub> est créée.</p>
-      <p data-fleche="4"><strong>Lire le verdict</strong> : il dit si la transformation est réversible.</p>
+      <p data-fleche="1"><strong>Durée du bilan</strong> : la dernière étape, depuis A, ou un cycle fermé.</p>
+      <p data-fleche="2"><strong>Énergie</strong> : ΔU, W et Q sont en joules, comptés positivement quand le gaz reçoit.</p>
+      <p data-fleche="3"><strong>Entropie</strong> : S<sub>e</sub> est échangée avec la source, S<sub>c</sub> est créée.</p>
+      <p data-fleche="4"><strong>Verdict</strong> : il dit si la transformation est réversible.</p>
       <p>Pour un cycle fermé, le rendement ou l'efficacité s'affiche en plus.</p>`
   },
   {
@@ -387,30 +387,30 @@ const RUBRIQUES_AIDE = [
     motsCles: 'molecules couleur sondes profil pression temperature amplifie',
     image: ['images/aide/options-tf.webp', 'images/aide/profils.webp'],
     html: `
-      <p data-fleche="1"><strong>Choisir l'affichage du gaz</strong> : cocher Molécules ou Couleur selon la température.</p>
-      <p data-fleche="2"><strong>Mesurer en trois points</strong> : cocher Sondes.</p>
-      <p data-fleche="3"><strong>Tracer les profils</strong> : cocher Profil de pression ou Profil de température.</p>
+      <p data-fleche="1"><strong>Affichage du gaz</strong></p>
+      <p data-fleche="2"><strong>Sondes en trois points</strong></p>
+      <p data-fleche="3"><strong>Profils de pression et de température</strong></p>
       <hr>
-      <p data-fleche="4"><strong>Lire une sonde</strong> : elle donne la température et la pression à sa hauteur.</p>
-      <p data-fleche="5"><strong>Lire un profil</strong> : chaque hauteur de la courbe correspond à la même hauteur dans le gaz.</p>
-      <p data-fleche="6"><strong>Agrandir les petits écarts</strong> : cocher Profils amplifiés.</p>`
+      <p data-fleche="4"><strong>Lecture d'une sonde</strong> : elle donne la température et la pression à sa hauteur.</p>
+      <p data-fleche="5"><strong>Lecture d'un profil</strong> : chaque hauteur de la courbe correspond à la même hauteur dans le gaz.</p>
+      <p data-fleche="6"><strong>Amplifier les petits écarts</strong></p>`
   },
   {
     id: 'vues', onglets: ['transformations'], titre: 'Diagrammes et graphes',
     motsCles: 'clapeyron entropique P(V) T(S) bilans tableau courbes de reference isotherme adiabatique isochore isobare pointilles hachures ajuster zoom molette reticule',
     image: ['images/aide/vues.webp', 'images/aide/tableau.webp'],
     html: `
-      <p data-fleche="1"><strong>Afficher ou masquer un graphe</strong> : cliquer sur son nom. Tout masquer agrandit le cylindre.</p>
-      <p data-fleche="2"><strong>Ajouter des courbes de référence</strong> : ouvrir Options, puis cocher Isotherme, Adiabatique, Isochore ou Isobare. La pression sur le piston s'y trouve aussi.</p>
-      <p data-fleche="3"><strong>Recadrer</strong> : Ajuster cadre au plus près du tracé, Auto revient au cadrage de départ. La flèche ↶ revient à la vue précédente.</p>
+      <p data-fleche="1"><strong>Graphes affichés</strong> : Tout masquer agrandit le cylindre.</p>
+      <p data-fleche="2"><strong>Courbes de référence</strong> : elles se trouvent dans Options, avec la pression sur le piston.</p>
+      <p data-fleche="3"><strong>Cadrage</strong> : Ajuster cadre au plus près du tracé, Auto revient au cadrage de départ. La flèche ↶ revient à la vue précédente.</p>
       <p><strong>Zoomer</strong> : tourner la molette sur le graphe, ou cliquer sur Zoom puis tracer un rectangle. Faire glisser le graphe déplace la vue.</p>
       <p data-fleche="4"><strong>Lire des valeurs</strong> : cliquer sur +, puis survoler le graphe.</p>
-      <p data-fleche="5"><strong>Lire le chemin</strong> : il est plein quand le gaz reste uniforme, pointillé d'un équilibre au suivant pour une transformation par pas.</p>
-      <p data-fleche="6"><strong>Reconnaître une grandeur non définie</strong> : elle est remplacée par une bande hachurée, de la plus petite à la plus grande valeur dans le gaz.</p>
+      <p data-fleche="5"><strong>Chemin suivi</strong> : il est plein quand le gaz reste uniforme, pointillé d'un équilibre au suivant pour une transformation par pas.</p>
+      <p data-fleche="6"><strong>Grandeur non définie</strong> : elle est remplacée par une bande hachurée, de la plus petite à la plus grande valeur dans le gaz.</p>
       <p><strong>Changer la place de chaque graphe</strong> : faire glisser les barres de séparation.</p>
       <hr>
-      <p data-fleche="7"><strong>Comparer le gaz et l'extérieur</strong> : afficher le Tableau. Le signe = indique un équilibre, le signe ≠ un déséquilibre. Le point d'interrogation indique une grandeur non définie.</p>
-      <p data-fleche="8"><strong>Suivre les bilans</strong> : afficher Bilans. Les cases de la légende affichent ou masquent chaque courbe.</p>`
+      <p data-fleche="7"><strong>Tableau du gaz et de l'extérieur</strong> : le signe = indique un équilibre, le signe ≠ un déséquilibre. Le point d'interrogation indique une grandeur non définie.</p>
+      <p data-fleche="8"><strong>Bilans</strong> : les cases de la légende affichent ou masquent chaque courbe.</p>`
   }
 ];
 

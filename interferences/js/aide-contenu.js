@@ -312,16 +312,16 @@ const RUBRIQUES_AIDE = [
     html: `
       <p data-fleche="1"><strong>Spatiale</strong> : les deux ondes sonores le long de l'axe, et leur somme. L'animation montre leur propagation.</p>
       <p data-fleche="2"><strong>Temporelle</strong> : les deux signaux reçus en un point, au cours du temps. Les courbes sont figées.</p>
-      <p><strong>Passer de l'une à l'autre</strong> : cliquer sur Spatiale ou Temporelle. Chacune garde ses propres réglages.</p>`
+      <p>Chaque représentation garde ses propres réglages.</p>`
   },
   {
     id: 'controles-prin', titre: 'Contrôles', onglets: ['principe'],
     motsCles: 'lancer pause reprendre raz vitesse ralenti',
     image: 'images/aide/controles-prin.webp',
     html: `
-      <p data-fleche="1"><strong>Lancer l'animation</strong> : cliquer sur Lancer. Les deux ondes partent des sources et se croisent. Le bouton devient Pause.</p>
-      <p data-fleche="2"><strong>Repartir de zéro</strong> : cliquer sur RAZ. Les positions des sources et du micro sont conservées.</p>
-      <p data-fleche="3"><strong>Ralentir l'animation</strong> : déplacer le curseur Vitesse, de ×1 à ×0,1.</p>`
+      <p data-fleche="1"><strong>Lancer</strong> : les deux ondes partent des sources et se croisent.</p>
+      <p data-fleche="2"><strong>Retour au départ</strong> : les positions des sources et du micro sont conservées.</p>
+      <p data-fleche="3"><strong>Vitesse d'animation</strong></p>`
   },
   {
     id: 'axe-prin', titre: 'Sources et micro', onglets: ['principe'],
@@ -337,9 +337,9 @@ const RUBRIQUES_AIDE = [
     motsCles: 'signal particules representation longueur d onde amplitude source',
     image: 'images/aide/parametres-prin.webp',
     html: `
-      <p data-fleche="1"><strong>Voir le signal ou le gaz</strong> : cliquer sur Signal, Particules ou Les deux. Le gaz montre les compressions et les détentes.</p>
-      <p data-fleche="2"><strong>Changer la longueur d'onde</strong> : déplacer le curseur λ.</p>
-      <p data-fleche="3"><strong>Changer l'amplitude d'une source</strong> : déplacer le curseur de S₁ ou de S₂.</p>`
+      <p data-fleche="1"><strong>Signal ou gaz</strong> : le gaz montre les compressions et les détentes.</p>
+      <p data-fleche="2"><strong>Longueur d'onde</strong></p>
+      <p data-fleche="3"><strong>Amplitudes des deux sources</strong></p>`
   },
   {
     id: 'particules-prin', titre: 'Particules', onglets: ['principe'],
@@ -355,28 +355,28 @@ const RUBRIQUES_AIDE = [
     motsCles: 'graphe y1 y2 somme micro temps fenetre',
     image: 'images/aide/graphes-prin.webp',
     html: `
-      <p data-fleche="1"><strong>Ouvrir un graphe</strong> : cliquer sur y₁(M), y₂(M) ou y₁(M)+y₂(M). Le graphe montre le signal reçu par le micro au cours du temps.</p>
+      <p data-fleche="1"><strong>Signaux reçus par le micro</strong> : ils sont tracés au cours du temps.</p>
       <p><strong>Comparer</strong> : les trois graphes ont la même échelle verticale.</p>
-      <p data-fleche="2"><strong>Superposer y₁ et y₂ à la somme</strong> : cocher y₁ ou y₂ dans le graphe de la somme.</p>
-      <p data-fleche="3"><strong>Fermer un graphe</strong> : cliquer sur sa croix, ou de nouveau sur son bouton.</p>`
+      <p data-fleche="2"><strong>Superposer y₁ et y₂ à la somme</strong></p>
+      <p data-fleche="3"><strong>Fermer un graphe</strong></p>`
   },
   {
     id: 'options-prin', titre: 'Options', onglets: ['principe'],
     motsCles: 'enveloppe reperer interferences S1M S2M difference de marche masquer onde micro',
     image: 'images/aide/options-prin.webp',
     html: `
-      <p data-fleche="1"><strong>Afficher l'enveloppe</strong> : l'amplitude de la somme en chaque point. Ventres et nœuds apparaissent fixes.</p>
-      <p data-fleche="2"><strong>Repérer les interférences</strong> : des marqueurs signalent les positions constructives et destructives.</p>
-      <p data-fleche="3"><strong>Afficher S₁M et S₂M</strong> : des flèches cotées donnent les distances au micro.</p>
-      <p data-fleche="4"><strong>Afficher la différence de marche</strong> : δ s'affiche sous le micro.</p>
-      <p data-fleche="5"><strong>Masquer l'onde au-delà du micro</strong> : chaque onde s'arrête au micro.</p>`
+      <p data-fleche="1"><strong>Enveloppe</strong> : elle montre l'amplitude de la somme en chaque point.</p>
+      <p data-fleche="2"><strong>Positions constructives et destructives</strong></p>
+      <p data-fleche="3"><strong>Distances S₁M et S₂M</strong></p>
+      <p data-fleche="4"><strong>Différence de marche</strong> : δ s'affiche sous le micro.</p>
+      <p data-fleche="5"><strong>Masquer l'onde au-delà du micro</strong></p>`
   },
   {
     id: 'valeurs-prin', titre: 'Valeurs', onglets: ['principe'],
     motsCles: 'S1M S2M difference de marche delta lambda constructive destructive',
     image: 'images/aide/valeurs-prin.webp',
     html: `
-      <p data-fleche="1"><strong>Lire les valeurs</strong> : déplier la section Valeurs. Elle donne S₁M, S₂M, δ et le rapport δ/λ.</p>
+      <p data-fleche="1"><strong>S₁M, S₂M, δ et rapport δ/λ</strong></p>
       <p><strong>Sur l'animation</strong> : tant que la section est dépliée, les valeurs s'affichent aussi au micro.</p>`
   },
   {
@@ -384,10 +384,10 @@ const RUBRIQUES_AIDE = [
     motsCles: 'decalage temporel delta t periode T amplitude comparaison fleches',
     image: 'images/aide/temporelle-prin.webp',
     html: `
-      <p data-fleche="1"><strong>Décaler le second signal</strong> : déplacer le curseur Δt. À la souris, il se cale sur les multiples de T/2.</p>
-      <p data-fleche="2"><strong>Changer la période ou les amplitudes</strong> : utiliser les curseurs de la section Paramètres.</p>
-      <p data-fleche="3"><strong>Afficher T et Δt</strong> : cliquer sur les boutons de la section Options. La case « Montrer la comparaison entre Δt et T » découpe Δt en périodes.</p>
-      <p data-fleche="4"><strong>Lire les valeurs</strong> : la section Valeurs donne Δt, T et le rapport Δt/T.</p>`
+      <p data-fleche="1"><strong>Décalage Δt du second signal</strong> : à la souris, il se cale sur les multiples de T/2.</p>
+      <p data-fleche="2"><strong>Période et amplitudes</strong></p>
+      <p data-fleche="3"><strong>Repères T et Δt</strong> : la case « Montrer la comparaison entre Δt et T » découpe Δt en périodes.</p>
+      <p data-fleche="4"><strong>Δt, T et rapport Δt/T</strong></p>`
   },
 
   // ── Ondes de surface ──
@@ -396,46 +396,46 @@ const RUBRIQUES_AIDE = [
     motsCles: 'pause reprendre raz vitesse ralenti zoom molette echelle',
     image: 'images/aide/animation-surf.webp',
     html: `
-      <p data-fleche="1"><strong>Mettre en pause</strong> : cliquer sur Pause. Le bouton Reprendre relance l'animation.</p>
-      <p data-fleche="2"><strong>Repartir de zéro</strong> : cliquer sur RAZ. Les réglages sont conservés.</p>
-      <p data-fleche="3"><strong>Ralentir l'animation</strong> : déplacer le curseur Vitesse, de ×1 à ×0,1. Aux petites longueurs d'onde, l'animation devient plus fluide.</p>
-      <p data-fleche="4"><strong>Zoomer</strong> : déplacer le curseur Zoom, ou utiliser la molette sur le bassin. La barre graduée en bas à gauche sert de repère.</p>`
+      <p data-fleche="1"><strong>Pause</strong></p>
+      <p data-fleche="2"><strong>Remise à zéro de l'animation</strong> : les réglages sont conservés.</p>
+      <p data-fleche="3"><strong>Vitesse d'animation</strong> : aux petites longueurs d'onde, la réduire rend l'animation plus fluide.</p>
+      <p data-fleche="4"><strong>Zoom</strong> : la molette zoome aussi sur le bassin. La barre graduée en bas à gauche sert de repère.</p>`
   },
   {
     id: 'parametres-surf', titre: 'Paramètres', onglets: ['surfaces'],
     motsCles: 'source 1 source 2 allumer eteindre longueur d onde ecartement defaut',
     image: 'images/aide/parametres-surf.webp',
     html: `
-      <p data-fleche="1"><strong>Allumer ou éteindre une source</strong> : cocher ou décocher Source 1 ou Source 2.</p>
-      <p data-fleche="2"><strong>Déphaser les sources</strong> : choisir Déphasées dans la liste Sources, puis régler Δφ avec le curseur qui apparaît.</p>
-      <p><strong>Désaccorder les sources</strong> : choisir « De fréquences différentes », puis régler Δf. La longueur d'onde λ reste celle de la source 1.</p>
-      <p data-fleche="3"><strong>Changer la longueur d'onde</strong> : déplacer le curseur λ.</p>
-      <p data-fleche="4"><strong>Écarter les sources</strong> : déplacer le curseur b.</p>
-      <p data-fleche="5"><strong>Tout remettre à zéro</strong> : cliquer sur Par défaut.</p>`
+      <p data-fleche="1"><strong>Allumer ou éteindre une source</strong></p>
+      <p data-fleche="2"><strong>Relation entre les sources</strong> : en Déphasées, un curseur Δφ apparaît.</p>
+      <p>Avec « De fréquences différentes », un curseur Δf apparaît. La longueur d'onde λ reste celle de la source 1.</p>
+      <p data-fleche="3"><strong>Longueur d'onde</strong></p>
+      <p data-fleche="4"><strong>Écartement des sources</strong></p>
+      <p data-fleche="5"><strong>Réglages de départ</strong></p>`
   },
   {
     id: 'options-surf', titre: 'Options', onglets: ['surfaces'],
     motsCles: 'distance sources zones interferences constructives destructives graphe',
     image: 'images/aide/options-surf.webp',
     html: `
-      <p data-fleche="1"><strong>Afficher les distances au point M</strong> : cliquer sur « Distance depuis les sources ». Chaque clic passe à l'état suivant : non, en centimètres, en longueurs d'onde.</p>
-      <p data-fleche="2"><strong>Tracer les zones d'interférences</strong> : cliquer sur le bouton du même nom. Chaque clic passe à l'état suivant : non, constructives, destructives, les deux.</p>
+      <p data-fleche="1"><strong>Distances au point M</strong> : chaque clic passe à l'état suivant : non, en centimètres, en longueurs d'onde.</p>
+      <p data-fleche="2"><strong>Zones d'interférences</strong> : chaque clic passe à l'état suivant : non, constructives, destructives, les deux.</p>
       <p><strong>Si le bouton des zones est grisé</strong> : les sources ont des fréquences différentes. Les zones n'ont plus de position fixe.</p>
-      <p data-fleche="3"><strong>Afficher le graphe</strong> : cliquer sur Afficher graphe. Il apparaît sous le bassin.</p>`
+      <p data-fleche="3"><strong>Graphe</strong> : il s'ouvre sous le bassin.</p>`
   },
   {
     id: 'valeurs-surf', titre: 'Valeurs', onglets: ['surfaces'],
     motsCles: 'S1M S2M difference de marche delta valeurs',
     image: 'images/aide/valeurs-surf.webp',
     html: `
-      <p data-fleche="1"><strong>Lire les valeurs</strong> : déplier la section Valeurs. Elle donne S₁M, S₂M et la différence de marche δ.</p>`
+      <p data-fleche="1"><strong>S₁M, S₂M et différence de marche δ</strong></p>`
   },
   {
     id: 'bassin-surf', titre: 'Bassin', onglets: ['surfaces'],
     motsCles: 'vue dessus plongeante inclinaison point M axe de coupe glisser',
     image: 'images/aide/bassin-surf.webp',
     html: `
-      <p data-fleche="1"><strong>Changer de vue</strong> : cliquer sur Vue du dessus ou Vue plongeante. En vue plongeante, un curseur règle l'inclinaison.</p>
+      <p data-fleche="1"><strong>Vue du dessus ou plongeante</strong> : en vue plongeante, un curseur règle l'inclinaison.</p>
       <p data-fleche="2"><strong>Déplacer le point M ou un axe de coupe</strong> : les faire glisser dans le bassin.</p>`
   },
   {
@@ -443,11 +443,11 @@ const RUBRIQUES_AIDE = [
     motsCles: 'graphe hauteur temps amplitude x y axe coupe deux graphes',
     image: 'images/aide/graphes-surf.webp',
     html: `
-      <p data-fleche="1"><strong>Voir deux graphes</strong> : cliquer sur « 1 graphe ». Le bouton passe à « 2 graphes ».</p>
-      <p data-fleche="2"><strong>Choisir le graphe</strong> : ouvrir la liste au-dessus du graphe, puis choisir Hauteur(t), Amplitude(y) ou Amplitude(x).</p>
+      <p data-fleche="1"><strong>Un ou deux graphes</strong></p>
+      <p data-fleche="2"><strong>Choix du graphe</strong></p>
       <p><strong>Hauteur(t)</strong> : la hauteur de l'eau au point M, au cours du temps.</p>
       <p><strong>Amplitude(y) et Amplitude(x)</strong> : l'amplitude le long de l'axe de coupe vertical ou horizontal.</p>
-      <p data-fleche="3"><strong>Agrandir le graphe</strong> : faire glisser la barre entre le bassin et le graphe.</p>`
+      <p data-fleche="3"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>`
   },
 
   // ── Ondes lumineuses ──
@@ -456,29 +456,29 @@ const RUBRIQUES_AIDE = [
     motsCles: 'source monochromatique lumiere blanche longueur d onde fentes trous largeur ecartement distance ecran laser defaut',
     image: 'images/aide/parametres-lum.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir la source</strong> : cliquer sur Monochromatique ou sur Lumière blanche. La longueur d'onde ne se règle qu'en monochromatique.</p>
-      <p data-fleche="2"><strong>Choisir les ouvertures</strong> : fentes d'Young ou trous d'Young, dans la liste.</p>
-      <p data-fleche="3"><strong>Régler les ouvertures</strong> : a règle la largeur de chaque fente, b l'écartement de leurs centres.</p>
-      <p data-fleche="4"><strong>Déplacer l'écran</strong> : régler D, la distance fentes-écran.</p>
-      <p data-fleche="5"><strong>Déplacer les fentes</strong> : régler d, la distance laser-fentes. Le banc a une longueur fixe : plus d est grand, plus D est limité.</p>
-      <p data-fleche="6"><strong>Tout remettre à zéro</strong> : cliquer sur Par défaut.</p>`
+      <p data-fleche="1"><strong>Source</strong> : la longueur d'onde ne se règle qu'en monochromatique.</p>
+      <p data-fleche="2"><strong>Fentes ou trous d'Young</strong></p>
+      <p data-fleche="3"><strong>Largeur a et écartement b</strong> : b sépare les centres des ouvertures.</p>
+      <p data-fleche="4"><strong>Distance fentes-écran D</strong></p>
+      <p data-fleche="5"><strong>Distance laser-fentes d</strong> : le banc a une longueur fixe : plus d est grand, plus D est limité.</p>
+      <p data-fleche="6"><strong>Réglages de départ</strong></p>`
   },
   {
     id: 'options-lum', titre: 'Options', onglets: ['lumineuses'],
     motsCles: 'faisceau laser visible angle diffraction longueurs fleches graphe intensite',
     image: 'images/aide/options-lum.webp',
     html: `
-      <p data-fleche="1"><strong>Montrer le faisceau</strong> : cliquer sur Faisceau lumineux. Chaque clic passe à l'état suivant : non visible, laser seul, visible.</p>
-      <p data-fleche="2"><strong>Tracer l'angle de diffraction</strong> : cliquer sur le bouton du même nom. Des rayons vont des fentes aux bords de la tache centrale de diffraction.</p>
-      <p data-fleche="3"><strong>Afficher les longueurs</strong> : cliquer sur le bouton du même nom. Des flèches donnent les distances du montage.</p>
-      <p data-fleche="4"><strong>Afficher le graphe</strong> : cliquer sur Graphe Intensité. Le graphe I(x) apparaît sous la scène.</p>`
+      <p data-fleche="1"><strong>Faisceau lumineux</strong> : chaque clic passe à l'état suivant : non visible, laser seul, visible.</p>
+      <p data-fleche="2"><strong>Angle de diffraction</strong> : des rayons vont des fentes aux bords de la tache centrale de diffraction.</p>
+      <p data-fleche="3"><strong>Longueurs du montage</strong></p>
+      <p data-fleche="4"><strong>Graphe de l'intensité</strong></p>`
   },
   {
     id: 'valeurs-lum', titre: 'Valeurs', onglets: ['lumineuses'],
     motsCles: 'interfrange angle theta largeur enveloppe valeurs lecture',
     image: 'images/aide/valeurs-lum.webp',
     html: `
-      <p data-fleche="1"><strong>Lire les valeurs</strong> : déplier la section Valeurs. Elle donne l'interfrange i, l'angle de diffraction θ et la largeur de la tache centrale de diffraction.</p>
+      <p data-fleche="1"><strong>Interfrange, angle de diffraction et largeur de la tache centrale</strong></p>
       <p><strong>Au point M</strong> : x, δ et δ/λ s'ajoutent quand la différence de marche est affichée.</p>
       <p><strong>En lumière blanche</strong> : chaque couleur a sa ligne.</p>`
   },
@@ -487,7 +487,7 @@ const RUBRIQUES_AIDE = [
     motsCles: 'vue scene 3d souris tourner zoom molette deplacer camera',
     image: 'images/aide/vue-3d.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Vue 3D, en haut de la scène.</p>
+      <p data-fleche="1"><strong>Vue 3D</strong></p>
       <p data-fleche="2"><strong>Tourner autour du montage</strong> : cliquer-glisser dans la scène.</p>
       <p><strong>Zoomer</strong> : tourner la molette. La vue se rapproche de la partie du montage placée sous la souris.</p>
       <p><strong>Déplacer la vue</strong> : cliquer-glisser avec le bouton droit.</p>
@@ -498,37 +498,37 @@ const RUBRIQUES_AIDE = [
     motsCles: 'vue scene dessus echelle angle adapter agrandir largeur table',
     image: ['images/aide/vue-dessus.webp', 'images/aide/vue-dessus-echelle.webp'],
     html: `
-      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Dessus. La table entière est visible, du laser à gauche jusqu'à l'écran à droite.</p>
+      <p data-fleche="1"><strong>Vue de dessus</strong> : la table entière est visible, du laser à gauche jusqu'à l'écran à droite.</p>
       <p><strong>Souris et molette</strong> : elles n'agissent pas dans cette vue. Le cadrage est fixe.</p>
-      <p data-fleche="2"><strong>Agrandir l'angle de diffraction</strong> : cliquer sur « Adapter l'échelle à l'angle de diffraction ». Ce bouton n'existe que dans cette vue.</p>
+      <p data-fleche="2"><strong>Agrandir l'angle de diffraction</strong> : ce bouton n'existe que dans cette vue. Un second clic revient à l'échelle réelle.</p>
       <hr>
-      <p data-fleche="3"><strong>Lire la vue agrandie</strong> : la scène est étirée en largeur seulement. Les distances d et D ne changent pas.</p>
-      <p><strong>Revenir à l'échelle réelle</strong> : cliquer à nouveau sur le bouton. Changer de vue la rétablit aussi.</p>
-      <p data-fleche="4"><strong>Ajouter des repères</strong> : dans la section Options, cliquer sur Tracer l'angle de diffraction et sur Afficher les longueurs. La largeur L de la tache centrale s'affiche à côté de l'écran.</p>`
+      <p data-fleche="3"><strong>Vue agrandie</strong> : la scène est étirée en largeur seulement. Les distances d et D ne changent pas.</p>
+      <p>Changer de vue rétablit aussi l'échelle réelle.</p>
+      <p data-fleche="4"><strong>Repères</strong> : ils s'affichent depuis la section Options, avec Tracer l'angle de diffraction et Afficher les longueurs.</p>`
   },
   {
     id: 'vue-profil', titre: 'Vue Profil', onglets: ['lumineuses'],
     motsCles: 'vue scene profil cote distances',
     image: 'images/aide/vue-profil.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Profil. Le montage est vu de côté, à hauteur de table.</p>
+      <p data-fleche="1"><strong>Vue de profil</strong> : le montage est vu de côté, à hauteur de table.</p>
       <p><strong>Souris et molette</strong> : elles n'agissent pas dans cette vue. Le cadrage est fixe.</p>
-      <p data-fleche="2"><strong>Lire les distances</strong> : dans la section Options, cliquer sur Afficher les longueurs. Les distances d et D s'affichent sous le faisceau.</p>`
+      <p data-fleche="2"><strong>Distances d et D</strong> : elles s'affichent avec Afficher les longueurs, dans la section Options.</p>`
   },
   {
     id: 'vue-ecran', titre: 'Vue Écran', onglets: ['lumineuses'],
     motsCles: 'vue scene ecran face zoom molette figure graphe difference de marche delta trajets point m schema franges',
     image: ['images/aide/vue-ecran.webp', 'images/aide/vue-ecran-marche.webp'],
     html: `
-      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Écran. Seul l'écran reste visible, vu de face.</p>
+      <p data-fleche="1"><strong>Vue de l'écran</strong> : seul l'écran reste visible, vu de face.</p>
       <p data-fleche="2"><strong>Zoomer</strong> : tourner la molette sur la figure. Le zoom va jusqu'à ×15 et reste centré sur l'écran.</p>
-      <p data-fleche="3"><strong>Comparer avec le graphe</strong> : cliquer sur Graphe Intensité, dans la section Options. Le graphe garde le même axe horizontal que la figure, même après un zoom.</p>
-      <p data-fleche="4"><strong>Afficher la différence de marche</strong> : cliquer sur le bouton du même nom. Il n'apparaît qu'en monochromatique.</p>
+      <p data-fleche="3"><strong>Graphe de l'intensité</strong> : il s'affiche depuis la section Options. Il garde le même axe horizontal que la figure, même après un zoom.</p>
+      <p data-fleche="4"><strong>Différence de marche</strong> : ce bouton n'apparaît qu'en monochromatique.</p>
       <hr>
       <p data-fleche="5"><strong>Déplacer le point M</strong> : le faire glisser sur la figure. Près d'une frange, il s'y cale. Garder la touche Alt enfoncée pour l'éviter.</p>
-      <p data-fleche="6"><strong>Suivre les deux trajets</strong> : le schéma montre les trajets S₁M et S₂M. Il se met à jour avec M.</p>
-      <p><strong>Lire les valeurs</strong> : la section Valeurs donne la position x, δ et δ/λ.</p>
-      <p data-fleche="7"><strong>Masquer la différence de marche</strong> : cliquer à nouveau sur le bouton.</p>`
+      <p data-fleche="6"><strong>Trajets S₁M et S₂M</strong> : le schéma se met à jour avec M.</p>
+      <p>La section Valeurs donne alors la position x, δ et δ/λ.</p>
+      <p data-fleche="7"><strong>Masquer la différence de marche</strong></p>`
   },
   {
     id: 'decomposer', titre: 'Décomposer la figure', onglets: ['lumineuses'],
@@ -536,23 +536,23 @@ const RUBRIQUES_AIDE = [
     image: ['images/aide/decomposer-avant.webp', 'images/aide/decomposer-apres.webp'],
     html: `
       <p data-fleche="1"><strong>Se placer en vue Écran</strong> : choisir Lumière blanche dans la section Paramètres expérimentaux, puis cliquer sur Écran.</p>
-      <p data-fleche="2"><strong>Séparer les couleurs</strong> : cliquer sur « Décomposer la figure d'interférence ». Ce bouton n'apparaît qu'en lumière blanche.</p>
+      <p data-fleche="2"><strong>Séparer les couleurs</strong> : ce bouton n'apparaît qu'en lumière blanche.</p>
       <hr>
-      <p data-fleche="3"><strong>Observer chaque couleur</strong> : six figures se séparent, du violet en haut au rouge en bas. Chacune est celle que donnerait cette couleur seule.</p>
+      <p data-fleche="3"><strong>Figure de chaque couleur</strong> : chacune est celle que donnerait cette couleur seule, du violet en haut au rouge en bas.</p>
       <p><strong>Comparer les figures</strong> : les couleurs ne se déplacent que verticalement. Leurs franges se comparent donc directement, d'une ligne à l'autre.</p>
       <p><strong>Agrandir la figure</strong> : tourner la molette sur l'écran.</p>
-      <p><strong>Recomposer la lumière blanche</strong> : cliquer à nouveau sur le bouton. Changer de vue ou de source la recompose aussi.</p>`
+      <p><strong>Recomposer la lumière blanche</strong> : un second clic, un changement de vue ou de source la recompose.</p>`
   },
   {
     id: 'graphe-lum', titre: 'Graphe Intensité', onglets: ['lumineuses'],
     motsCles: 'graphe intensite I(x) epingler point lien figure maxima minima couleurs legende',
     image: 'images/aide/graphe-lum.webp',
     html: `
-      <p data-fleche="1"><strong>Lire un point</strong> : survoler la courbe. Le point le plus proche s'affiche.</p>
-      <p data-fleche="2"><strong>Garder un point</strong> : cliquer sur Épingler, puis sur la courbe. Recliquer sur l'épingle la retire.</p>
-      <p data-fleche="3"><strong>Relier le graphe à l'écran</strong> : en vue Écran et en monochromatique, cliquer sur Lien figure. Des pointillés relient maxima et minima à la figure.</p>
-      <p><strong>En lumière blanche</strong> : cocher ou décocher les couleurs dans la légende du graphe.</p>
-      <p data-fleche="4"><strong>Agrandir le graphe</strong> : faire glisser la barre entre la scène et le graphe.</p>`
+      <p data-fleche="1"><strong>Point le plus proche de la souris</strong></p>
+      <p data-fleche="2"><strong>Épingler un point</strong> : cliquer sur Épingler, puis sur la courbe. Recliquer sur l'épingle la retire.</p>
+      <p data-fleche="3"><strong>Lien avec la figure</strong> : des pointillés relient maxima et minima à l'écran. Ce bouton existe en vue Écran et en monochromatique.</p>
+      <p><strong>En lumière blanche</strong> : la légende du graphe permet de choisir les couleurs affichées.</p>
+      <p data-fleche="4"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>`
   }
 ];
 

@@ -217,55 +217,55 @@ const RUBRIQUES_AIDE = [
     motsCles: 'lancer pause raz vitesse animation rembobiner sauvegarder raccourcis clavier espace',
     image: 'images/aide/controles-{onglet}.webp',
     html: `
-      <p data-fleche="1"><strong>Lancer le mouvement</strong> : cliquer sur Lancer, ou appuyer sur Espace. Le bouton devient Pause.</p>
-      <p data-fleche="2"><strong>Revenir au départ</strong> : cliquer sur RAZ, ou appuyer sur R. Les réglages sont conservés.</p>
-      <p data-fleche="3"><strong>Garder un mouvement à l'écran</strong> : attendre la fin du mouvement, puis cliquer sur Sauvegarder.</p>
-      <p data-fleche="4"><strong>Revenir en arrière</strong> : garder le bouton de rembobinage enfoncé. Il se trouve à gauche du curseur Vitesse d'animation.</p>
-      <p data-fleche="5"><strong>Ralentir</strong> : déplacer le curseur Vitesse d'animation vers la gauche.</p>`
+      <p data-fleche="1"><strong>Lancer le mouvement</strong> : la barre d'espace fait de même.</p>
+      <p data-fleche="2"><strong>Retour au départ</strong> : la touche R fait de même. Les réglages sont conservés.</p>
+      <p data-fleche="3"><strong>Garder un mouvement à l'écran</strong> : le bouton Sauvegarder est actif à la fin du mouvement.</p>
+      <p data-fleche="4"><strong>Revenir en arrière</strong> : maintenir le bouton enfoncé.</p>
+      <p data-fleche="5"><strong>Vitesse d'animation</strong></p>`
   },
   {
     id: 'trajectoire', titre: 'Trajectoire',
     motsCles: 'chronophotographie courbe les deux delta t points',
     image: 'images/aide/trajectoire-{onglet}.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir le tracé</strong> : cliquer sur Chronophoto., Trajectoire ou Les deux. Les points des graphes suivent ce choix.</p>
-      <p data-fleche="2"><strong>Rapprocher les points</strong> : diminuer la durée Δt.</p>`
+      <p data-fleche="1"><strong>Type de tracé</strong> : les points des graphes suivent ce choix.</p>
+      <p data-fleche="2"><strong>Durée entre deux points</strong></p>`
   },
   {
     id: 'conditions', titre: 'Conditions initiales', onglets: ['champ-pesanteur'],
     motsCles: 'masse hauteur vitesse initiale angle',
     image: 'images/aide/conditions.webp',
     html: `
-      <p data-fleche="1"><strong>Préparer le tir</strong> : régler la masse, la hauteur, la vitesse initiale et l'angle. Chaque changement ramène le ballon au départ.</p>`
+      <p data-fleche="1"><strong>Conditions du tir</strong> : chaque changement ramène le ballon au départ.</p>`
   },
   {
     id: 'forces', titre: 'Forces extérieures', onglets: ['champ-pesanteur'],
     motsCles: 'pesanteur g frottements vent champ lune planete',
     image: 'images/aide/forces.webp',
     html: `
-      <p data-fleche="1"><strong>Changer l'intensité de la pesanteur</strong> : déplacer le curseur g.</p>
-      <p data-fleche="2"><strong>Dessiner le champ</strong> : cocher Représenter le champ.</p>
-      <p data-fleche="3"><strong>Ajouter les frottements de l'air</strong> : cliquer sur Activer les frottements.</p>
-      <p data-fleche="4"><strong>Ajouter du vent</strong> : déplacer le curseur Vent horizontal. Vers la gauche, le vent souffle vers la gauche.</p>`
+      <p data-fleche="1"><strong>Intensité de la pesanteur</strong></p>
+      <p data-fleche="2"><strong>Représenter le champ</strong></p>
+      <p data-fleche="3"><strong>Frottements de l'air</strong></p>
+      <p data-fleche="4"><strong>Vent</strong> : vers la gauche du curseur, il souffle vers la gauche.</p>`
   },
   {
     id: 'conditions-e', titre: 'Conditions initiales', onglets: ['champ-electrique'],
     motsCles: 'armatures parallele perpendiculaire particule electron proton champ E longueur ecartement vitesse angle signe',
     image: 'images/aide/conditions-e.webp',
     html: `
-      <p data-fleche="1"><strong>Orienter le condensateur</strong> : choisir des armatures parallèles ou perpendiculaires à l'axe x. Chaque position garde ses propres réglages.</p>
-      <p data-fleche="2"><strong>Changer de particule</strong> : ouvrir la liste Particule. La charge et la masse y sont indiquées.</p>
-      <p data-fleche="3"><strong>Régler le champ</strong> : taper une valeur et choisir la puissance de dix. Un signe moins inverse le sens du champ.</p>
-      <p data-fleche="4"><strong>Modifier le condensateur</strong> : régler la longueur L des armatures parallèles, ou l'écartement e des armatures perpendiculaires.</p>
-      <p data-fleche="5"><strong>Dessiner le champ</strong> : cocher Représenter le champ.</p>`
+      <p data-fleche="1"><strong>Orientation du condensateur</strong> : chaque position garde ses propres réglages.</p>
+      <p data-fleche="2"><strong>Particule</strong> : la charge et la masse sont indiquées dans la liste.</p>
+      <p data-fleche="3"><strong>Champ électrique</strong> : un signe moins inverse son sens.</p>
+      <p data-fleche="4"><strong>Dimensions du condensateur</strong> : longueur L des armatures parallèles, ou écartement e des armatures perpendiculaires.</p>
+      <p data-fleche="5"><strong>Représenter le champ</strong></p>`
   },
   {
     id: 'vecteurs', titre: 'Vecteurs',
     motsCles: 'position vitesse acceleration force somme coordonnees survol',
     image: 'images/aide/vecteurs-{onglet}.webp',
     html: `
-      <p data-fleche="1"><strong>Afficher un vecteur</strong> : cliquer sur son bouton. Il apparaît sur le mobile et sur chaque point de la chronophotographie.</p>
-      <p data-fleche="2"><strong>Lire les coordonnées</strong> : cocher Afficher les coordonnées, puis passer la souris sur un point.</p>`
+      <p data-fleche="1"><strong>Vecteurs</strong> : ils apparaissent sur le mobile et sur chaque point de la chronophotographie.</p>
+      <p data-fleche="2"><strong>Coordonnées</strong> : elles s'affichent au passage de la souris sur un point.</p>`
   },
   {
     id: 'graphes', titre: 'Graphes', onglets: ['champ-pesanteur'],
@@ -273,8 +273,8 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/graphes.webp',
     html: `
       <p><strong>Afficher un graphe</strong> : cliquer sur Afficher graphe, dans la section Options.</p>
-      <p data-fleche="1"><strong>Afficher deux graphes</strong> : cliquer sur 1 graphe. Un second graphe apparaît à côté.</p>
-      <p data-fleche="2"><strong>Choisir la grandeur</strong> : ouvrir la liste au-dessus du graphe.</p>
+      <p data-fleche="1"><strong>Un ou deux graphes</strong></p>
+      <p data-fleche="2"><strong>Grandeur tracée</strong></p>
       <p><strong>Étudier les énergies</strong> : choisir Énergies dans la liste. Cocher ensuite les courbes voulues.</p>`
   },
   {
@@ -283,8 +283,8 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/graphes-e.webp',
     html: `
       <p><strong>Afficher un graphe</strong> : cliquer sur Afficher graphe, dans la section Options.</p>
-      <p data-fleche="1"><strong>Afficher deux graphes</strong> : cliquer sur 1 graphe. Un second graphe apparaît à côté.</p>
-      <p data-fleche="2"><strong>Choisir la grandeur</strong> : ouvrir la liste au-dessus du graphe. L'énergie cinétique s'y trouve sous le nom Ec(t).</p>`
+      <p data-fleche="1"><strong>Un ou deux graphes</strong></p>
+      <p data-fleche="2"><strong>Grandeur tracée</strong> : l'énergie cinétique porte le nom Ec(t).</p>`
   },
 
   // ── Barre au-dessus de l'animation ──────────────────────────────────
@@ -294,9 +294,9 @@ const RUBRIQUES_AIDE = [
     motsCles: 'repere orthonorme adapte vue projection axe vecteurs composantes epingler descente',
     image: 'images/aide/barre.webp',
     html: `
-      <p data-fleche="1"><strong>Agrandir la trajectoire</strong> : cliquer sur Repère. Le repère passe d'orthonormé à adapté.</p>
-      <p data-fleche="2"><strong>Projeter le mouvement sur un axe</strong> : ouvrir le menu Vue. Un clic sur Plan Oxy ramène la vue normale.</p>
-      <p data-fleche="3"><strong>Afficher les composantes</strong> : ouvrir le menu Vecteurs, puis choisir Composantes ou Vecteur et composantes.</p>
+      <p data-fleche="1"><strong>Repère</strong> : orthonormé, ou adapté pour agrandir la trajectoire.</p>
+      <p data-fleche="2"><strong>Projeter le mouvement sur un axe</strong> : Plan Oxy ramène la vue normale.</p>
+      <p data-fleche="3"><strong>Composantes des vecteurs</strong></p>
       <p data-fleche="4"><strong>Garder les vecteurs d'un point</strong> : cliquer sur Épingler, puis sur un point de la trajectoire. Un second clic sur ce point retire l'épingle. La flèche du bouton permet de choisir les vecteurs.</p>`
   },
   {
@@ -304,9 +304,9 @@ const RUBRIQUES_AIDE = [
     motsCles: 'vecteurs composantes epingler zoom defaut',
     image: 'images/aide/barre-e.webp',
     html: `
-      <p data-fleche="1"><strong>Afficher les composantes</strong> : ouvrir le menu Vecteurs, puis choisir Composantes ou Vecteur et composantes.</p>
+      <p data-fleche="1"><strong>Composantes des vecteurs</strong></p>
       <p data-fleche="2"><strong>Garder les vecteurs d'un point</strong> : cliquer sur Épingler, puis sur un point de la trajectoire. Un second clic sur ce point retire l'épingle. La flèche du bouton permet de choisir les vecteurs.</p>
-      <p data-fleche="3"><strong>Zoomer sur le condensateur</strong> : cliquer sur le bouton +. Le bouton Défaut ramène à la vue de départ.</p>`
+      <p data-fleche="3"><strong>Zoomer sur le condensateur</strong> : le bouton Défaut ramène à la vue de départ.</p>`
   },
   {
     id: 'sauvegardes', titre: 'Simulations sauvegardées',
@@ -314,9 +314,9 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/sauvegardes-{onglet}.webp',
     html: `
       <p><strong>Comparer des mouvements</strong> : sauvegarder un premier mouvement, changer un réglage, puis relancer. Cinq mouvements peuvent être gardés.</p>
-      <p data-fleche="1"><strong>Masquer un mouvement</strong> : cliquer sur l'œil de son étiquette, au-dessus de l'animation. La croix le supprime.</p>
-      <p data-fleche="2"><strong>Retrouver ses réglages</strong> : cliquer sur la flèche de son étiquette.</p>
-      <p data-fleche="3"><strong>Revoir tous les mouvements ensemble</strong> : cliquer sur Tout rejouer.</p>`
+      <p data-fleche="1"><strong>Masquer un mouvement</strong> : la croix voisine le supprime.</p>
+      <p data-fleche="2"><strong>Retrouver les réglages d'un mouvement</strong></p>
+      <p data-fleche="3"><strong>Rejouer tous les mouvements ensemble</strong></p>`
   }
 ];
 

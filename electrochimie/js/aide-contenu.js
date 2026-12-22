@@ -141,34 +141,34 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/scene-o.webp',
     html: `
       <p data-fleche="1"><strong>Plonger la lame</strong> : la faire glisser dans le bécher, ou cliquer dessus.</p>
-      <p data-fleche="2"><strong>Comparer les couleurs</strong> : le tube témoin garde la solution de départ.</p>
-      <p data-fleche="3"><strong>Observer les atomes et les ions</strong> : la loupe montre la surface de la lame.</p>
-      <p><strong>Connaître les limites du modèle</strong> : la couche d'oxyde qui protège certains métaux n'est pas représentée. C'est le cas de l'aluminium.</p>`
+      <p data-fleche="2"><strong>Tube témoin</strong> : il garde la solution de départ, pour comparer les couleurs.</p>
+      <p data-fleche="3"><strong>Loupe</strong> : elle montre les atomes et les ions à la surface de la lame.</p>
+      <p><strong>Limites du modèle</strong> : la couche d'oxyde qui protège certains métaux n'est pas représentée. C'est le cas de l'aluminium.</p>`
   },
   {
     id: 'experience-o', onglets: ['oxydoreduction'], titre: 'Expérience et contrôles',
     motsCles: 'metal solution choisir gras plonger retirer pause raz vitesse raccourcis clavier espace',
     image: 'images/aide/experience-o.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir la lame</strong> : ouvrir la liste des métaux.</p>
-      <p data-fleche="2"><strong>Choisir la solution</strong> : ouvrir la liste. Les solutions en gras réagissent avec la lame choisie.</p>
-      <p data-fleche="3"><strong>Plonger la lame</strong> : cliquer sur Plonger la lame. Le même bouton la retire.</p>
-      <p data-fleche="4"><strong>Arrêter ou reprendre</strong> : cliquer sur Pause, ou appuyer sur la barre d'espace.</p>
-      <p data-fleche="5"><strong>Recommencer</strong> : cliquer sur RAZ, ou appuyer sur la touche R. La lame et la solution redeviennent neuves.</p>
-      <p data-fleche="6"><strong>Changer la vitesse</strong> : déplacer le curseur.</p>`
+      <p data-fleche="1"><strong>Métal de la lame</strong></p>
+      <p data-fleche="2"><strong>Solution</strong> : celles en gras réagissent avec la lame choisie.</p>
+      <p data-fleche="3"><strong>Plonger ou retirer la lame</strong></p>
+      <p data-fleche="4"><strong>Pause</strong> : la barre d'espace fait de même.</p>
+      <p data-fleche="5"><strong>Remise à zéro</strong> : la touche R fait de même. La lame et la solution redeviennent neuves.</p>
+      <p data-fleche="6"><strong>Vitesse d'animation</strong></p>`
   },
   {
     id: 'options-o', onglets: ['oxydoreduction'], titre: 'Options',
     motsCles: 'equations demi-equations electrons ions spectateurs temoin',
     image: ['images/aide/options-o.webp', 'images/aide/equations-o.webp'],
     html: `
-      <p data-fleche="1"><strong>Écrire la réaction</strong> : cliquer sur Afficher les équations.</p>
-      <p data-fleche="2"><strong>Voir les électrons échangés</strong> : cliquer sur Afficher les électrons.</p>
-      <p data-fleche="3"><strong>Voir les ions qui ne réagissent pas</strong> : cliquer sur Afficher les ions spectateurs.</p>
-      <p data-fleche="4"><strong>Afficher ou masquer le tube témoin</strong> : cliquer sur Afficher le tube témoin.</p>
+      <p data-fleche="1"><strong>Équations</strong></p>
+      <p data-fleche="2"><strong>Électrons échangés</strong></p>
+      <p data-fleche="3"><strong>Ions spectateurs</strong></p>
+      <p data-fleche="4"><strong>Tube témoin</strong></p>
       <hr>
-      <p data-fleche="5"><strong>Lire les équations</strong> : les demi-équations et l'équation de la réaction s'écrivent sous la scène.</p>
-      <p><strong>Repérer les ions spectateurs</strong> : ils restent en solution, loin de la lame.</p>`
+      <p data-fleche="5"><strong>Demi-équations et équation de la réaction</strong></p>
+      <p>Les ions spectateurs restent en solution, loin de la lame.</p>`
   },
   // ═══ Onglet Pile et électrolyse ═══
   {
@@ -176,77 +176,77 @@ const RUBRIQUES_AIDE = [
     motsCles: 'interrupteur k pont salin sortir electrode fil zoom duree concentration temps accelere volume limites modele',
     image: 'images/aide/montage.webp',
     html: `
-      <p data-fleche="1"><strong>Fermer ou ouvrir le circuit</strong> : cliquer sur l'interrupteur K.</p>
+      <p data-fleche="1"><strong>Interrupteur</strong> : un clic ferme ou ouvre le circuit.</p>
       <p data-fleche="2"><strong>Déplacer la loupe</strong> : cliquer sur un petit cercle du montage. Il y en a un sur chaque électrode, un sur le pont salin et un sur le fil.</p>
       <p data-fleche="3"><strong>Sortir le pont salin</strong> : cliquer sur le tube. Un autre clic le replonge.</p>
-      <p data-fleche="4"><strong>Suivre les concentrations</strong> : elles sont écrites sous chaque bécher. Chaque bécher contient 100 mL de solution.</p>
-      <p data-fleche="5"><strong>Lire la durée</strong> : le temps est accéléré. Une seconde représente 30 min de fonctionnement à la vitesse ×1. Le chronomètre s'arrête quand il n'y a plus de courant.</p>`
+      <p data-fleche="4"><strong>Concentrations</strong> : chaque bécher contient 100 mL de solution.</p>
+      <p data-fleche="5"><strong>Durée</strong> : le temps est accéléré. Une seconde représente 30 min de fonctionnement à la vitesse ×1. Le chronomètre s'arrête quand il n'y a plus de courant.</p>`
   },
   {
     id: 'controles-p', onglets: ['pile-electrolyse'], titre: 'Contrôles',
     motsCles: 'pause raz vitesse raccourcis clavier espace',
     image: 'images/aide/controles-p.webp',
     html: `
-      <p data-fleche="1"><strong>Arrêter ou reprendre</strong> : cliquer sur Pause, ou appuyer sur la barre d'espace.</p>
-      <p data-fleche="2"><strong>Recommencer</strong> : cliquer sur RAZ, ou appuyer sur la touche R. Les solutions et les électrodes redeviennent neuves. Le circuit est conservé.</p>
-      <p data-fleche="3"><strong>Changer la vitesse</strong> : déplacer le curseur.</p>`
+      <p data-fleche="1"><strong>Pause</strong> : la barre d'espace fait de même.</p>
+      <p data-fleche="2"><strong>Remise à zéro</strong> : la touche R fait de même. Les solutions et les électrodes redeviennent neuves. Le circuit est conservé.</p>
+      <p data-fleche="3"><strong>Vitesse d'animation</strong></p>`
   },
   {
     id: 'experience-p', onglets: ['pile-electrolyse'], titre: 'Choix du montage',
     motsCles: 'pile electrolyse montage libre deux bechers demi-pile electrolyseur cuve solution electrode',
     image: ['images/aide/montage-libre.webp', 'images/aide/electrolyseur.webp'],
     html: `
-      <p data-fleche="1"><strong>Choisir un montage tout prêt</strong> : ouvrir la liste. Elle propose des piles et des électrolyses.</p>
+      <p data-fleche="1"><strong>Montages tout prêts</strong> : la liste propose des piles et des électrolyses.</p>
       <p data-fleche="2"><strong>Construire une pile</strong> : choisir Montage deux béchers à la fin de la liste, puis les deux demi-piles.</p>
       <hr>
       <p data-fleche="3"><strong>Construire un électrolyseur</strong> : choisir Électrolyseur à la fin de la liste.</p>
-      <p data-fleche="4"><strong>Choisir la solution</strong> : les espèces présentes sont écrites sous la liste.</p>
-      <p data-fleche="5"><strong>Choisir les électrodes</strong> : graphite, platine ou métal.</p>`
+      <p data-fleche="4"><strong>Solution</strong> : les espèces présentes sont écrites sous la liste.</p>
+      <p data-fleche="5"><strong>Électrodes</strong> : graphite, platine ou métal.</p>`
   },
   {
     id: 'circuit', onglets: ['pile-electrolyse'], titre: 'Appareils entre les électrodes',
     motsCles: 'voltmetre amperemetre resistance lampe generateur tension interrupteur inverser bornes seuil',
     image: ['images/aide/circuit.webp', 'images/aide/voltmetre.webp'],
     html: `
-      <p data-fleche="1"><strong>Choisir l'appareil</strong> : cliquer sur un symbole. De gauche à droite : rien, voltmètre, résistance, lampe, générateur. Un ampèremètre accompagne les trois derniers.</p>
-      <p data-fleche="2"><strong>Fermer le circuit</strong> : cliquer sur l'interrupteur. Changer d'appareil l'ouvre à nouveau.</p>
-      <p data-fleche="3"><strong>Régler la tension ou la résistance</strong> : déplacer le curseur.</p>
-      <p data-fleche="4"><strong>Inverser les bornes du générateur</strong> : cliquer sur ⇄.</p>
+      <p data-fleche="1"><strong>Appareil branché</strong> : de gauche à droite : rien, voltmètre, résistance, lampe, générateur. Un ampèremètre accompagne les trois derniers.</p>
+      <p data-fleche="2"><strong>Interrupteur</strong> : changer d'appareil l'ouvre à nouveau.</p>
+      <p data-fleche="3"><strong>Tension ou résistance</strong></p>
+      <p data-fleche="4"><strong>Inverser les bornes du générateur</strong></p>
       <hr>
-      <p data-fleche="5"><strong>Lire le voltmètre</strong> : il mesure la tension entre l'électrode de droite et celle de gauche.</p>
-      <p><strong>Lire l'ampèremètre</strong> : l'intensité est positive quand le courant entre par la borne A.</p>`
+      <p data-fleche="5"><strong>Voltmètre</strong> : il mesure la tension entre l'électrode de droite et celle de gauche.</p>
+      <p><strong>Ampèremètre</strong> : l'intensité est positive quand le courant entre par la borne A.</p>`
   },
   {
     id: 'parametres-p', onglets: ['pile-electrolyse'], titre: 'Paramètres',
     motsCles: 'concentration initiale gauche droite',
     image: 'images/aide/parametres-p.webp',
     html: `
-      <p data-fleche="1"><strong>Régler les concentrations de départ</strong> : déplacer un curseur. Le montage est remis à zéro.</p>`
+      <p data-fleche="1"><strong>Concentrations de départ</strong> : les changer remet le montage à zéro.</p>`
   },
   {
     id: 'options-p', onglets: ['pile-electrolyse'], titre: 'Options',
     motsCles: 'equations courant electrons migration ions poles anode cathode pont salin',
     image: ['images/aide/options-p.webp', 'images/aide/affichages-p.webp'],
     html: `
-      <p data-fleche="1"><strong>Écrire les réactions</strong> : cliquer sur Afficher les équations.</p>
-      <p data-fleche="2"><strong>Voir le courant et les électrons</strong> : cliquer sur Sens du courant et électrons.</p>
-      <p data-fleche="3"><strong>Voir les ions se déplacer</strong> : cliquer sur Migration des ions.</p>
-      <p data-fleche="4"><strong>Nommer les électrodes</strong> : cliquer sur Pôles, anode et cathode.</p>
-      <p data-fleche="5"><strong>Sortir le pont salin</strong> : cliquer sur Sortir le pont salin. Le même bouton le replonge.</p>
+      <p data-fleche="1"><strong>Équations</strong></p>
+      <p data-fleche="2"><strong>Sens du courant et électrons</strong></p>
+      <p data-fleche="3"><strong>Migration des ions</strong></p>
+      <p data-fleche="4"><strong>Pôles, anode et cathode</strong></p>
+      <p data-fleche="5"><strong>Sortir ou replonger le pont salin</strong></p>
       <hr>
-      <p data-fleche="6"><strong>Suivre les électrons</strong> : ils circulent dans les fils, en sens inverse du courant.</p>
-      <p data-fleche="7"><strong>Suivre les ions</strong> : ils se déplacent dans les solutions et dans le pont salin.</p>
-      <p data-fleche="8"><strong>Lire les équations</strong> : elles s'écrivent sous le montage.</p>`
+      <p data-fleche="6"><strong>Électrons</strong> : ils circulent dans les fils, en sens inverse du courant.</p>
+      <p data-fleche="7"><strong>Ions</strong> : ils se déplacent dans les solutions et dans le pont salin.</p>
+      <p data-fleche="8"><strong>Demi-équations et équation de la réaction</strong></p>`
   },
   {
     id: 'mesures', onglets: ['pile-electrolyse'], titre: 'Mesures',
     motsCles: 'duree intensite quantite d\'electricite charge gaz volume',
     image: ['images/aide/mesures.webp', 'images/aide/gaz.webp'],
     html: `
-      <p data-fleche="1"><strong>Lire la durée et l'intensité</strong> : elles sont mises à jour en continu.</p>
-      <p data-fleche="2"><strong>Lire la quantité d'électricité</strong> : elle est comptée depuis la dernière remise à zéro.</p>
+      <p data-fleche="1"><strong>Durée et intensité</strong></p>
+      <p data-fleche="2"><strong>Quantité d'électricité</strong> : elle est comptée depuis la dernière remise à zéro.</p>
       <hr>
-      <p data-fleche="3"><strong>Lire un volume de gaz</strong> : il est écrit près de l'électrode où le gaz se dégage.</p>`
+      <p data-fleche="3"><strong>Volume de gaz</strong> : il est écrit près de l'électrode où le gaz se dégage.</p>`
   }
 ];
 

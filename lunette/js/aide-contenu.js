@@ -141,39 +141,39 @@ const RUBRIQUES_AIDE = [
     html: `
       <p data-fleche="1"><strong>Déplacer une lentille</strong> : la faire glisser le long de l'axe optique. En mode Lunette, les deux lentilles se déplacent ensemble.</p>
       <p data-fleche="2"><strong>Confondre les foyers</strong> : approcher F'₁ de F₂ en mode Libre. La lentille s'accroche toute seule quand ils se touchent.</p>
-      <p data-fleche="3"><strong>Changer d'échelle</strong> : tourner la molette. Sur un écran tactile, pincer avec deux doigts. La barre d'échelle, en bas à gauche, indique les longueurs.</p>
+      <p data-fleche="3"><strong>Barre d'échelle</strong> : la molette change l'échelle. Sur un écran tactile, pincer avec deux doigts.</p>
       <p><strong>Se déplacer le long de l'axe</strong> : faire glisser le fond du schéma.</p>
-      <p data-fleche="4"><strong>Revenir à la vue de départ</strong> : cliquer sur Défaut. Un double clic sur le fond fait de même.</p>`
+      <p data-fleche="4"><strong>Vue de départ</strong> : un double clic sur le fond la rétablit aussi.</p>`
   },
   {
     id: 'systeme', titre: 'Mode système',
     motsCles: 'libre lunette afocal distance lentilles',
     image: 'images/aide/systeme.webp',
     html: `
-      <p data-fleche="1"><strong>Placer les lentilles librement</strong> : choisir Libre. Chaque lentille se déplace seule.</p>
-      <p data-fleche="2"><strong>Régler la lunette automatiquement</strong> : choisir Lunette. Les foyers F'₁ et F₂ sont confondus. Ils le restent quand une distance focale change.</p>`
+      <p data-fleche="1"><strong>Libre</strong> : chaque lentille se déplace seule.</p>
+      <p data-fleche="2"><strong>Lunette</strong> : les foyers F'₁ et F₂ sont confondus. Ils le restent quand une distance focale change.</p>`
   },
   {
     id: 'mode', titre: 'Mode d\'affichage',
     motsCles: 'instantane propagation lancer pause raz rembobiner vitesse animation',
     image: 'images/aide/mode.webp',
     html: `
-      <p data-fleche="1"><strong>Afficher tous les rayons</strong> : choisir Instantané. Le tracé complet apparaît d'un coup.</p>
-      <p data-fleche="2"><strong>Faire avancer les rayons</strong> : choisir Propagation, puis cliquer sur Lancer. Pause arrête les rayons où ils sont. RAZ les ramène au départ.</p>
+      <p data-fleche="1"><strong>Instantané</strong> : le tracé complet apparaît d'un coup.</p>
+      <p data-fleche="2"><strong>Propagation</strong> : les rayons avancent après un clic sur Lancer.</p>
       <p data-fleche="3"><strong>Revenir en arrière</strong> : maintenir le bouton ⏪ enfoncé.</p>
-      <p data-fleche="4"><strong>Ralentir la propagation</strong> : régler le curseur Vitesse.</p>`
+      <p data-fleche="4"><strong>Vitesse de propagation</strong></p>`
   },
   {
     id: 'mode-construction', titre: 'Mode Construction',
     motsCles: 'construction etape suivante precedente lecture raz bandeau consigne tracer rayons plan focal image',
     image: ['images/aide/construction.webp', 'images/aide/construction-schema.webp'],
     html: `
-      <p data-fleche="1"><strong>Construire le tracé étape par étape</strong> : choisir Construction. Les rayons sont tracés un par un, comme sur une feuille. La lunette se règle toute seule.</p>
-      <p data-fleche="2"><strong>Tracer l'étape suivante</strong> : cliquer sur Étape ▶. Un clic pendant le tracé termine l'étape et lance la suivante.</p>
-      <p data-fleche="3"><strong>Revenir en arrière</strong> : cliquer sur ◀ Étape. RAZ efface toute la construction.</p>
-      <p data-fleche="4"><strong>Enchaîner les étapes</strong> : cliquer sur Lecture. Un court arrêt laisse le temps de lire chaque étape.</p>
+      <p data-fleche="1"><strong>Construction</strong> : les rayons sont tracés un par un, comme sur une feuille. La lunette se règle toute seule.</p>
+      <p data-fleche="2"><strong>Étape suivante</strong> : un clic pendant le tracé termine l'étape et lance la suivante.</p>
+      <p data-fleche="3"><strong>Étape précédente</strong></p>
+      <p data-fleche="4"><strong>Lecture</strong> : les étapes s'enchaînent. Un court arrêt laisse le temps de lire chacune d'elles.</p>
       <hr>
-      <p data-fleche="5"><strong>Suivre la construction</strong> : lire le bandeau au-dessus du schéma. Il décrit l'étape en cours.</p>
+      <p data-fleche="5"><strong>Étape en cours</strong></p>
       <p data-fleche="6"><strong>Modifier la lunette</strong> : faire glisser les lentilles ou régler les curseurs. La construction reste à la même étape.</p>
       <p><strong>Retrouver les autres réglages</strong> : revenir en mode Instantané ou Propagation. Le mode Construction bloque le mode Libre, l'œil et le nombre de rayons.</p>`
   },
@@ -182,10 +182,10 @@ const RUBRIQUES_AIDE = [
     motsCles: 'angle alpha distance focale objectif oculaire nombre de rayons curseur saisir clavier valeur exacte',
     image: 'images/aide/parametres.webp',
     html: `
-      <p data-fleche="1"><strong>Incliner les rayons</strong> : régler le curseur Angle α. L'objet est toujours à l'infini. Passer de l'autre côté de zéro change le sens d'inclinaison. Dans la case, un signe − ou + tapé devant la valeur choisit ce sens.</p>
-      <p data-fleche="2"><strong>Régler les distances focales</strong> : utiliser les curseurs f'₁ pour l'objectif et f'₂ pour l'oculaire.</p>
-      <p data-fleche="3"><strong>Ajouter des rayons</strong> : utiliser le curseur Nombre de rayons.</p>
-      <p data-fleche="4"><strong>Saisir une valeur exacte</strong> : cliquer dans la case à côté du curseur, puis taper la valeur. Elle est arrondie au dixième. Entrée valide et Échap annule. Les touches ↑ et ↓ changent la valeur d'un dixième.</p>`
+      <p data-fleche="1"><strong>Inclinaison des rayons</strong> : l'objet est toujours à l'infini. Passer de l'autre côté de zéro change le sens d'inclinaison. Dans la case, un signe − ou + tapé devant la valeur choisit ce sens.</p>
+      <p data-fleche="2"><strong>Distances focales</strong> : f'₁ pour l'objectif et f'₂ pour l'oculaire.</p>
+      <p data-fleche="3"><strong>Nombre de rayons</strong></p>
+      <p data-fleche="4"><strong>Saisir une valeur exacte</strong> : taper la valeur dans la case. Elle est arrondie au dixième. Entrée valide et Échap annule. Les touches ↑ et ↓ changent la valeur d'un dixième.</p>`
   },
   {
     id: 'options', titre: 'Options',
@@ -193,30 +193,30 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/options.webp',
     html: `
       <p><strong>Trouver cette section</strong> : choisir le mode Lunette. Elle n'apparaît pas en mode Libre.</p>
-      <p data-fleche="1"><strong>Ajouter un œil</strong> : cliquer sur Ajouter un œil. Le cristallin et la rétine apparaissent derrière l'oculaire. L'œil se fait glisser le long de l'axe.</p>
-      <p data-fleche="2"><strong>Nommer les lentilles</strong> : cliquer sur Légende. Les mots Objectif et Oculaire s'affichent sous les lentilles.</p>`
+      <p data-fleche="1"><strong>Œil</strong> : le cristallin et la rétine apparaissent derrière l'oculaire. L'œil se fait glisser le long de l'axe.</p>
+      <p data-fleche="2"><strong>Noms de l'objectif et de l'oculaire</strong></p>`
   },
   {
     id: 'valeurs', titre: 'Valeurs',
     motsCles: 'valeurs distance image intermediaire grossissement grandissement angle afocal',
     image: 'images/aide/valeurs.webp',
     html: `
-      <p data-fleche="1"><strong>Lire les longueurs</strong> : déplier la section Valeurs. Elle donne la distance entre les lentilles, la position et la taille de l'image intermédiaire. Les longueurs sont algébriques.</p>
-      <p data-fleche="2"><strong>Lire l'angle de sortie et le grossissement</strong> : régler d'abord la lunette. Sinon, ces cases sont remplacées par la position et la taille de l'image finale. Le grossissement est calculé avec les distances focales.</p>
-      <p data-fleche="3"><strong>Savoir si la lunette est réglée</strong> : lire la case Système. L'écart Δ est la distance qui sépare F'₁ et F₂.</p>`
+      <p data-fleche="1"><strong>Distance entre les lentilles et image intermédiaire</strong> : les longueurs sont algébriques.</p>
+      <p data-fleche="2"><strong>Angle de sortie et grossissement</strong> : si la lunette n'est pas réglée, ces cases sont remplacées par la position et la taille de l'image finale. Le grossissement est calculé avec les distances focales.</p>
+      <p data-fleche="3"><strong>Réglage de la lunette</strong> : l'écart Δ est la distance qui sépare F'₁ et F₂.</p>`
   },
   {
     id: 'export', titre: 'Exporter le schéma',
     motsCles: 'export image png pdf imprimer copier coller enregistrer telecharger exercice cours document noir et blanc carreaux',
     image: 'images/aide/export.webp',
     html: `
-      <p><strong>Ouvrir la fenêtre d'export</strong> : cliquer sur Exporter le schéma…, en bas du panneau. L'aperçu reprend les réglages de la page. Les options choisies ici ne changent pas la simulation.</p>
-      <p data-fleche="1"><strong>Choisir le fond</strong> : cliquer sur Blanc ou Carreaux.</p>
+      <p><strong>Bouton Exporter le schéma…</strong> : il se trouve en bas du panneau. L'aperçu reprend les réglages de la page. Les options choisies ici ne changent pas la simulation.</p>
+      <p data-fleche="1"><strong>Fond</strong></p>
       <p data-fleche="2"><strong>Préparer un exercice</strong> : choisir Aucun, Avant L₁ ou Avant L₂, sous Rayons. L'image finale est alors décochée. Sa place reste libre sur le schéma pour la construire.</p>
-      <p data-fleche="3"><strong>Choisir ce qui apparaît</strong> : cocher ou décocher les rayons, la droite (B₁O₂), les images, les angles, les foyers, les noms, l'œil et l'échelle. Les cases grisées sont sans effet avec les réglages en cours.</p>
-      <p data-fleche="4"><strong>Cadrer le schéma</strong> : choisir Au plus près pour couper les bords vides, ou Comme la page. En dessous, la case Noir et blanc prépare l'impression.</p>
-      <p data-fleche="5"><strong>Coller le schéma dans un document</strong> : cliquer sur Copier l'image, puis coller dans le document.</p>
-      <p data-fleche="6"><strong>Enregistrer un fichier</strong> : choisir l'image ou le PDF. Le PDF tient sur une page A4.</p>`
+      <p data-fleche="3"><strong>Éléments à afficher</strong> : les cases grisées sont sans effet avec les réglages en cours.</p>
+      <p data-fleche="4"><strong>Cadrage</strong> : Au plus près coupe les bords vides. Comme la page garde la vue en cours.</p>
+      <p data-fleche="5"><strong>Copier l'image</strong> : elle se colle ensuite dans un document.</p>
+      <p data-fleche="6"><strong>Enregistrer un fichier</strong> : le PDF tient sur une page A4.</p>`
   }
 ];
 

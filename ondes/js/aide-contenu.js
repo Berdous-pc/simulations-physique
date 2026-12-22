@@ -420,9 +420,9 @@ const RUBRIQUES_AIDE = [
     motsCles: 'pause reprendre raz remise a zero vitesse ralenti',
     image: 'images/aide/animation-{onglet}.webp',
     html: `
-      <p data-fleche="1"><strong>Mettre en pause</strong> : cliquer sur Pause. Le bouton Reprendre relance l'animation.</p>
-      <p data-fleche="2"><strong>Tout effacer</strong> : cliquer sur RAZ. L'onde disparaît et le chronomètre revient à zéro.</p>
-      <p data-fleche="3"><strong>Ralentir l'animation</strong> : déplacer le curseur Vitesse, de ×1 à ×0,1. Le chronomètre et les graphes suivent le temps ralenti.</p>`
+      <p data-fleche="1"><strong>Pause</strong></p>
+      <p data-fleche="2"><strong>Tout effacer</strong> : l'onde disparaît et le chronomètre revient à zéro.</p>
+      <p data-fleche="3"><strong>Vitesse d'animation</strong> : le chronomètre et les graphes suivent le temps ralenti.</p>`
   },
 
   // ── Source : une rubrique par onglet (types d'onde différents) ──
@@ -431,31 +431,31 @@ const RUBRIQUES_AIDE = [
     motsCles: 'haut-parleur membrane activer impulsion sinusoidale frequence emettre',
     image: 'images/aide/source-son.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir le type d'onde</strong> : choisir Impulsion ou Sinusoïdale dans la liste de la source, en haut à gauche de l'animation.</p>
-      <p><strong>Changer de type d'onde</strong> : choisir un autre type dans la liste. L'émission en cours s'arrête.</p>
-      <p data-fleche="2"><strong>Émettre l'onde</strong> : cliquer sur Activer. En Impulsion, chaque clic envoie une nouvelle perturbation. En Sinusoïdale, le bouton lance puis arrête l'émission.</p>
-      <p data-fleche="3"><strong>Régler la fréquence</strong> : déplacer le curseur Fréquence. Il n'est utilisable qu'en Sinusoïdale.</p>`
+      <p data-fleche="1"><strong>Type d'onde</strong></p>
+      <p>Changer de type d'onde arrête l'émission en cours.</p>
+      <p data-fleche="2"><strong>Émettre l'onde</strong> : en Impulsion, chaque clic envoie une nouvelle perturbation. En Sinusoïdale, le bouton lance puis arrête l'émission.</p>
+      <p data-fleche="3"><strong>Fréquence</strong> : elle se règle en Sinusoïdale.</p>`
   },
   {
     id: 'source-corde', titre: 'Source', onglets: ['corde'],
     motsCles: 'vibreur pot vibrant activer impulsion sinusoidale periodique libre frequence amplitude',
     image: 'images/aide/source-corde.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir le type d'onde</strong> : choisir Impulsion, Sinusoïdale, Périodique ou Libre dans la liste de la source, en haut à gauche de l'animation.</p>
-      <p><strong>Émettre un signal périodique non sinusoïdal</strong> : choisir Périodique. Le vibreur répète le même motif à chaque période.</p>
-      <p><strong>Secouer la corde à la main</strong> : choisir Libre, puis faire glisser verticalement l'extrémité de la corde avec la souris.</p>
-      <p data-fleche="2"><strong>Émettre l'onde</strong> : cliquer sur Activer. En Impulsion, chaque clic envoie une nouvelle perturbation. En Sinusoïdale et en Périodique, le bouton lance puis arrête l'émission.</p>
-      <p data-fleche="3"><strong>Régler la fréquence et l'amplitude</strong> : déplacer les curseurs de la source. La fréquence n'est utilisable qu'en Sinusoïdale et en Périodique.</p>`
+      <p data-fleche="1"><strong>Type d'onde</strong></p>
+      <p><strong>Périodique</strong> : le vibreur répète le même motif non sinusoïdal à chaque période.</p>
+      <p><strong>Libre</strong> : la corde se secoue à la main. Faire glisser verticalement son extrémité avec la souris.</p>
+      <p data-fleche="2"><strong>Émettre l'onde</strong> : en Impulsion, chaque clic envoie une nouvelle perturbation. En Sinusoïdale et en Périodique, le bouton lance puis arrête l'émission.</p>
+      <p data-fleche="3"><strong>Fréquence et amplitude</strong> : la fréquence se règle en Sinusoïdale et en Périodique.</p>`
   },
   {
     id: 'source-vagues', titre: 'Source', onglets: ['vagues'],
     motsCles: 'source S activer impulsion sinusoidale frequence amplitude cercles',
     image: 'images/aide/source-vagues.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir le type d'onde</strong> : choisir Impulsion ou Sinusoïdale dans la liste de la source, en haut à gauche de l'animation.</p>
-      <p data-fleche="2"><strong>Émettre l'onde</strong> : cliquer sur Activer. La source S, au centre du bassin, émet des ondes circulaires. En Sinusoïdale, le bouton lance puis arrête l'émission.</p>
-      <p><strong>Arrêter la source</strong> : cliquer à nouveau sur Activer. Les vagues déjà émises poursuivent leur route.</p>
-      <p data-fleche="3"><strong>Régler la fréquence et l'amplitude</strong> : déplacer les curseurs de la source. La fréquence n'est utilisable qu'en Sinusoïdale.</p>`
+      <p data-fleche="1"><strong>Type d'onde</strong></p>
+      <p data-fleche="2"><strong>Émettre l'onde</strong> : la source S, au centre du bassin, émet des ondes circulaires. En Sinusoïdale, le bouton lance puis arrête l'émission.</p>
+      <p>Les vagues déjà émises poursuivent leur route après l'arrêt de la source.</p>
+      <p data-fleche="3"><strong>Fréquence et amplitude</strong> : la fréquence se règle en Sinusoïdale.</p>`
   },
 
   {
@@ -463,9 +463,9 @@ const RUBRIQUES_AIDE = [
     motsCles: 'chronometre duree mesurer temps lier periode',
     image: 'images/aide/chronometre.webp',
     html: `
-      <p data-fleche="1"><strong>Mesurer une durée</strong> : cliquer sur ▶ pour lancer le chronomètre, puis à nouveau pour l'arrêter. Le bouton ⟲ le remet à zéro.</p>
+      <p data-fleche="1"><strong>Démarrer, arrêter, remettre à zéro</strong></p>
       <p data-fleche="2"><strong>Lancer le chronomètre avec la source</strong> : cocher Lier. Le chronomètre démarre au clic sur Activer.</p>
-      <p data-fleche="3"><strong>Compter en périodes</strong> : cliquer sur T. La durée s'affiche en nombre de périodes. Il faut pour cela une source périodique.</p>
+      <p data-fleche="3"><strong>Durée en périodes</strong> : elle demande une source périodique.</p>
       <p data-fleche="4"><strong>Temps mesuré</strong> : c'est le temps de la simulation. Le chronomètre s'arrête avec la pause et suit la vitesse d'animation.</p>`
   },
 
@@ -475,29 +475,29 @@ const RUBRIQUES_AIDE = [
     motsCles: 'masse volumique rho rigidite kappa module compressibilite K gaz solide attenuation celerite',
     image: 'images/aide/milieu-son.webp',
     html: `
-      <p data-fleche="1"><strong>Changer la masse des molécules</strong> : déplacer le curseur Masse volumique ρ. La taille des points grandit avec la masse.</p>
-      <p data-fleche="2"><strong>Changer la rigidité du milieu</strong> : déplacer le curseur Rigidité κ, de 0 pour un gaz à 1 pour un solide. Le module de compressibilité K correspondant s'affiche dessous.</p>
-      <p data-fleche="3"><strong>Atténuer l'onde</strong> : déplacer le curseur Atténuation. À 0, l'onde garde son amplitude tout le long du tube.</p>`
+      <p data-fleche="1"><strong>Masse volumique</strong> : la taille des points grandit avec la masse des molécules.</p>
+      <p data-fleche="2"><strong>Rigidité du milieu</strong> : de 0 pour un gaz à 1 pour un solide. Le module de compressibilité K correspondant s'affiche dessous.</p>
+      <p data-fleche="3"><strong>Atténuation</strong> : à 0, l'onde garde son amplitude tout le long du tube.</p>`
   },
   {
     id: 'milieu-corde', titre: 'Propriétés de la corde', onglets: ['corde'],
     motsCles: 'aspect continu discret masse lineique mu tension attenuation celerite points materiels',
     image: 'images/aide/milieu-corde.webp',
     html: `
-      <p data-fleche="1"><strong>Voir les points de la corde</strong> : choisir l'aspect Discret. La corde est dessinée comme une chaîne de points matériels.</p>
-      <p data-fleche="2"><strong>Changer la masse de la corde</strong> : déplacer le curseur Masse linéique μ, la masse d'un mètre de corde.</p>
-      <p data-fleche="3"><strong>Tendre la corde</strong> : déplacer le curseur Tension T, la force qui tire sur la corde.</p>
-      <p data-fleche="4"><strong>Atténuer l'onde</strong> : déplacer le curseur Atténuation. À 0, l'onde garde son amplitude tout le long de la corde.</p>`
+      <p data-fleche="1"><strong>Aspect de la corde</strong> : en Discret, la corde est dessinée comme une chaîne de points matériels.</p>
+      <p data-fleche="2"><strong>Masse linéique</strong> : c'est la masse d'un mètre de corde.</p>
+      <p data-fleche="3"><strong>Tension</strong> : c'est la force qui tire sur la corde.</p>
+      <p data-fleche="4"><strong>Atténuation</strong> : à 0, l'onde garde son amplitude tout le long de la corde.</p>`
   },
   {
     id: 'milieu-vagues', titre: 'Propriétés du milieu', onglets: ['vagues'],
     motsCles: 'profondeur h pesanteur g attenuation geometrique celerite',
     image: 'images/aide/milieu-vagues.webp',
     html: `
-      <p data-fleche="1"><strong>Changer la profondeur de l'eau</strong> : déplacer le curseur Profondeur h.</p>
-      <p data-fleche="2"><strong>Changer la pesanteur</strong> : déplacer le curseur Pesanteur g. Le curseur s'arrête de lui-même sur 9,81 m/s².</p>
-      <p data-fleche="3"><strong>Atténuer l'onde</strong> : déplacer le curseur Atténuation. À 0, l'onde ne perd pas d'énergie en route.</p>
-      <p data-fleche="4"><strong>Répartir l'énergie sur le cercle</strong> : cliquer sur Atténuation géométrique. L'amplitude diminue en s'éloignant de la source, comme sur une vraie cuve.</p>`
+      <p data-fleche="1"><strong>Profondeur de l'eau</strong></p>
+      <p data-fleche="2"><strong>Pesanteur</strong> : le curseur s'arrête de lui-même sur 9,81 m/s².</p>
+      <p data-fleche="3"><strong>Atténuation</strong> : à 0, l'onde ne perd pas d'énergie en route.</p>
+      <p data-fleche="4"><strong>Atténuation géométrique</strong> : l'énergie se répartit sur le cercle. L'amplitude diminue en s'éloignant de la source, comme sur une vraie cuve.</p>`
   },
 
   {
@@ -505,18 +505,18 @@ const RUBRIQUES_AIDE = [
     motsCles: 'afficher graphe longueur d onde lambda fleche',
     image: 'images/aide/options-{onglet}.webp',
     html: `
-      <p data-fleche="1"><strong>Afficher le graphe</strong> : cliquer sur Afficher graphe. Le graphe s'ouvre sous l'animation.</p>
-      <p data-fleche="2"><strong>Afficher la longueur d'onde</strong> : cliquer sur Afficher la longueur d'onde. Une flèche de longueur λ apparaît sur l'onde. Elle se fait glisser pour la caler sur deux crêtes.</p>
-      <p><strong>Quand le bouton est grisé</strong> : la longueur d'onde n'existe que pour une source périodique. Choisir Sinusoïdale pour l'utiliser.</p>`
+      <p data-fleche="1"><strong>Graphe</strong> : il s'ouvre sous l'animation.</p>
+      <p data-fleche="2"><strong>Longueur d'onde</strong> : une flèche de longueur λ apparaît sur l'onde. Elle se fait glisser pour la caler sur deux crêtes.</p>
+      <p>Le bouton est grisé quand la source n'est pas périodique.</p>`
   },
   {
     id: 'options-vagues', titre: 'Options', onglets: ['vagues'],
     motsCles: 'afficher graphe longueur d onde lambda fleche',
     image: 'images/aide/options-vagues.webp',
     html: `
-      <p data-fleche="1"><strong>Afficher le graphe</strong> : cliquer sur Afficher graphe. Le graphe s'ouvre sous l'animation.</p>
-      <p data-fleche="2"><strong>Afficher la longueur d'onde</strong> : cliquer sur Afficher la longueur d'onde. Une flèche de longueur λ apparaît sur l'onde.</p>
-      <p><strong>Quand le bouton est grisé</strong> : la longueur d'onde n'existe que pour une source périodique. Choisir Sinusoïdale pour l'utiliser.</p>`
+      <p data-fleche="1"><strong>Graphe</strong> : il s'ouvre sous l'animation.</p>
+      <p data-fleche="2"><strong>Longueur d'onde</strong> : une flèche de longueur λ apparaît sur l'onde.</p>
+      <p>Le bouton est grisé quand la source n'est pas périodique.</p>`
   },
 
   // ── Graphe et balises : légendes différentes selon l'onglet ──
@@ -525,35 +525,35 @@ const RUBRIQUES_AIDE = [
     motsCles: 'graphe balise surpression delta P spatial temporel simultane reticule splitter',
     image: 'images/aide/graphe-son.webp',
     html: `
-      <p data-fleche="1"><strong>Voir l'onde le long du tube</strong> : choisir ΔP(x) — spatial. Le graphe montre la surpression en chaque point du tube, à l'instant présent.</p>
-      <p data-fleche="2"><strong>Voir l'onde en un point</strong> : cliquer sur Balise 1 ou Balise 2, au-dessus de l'animation, puis choisir ΔP(t) — temporel. Le graphe montre la surpression à l'endroit de chaque balise, au cours du temps.</p>
+      <p data-fleche="1"><strong>Graphe spatial</strong> : surpression en chaque point du tube, à l'instant présent.</p>
+      <p data-fleche="2"><strong>Graphe temporel</strong> : surpression à l'endroit de chaque balise, au cours du temps. Allumer d'abord une balise, au-dessus de l'animation.</p>
       <p data-fleche="3"><strong>Déplacer une balise</strong> : la faire glisser le long du tube.</p>
-      <p data-fleche="4"><strong>Afficher les deux graphes</strong> : choisir Simultané.</p>
-      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur + à droite du graphe, puis survoler la courbe.</p>
-      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre qui sépare l'animation du graphe.</p>`
+      <p data-fleche="4"><strong>Les deux graphes à la fois</strong></p>
+      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur +, puis survoler la courbe.</p>
+      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>`
   },
   {
     id: 'graphe-corde', titre: 'Graphe et balises', onglets: ['corde'],
     motsCles: 'graphe balise elongation y spatial temporel simultane reticule splitter',
     image: 'images/aide/graphe-corde.webp',
     html: `
-      <p data-fleche="1"><strong>Voir la corde à un instant</strong> : choisir y(x) — spatial. Le graphe montre l'élongation de chaque point de la corde, à l'instant présent.</p>
-      <p data-fleche="2"><strong>Voir le mouvement d'un point</strong> : cliquer sur Balise 1 ou Balise 2, au-dessus de l'animation, puis choisir y(t) — temporel. Le graphe montre l'élongation du point marqué par chaque balise, au cours du temps.</p>
+      <p data-fleche="1"><strong>Graphe spatial</strong> : élongation de chaque point de la corde, à l'instant présent.</p>
+      <p data-fleche="2"><strong>Graphe temporel</strong> : élongation du point marqué par chaque balise, au cours du temps. Allumer d'abord une balise, au-dessus de l'animation.</p>
       <p data-fleche="3"><strong>Déplacer une balise</strong> : la faire glisser le long de la corde.</p>
-      <p data-fleche="4"><strong>Afficher les deux graphes</strong> : choisir Simultané.</p>
-      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur + à droite du graphe, puis survoler la courbe.</p>
-      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre qui sépare l'animation du graphe.</p>`
+      <p data-fleche="4"><strong>Les deux graphes à la fois</strong></p>
+      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur +, puis survoler la courbe.</p>
+      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>`
   },
   {
     id: 'graphe-vagues', titre: 'Graphe et balises', onglets: ['vagues'],
     motsCles: 'graphe balise hauteur y spatial temporel axe simultane reticule',
     image: 'images/aide/graphe-vagues.webp',
     html: `
-      <p data-fleche="1"><strong>Voir l'onde le long d'un axe</strong> : choisir y(x) — spatial. Le graphe montre la hauteur de l'eau le long de la ligne pointillée qui passe par la source.</p>
-      <p data-fleche="2"><strong>Voir le mouvement d'un point</strong> : cliquer sur Balise 1 ou Balise 2, au-dessus de l'animation, puis choisir y(t) — temporel. Le graphe montre la hauteur de l'eau à l'endroit de chaque balise, au cours du temps.</p>
+      <p data-fleche="1"><strong>Graphe spatial</strong> : hauteur de l'eau le long de la ligne pointillée qui passe par la source, à l'instant présent.</p>
+      <p data-fleche="2"><strong>Graphe temporel</strong> : hauteur de l'eau à l'endroit de chaque balise, au cours du temps. Allumer d'abord une balise, au-dessus de l'animation.</p>
       <p data-fleche="3"><strong>Déplacer une balise</strong> : la faire glisser n'importe où dans le bassin. Près de la ligne pointillée, elle s'y accroche.</p>
-      <p data-fleche="4"><strong>Afficher les deux graphes</strong> : choisir Simultané.</p>
-      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur + à droite du graphe, puis survoler la courbe.</p>`
+      <p data-fleche="4"><strong>Les deux graphes à la fois</strong></p>
+      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur +, puis survoler la courbe.</p>`
   },
 
   {
@@ -561,8 +561,8 @@ const RUBRIQUES_AIDE = [
     motsCles: 'celerite frequence periode longueur d onde lambda c T f valeurs',
     image: 'images/aide/onde-{onglet}.webp',
     html: `
-      <p data-fleche="1"><strong>Lire la célérité</strong> : déplier la section Propriétés de l'onde. Elle affiche la célérité c et la formule qui la donne.</p>
-      <p data-fleche="2"><strong>Lire f, T et λ</strong> : choisir une source périodique. La section affiche aussi la fréquence, la période et la longueur d'onde, rangées selon ce qui les impose.</p>`
+      <p data-fleche="1"><strong>Célérité</strong> : la section donne aussi sa formule.</p>
+      <p data-fleche="2"><strong>Fréquence, période et longueur d'onde</strong> : elles s'affichent pour une source périodique, rangées selon ce qui les impose.</p>`
   },
 
   // ── Zones propres à un onglet ──
@@ -571,18 +571,18 @@ const RUBRIQUES_AIDE = [
     motsCles: 'colorier pression couleur selectionner particules suivre ctrl maj',
     image: 'images/aide/particules.webp',
     html: `
-      <p data-fleche="1"><strong>Colorier selon la pression</strong> : cliquer sur Colorier selon la pression, au-dessus de l'animation. Les zones en surpression virent au rose, celles en dépression au jaune.</p>
-      <p data-fleche="2"><strong>Suivre des particules</strong> : cliquer sur Sélectionner des particules, puis cliquer dans le tube. Les particules proches du clic sont mises en évidence.</p>
+      <p data-fleche="1"><strong>Colorier selon la pression</strong> : les zones en surpression virent au rose, celles en dépression au jaune.</p>
+      <p data-fleche="2"><strong>Sélectionner des particules</strong> : cliquer sur ce bouton, puis dans le tube. Les particules proches du clic sont mises en évidence.</p>
       <p><strong>Ajouter ou retirer des particules</strong> : <kbd>Ctrl</kbd> + clic en ajoute, <kbd>Maj</kbd> + clic en retire.</p>
-      <p><strong>Quand la sélection est grisée</strong> : le coloriage selon la pression est actif. Le désactiver pour sélectionner des particules.</p>`
+      <p>La sélection est grisée tant que le coloriage selon la pression est actif.</p>`
   },
   {
     id: 'vue-coupe', titre: 'Vue en coupe', onglets: ['vagues'],
     motsCles: 'vue coupe dessus profil bassin',
     image: 'images/aide/vue-coupe.webp',
     html: `
-      <p data-fleche="1"><strong>Voir le bassin de profil</strong> : cliquer sur Vue en coupe, au-dessus de l'animation. Le bassin pivote pour montrer la surface de l'eau le long de l'axe.</p>
-      <p data-fleche="1"><strong>Revenir à la vue du dessus</strong> : cliquer sur Vue du dessus.</p>
+      <p data-fleche="1"><strong>Vue en coupe</strong> : le bassin pivote pour montrer la surface de l'eau le long de l'axe.</p>
+      <p data-fleche="1"><strong>Retour à la vue du dessus</strong></p>
       <p data-fleche="2"><strong>Balises en vue en coupe</strong> : seules les balises posées sur l'axe, à droite de la source, restent affichées.</p>`
   }
 ];

@@ -81,8 +81,8 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/graphe.webp',
     html: `
       <p data-fleche="1"><strong>Déplacer le point étudié</strong> : faire glisser M le long de la courbe.</p>
-      <p data-fleche="2"><strong>Repérer la sécante</strong> : elle passe par les deux points qui servent à calculer le taux de variation.</p>
-      <p data-fleche="3"><strong>Lire la pente</strong> : elle est écrite en grand dans l'encadré.</p>
+      <p data-fleche="2"><strong>Sécante</strong> : elle passe par les deux points qui servent à calculer le taux de variation.</p>
+      <p data-fleche="3"><strong>Pente</strong></p>
       <p><strong>Déplacer la vue</strong> : faire glisser le graphe loin de la courbe.</p>
       <p><strong>Zoomer sur M</strong> : tourner la molette. Un double-clic revient à la vue de départ.</p>`
   },
@@ -91,58 +91,58 @@ const RUBRIQUES_AIDE = [
     motsCles: 'choisir trajectoire oscillateur condensateur cube valeurs par defaut',
     image: 'images/aide/fonction.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir la fonction</strong> : ouvrir la liste.</p>
-      <p data-fleche="2"><strong>Régler un paramètre</strong> : déplacer son curseur, ou taper une valeur.</p>
-      <p data-fleche="3"><strong>Retrouver les paramètres de départ</strong> : cliquer sur Valeurs par défaut.</p>`
+      <p data-fleche="1"><strong>Choix de la fonction</strong></p>
+      <p data-fleche="2"><strong>Paramètres de la fonction</strong></p>
+      <p data-fleche="3"><strong>Paramètres de départ</strong></p>`
   },
   {
     id: 'encadrement', titre: 'Encadrement',
     motsCles: 'symetrique non symetrique ecart delta t limite animation',
     image: 'images/aide/encadrement.webp',
     html: `
-      <p data-fleche="1"><strong>Choisir les deux points du calcul</strong> : cliquer sur Symétrique pour les placer de part et d'autre de M. Cliquer sur Non symétrique pour partir de M.</p>
-      <p data-fleche="2"><strong>Régler l'écart entre ces points</strong> : déplacer le curseur.</p>
-      <p data-fleche="3"><strong>Faire tendre l'écart vers zéro</strong> : cliquer sur Δt → 0. Le même bouton arrête l'animation.</p>`
+      <p data-fleche="1"><strong>Position des deux points du calcul</strong> : en Symétrique, ils sont de part et d'autre de M. En Non symétrique, le premier est M.</p>
+      <p data-fleche="2"><strong>Écart entre ces points</strong></p>
+      <p data-fleche="3"><strong>Faire tendre l'écart vers zéro</strong></p>`
   },
   {
     id: 'options', titre: 'Options',
     motsCles: 'tangente cotes coordonnees courbe derivee chronophotographie releves separateur',
     image: ['images/aide/options.webp', 'images/aide/derivee.webp'],
     html: `
-      <p data-fleche="1"><strong>Tracer la tangente</strong> : cocher Tangente exacte en M.</p>
-      <p data-fleche="2"><strong>Afficher ou masquer les écarts</strong> : cocher ou décocher Cotes Δ sur le graphe.</p>
-      <p data-fleche="3"><strong>Lire les coordonnées de M</strong> : cocher Afficher les coordonnées du point courant.</p>
-      <p data-fleche="4"><strong>Voir la fonction dérivée</strong> : cliquer sur Afficher la courbe dérivée.</p>
-      <p data-fleche="5"><strong>Placer des relevés réguliers</strong> : cliquer sur Chronophotographie. Le point étudié se choisit alors parmi ces relevés.</p>
-      <p data-fleche="6"><strong>Faire décoller une fusée</strong> : cliquer sur Décollage de fusée.</p>
+      <p data-fleche="1"><strong>Tangente en M</strong></p>
+      <p data-fleche="2"><strong>Écarts Δ sur le graphe</strong></p>
+      <p data-fleche="3"><strong>Coordonnées de M</strong></p>
+      <p data-fleche="4"><strong>Courbe de la dérivée</strong></p>
+      <p data-fleche="5"><strong>Chronophotographie</strong> : le point étudié se choisit alors parmi des relevés réguliers.</p>
+      <p data-fleche="6"><strong>Décollage de fusée</strong></p>
       <p>La chronophotographie et le décollage sont réservés à la trajectoire z(t).</p>
       <hr>
-      <p data-fleche="7"><strong>Lire le nombre dérivé</strong> : le point de la courbe dérivée est à la verticale de M.</p>
-      <p data-fleche="8"><strong>Changer la hauteur des graphes</strong> : faire glisser la barre qui les sépare.</p>`
+      <p data-fleche="7"><strong>Nombre dérivé</strong> : le point de la courbe dérivée est à la verticale de M.</p>
+      <p data-fleche="8"><strong>Hauteur des graphes</strong> : faire glisser la barre qui les sépare.</p>`
   },
   {
     id: 'decollage', titre: 'Décollage de fusée',
     motsCles: 'lancer pause rejouer raz vitesse animation rembobiner altitude chronophotographie quitter',
     image: ['images/aide/decollage.webp', 'images/aide/fusee.webp'],
     html: `
-      <p data-fleche="1"><strong>Lancer la fusée</strong> : cliquer sur Lancer. Le même bouton la met en pause.</p>
-      <p data-fleche="2"><strong>Revenir au sol</strong> : cliquer sur RAZ.</p>
-      <p data-fleche="3"><strong>Revenir en arrière</strong> : maintenir le bouton de rembobinage appuyé.</p>
-      <p data-fleche="4"><strong>Changer la vitesse d'animation</strong> : déplacer le curseur.</p>
-      <p><strong>Quitter ce mode</strong> : cliquer sur Quitter le décollage dans les Options.</p>
+      <p data-fleche="1"><strong>Lancer la fusée</strong></p>
+      <p data-fleche="2"><strong>Retour au sol</strong></p>
+      <p data-fleche="3"><strong>Revenir en arrière</strong> : maintenir le bouton appuyé.</p>
+      <p data-fleche="4"><strong>Vitesse d'animation</strong></p>
+      <p>Le bouton Quitter le décollage se trouve dans les Options.</p>
       <hr>
-      <p data-fleche="5"><strong>Relier la fusée et le graphe</strong> : la fusée est à la même hauteur que son point.</p>
-      <p data-fleche="6"><strong>Lire la durée</strong> : le chronomètre suit le vol. La pente s'affiche à l'arrivée.</p>`
+      <p data-fleche="5"><strong>Lien entre la fusée et le graphe</strong> : la fusée est à la même hauteur que son point.</p>
+      <p data-fleche="6"><strong>Durée du vol</strong> : la pente s'affiche à l'arrivée.</p>`
   },
   {
     id: 'mesures', titre: 'Mesures et réinitialisation',
     motsCles: 'abscisse valeur ecart taux nombre derive pourcentage reinitialiser',
     image: 'images/aide/mesures.webp',
     html: `
-      <p data-fleche="1"><strong>Lire les valeurs du calcul</strong> : la position de M et les deux écarts sont donnés ici.</p>
-      <p data-fleche="2"><strong>Lire le taux de variation</strong> : c'est la pente de la sécante.</p>
-      <p data-fleche="3"><strong>Comparer au nombre dérivé</strong> : l'écart entre les deux valeurs est écrit en dessous.</p>
-      <p data-fleche="4"><strong>Recommencer</strong> : cliquer sur Réinitialiser. La fonction et les options choisies sont conservées.</p>`
+      <p data-fleche="1"><strong>Position de M et écarts</strong></p>
+      <p data-fleche="2"><strong>Taux de variation</strong> : c'est la pente de la sécante.</p>
+      <p data-fleche="3"><strong>Nombre dérivé</strong> : l'écart entre les deux valeurs est écrit en dessous.</p>
+      <p data-fleche="4"><strong>Réinitialiser</strong> : la fonction et les options choisies sont conservées.</p>`
   }
 ];
 
