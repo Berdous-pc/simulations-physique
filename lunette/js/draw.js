@@ -78,7 +78,7 @@ const LABEL_FONT = '"Segoe UI", Arial, sans-serif';
      3. en dernier recours, le candidat préféré, quitte à empiéter.
 
    Le rendu ajoute systématiquement un halo à la couleur du fond : même
-   bien placée, une étiquette passe sur un rayon, sur l'axe pointillé ou
+   bien placée, une étiquette passe sur un rayon, sur l'axe ou
    sur une flèche de lentille.
 
    La priorité est un simple ordre de service — plus petit = servi en
@@ -444,11 +444,9 @@ function drawGrid() {
 function drawAxis() {
   const { W, axisY } = sim;
   ctx.save();
-  ctx.strokeStyle = '#aaa'; ctx.lineWidth = fs(1.5);
-  ctx.setLineDash([fs(8), fs(6)]);
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = fs(1.5);
   ctx.beginPath(); ctx.moveTo(0, axisY); ctx.lineTo(W, axisY);
   ctx.stroke();
-  ctx.setLineDash([]);
   ctx.restore();
 }
 

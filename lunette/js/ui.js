@@ -327,8 +327,9 @@ cv.addEventListener('touchend', e => {
 ════════════════════════════════════════════════════ */
 function onSliderAlpha(val) {
   sim.alpha = parseInt(val);
-  const sign = sim.alpha >= 0 ? '+' : '';
-  document.getElementById('lbl-alpha').textContent = sign + sim.alpha + '°';
+  // sim.alpha reste signé (sens d'inclinaison du faisceau) ; l'angle affiché
+  // est compté en valeur absolue.
+  document.getElementById('lbl-alpha').textContent = Math.abs(sim.alpha) + '°';
   compute();
   sim.rayMode === 'instant' ? draw() : restartAnim();
 }
@@ -582,7 +583,7 @@ window.addEventListener('resize', () => {
 // diverger des valeurs de départ.
 document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1) + ' cm';
 document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1) + ' cm';
-document.getElementById('lbl-alpha').textContent = (sim.alpha >= 0 ? '+' : '') + sim.alpha + '°';
+document.getElementById('lbl-alpha').textContent = Math.abs(sim.alpha) + '°';
 document.getElementById('lbl-nrays').textContent = sim.nRays;
 
 resize();

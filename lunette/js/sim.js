@@ -240,7 +240,8 @@ function clampToView(xCm) {
      Formule conjuguée : 1/O2A2 = 1/O2A1 + 1/f'2
 
    Système afocal (d ≈ f'1 + f'2) :
-     Grossissement angulaire G = −f'1/f'2
+     Angles comptés en valeur absolue : grossissement G = α'/α = f'1/f'2 > 0
+     (sim.alpha garde son signe, qui donne le sens d'inclinaison du faisceau)
 ════════════════════════════════════════════════════ */
 function compute() {
   const { f1, f2, alpha } = sim;
@@ -338,13 +339,11 @@ function updatePanel() {
     document.getElementById('res-box-gross-afocal').style.display = '';
 
     const alphaRad  = alpha * Math.PI / 180;
-    const tanAlpha  = Math.tan(alphaRad);
-    const tanAlpha2 = -f1/f2 * tanAlpha;
+    const tanAlpha2 = f1/f2 * Math.abs(Math.tan(alphaRad));
     const alpha2Deg = Math.atan(tanAlpha2) * 180 / Math.PI;
-    const sign      = alpha2Deg >= 0 ? '+' : '';
-    document.getElementById('res-alpha2').textContent = sign + alpha2Deg.toFixed(1) + '°';
+    document.getElementById('res-alpha2').textContent = alpha2Deg.toFixed(1) + '°';
     document.getElementById('res-O2Ainf').textContent = '−∞';
-    const G = -(f1 / f2);
+    const G = f1 / f2;
     document.getElementById('res-gross-afocal').textContent = G.toFixed(2);
   } else {
     document.getElementById('res-box-O2A2').style.display        = '';
