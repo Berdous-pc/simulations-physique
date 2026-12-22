@@ -32,11 +32,9 @@ function setMainTab(tab) {
     var view = document.getElementById('view-' + t);
     var sec  = document.getElementById('section-' + t);
     var btn  = document.getElementById('tab-' + t);
-    var hint = document.getElementById('panel-hint-' + t);
     if (view) view.style.display = actif ? '' : 'none';
     if (sec)  sec.style.display  = actif ? '' : 'none';
     if (btn)  btn.classList.toggle('active', actif);
-    if (hint) hint.style.display = actif ? '' : 'none';
   });
 
   // Les canvas qui étaient en display:none avaient une taille nulle :
@@ -45,11 +43,6 @@ function setMainTab(tab) {
 
   // Mise à jour de l'URL sans empiler d'entrée d'historique.
   history.replaceState(null, '', location.pathname + '#' + tab);
-}
-
-function toggleHint(tab) {
-  var hint = document.getElementById('panel-hint-' + tab);
-  if (hint) hint.classList.toggle('collapsed');
 }
 
 // ══════════════════════════════════════════════════════════════════════

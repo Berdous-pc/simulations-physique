@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/kepler/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation des trois lois de Kepler — orbites elliptiques, loi des aires et loi des périodes (Terminale)</h1>
@@ -408,61 +409,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Instructions 1ʳᵉ loi ──────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-premiere-loi">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('premiere-loi')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>1ʳᵉ loi</strong> : la trajectoire d'une planète est une
-        <strong>ellipse</strong> dont le Soleil occupe un des <strong>foyers</strong>.<br>
-        La simulation met en évidence la géométrie et les propriétés d'une ellipse.<br>
-        Quand <strong>e → 0</strong>, les foyers rejoignent le centre O :
-        l'ellipse devient un <strong>cercle</strong>.<br>
-        Cochez <em>Distances r et r′</em> pour vérifier que
-        <strong>r + r′ = 2a</strong> reste constant (définition d'une ellipse).
-      </div>
-    </div>
-
-    <!-- ── Bandeau Instructions 2ᵉ loi ───────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-deuxieme-loi" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('deuxieme-loi')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>2ᵉ loi (loi des aires)</strong> : le segment Soleil–planète balaie des
-        <strong>aires égales pendant des durées égales</strong>.<br>
-        Lancez l'animation, choisissez <strong>Δt</strong> puis cliquez sur
-        <em>Balayer l'aire</em> à différents endroits de l'orbite.
-      </div>
-    </div>
-
-    <!-- ── Bandeau Instructions 3ᵉ loi ───────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-troisieme-loi" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('troisieme-loi')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>3ᵉ loi (loi des périodes)</strong> : relation entre période de
-        révolution <strong>T</strong> et demi-grand axe <strong>a</strong> de
-        l'orbite elliptique.<br>
-        Choisissez un <strong>système</strong> : Système Solaire, satellites
-        terrestres, Lunes de Jupiter ou Lunes de Saturne.<br>
-        Utilisez le <strong>graphe</strong> pour mettre en évidence la
-        troisième loi de Kepler.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -470,12 +420,14 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → orbites → graph → ui
+     Ordre de chargement : sim → orbites → graph → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/orbites.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"

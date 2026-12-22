@@ -18,6 +18,7 @@ kepler/
     ├── orbites.js   ← rendu canvas des 3 zones d'animation
     ├── graph.js     ← graphe T/a de la 3ᵉ loi (sélecteurs d'axes, tooltip)
     ├── ui.js        ← onglets, contrôles, boucle RAF
+    ├── aide-contenu.js ← notions et mode d'emploi de la fenêtre d'aide (../aide/aide.js)
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
