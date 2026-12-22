@@ -239,7 +239,7 @@ function _updatePlayBtn() {
 }
 
 /* ══════════════════════════════════════════════════
-   Onglets principaux et bandeau d'instructions
+   Onglets principaux
 ══════════════════════════════════════════════════ */
 function setMainTab(tab) {
   state.onglet = tab;
@@ -250,8 +250,6 @@ function setMainTab(tab) {
   });
   document.getElementById('anim-area').style.display = (tab === 'mecanisme') ? '' : 'none';
   document.getElementById('dissolution-area').style.display = (tab === 'dissolution') ? '' : 'none';
-  document.getElementById('panel-hint-mecanisme').style.display = (tab === 'mecanisme') ? '' : 'none';
-  document.getElementById('panel-hint-dissolution').style.display = (tab === 'dissolution') ? '' : 'none';
 
   /* Les deux zones (#anim-area / #dissolution-area) sont display:none tour à
      tour : leur clientWidth/Height ne sont fiables qu'une fois réaffichées —
@@ -266,11 +264,6 @@ function setMainTab(tab) {
   } else {
     dissResize();
   }
-}
-
-function toggleHint(tab) {
-  const hint = document.getElementById('panel-hint-' + tab);
-  if (hint) hint.classList.toggle('collapsed');
 }
 
 /* ══════════════════════════════════════════════════
