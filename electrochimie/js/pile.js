@@ -113,6 +113,10 @@ var N_COUDE = 0.0002;         // mol, métal oxydable à l'anode
 // En dessous de 1 µA (réactif épuisé : reste infime du facteur
 // d'épuisement), on considère qu'aucun courant ne circule
 var I_MIN = 1e-6;
+// Fin de fonctionnement : l'ampèremètre affiche 0,0 mA et le courant est
+// tombé sous 1 % de son maximum depuis la RAZ (une pile de faible courant
+// dès le départ n'est donc pas prise pour une pile usée)
+var I_FIN = 5e-5, PART_FIN = 0.01;
 
 // Crans des curseurs
 var CONCENTRATIONS = [0.01, 0.05, 0.1, 0.5, 1.0];          // mol/L
@@ -382,6 +386,7 @@ var pile = {
   gaz: [],                   // par électrode : { H2, O2, Cl2 } (mol), > 0 dégagé, < 0 consommé
   t: 0,                      // durée de fonctionnement (s, temps accéléré)
   Q: 0,                      // quantité d'électricité (C)
+  Imax: 0,                   // plus grande intensité (A, en valeur absolue) depuis la RAZ
   E: 0,                      // tension à vide V(droite) − V(gauche) (V)
   I: 0,                      // intensité (A), signée
 
@@ -784,7 +789,7 @@ function courantPile() {
   var I = 0;
   if (Jp > 0 && Jp >= Jm) I = Jp;
   else if (Jm > 0) I = -Jm;
-  return Math.abs(I) < I_MIN ? 0 : I;
+  return Math.abs(I) < Math.max(I_MIN, Math.min(I_FIN, PART_FIN * pile.Imax)) ? 0 : I;
 }
 
 // Tension lue par le voltmètre (borne V à droite, COM à gauche). Sans pont
@@ -991,6 +996,7 @@ function resetPileModele() {
     pile.gaz.push({ H2: 0, O2: 0, Cl2: 0 });
   }
   pile.t = 0;
+  pile.Imax = 0;
   pile.Q = 0;
   pile.horloge = 0;
   pile.phaseE = 0;
@@ -1129,11 +1135,14 @@ function _tirerBruitDepot() {
 // réactifs restants, et ne dépasse jamais la couche de surface de l'anode
 // ni le cation réduit à la cathode (on passe ensuite au suivant) ; les
 // réactions qui changent le pH avancent par petits pas.
+// La durée n'avance qu'avec le courant : le chronomètre s'arrête dès que la
+// pile est usée ou l'électrolyse terminée (choix de l'utilisateur)
 function _integrerPile(dt) {
   var pas = 0;
   while (dt > 1e-9 && pas < 500) {
     pas++;
     var I = courantPile();
+    pile.Imax = Math.max(pile.Imax, Math.abs(I));
     if (Math.abs(I) < 1e-9) break;
     var iA = I > 0 ? 0 : 1, iC = 1 - iA;
     var s = _sens(iA);
@@ -1149,7 +1158,6 @@ function _integrerPile(dt) {
     pile.Q += ne * FARADAY;
     dt -= h;
   }
-  if (circuitFerme()) pile.t += Math.max(0, dt);
 }
 
 // Parts des électrons échangés sur l'électrode i, où le couple retenu fait

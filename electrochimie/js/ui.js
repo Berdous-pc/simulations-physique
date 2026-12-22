@@ -25,12 +25,10 @@ function setMainTab(tab) {
   if (ONGLETS.indexOf(tab) === -1) tab = 'oxydoreduction';
   sim.onglet = tab;
   ONGLETS.forEach(function (t) {
-    var sec  = document.getElementById('section-' + t);
-    var btn  = document.getElementById('tab-' + t);
-    var hint = document.getElementById('panel-hint-' + t);
-    if (sec)  sec.style.display  = (t === tab) ? '' : 'none';
-    if (hint) hint.style.display = (t === tab) ? '' : 'none';
-    if (btn)  btn.classList.toggle('active', t === tab);
+    var sec = document.getElementById('section-' + t);
+    var btn = document.getElementById('tab-' + t);
+    if (sec) sec.style.display = (t === tab) ? '' : 'none';
+    if (btn) btn.classList.toggle('active', t === tab);
   });
   resize();
   // Le bloc des équations est commun aux deux onglets : on le reconstruit
@@ -40,12 +38,6 @@ function setMainTab(tab) {
   // replaceState : un rechargement reste sur l'onglet affiché, sans empiler
   // d'entrées d'historique (cf. CONTEXTE_PROJET.md §9)
   history.replaceState(null, '', location.pathname + '#' + tab);
-}
-
-// ── Bandeau Informations (celui de l'onglet affiché) ──────────────────
-function toggleHint() {
-  var hint = document.getElementById('panel-hint-' + sim.onglet);
-  if (hint) hint.classList.toggle('collapsed');
 }
 
 // ══════════════════════════════════════════════════════════════════════
