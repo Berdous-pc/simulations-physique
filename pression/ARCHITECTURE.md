@@ -269,7 +269,7 @@ Fenêtre commune `../aide/`, ouverte par le bouton « ? Aide » de la barre `.pa
 - **`reglerTransfoAide(r)`** : remet l'onglet Transformations dans un état connu, puis applique les réglages de la notion. Elle passe par les fonctions du panneau, pour que les commandes et le modèle restent d'accord. Une étape ou un cycle en cours est interrompu avant.
 - **Réglages communs aux notions** : A à 300 K, sources à 300 K et 450 K, vitesse automatique. Le prof lance lui-même la transformation. Les cycles moteurs utilisent un gaz monoatomique : le cycle est plus large dans les diagrammes.
 - **Arrivée prévue** : « Viser une valeur » affiche l'état final avant le lancement, dans le panneau et en orange sur les diagrammes. Les notions n'y touchent pas.
-- **Images** : `aide-captures.js` les décrit, `python -X utf8 aide/captures.py pression [id…]` les refait dans `images/aide/`. À refaire quand le panneau change.
+- **Images** : `aide-captures.js` les décrit, `python -X utf8 aide/captures.py pression [id…]` les refait dans `images/aide/`. À refaire quand le panneau change. Le panneau de Transformations est très long : ses images sont coupées à la section concernée (`coupe`).
 
 ---
 

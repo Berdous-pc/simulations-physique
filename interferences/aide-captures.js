@@ -24,7 +24,7 @@ var CAPTURES_AIDE = [
     fleches: [[1, '#btn-playpause-prin', 'gauche'], [2, '#btn-playpause-prin ~ .btn-raz', 'droite'], [3, '#sl-speed-prin', 'gauche']] },
   { id: 'axe-prin', largeur: 620, haut: 560, preparer() { P(); reglerPrincipeAide({ xM: 1.6 }); togglePausePrincipe(); }, attente: 5000,
     cadre: '#principe-canvas', marge: 0,
-    fleches: [[1, pt(56, 342), 'haut', 50], [1, pt(402, 368), 'haut', 50], [1, pt(932, 342), 'haut', 50]] },
+    fleches: [[1, pt(56, 342), 'haut', 32], [1, pt(402, 368), 'haut', 32], [1, pt(932, 342), 'haut', 32]] },
   { id: 'parametres-prin', panneau: ['Paramètres'], preparer: P,
     fleches: [[1, '#btn-repr-signal-prin', 'gauche'], [2, '#sl-lambda-prin', 'gauche'], [3, '#sl-a1-prin', 'gauche'], [3, '#sl-a2-prin', 'gauche']] },
   { id: 'particules-prin', panneau: ['Paramètres', 'Options'], preparer() { P(); clic('btn-repr-part-prin'); },

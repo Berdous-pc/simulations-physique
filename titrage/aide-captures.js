@@ -34,7 +34,7 @@ function surSigma(v, s) {
 var CAPTURES_AIDE = [
   // ── Onglet Principe ──
   { id: 'tableau', largeur: 640, haut: 580, cadre: '#sim-area', marge: 0, preparer() { principe(7); }, attente: 400,
-    fleches: [[1, '#equation-row', 'droite', 60], [2, point(293, 258), 'bas', 45], [3, point(480, 240), 'bas', 45], [4, point(692, 211), 'droite', 42], [5, point(806, 282), 'droite', 45]] },
+    fleches: [[1, '#equation-row', 'droite', 60], [2, point(252, 236), 'droite', 40], [3, point(480, 240), 'bas', 26], [4, point(692, 211), 'droite', 28], [5, point(806, 282), 'droite', 45]] },
   { id: 'reaction', preparer() { principe(0); }, panneau: ['Réaction de titrage', 'Quantité de solution titrée'],
     fleches: [[1, '#sel-reaction', 'gauche'], [2, '.qty-cell-unit', 'droite'], [3, '#section-principe .btn-toggle-one', 'gauche']] },
   { id: 'avancement', preparer() { principe(0); }, panneau: ['Vitesse d\'animation', 'Actions'],
@@ -55,7 +55,7 @@ var CAPTURES_AIDE = [
     fleches: [[1, point(110, 655), 'gauche', 50], [2, '#btn-amidon', 'bas', 40], [3, point(640, 330), 'bas', 50], [4, '#titrage-legende', 'droite', 40]] },
   { id: 'suivi-ph', largeur: 700, cadre: '#sim-area-titrage', marge: 0,
     preparer() { reglerTitrageAide({ ...PH, pas: 0.5 }); choisirIndicateur(INDICATEURS_COLORES.findIndex(i => /Ph.nolpht/.test(i.nom))); verser(22); }, attente: 500,
-    fleches: [[1, point(287, 700), 'bas', 40], [2, '#btn-indicateur-colore', 'haut', 35], [3, '#btn-ph-cursor', 'bas', 40], [4, '#btn-ph-indicateur', 'bas', 40], [5, '#btn-modeliser-courbe', 'bas', 40], [6, '#btn-courbe-derivee', 'bas', 40], [7, '#btn-methode-tangentes', 'bas', 40]] },
+    fleches: [[1, point(287, 700), 'bas', 40], [2, '#btn-indicateur-colore', 'haut', 22], [3, '#btn-ph-cursor', 'bas', 40], [4, '#btn-ph-indicateur', 'bas', 40], [5, '#btn-modeliser-courbe', 'bas', 40], [6, '#btn-courbe-derivee', 'bas', 40], [7, '#btn-methode-tangentes', 'bas', 40]] },
   { id: 'suivi-conducti', largeur: 700, cadre: '#sim-area-titrage', marge: 0,
     async preparer() {
       reglerTitrageAide(SIGMA); verser(22); await pause(300); toggleTracerDroites();

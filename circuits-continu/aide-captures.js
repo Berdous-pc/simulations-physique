@@ -35,7 +35,7 @@ var CAPTURES_AIDE = [
     fleches: [[1, surSchema('M1', -0.5, 0), 'gauche', 60], [2, bouton('.bulle', 'Pivoter'), 'droite', 50], [3, bouton('.bulle', 'Inverser'), 'gauche', 50],
               [4, bouton('.bulle', 'Supprimer'), 'bas', 50], [5, '#btn-annuler', 'gauche', 50]] },
   { id: 'vue', largeur: 580, haut: 560, cadre: '#zone-schema', marge: 0, preparer() { chargerPrereglage('moteur'); editeur.basculer('K1'); },
-    fleches: [[1, bouton('.zoom-vue', '+'), 'droite'], [1, bouton('.zoom-vue', '−'), 'droite'], [2, bouton('.zoom-vue', '⤢'), 'droite']] },
+    fleches: [[1, bouton('.zoom-vue', '+'), 'gauche', 40], [1, bouton('.zoom-vue', '−'), 'droite'], [2, bouton('.zoom-vue', '⤢'), 'gauche', 40]] },
   { id: 'calcul', largeur: 640, haut: 690, cadre: page, marge: 0, attente: 2500,
     preparer() {
       circuit('G 0,4 0,2 6V\nW 0,2 0,0\nA 0,0 2,0\nW 2,0 4,0\nK 4,0 4,2 ouvert\nLAMPE 4,2 4,4 6V 0,1A\nW 4,0 6,0\nLAMPE 6,0 6,2 3V 0,1A\nW 6,2 6,4\n'
@@ -44,7 +44,7 @@ var CAPTURES_AIDE = [
       choisir('M1');
     },
     fleches: [[1, surSchema('A1', 0, -1.6), 'haut', 45], [2, surSchema(lampe('6V'), -0.5, 0), 'gauche', 30], [3, '#btn-pause', 'droite'],
-              [4, '#btn-decharger', 'droite'], [5, surSchema(lampe('3V'), -0.5, 0), 'gauche', 45], [6, bouton('.bulle', 'Bloquer'), 'gauche', 50], [7, '#messages', 'droite']] },
+              [4, '#btn-decharger', 'droite'], [5, surSchema(lampe('3V'), -0.5, 0), 'gauche', 45], [6, bouton('.bulle', 'Bloquer'), 'gauche', 50], [7, '#messages', 'gauche', 30]] },
   { id: 'affichage', panneau: ['Affichage'], preparer() { basculerAffichage('tensions'); },
     fleches: [[1, '#btn-vue-schema', 'gauche'], [1, '#btn-vue-montage', 'droite'], [2, '#btn-sens', 'gauche'],
               [3, '#btn-tensions', 'gauche'], [4, '#btn-noeuds', 'gauche']] },

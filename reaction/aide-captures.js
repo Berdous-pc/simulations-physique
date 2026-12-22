@@ -44,7 +44,7 @@ var CAPTURES_AIDE = [
   { id: 'actions-lim', preparer() { limitant([6, 4]); }, panneau: ['Vitesse d\'animation', 'Actions'],
     fleches: [[1, '#speed-slider', 'gauche'], [2, '#btn-reagir-max', 'gauche'], [3, '#btn-reagir-step', 'gauche'], [4, '#btn-raz-lim', 'gauche']] },
   { id: 'avancement', ...cadre, haut: 600, async preparer() { limitant([6, 4]); vitesse('speed-slider', 3); await new Promise(z => setTimeout(z, 300)); lancerReactionMax(); await new Promise(z => setTimeout(z, 1200)); clearStatus(); },
-    fleches: [[5, point(487, 283), 'bas', 40], [6, point(756, 265), 'droite', 45], [7, '#foot-avancement', 'bas', 45]] },
+    fleches: [[5, point(434, 257), 'gauche', 45], [6, point(756, 265), 'droite', 45], [7, '#foot-avancement', 'bas', 45]] },
   { id: 'options-lim', preparer() { limitant([6, 4]); }, panneau: ['Options'],
     fleches: [[1, '#btn-prediction', 'gauche'], [2, '#btn-comparaison', 'gauche'], [3, '#btn-show-one-lim', 'gauche']] },
   { id: 'lignes-lim', ...cadre, preparer() { limitant([6, 4]); togglePrediction(); cycleComparaison(); cycleComparaison(); },

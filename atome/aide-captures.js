@@ -8,7 +8,7 @@ const schema = { largeur: 640, cadre: '#atom-zone', marge: 0, attente: 900 };
 
 var CAPTURES_AIDE = [
   { id: 'atome', ...scene,
-    fleches: [[1, '#tp-cell-8', 'haut', 45], [2, '#btn-nav-prev-main', 'bas', 40], [2, '#btn-nav-next-main', 'bas', 40], [3, point(482, 238), 'gauche', 160],
+    fleches: [[1, '#tp-cell-8', 'haut', 45], [2, '#btn-nav-prev-main', 'bas', 40], [2, '#btn-nav-next-main', 'bas', 40], [3, point(482, 238), 'gauche', 90],
               [4, point(603, 219), 'droite', 60], [5, point(585, 458), 'droite', 60], [6, '#tp-toggle', 'gauche', 45]] },
   { id: 'controles', panneau: ['Contrôles'],
     fleches: [[1, '#btn-eclater', 'gauche'], [2, '#btn-charge', 'gauche'], [3, '#ion-atom-main .ion-arrows', 'droite', 60]] },

@@ -214,6 +214,13 @@
 .aide-illustree:not(.large) .aide-texte { position: sticky; top: 0; }
 .aide-image { flex: none; max-width: 100%; height: auto; }
 .aide-illustree:not(.large) .aide-image { max-width: 55%; }
+/* Au-dessus du texte : fenêtre moins 270 px, pour que ses premières lignes restent visibles */
+.aide-illustree.large .aide-image { max-height: max(180px, min(780px, 86vh) - 270px); }
+/* Texte plus long que l'image : il l'entoure, puis prend toute la largeur dessous */
+.aide-illustree.habille { display: flow-root; }
+.aide-illustree.habille .aide-image { float: left; margin: 0 clamp(16px, 2vw, 28px) 12px 0; }
+.aide-illustree.habille .aide-texte { position: static; }
+.aide-illustree.habille .aide-texte > * { display: flow-root; }
 /* Lignes sans flèche : même retrait, pour que tout le texte reste aligné */
 .aide-illustree:not(.sans-image) .aide-texte > * { padding-left: 32px; }
 .aide-illustree:not(.sans-image) p[data-fleche] { position: relative; }

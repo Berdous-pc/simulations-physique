@@ -21,7 +21,13 @@ Une capture : { id, preparer() (peut être async), attente (ms), cadre, marge, l
            tout le panneau, ces sections dépliées, les autres pliées et pâlies
   souris   fonction qui rend { x, y } : place la souris là avant la capture
   haut     hauteur de la fenêtre pour cette image (760 par défaut)
-  largeur  largeur affichée au plus, en px (sinon taille réelle)
+  coupe    avec panneau : ne garder que les sections concernées et le bord de
+           leurs voisines (panneau trop long, comme celui de pression) ;
+           un nombre au lieu de true : marge du bas, en px
+  largeur  largeur affichée au plus, en px (sinon taille réelle). L'image
+           est de toute façon limitée, flèches comprises : 700 × 440 px si elle
+           est au moins 1,35 fois plus large que haute (placée au-dessus du texte),
+           sinon 410 x 500 px (placée à côté)
   fleches  [numéro, cible, côté, longueur] : la cible est un élément, un
            sélecteur ou une fonction qui rend { x, y } ; le numéro se place
            du côté 'gauche', 'droite', 'haut' ou 'bas', à la longueur donnée,
@@ -37,6 +43,8 @@ HAUT_PANNEAU = 1400                  # fenêtre assez haute pour ne jamais défi
 PANNEAU_MAX, PANNEAU_ECH = 520, 0.75 # hauteur visée d'un panneau, réduction au plus
 ROUGE, BLANC = (208, 52, 44, 255), (255, 255, 255, 255)
 RAYON, DEHORS, BORD = 11, 30, 4      # pastille, distance au cadre, bord de l'image
+COTE = (410, 500)                    # taille maximale d'une image placée à côté du texte
+DESSUS, GRAND = 1.35, (700, 440)     # placée au-dessus : largeur / hauteur minimale, taille maximale
 
 OUTILS_JS = r'''
 // Hasard toujours identique : relancer le script redonne la même image
@@ -78,9 +86,17 @@ window.rectPanneauAide = () => {
     .map(s => s.getBoundingClientRect().bottom));
   return { x: p.left, y: p.top, w: p.width, h: bas + 10 - p.top };
 };
+// Sections concernées seules, avec le bord pâli de leurs voisines
+window.rectCoupeAide = bas => {
+  const p = rectPanneauAide(), v = [...document.querySelectorAll('#panel-body .panel-section')]
+    .filter(s => s.getClientRects().length && !s.querySelector('.panel-section') && s.style.opacity !== '0.4')
+    .map(s => s.getBoundingClientRect());
+  const y = Math.max(p.y, Math.min(...v.map(b => b.top)) - 34);
+  return { x: p.x, y, w: p.w, h: Math.min(p.y + p.h, Math.max(...v.map(b => b.bottom)) + bas) - y };
+};
 window.mesurerAide = c => {
   const r = x => { const e = elAide(x), b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
-  let k = c.panneau ? rectPanneauAide() : typeof c.cadre === 'function' ? c.cadre() : c.cadre;
+  let k = c.panneau ? (c.coupe ? rectCoupeAide(c.coupe === true ? 34 : c.coupe) : rectPanneauAide()) : typeof c.cadre === 'function' ? c.cadre() : c.cadre;
   if (k.w) k = [k.x, k.y, k.x + k.w, k.y + k.h];
   else {
     const t = (Array.isArray(k) ? k : [k]).map(r), m = c.marge === undefined ? 6 : c.marge;
@@ -151,11 +167,9 @@ class Page:
         shutil.rmtree(self.profil, ignore_errors=True)
 
 
-def flecher(img, m):
-    """Dessine les flèches sur l'image du cadre. Tout est dessiné en x4 puis réduit."""
+def placer_fleches(m, ech):
+    """Flèches à cette échelle, coin haut gauche, taille de la page réduite, taille de l'image."""
     g, h, d, b = m['cadre']
-    ech = min(1, m['largeur'] / (d - g)) if m['largeur'] else 1       # px affichés par px de page
-    if m['panneau']: ech = max(PANNEAU_ECH, min(1, PANNEAU_MAX / (b - h)))
     L, H = round((d - g) * ech), round((b - h) * ech)
     fl = []
     for f in m['fleches']:
@@ -169,7 +183,25 @@ def flecher(img, m):
     r = RAYON + BORD
     x0, y0 = min([0] + [f[1] - r for f in fl]), min([0] + [f[2] - r for f in fl])
     x1, y1 = max([L] + [f[1] + r for f in fl]), max([H] + [f[2] + r for f in fl])
-    T = (math.ceil(x1 - x0), math.ceil(y1 - y0))
+    return fl, (x0, y0), (L, H), (math.ceil(x1 - x0), math.ceil(y1 - y0))
+
+
+def flecher(img, m):
+    """Dessine les flèches sur l'image du cadre. Tout est dessiné en x4 puis réduit."""
+    g, h, d, b = m['cadre']
+    ech = min(1, m['largeur'] / (d - g)) if m['largeur'] else 1       # px affichés par px de page
+    if m['panneau']: ech = max(PANNEAU_ECH, min(1, PANNEAU_MAX / (b - h)))
+    else:
+        def reduire(e, lmax, hmax):
+            while True:
+                l, k = placer_fleches(m, e)[3]
+                if l <= lmax and k <= hmax: return e, l, k
+                e *= 0.995
+        e, l, k = reduire(ech, 1e9, 1e9)
+        if l > 420 and l >= DESSUS * k: e, l, k = reduire(1, *GRAND)
+        if l <= 420 or l < DESSUS * k: e, l, k = reduire(ech, *COTE)
+        ech = e
+    fl, (x0, y0), (L, H), T = placer_fleches(m, ech)
     Z = 4
     fond = Image.new('RGBA', (T[0] * Z, T[1] * Z), (0, 0, 0, 0))
     ox, oy = round(-x0 * Z), round(-y0 * Z)

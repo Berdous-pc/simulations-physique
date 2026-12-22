@@ -172,6 +172,7 @@ const Aide = (function () {
     fenetre.append(entete, corps);
     fond.appendChild(fenetre);
     document.body.appendChild(fond);
+    new ResizeObserver(() => requestAnimationFrame(habiller)).observe(contenu);   // fenêtre redimensionnée
 
     // Clic sur le fond assombri (hors de la fenêtre) : fermeture
     fond.addEventListener('click', e => { if (e.target === fond) fermerAide(); });
@@ -292,6 +293,7 @@ const Aide = (function () {
       });
     }
     surligner(contenu);
+    habiller();
     marquerSelection();
     const b = liste.querySelector('.aide-item.actif');
     if (b) b.scrollIntoView({ block: 'nearest' });
@@ -319,9 +321,22 @@ const Aide = (function () {
     for (const e of entrees) if (e.rubrique) [].concat(e.rubrique.image || []).forEach(chargerImage);
   }
 
+  // Texte plus long que l'image à sa gauche : les lignes suivantes passent
+  // dessous et prennent toute la largeur (classe habille). Texte plus court :
+  // il reste visible quand on descend le long d'une image haute.
+  function habiller() {
+    for (const b of contenu.querySelectorAll('.aide-illustree:not(.sans-image)')) {
+      b.classList.remove('habille');
+      const img = b.querySelector('.aide-image'), texte = b.querySelector('.aide-texte');
+      const i = img.getBoundingClientRect(), t = texte.getBoundingClientRect();
+      b.classList.toggle('habille', i.width > 0 && t.left >= i.right && t.height > i.height + 10);
+    }
+  }
+
   // Rubrique illustrée : capture fléchée (aide/captures.py) et son texte.
-  // Les lignes <p data-fleche="n"> portent le numéro de leur flèche. Une
-  // image étroite se met à gauche du texte, une large au-dessus.
+  // Les lignes <p data-fleche="n"> portent le numéro de leur flèche. L'image
+  // se met à gauche du texte, ou au-dessus si elle est nettement plus large que
+  // haute (mêmes seuils dans captures.py, qui limite la taille).
   function illustration(image, texte) {
     const bloc = el('div', 'aide-illustree');
     const img = chargerImage(image);
@@ -329,7 +344,8 @@ const Aide = (function () {
     bloc.appendChild(texte);
     const placer = () => {
       bloc.classList.remove('en-attente');
-      bloc.classList.toggle('large', img.naturalWidth > 420);
+      bloc.classList.toggle('large', img.naturalWidth > 420 && img.naturalWidth >= 1.35 * img.naturalHeight);
+      habiller();
     };
     if (img.complete && img.naturalWidth) placer();
     else {

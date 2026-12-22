@@ -12,7 +12,7 @@ const surCourbe = (t, dx = 0, dy = 0, z) => () => {
 
 var CAPTURES_AIDE = [
   { id: 'graphe', ...scene,
-    fleches: [[1, surCourbe(1.6, 0, -14), 'haut', 60], [2, surCourbe(0.6, 0, 4, 28.5), 'bas', 50], [3, () => ({ x: 622, y: 105 }), 'gauche', 60]] },
+    fleches: [[1, surCourbe(1.6, 0, -14), 'haut', 35], [2, surCourbe(0.6, 0, 4, 28.5), 'bas', 50], [3, () => ({ x: 622, y: 105 }), 'gauche', 35]] },
   { id: 'fonction', panneau: ['Fonction étudiée', 'Paramètres'],
     fleches: [[1, '#fon-select-display', 'gauche'], [2, '#params-box .param-row', 'gauche'], [3, '#params-box .btn-raz', 'gauche']] },
   { id: 'encadrement', panneau: ['Encadrement'],

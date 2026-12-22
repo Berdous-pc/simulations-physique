@@ -20,7 +20,7 @@ var CAPTURES_AIDE = [
     fleches: [[5, '#equations', 'haut', 45]] },
   // ── Onglet Pile et électrolyse ──
   { id: 'montage', ...scene, async preparer() { pileAide({}); toggleInterrupteur(); await attendre(5000); },
-    fleches: [[1, point(343, 212), 'bas', 45], [2, point(160, 464), 'gauche', 60], [2, point(176, 197), 'haut', 45], [2, point(334, 345), 'bas', 45], [3, point(236, 400), 'gauche', 60], [4, point(208, 582), 'bas', 45], [5, point(232, 33), 'droite', 60]] },
+    fleches: [[1, point(343, 192), 'haut', 45], [2, point(160, 464), 'gauche', 60], [2, point(176, 197), 'haut', 45], [2, point(334, 345), 'bas', 45], [3, point(236, 400), 'gauche', 60], [4, point(208, 582), 'bas', 45], [5, point(232, 33), 'droite', 60]] },
   { id: 'controles-p', preparer() { pileAide({}); }, panneau: ['Contrôles'],
     fleches: [[1, '#btn-playpause-pile', 'gauche'], [2, '#section-pile-electrolyse .btn-raz', 'droite'], [3, '#sl-speed-pile', 'gauche']] },
   { id: 'montage-libre', preparer() { pileAide({ experience: 'libre', demiPiles: ['Zn', 'Cu'] }); }, panneau: ['Expérience'],
@@ -36,7 +36,7 @@ var CAPTURES_AIDE = [
   { id: 'options-p', preparer() { pileAide({}); }, panneau: ['Options'],
     fleches: [[1, '#btn-equations-pile', 'gauche'], [2, '#btn-courant', 'gauche'], [3, '#btn-migration', 'gauche'], [4, '#btn-poles', 'gauche'], [5, '#btn-pont', 'gauche']] },
   { id: 'affichages-p', ...scene, async preparer() { pileAide({ courant: true, migration: true }); toggleOptionPile('btn-poles', 'showPoles'); toggleEquationsPile(); toggleInterrupteur(); await attendre(4000); },
-    fleches: [[6, point(469, 122), 'haut', 45], [7, point(178, 379), 'gauche', 75], [8, '#equations', 'haut', 45]] },
+    fleches: [[6, point(469, 122), 'haut', 45], [7, point(178, 379), 'gauche', 75], [8, '#equations', 'gauche']] },
   { id: 'mesures', preparer() { pileAide({ vitesse: 3 }); toggleInterrupteur(); }, attente: 3000, panneau: ['Mesures'],
     fleches: [[1, '#ro-duree', 'gauche'], [1, '#ro-intensite', 'gauche'], [2, '#ro-charge', 'gauche']] },
   { id: 'gaz', ...scene, async preparer() { pileAide({ experience: 'eau', iU: 60 }); toggleInterrupteur(); await attendre(6000); },
