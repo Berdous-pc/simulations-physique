@@ -241,8 +241,6 @@ function _applyOngletUI(o) {
     document.getElementById('tab-'+id).classList.toggle('active', id===o);
     document.getElementById('section-'+id).classList.toggle('visible', id===o);
   });
-  document.getElementById('panel-hint-eq').style.display  = o==='equilibrage' ? '' : 'none';
-  document.getElementById('panel-hint-lim').style.display = o==='limitant'    ? '' : 'none';
 }
 
 function setOnglet(o) {
@@ -252,16 +250,6 @@ function setOnglet(o) {
   stopAnimations(); clearSnapshots(); clearStatus();
   if (o==='equilibrage') { buildEquationUI('eq'); buildThead('eq'); buildTbody('eq'); }
   else                   { buildEquationUI('lim'); buildThead('lim'); buildTbody('lim'); }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   TOGGLE INSTRUCTIONS
-══════════════════════════════════════════════════════════════════════════ */
-function toggleHint(id) {
-  const hint = document.getElementById('panel-hint-' + id);
-  hint.classList.toggle('collapsed');
-  const btn = document.getElementById('btn-hint-' + id);
-  btn.title = hint.classList.contains('collapsed') ? 'Afficher les instructions' : 'Masquer les instructions';
 }
 
 function onReactionChange(mode, val) {

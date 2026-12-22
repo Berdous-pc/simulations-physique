@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/reaction/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de réactions chimiques : équilibrage et réactif limitant</h1>
@@ -184,27 +185,11 @@
       </div><!-- fin #section-limitant -->
 
     </div>
-    <div class="panel-hint collapsed" id="panel-hint-eq">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-eq" onclick="toggleHint('eq')" title="Masquer les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-eq-body">
-        <strong>Équilibrage :</strong> complétez les coefficients puis cliquez sur <em>Tester</em> pour lancer la simulation.<br>
-        Lancez le mode Test pour vérifier si le principe de l'équilibrage d'une équation de réaction chimique est compris.
-      </div>
-    </div>
-    <div class="panel-hint collapsed" id="panel-hint-lim" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-lim" onclick="toggleHint('lim')" title="Masquer les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-lim-body">
-        <strong>Réactif limitant :</strong> ajustez les quantités (1 mol = 1 modèle moléculaire) et augmentez l'avancement de la réaction pour suivre l'évolution des quantités de matière.<br>
-        Lancez le mode Test pour vérifier si le principe de l'avancement d'une réaction chimique est compris.
-      </div>
+
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi">? Aide</button>
     </div>
   </div>
 
@@ -213,6 +198,8 @@
 <script src="js/data.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>

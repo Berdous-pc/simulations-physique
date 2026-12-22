@@ -10,12 +10,15 @@
 ```
 reaction/
 ├── index.html          HTML pur — structure de la page, 0 JS inline
+├── aide-captures.js    Description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/        Ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css       Tout le CSS (reset, layout, tableau, canvas, mode test…)
 └── js/
     ├── data.js         Données statiques + constantes de layout
     ├── sim.js          État global, canvas, géométrie, layout, rendu
     ├── ui.js           Tableau HTML, onglets, animations, mode test, init
+    ├── aide-contenu.js Mode d'emploi illustré (fenêtre commune `../aide/`)
     └── sections-repliables.js  Copie de titrage/ : sections Options du panneau repliables
 ```
 
@@ -27,10 +30,26 @@ reaction/
 <script src="js/data.js"></script>   <!-- 1. constantes, REACTIONS, MOL_MODELS -->
 <script src="js/sim.js"></script>    <!-- 2. state, canvas, layout, drawXxx -->
 <script src="js/ui.js"></script>     <!-- 3. tableau, onglets, animations, init() -->
-<script src="js/sections-repliables.js"></script>  <!-- 4. sections repliables (autonome, en dernier) -->
+<script src="../aide/aide.js"></script>    <!-- 4. fenêtre d'aide commune -->
+<script src="js/aide-contenu.js"></script>  <!-- 5. mode d'emploi -->
+<script src="js/sections-repliables.js"></script>  <!-- 6. sections repliables (autonome, en dernier) -->
 ```
 
 Tout est en scope global (pas de modules ES). L'ordre est impératif.
+
+---
+
+## Menu d'aide (`js/aide-contenu.js`)
+
+Règles : `CONTEXTE_PROJET.md` §10. Une aide par onglet, quatre rubriques chacune.
+
+- **Aucune notion** : choisir une réaction et deux quantités suffit à préparer la page.
+  L'aide s'ouvre donc directement sur le mode d'emploi.
+- Pause à l'ouverture de l'aide : `pauseAnimEq()` / `resumeAnimEq()` pour l'équilibrage.
+  `animLim` n'a pas de bouton Pause : `basculerAnimationAide()` la fige (`anim.figeeA`)
+  et décale `anim.t0` à la reprise.
+- Après une étape, seules les molécules de l'étape suivante sont opaques
+  (`reactifsOpaques`) : en fin de réaction, le réactif en excès est donc pâle.
 
 ---
 
