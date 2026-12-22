@@ -423,7 +423,7 @@ function drawHoverInfo(ctx, hover, pts, maxI, maxN, ax, color, yLabelPrefix) {
   ctx.beginPath(); ctx.arc(bx, byc, 5, 0, Math.PI * 2); ctx.fill();
   ctx.shadowBlur = 0;
   const label = `i = ${bestIdx},  ${yLabelPrefix} = ${pts[bestIdx].toFixed(1)}`;
-  ctx.font = '26px monospace'; ctx.fillStyle = color; ctx.textBaseline = 'bottom';
+  ctx.font = '26px monospace'; ctx.fillStyle = color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
   const lw = ctx.measureText(label).width;
   const lx = bx + 10 + lw > ml + gW ? bx - 10 - lw : bx + 10;
   const ly = byc - 6 < mt + 14       ? byc + 18      : byc - 6;
@@ -653,7 +653,7 @@ function drawGraphAuto() {
         ctx.beginPath(); ctx.arc(bx, byc, 5, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
         const label = `i = ${bestIdx},  N_moy = ${bestSerie.nmoy[bestIdx].toFixed(1)}`;
-        ctx.font = '26px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom';
+        ctx.font = '26px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
         const lw = ctx.measureText(label).width;
         const lx = bx + 10 + lw > ml + gW ? bx - 10 - lw : bx + 10;
         const ly = byc - 6 < mt + 30       ? byc + 32      : byc - 6;
@@ -854,7 +854,7 @@ function drawGraphContinu() {
         const tStr    = formatTimeInUnit(bestPt.t, tFactor);
         const yPrefix = isN ? 'N' : 'A';
         const label   = `t = ${tStr},  ${yPrefix} = ${yStr}`;
-        ctx.font = '26px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom';
+        ctx.font = '26px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
         const lw = ctx.measureText(label).width;
         const lx = bx + 10 + lw > ml + gW ? bx - 10 - lw : bx + 10;
         const ly = byc - 6 < mt + 30       ? byc + 32      : byc - 6;

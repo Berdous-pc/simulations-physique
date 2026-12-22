@@ -857,6 +857,16 @@ L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au 
 - **Style imposé** : un paragraphe par geste, écrit `<p><strong>But</strong> : phrases.</p>`. Le but est en gras noir, suivi de deux-points et d'une minuscule. Verbes à l'**infinitif**. Phrases courtes, **une seule idée par phrase**. Pas de parenthèses, pas de points-virgules, pas de « On peut aussi… ». Une précision de vocabulaire va dans sa propre phrase.
 - Pas de halo ni d'animation sur les sections dépliées par l'aide (refusé).
 
+### Images fléchées du mode d'emploi
+
+Un texte seul est trop abstrait : on ne sait pas de quoi il parle. **Chaque rubrique a une image avec des flèches numérotées**, et chaque numéro est repris devant sa ligne de texte (`<p data-fleche="1">`). Première page faite, à prendre pour modèle : `radioactivite/`. Les pages migrées avant elle restent à illustrer.
+
+- **Section du panneau** : montrer **le panneau entier**, onglets compris. Seules les sections de la rubrique sont dépliées, les autres sont pliées et pâlies (`panneau: ['Contrôles']`).
+- **Zone de la scène** (graphe, tableau, légende…) : montrer la zone seule, en action : courbe tracée, tangente posée, point survolé.
+- **Une ligne par flèche**, numérotée dans l'ordre de lecture de l'image. Les flèches ne cachent rien d'utile. Une ligne sans flèche n'a pas de numéro.
+- Panneau long : flèches sur les côtés plutôt qu'en bas, pour qu'elles se voient sans défiler.
+- **Ne jamais faire les images à la main** : les décrire dans `<page>/aide-captures.js`, puis lancer `python aide/captures.py <page> [id…]`. Le script écrit `<page>/images/aide/<id>.webp`, à déclarer dans la rubrique (`image: 'images/aide/<id>.webp'`). **À relancer après toute modification visible de la page.**
+
 ### Choisir les notions
 
 **Une notion doit simplifier la vie du prof.** Elle existe pour les pages qui ont beaucoup de paramètres et d'options, afin qu'aucun prof ne soit perdu devant la quantité de réglages. C'est le premier critère, avant même le programme :
@@ -921,7 +931,7 @@ Un clic sur une notion dans l'index **ouvre sa fiche**, sans rien appliquer.
      pause: { enPause: () => …, basculer: () => … },
      notions: NOTIONS_AIDE,                 // { id, titre, niveaux, resume, parametres, reglages,
                                             //   note, sections, illustrer(), motsCles, onglets }
-     rubriques: RUBRIQUES_AIDE              // { id, titre, motsCles, html, onglets }
+     rubriques: RUBRIQUES_AIDE              // { id, titre, motsCles, html, image, onglets }
    });
    ```
    - Un **réglage par onglet**, par exemple `reglerSurfacesAide(r)`. Il remet à zéro, règle les curseurs par `curseurAide(id, v)`, qui pose la valeur et émet `input`. Il pousse les boutons à bascule **jusqu'à l'état voulu**, en comparant l'état avant de cliquer. Puis il laisse l'animation à l'arrêt.

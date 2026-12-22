@@ -20,7 +20,8 @@
 //                    panneauEnHaut: true,   // facultatif : ne pas défiler
 //                                           // jusqu'à la section dépliée
 //                    onglets: ['corde'] }],
-//      rubriques: [{ id, titre, motsCles, html, onglets: ['son', 'corde'] }]
+//      rubriques: [{ id, titre, motsCles, html, onglets: ['son', 'corde'],
+//                    image: 'images/aide/x.webp' }]  // facultatif, voir captures.py
 //    });
 //
 //  Pages à onglets : une aide PAR ONGLET. La page dit quel onglet est
@@ -275,13 +276,30 @@ const Aide = (function () {
       contenu.appendChild(el('h2', 'aide-h2', e.titre));
       const d = el('div', 'aide-texte');
       d.innerHTML = e.rubrique.html;
-      contenu.appendChild(d);
+      if (e.rubrique.image) contenu.appendChild(illustration(e.rubrique, d));
+      else contenu.appendChild(d);
     }
     surligner(contenu);
     marquerSelection();
     const b = liste.querySelector('.aide-item.actif');
     if (b) b.scrollIntoView({ block: 'nearest' });
     if (!sansFocus) { /* focus laissé sur l'index : les flèches continuent d'y naviguer */ }
+  }
+
+  // Rubrique illustrée : capture fléchée (aide/captures.py) et son texte.
+  // Les lignes <p data-fleche="n"> portent le numéro de leur flèche. Une
+  // image étroite se met à gauche du texte, une large au-dessus.
+  function illustration(r, texte) {
+    const bloc = el('div', 'aide-illustree');
+    const img = el('img', 'aide-image');
+    img.alt = '';                         // le texte dit tout ce que montre l'image
+    img.addEventListener('load', () => bloc.classList.toggle('large', img.naturalWidth > 420));
+    // Image absente : le texte reste seul, sans numéros
+    img.addEventListener('error', () => { img.remove(); bloc.classList.add('sans-image'); });
+    img.srcset = r.image + ' 2x';         // double définition, affichée à sa taille réelle
+    bloc.appendChild(img);
+    bloc.appendChild(texte);
+    return bloc;
   }
 
   // Badges de niveau, aux couleurs de la page d'accueil

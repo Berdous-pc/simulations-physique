@@ -201,33 +201,39 @@ const RUBRIQUES_AIDE = [
   {
     id: 'libre', titre: 'Mode Libre', onglets: ['discret'],
     motsCles: 'lancer des faces grises rouge six raz tableau noyau',
+    image: 'images/aide/libre.webp',
     html: `
-      <p><strong>Comprendre le modèle</strong> : chaque dé représente un noyau. Un dé qui tombe sur 6 devient rouge : le noyau est désintégré.</p>
-      <p><strong>Lancer les dés restants</strong> : cliquer sur Lancer les dés aux faces grises. Les dés rouges ne sont plus lancés.</p>
-      <p><strong>Relancer tous les dés</strong> : cliquer sur Lancer tous les dés. Les dés rouges participent de nouveau.</p>
-      <p><strong>Recommencer</strong> : cliquer sur RAZ.</p>`
+      <p data-fleche="1"><strong>Lancer les dés un coup à la fois</strong> : choisir le mode Libre.</p>
+      <p data-fleche="2"><strong>Relancer tous les dés</strong> : cliquer sur Lancer tous les dés. Les dés rouges participent de nouveau.</p>
+      <p data-fleche="3"><strong>Lancer les dés restants</strong> : cliquer sur Lancer les dés aux faces grises. Les dés rouges ne sont plus lancés.</p>
+      <p data-fleche="4"><strong>Recommencer</strong> : cliquer sur RAZ.</p>`
   },
   {
     id: 'auto', titre: 'Mode Automatique', onglets: ['discret'],
     motsCles: 'simuler remplacer ajouter effacer serie moyenne',
+    image: 'images/aide/auto.webp',
     html: `
-      <p><strong>Tracer une série</strong> : cliquer sur Simuler et remplacer. Les lancers se font d'un coup, jusqu'au dernier dé. La courbe donne la moyenne de toutes les simulations de la série.</p>
-      <p><strong>Comparer des séries</strong> : changer un paramètre, puis cliquer sur Simuler et ajouter. Le graphe accepte 10 séries.</p>
-      <p><strong>Vider le graphe</strong> : cliquer sur Tout effacer.</p>`
+      <p data-fleche="1"><strong>Simuler d'un coup jusqu'au dernier dé</strong> : choisir le mode Automatique.</p>
+      <p data-fleche="2"><strong>Tracer une série</strong> : cliquer sur Simuler et remplacer. La courbe donne la moyenne de toutes les simulations de la série.</p>
+      <p data-fleche="3"><strong>Comparer des séries</strong> : changer un paramètre, puis cliquer sur Simuler et ajouter. Le graphe accepte 10 séries.</p>
+      <p data-fleche="4"><strong>Vider le graphe</strong> : cliquer sur Tout effacer.</p>`
   },
   {
     id: 'parametres-d', titre: 'Paramètres', onglets: ['discret'],
     motsCles: 'nombre de des N0 probabilite six simulations',
+    image: 'images/aide/parametres-d.webp',
     html: `
-      <p><strong>Choisir le nombre de dés</strong> : taper une valeur dans la case Nombre de dés N₀. En mode Libre, tous les dés reviennent au départ.</p>
-      <p><strong>Changer la probabilité</strong> : déplacer le curseur Probabilité de faire 6. Il s'applique aux prochains lancers.</p>
-      <p><strong>Obtenir une courbe plus lisse</strong> : augmenter le nombre de simulations, en mode Automatique.</p>`
+      <p data-fleche="1"><strong>Choisir le nombre de dés</strong> : taper une valeur. En mode Libre, tous les dés reviennent au départ.</p>
+      <p data-fleche="2"><strong>Changer la probabilité</strong> : déplacer le curseur Probabilité de faire 6. Il s'applique aux prochains lancers.</p>
+      <p data-fleche="3"><strong>Obtenir une courbe plus lisse</strong> : augmenter le nombre de simulations. Cette case apparaît en mode Automatique.</p>`
   },
   {
     id: 'valeurs', titre: 'Valeurs', onglets: ['discret'],
     motsCles: 'des face grise numero lancer tableau',
+    image: 'images/aide/valeurs.webp',
     html: `
-      <p><strong>Suivre les lancers</strong> : ouvrir la section Valeurs, en mode Libre. Elle donne le nombre de dés gris et le numéro du lancer. Le tableau, sous les dés, détaille chaque lancer.</p>`
+      <p data-fleche="1"><strong>Compter les dés restants</strong> : lire Dés à face grise. La section apparaît en mode Libre.</p>
+      <p data-fleche="2"><strong>Compter les lancers</strong> : lire Lancer n°.</p>`
   },
 
   // ── Continu : panneau ───────────────────────────────────────────────
@@ -235,69 +241,111 @@ const RUBRIQUES_AIDE = [
   {
     id: 'controles-c', titre: 'Contrôles', onglets: ['continu'],
     motsCles: 'simuler remplacer ajouter effacer courbe comparer',
+    image: 'images/aide/controles-c.webp',
     html: `
-      <p><strong>Tracer une courbe</strong> : cliquer sur Simuler et remplacer. La courbe se trace pendant que l'échantillon se désintègre.</p>
-      <p><strong>Comparer des courbes</strong> : changer un paramètre, puis cliquer sur Simuler et ajouter.</p>
-      <p><strong>Vider le graphe</strong> : cliquer sur Tout effacer.</p>`
+      <p data-fleche="1"><strong>Tracer une courbe</strong> : cliquer sur Simuler et remplacer. La courbe se trace pendant que l'échantillon se désintègre.</p>
+      <p data-fleche="2"><strong>Comparer des courbes</strong> : changer un paramètre, puis cliquer sur Simuler et ajouter.</p>
+      <p data-fleche="3"><strong>Vider le graphe</strong> : cliquer sur Tout effacer.</p>`
   },
   {
     id: 'simulation-c', titre: 'Simulation', onglets: ['continu'],
     motsCles: 'pause reprendre temps simule duree animation demi-vie',
+    image: 'images/aide/simulation-c.webp',
     html: `
-      <p><strong>Arrêter l'animation</strong> : cliquer sur Pause. Le bouton devient Reprendre.</p>
-      <p><strong>Prolonger la courbe</strong> : augmenter le Temps simulé. Il se compte en temps de demi-vie. Le réglage s'applique à la prochaine courbe.</p>
-      <p><strong>Ralentir ou accélérer</strong> : déplacer le curseur Durée de l'animation.</p>`
+      <p data-fleche="1"><strong>Arrêter l'animation</strong> : cliquer sur Pause. Le bouton devient Reprendre.</p>
+      <p data-fleche="2"><strong>Prolonger la courbe</strong> : augmenter le Temps simulé. Il se compte en temps de demi-vie. Le réglage s'applique à la prochaine courbe.</p>
+      <p data-fleche="3"><strong>Ralentir ou accélérer</strong> : déplacer le curseur Durée de l'animation.</p>`
   },
   {
     id: 'parametres-c', titre: 'Paramètres', onglets: ['continu'],
     motsCles: 'noyau uranium carbone iode constante lambda quantite initiale mole N0',
+    image: 'images/aide/parametres-c.webp',
     html: `
-      <p><strong>Choisir un noyau réel</strong> : ouvrir la liste Exemples de noyaux. Sa constante λ se place dans la case.</p>
-      <p><strong>Entrer une constante λ</strong> : taper une valeur, par exemple 2,0e-6 pour 2,0×10⁻⁶ s⁻¹.</p>
-      <p><strong>Changer la quantité initiale</strong> : déplacer le curseur Quantité initiale N₀.</p>`
+      <p data-fleche="1"><strong>Choisir un noyau réel</strong> : ouvrir la liste Exemples de noyaux. Sa constante λ se place dans la case.</p>
+      <p data-fleche="2"><strong>Entrer une constante λ</strong> : taper une valeur, par exemple 2,0e-6 pour 2,0×10⁻⁶ s⁻¹.</p>
+      <p data-fleche="3"><strong>Changer la quantité initiale</strong> : déplacer le curseur Quantité initiale N₀.</p>`
   },
   {
     id: 'graphe-c', titre: 'Graphe', onglets: ['continu'],
     motsCles: 'N(t) A(t) activite nombre de noyaux grandeur',
+    image: 'images/aide/graphe-c.webp',
     html: `
-      <p><strong>Choisir la grandeur tracée</strong> : cliquer sur N(t) pour le nombre de noyaux, ou sur A(t) pour l'activité. Les courbes déjà tracées sont converties.</p>`
+      <p data-fleche="1"><strong>Tracer le nombre de noyaux</strong> : cliquer sur N(t).</p>
+      <p data-fleche="2"><strong>Tracer l'activité</strong> : cliquer sur A(t). Les courbes déjà tracées sont converties.</p>`
   },
 
   // ── Scène ───────────────────────────────────────────────────────────
 
   {
-    id: 'outils', titre: 'Outils du graphe',
-    motsCles: 'tangente reticule zoom loupe adapter molette deplacer lire survol pente',
+    id: 'des', titre: 'Dés', onglets: ['discret'],
+    motsCles: 'noyau intact desintegre gris rouge six modele',
+    image: 'images/aide/des.webp',
     html: `
-      <p><strong>Trouver les outils</strong> : ils sont en haut à droite du graphe. Dans l'onglet Discret, ils demandent le mode Automatique.</p>
-      <p><strong>Lire un point</strong> : passer la souris près d'une courbe.</p>
-      <p><strong>Lire un point quelconque</strong> : cliquer sur le bouton +. Un réticule suit la souris.</p>
-      <p><strong>Tracer une tangente</strong> : cliquer sur Tangente, puis sur la courbe. La pente s'affiche. La croix de l'étiquette retire la tangente.</p>
-      <p><strong>Zoomer</strong> : tourner la molette, ou cliquer sur la loupe puis encadrer une zone. La flèche ramène à la vue d'avant l'encadrement.</p>
-      <p><strong>Déplacer la vue</strong> : faire glisser le graphe.</p>
-      <p><strong>Retrouver les courbes en entier</strong> : cliquer sur Adapter.</p>`
+      <p data-fleche="1"><strong>Repérer les noyaux intacts</strong> : chaque dé représente un noyau. Les dés gris sont les noyaux intacts.</p>
+      <p data-fleche="2"><strong>Repérer les noyaux désintégrés</strong> : un dé qui tombe sur 6 devient rouge.</p>
+      <p><strong>Voir les dés</strong> : choisir le mode Libre.</p>`
+  },
+  {
+    id: 'tableau', titre: 'Tableau et graphe', onglets: ['discret'],
+    motsCles: 'tableau resultats faces grises lancer courbe N(i)',
+    image: 'images/aide/tableau.webp',
+    html: `
+      <p data-fleche="1"><strong>Lire un lancer</strong> : chercher sa ligne dans le tableau. Elle compte les dés tombés sur chaque face, puis les dés gris restants.</p>
+      <p data-fleche="2"><strong>Lire le graphe</strong> : passer la souris sur la courbe. Chaque point donne le nombre de dés gris après un lancer.</p>`
+  },
+  {
+    id: 'outils-d', titre: 'Outils du graphe', onglets: ['discret'],
+    motsCles: 'tangente reticule zoom loupe adapter molette deplacer lire survol pente',
+    image: 'images/aide/outils-d.webp',
+    html: `
+      <p data-fleche="1"><strong>Lire un point</strong> : passer la souris près d'une courbe, en mode Automatique.</p>
+      <p data-fleche="2"><strong>Tracer une tangente</strong> : cliquer sur Tangente, puis sur la courbe. La pente s'affiche. La croix de l'étiquette retire la tangente.</p>
+      <p data-fleche="3"><strong>Lire un point quelconque</strong> : cliquer sur +. Un réticule suit la souris.</p>
+      <p data-fleche="4"><strong>Revenir à la vue d'avant</strong> : cliquer sur la flèche, après un zoom à la loupe.</p>
+      <p data-fleche="5"><strong>Zoomer sur une zone</strong> : cliquer sur la loupe, puis encadrer la zone. La molette zoome aussi.</p>
+      <p data-fleche="6"><strong>Retrouver les courbes en entier</strong> : cliquer sur Adapter.</p>
+      <p><strong>Déplacer la vue</strong> : faire glisser le graphe.</p>`
+  },
+  {
+    id: 'outils-c', titre: 'Outils du graphe', onglets: ['continu'],
+    motsCles: 'tangente reticule zoom loupe adapter molette deplacer lire survol pente',
+    image: 'images/aide/outils-c.webp',
+    html: `
+      <p data-fleche="1"><strong>Lire un point</strong> : passer la souris près de la courbe.</p>
+      <p data-fleche="2"><strong>Tracer une tangente</strong> : cliquer sur Tangente, puis sur la courbe. La pente s'affiche. La croix de l'étiquette retire la tangente.</p>
+      <p data-fleche="3"><strong>Lire un point quelconque</strong> : cliquer sur +. Un réticule suit la souris.</p>
+      <p data-fleche="4"><strong>Revenir à la vue d'avant</strong> : cliquer sur la flèche, après un zoom à la loupe.</p>
+      <p data-fleche="5"><strong>Zoomer sur une zone</strong> : cliquer sur la loupe, puis encadrer la zone. La molette zoome aussi.</p>
+      <p data-fleche="6"><strong>Retrouver les courbes en entier</strong> : cliquer sur Adapter.</p>
+      <p><strong>Déplacer la vue</strong> : faire glisser le graphe.</p>`
   },
   {
     id: 'echantillon', titre: 'Échantillon radioactif', onglets: ['continu'],
     motsCles: 'recipient noyaux intacts desintegres agrandir',
+    image: 'images/aide/echantillon.webp',
     html: `
-      <p><strong>Suivre l'échantillon</strong> : regarder le cadre sous le graphe. Les noyaux intacts sont gris, les noyaux désintégrés sont rouges.</p>
-      <p><strong>L'agrandir</strong> : cliquer sur le bouton en haut à droite du cadre. Le bouton Réduire ramène au graphe.</p>`
+      <p data-fleche="1"><strong>Compter les noyaux intacts</strong> : ils sont en gris.</p>
+      <p data-fleche="2"><strong>Compter les noyaux désintégrés</strong> : ils sont en rouge.</p>
+      <p data-fleche="3"><strong>Agrandir l'échantillon</strong> : cliquer sur ce bouton. Le bouton Réduire ramène au graphe.</p>`
   },
   {
     id: 'legende-d', titre: 'Légende', onglets: ['discret'],
     motsCles: 'serie masquer supprimer courbes individuelles adapter',
+    image: 'images/aide/legende-d.webp',
     html: `
-      <p><strong>Voir chaque simulation</strong> : cliquer sur Courbes indiv., en mode Automatique. Les courbes de la série apparaissent en clair autour de leur moyenne.</p>
-      <p><strong>Masquer une série</strong> : cliquer sur Masquer. La croix la supprime.</p>
-      <p><strong>Cadrer le graphe sur une série</strong> : cliquer sur Adapter, sur sa ligne.</p>`
+      <p data-fleche="1"><strong>Cadrer le graphe sur une série</strong> : cliquer sur Adapter, sur sa ligne.</p>
+      <p data-fleche="2"><strong>Masquer une série</strong> : cliquer sur Masquer.</p>
+      <p data-fleche="3"><strong>Voir chaque simulation</strong> : cliquer sur Courbes indiv. Les courbes de la série apparaissent autour de leur moyenne.</p>
+      <p data-fleche="4"><strong>Supprimer une série</strong> : cliquer sur la croix.</p>`
   },
   {
     id: 'legende-c', titre: 'Légende', onglets: ['continu'],
     motsCles: 'courbe masquer supprimer adapter',
+    image: 'images/aide/legende-c.webp',
     html: `
-      <p><strong>Masquer une courbe</strong> : cliquer sur Masquer. La croix la supprime.</p>
-      <p><strong>Cadrer le graphe sur une courbe</strong> : cliquer sur Adapter, sur sa ligne.</p>`
+      <p data-fleche="1"><strong>Cadrer le graphe sur une courbe</strong> : cliquer sur Adapter, sur sa ligne.</p>
+      <p data-fleche="2"><strong>Masquer une courbe</strong> : cliquer sur Masquer.</p>
+      <p data-fleche="3"><strong>Supprimer une courbe</strong> : cliquer sur la croix.</p>`
   }
 ];
 

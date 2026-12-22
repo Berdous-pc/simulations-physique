@@ -190,6 +190,22 @@
 }
 /* Une rubrique : un paragraphe par but, « But : phrases courtes » */
 .aide-texte p { margin: 0 0 0.8em; }
+/* Rubrique illustrée : capture fléchée, et numéro de la flèche devant sa ligne */
+.aide-illustree { display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 28px); }
+.aide-illustree.large { flex-direction: column; }
+.aide-illustree .aide-texte { flex: 1; min-width: 0; }
+/* À côté d'une image haute, le texte reste visible quand on descend */
+.aide-illustree:not(.large) .aide-texte { position: sticky; top: 0; }
+.aide-image { flex: none; max-width: 100%; height: auto; }
+.aide-illustree:not(.large) .aide-image { max-width: 55%; }
+.aide-illustree:not(.sans-image) p[data-fleche] { position: relative; padding-left: 32px; }
+.aide-illustree:not(.sans-image) p[data-fleche]::before {
+  content: attr(data-fleche);
+  position: absolute; left: 0; top: 0.1em;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #d0342c; color: #fff;
+  font-size: 14px; font-weight: 700; line-height: 22px; text-align: center;
+}
 .aide-texte ul { margin: 0 0 0.8em; padding-left: 1.3em; }
 .aide-texte li { margin-bottom: 0.4em; }
 .aide-texte strong, .aide-contenu strong { color: #2c3e50; }
@@ -300,8 +316,11 @@
 /* ── Petite fenêtre : index au-dessus du contenu ─── */
 @media (max-width: 700px), (max-height: 480px) and (max-width: 900px) {
   .aide-fenetre { width: 96vw; height: 92vh; height: 92dvh; }
-  .aide-corps { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .aide-index { border-right: none; border-bottom: 1.5px solid #c8c0b4; max-height: 38%; }
+  .aide-corps { grid-template-columns: 1fr; grid-template-rows: 34% 1fr; }
+  .aide-illustree { flex-direction: column; }
+  .aide-illustree:not(.large) .aide-texte { position: static; }
+  .aide-illustree:not(.large) .aide-image { max-width: 100%; }
+  .aide-index { border-right: none; border-bottom: 1.5px solid #c8c0b4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
