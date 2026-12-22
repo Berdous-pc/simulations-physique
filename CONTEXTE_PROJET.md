@@ -829,7 +829,7 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 
 ## 10. Menu d'aide et notions à explorer
 
-Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/`, `derivee/` et `courant/` (sans notion). Les autres gardent l'ancien bandeau jusqu'à leur migration.
+Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/`, `derivee/`, `courant/` (sans notion) et `pression/` (notions dans l'onglet Transformations seulement). Les autres gardent l'ancien bandeau jusqu'à leur migration.
 
 ### Pourquoi
 
@@ -847,6 +847,8 @@ L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au 
 ### Index
 
 - **« Explorer une notion » toujours en premier**, en gras et cliquable : il ouvre l'aperçu des cartes. Les notions sont listées dessous, en retrait.
+- **Familles** : quand les notions d'un onglet sont nombreuses (une dizaine), les ranger en familles avec la propriété `famille`. Son titre s'affiche dans l'index et au-dessus des cartes. Les notions d'une même famille doivent se suivre. Exemple : `pression/`.
+- **Lancement direct** : une fois la notion illustrée, un seul clic sur le bouton de lancement de la page doit suffire. Deux situations à comparer font deux notions.
 - Puis **« Mode d'emploi »**, en gras mais non cliquable, avec ses rubriques en retrait.
 - Recherche insensible aux accents et aux majuscules, mots trouvés surlignés. Elle porte aussi sur le résumé, les paramètres, la mise en place, les niveaux et les `motsCles`.
 
@@ -933,7 +935,7 @@ Un clic sur une notion dans l'index **ouvre sa fiche**, sans rien appliquer.
      onglet: () => …,                       // onglet affiché (pages à onglets)
      pause: { enPause: () => …, basculer: () => … },
      notions: NOTIONS_AIDE,                 // { id, titre, niveaux, resume, parametres, reglages,
-                                            //   note, sections, illustrer(), motsCles, onglets }
+                                            //   note, sections, illustrer(), motsCles, onglets, famille }
      rubriques: RUBRIQUES_AIDE              // { id, titre, motsCles, html, image, onglets }
    });
    ```

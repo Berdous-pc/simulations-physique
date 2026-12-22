@@ -8,6 +8,8 @@ Titre visible : « Simulation — Gaz parfait : pression et transformations ». 
 pression/
 ├── index.html
 ├── ARCHITECTURE.md         ← ce fichier
+├── aide-captures.js        ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/            ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css
 └── js/
@@ -20,6 +22,7 @@ pression/
     ├── tf-etapes.js         ← onglet Transformations : journal des étapes, lettres, instantanés
     ├── tf-ui.js             ← onglet Transformations : panneau et boucle
     ├── ui.js                ← onglets, boucle et initialisation de l'onglet Pression
+    ├── aide-contenu.js      ← notions et mode d'emploi (fenêtre commune `../aide/`)
     └── sections-repliables.js   ← copie de titrage/, sections du panneau repliables
 ```
 
@@ -51,7 +54,7 @@ Tout le CSS de la page. Suit la charte graphique du projet.
 | Panneau droit `#panel` | Fond `#e8e4de`, scrollable, `font-size: clamp(...)` |
 | Boutons `.btn` | Variantes : `.btn-pause`, `.btn-play`, `.btn-raz` |
 | Paramètres `.param-row` | Label + slider + hint |
-| Hint bas `.panel-hint` | Collé en bas hors scroll |
+| Barre du bas `.panel-pied` | « Accueil / ? Aide », style commun `../aide/aide.css` |
 | Colonne gauche `#left-col` | Flex, `container-type: size` — référentiel des unités `cq` du tableau |
 | Informations `#info-panel` | Deux tableaux `.info-table` (macroscopique / chocs) ; largeur en `em` (20em), police en `min(1.75cqw, 5.5cqh)`, colonnes fixées par `<colgroup>` (38/62 partagé, pour que la séparation verticale coïncide entre les deux tableaux) |
 | Fenêtre étroite / portrait | `@media (max-width: 820px), (max-aspect-ratio: 3/4)` : `#left-col` en colonne, `#info-panel` sous la simulation (`order: 1`) et ses deux tableaux côte à côte |
@@ -148,7 +151,7 @@ Tout le CSS de la page. Suit la charte graphique du projet.
 
 ### `js/ui.js` — Contrôles UI et boucle d'animation
 
-**Chargé après sim.js et recipient.js** (seul sections-repliables.js vient après). Orchestre tout.
+**Chargé après sim.js et recipient.js** (l'aide et sections-repliables.js viennent après). Orchestre tout.
 
 #### Contrôles
 
@@ -215,6 +218,9 @@ index.html
                                                 syncUIToSim, updateReadouts
                                        démarre : init() → requestAnimationFrame(loop)
   │
+  └── <script src="../aide/aide.js">, puis <script src="js/aide-contenu.js">  fenêtre d'aide ;
+  │                                    dépend de : ui.js et des fichiers tf-*.js
+  │
   └── <script src="js/sections-repliables.js">  autonome (aucune dépendance) : rend repliables
                                        les titres data-repliable du panneau (Paramètres)
 ```
@@ -242,7 +248,7 @@ index.html
 - **Raccourcis clavier** : Espace = pause, R = réinitialiser ; ignorés si le focus est sur un `INPUT`/`BUTTON`
 - **Glisser-déposer du piston** : `_setPistonFromY()` cale le volume sur le pas de 0,5 L du curseur — sans quoi le curseur et l'étiquette afficheraient une valeur arrondie différente de la position réelle du piston — puis appelle `pushMoleculesDownFromPiston()` explicitement : le déplacement ayant lieu entre deux images, la détection de mouvement de `loop()` compare deux valeurs déjà à jour et ne verrait rien
 - **Vitesse d'animation** : `sim.speedFactor` multiplie le pas de temps de la physique, pas le lissage du piston (une commande, qui doit rester réactive) ni la période de rafraîchissement de l'affichage. La fenêtre glissante des chocs étant en temps simulé, les taux affichés restent des chocs par seconde simulée, donc justes au ralenti Crans, étiquette et nom d'état repris de `ondes/`, qui porte déjà ce curseur ; ses quatre repères utilisent `.speed-ticks` (grille `repeat(3, 1fr) 0fr`) et non `.slider-ticks`, calibré pour les cinq crans de la pesanteur
-- **Typographie du panneau** : les valeurs en px fixes (`.section-title`, `.panel-hint-title`, `.panel-hint-menu-btn` à 11px ; paddings des boutons à 10/9px ; `margin-bottom` des `.param-row` à 10px) sont la convention du site — `#panel` porte déjà un `font-size: clamp(11px, 1.1vw, 14px)` dont tout le reste hérite. Les passer en `clamp()` désaligne cette page des autres : à copier telles quelles depuis `ondes/` ou `dissolution/`
+- **Typographie du panneau** : les valeurs en px fixes (`.section-title` à 11px ; paddings des boutons à 10/9px ; `margin-bottom` des `.param-row` à 10px) sont la convention du site — `#panel` porte déjà un `font-size: clamp(11px, 1.1vw, 14px)` dont tout le reste hérite. Les passer en `clamp()` désaligne cette page des autres : à copier telles quelles depuis `ondes/` ou `dissolution/`
 - **Calibrage `V0_PX`** : recalibré à chaque resize (`innerWidth × 0,18`), les vitesses ET les positions existantes sont rescalées dans le même rapport au resize, de sorte que la trajectoire visible est inchangée (cf. `remapMoleculesToBox()`)
 - **`container-type: size` sur `#left-col`** : impose une ligne `grid-template-rows: 1fr` sur `main`, la hauteur intrinsèque d'un conteneur de requête en `size` étant nulle
 - **Dimensionnement du bloc d'informations** : `#info-panel` porte la police et la largeur, en `em` (20em) — la largeur nécessaire étant proportionnelle au corps du texte, seule la police est calculée, à partir des DEUX axes de `#left-col` : `min(1.75cqw, 5.5cqh)`. L'écriture précédente mélangeait les axes (police en `vh`, largeur en `vw`), ce qui donnait un texte minuscule dans une boîte immense en fenêtre large et courte, et l'inverse en fenêtre étroite et haute. Les colonnes sont fixées par `<colgroup>`. Empilés, les deux tableaux partagent le même partage 38/62, sans quoi leur séparation verticale ne coïncide pas ; côte à côte, où ce sont deux cartes indépendantes, celui des chocs reprend 25/75. À 50/50, la colonne des valeurs ne logeait plus le sous-tableau des chocs dès que la moyenne passait à deux chiffres
@@ -251,6 +257,19 @@ index.html
 - **Suivi des tailles** : `window.resize` ET un `ResizeObserver` sur `#sim-area` (la zone peut changer sans que la fenêtre bouge : bascule en colonne, barre de défilement du panneau) ; les deux convergent vers `resize()`, dont l'anti-rebond n'exécute qu'un `_doResize()` par image
 - **Performance** : collisions en `O(N)` via la grille spatiale (cellules d'un diamètre, voisinage 3×3) ; à N=300, ~2 700 consultations par sous-pas contre 44 850 comparaisons avec l'ancien double balayage `O(N²)`. Molécules dessinées par recopie d'un sprite hors écran plutôt que deux chemins Canvas chacune
 
+
+---
+
+## Menu d'aide (`js/aide-contenu.js`)
+
+Fenêtre commune `../aide/`, ouverte par le bouton « ? Aide » de la barre `.panel-pied`. Règles de rédaction et d'illustration : `CONTEXTE_PROJET.md` §10.
+
+- **Contenu par onglet** : 3 rubriques et aucune notion pour Pression ; 10 rubriques et 9 notions de niveau CPGE pour Transformations, rangées en trois familles : les transformations, équilibre et irréversibilité, les cycles des machines thermiques.
+- **Pause** : l'ouverture de l'aide arrête l'animation de l'onglet affiché. La fermeture la relance, sauf si elle était déjà en pause.
+- **`reglerTransfoAide(r)`** : remet l'onglet Transformations dans un état connu, puis applique les réglages de la notion. Elle passe par les fonctions du panneau, pour que les commandes et le modèle restent d'accord. Une étape ou un cycle en cours est interrompu avant.
+- **Réglages communs aux notions** : A à 300 K, sources à 300 K et 450 K, vitesse automatique. Le prof lance lui-même la transformation. Les cycles moteurs utilisent un gaz monoatomique : le cycle est plus large dans les diagrammes.
+- **Arrivée prévue** : « Viser une valeur » affiche l'état final avant le lancement, dans le panneau et en orange sur les diagrammes. Les notions n'y touchent pas.
+- **Images** : `aide-captures.js` les décrit, `python -X utf8 aide/captures.py pression [id…]` les refait dans `images/aide/`. À refaire quand le panneau change.
 
 ---
 
@@ -264,7 +283,7 @@ index.html
 - **Deux colonnes gauches** dans la même cellule de grille : `#left-col` (Pression) et `#tf-left-col` (Transformations), une seule affichée. Leurs règles CSS sont communes (sélecteurs groupés).
 - **Deux boucles RAF** : chacune ne calcule et ne dessine que si son onglet est affiché (`ongletPrincipal`, défini dans `ui.js`).
 - **Démarrage différé de l'onglet Pression** : `_initPression()` a besoin de la taille de son canvas, nulle quand la page s'ouvre sur `#transformations`. `_initPressionEnAttente` reporte ce démarrage à la première bascule vers Pression (`setMainTab`).
-- **Bandeaux Informations** : un par onglet (`#panel-hint-pression`, `#panel-hint-transformations`), `toggleHint()` agit sur celui de l'onglet affiché. Raccourcis Espace / R aiguillés vers l'onglet affiché. Celui de Transformations est un mode d'emploi court, une ligne `<strong>Section</strong> : …` par section du panneau, comme les autres pages (~3 000 caractères, palier 8 ; il en faisait 18 000). Déplié, `.panel-hint-body` est plafonné à `min(45vh, 360px)` avec défilement interne : à 200px de large (panneau en fenêtre étroite), le texte dépasse la hauteur, et l'ancien `overflow: hidden` à 250px en perdait la fin. En fenêtre étroite, `.panel-hint-title` perd son espacement des lettres pour que « Informations » tienne à côté du bouton Menu.
+- **Barre du bas et raccourcis** : barre « Accueil / ? Aide » commune aux deux onglets, l'aide affiche le contenu de l'onglet ouvert (voir « Menu d'aide »). Raccourcis Espace / R aiguillés vers l'onglet affiché.
 
 ### `js/tf-sim.js` — Modèle physique
 

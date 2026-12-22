@@ -44,7 +44,6 @@ function setMainTab(tab) {
   ONGLETS.forEach(function (t) {
     var actif = (t === tab);
     document.getElementById('section-' + t).style.display    = actif ? '' : 'none';
-    document.getElementById('panel-hint-' + t).style.display = actif ? '' : 'none';
     document.getElementById('tab-' + t).classList.toggle('active', actif);
   });
   document.getElementById('left-col').style.display    = tab === 'pression' ? '' : 'none';
@@ -60,12 +59,6 @@ function setMainTab(tab) {
   // replaceState : un rechargement reste sur l'onglet affiché, sans empiler
   // d'entrées d'historique (cf. CONTEXTE_PROJET.md §9)
   history.replaceState(null, '', location.pathname + '#' + tab);
-}
-
-// ── Bandeau Informations (celui de l'onglet affiché) ───────────────────
-function toggleHint() {
-  var hint = document.getElementById('panel-hint-' + ongletPrincipal);
-  if (hint) hint.classList.toggle('collapsed');
 }
 
 function loop(ts) {

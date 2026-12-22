@@ -19,6 +19,8 @@
 //                    sections: [titre de section…], illustrer(),
 //                    panneauEnHaut: true,   // facultatif : ne pas défiler
 //                                           // jusqu'à la section dépliée
+//                    famille: 'Les cycles',  // facultatif : titre écrit au-dessus
+//                                           // des notions voisines de même famille
 //                    onglets: ['corde'] }],
 //      rubriques: [{ id, titre, motsCles, html, onglets: ['son', 'corde'],
 //                    image: 'images/aide/x.webp' }]  // facultatif, voir captures.py ;
@@ -188,7 +190,7 @@ const Aide = (function () {
       for (const n of notions) {
         entrees.push({
           id: 'notion-' + n.id, type: 'notion', groupe: 'Explorer une notion', titre: n.titre, notion: n,
-          texte: normaliser([n.titre, n.resume || '', (n.parametres || []).join(' '), (n.reglages || []).join(' '),
+          texte: normaliser([n.titre, n.famille || '', n.resume || '', (n.parametres || []).join(' '), (n.reglages || []).join(' '),
                              (n.niveaux || []).map(v => NIVEAUX[v] || v).join(' '), n.motsCles || ''].join(' '))
         });
       }
@@ -215,13 +217,16 @@ const Aide = (function () {
 
   function dessinerSommaire() {
     liste.innerHTML = '';
-    let groupe = null;
+    let groupe = null, famille = null;
     for (const e of entrees) {
       if (e.type === 'apercu') { liste.appendChild(bouton(e, 'aide-item-groupe')); groupe = e.groupe; continue; }
       if (e.groupe !== groupe) {
         groupe = e.groupe;
         liste.appendChild(el('div', 'aide-groupe-titre', groupe));
       }
+      const f = e.notion && e.notion.famille;
+      if (f && f !== famille) liste.appendChild(el('div', 'aide-famille', f));
+      famille = f;
       liste.appendChild(bouton(e, 'aide-item-sous'));   // décalé sous le titre de son groupe
     }
     marquerSelection();
@@ -350,8 +355,13 @@ const Aide = (function () {
     contenu.appendChild(el('h2', 'aide-h2', 'Explorer une notion'));
     contenu.appendChild(el('p', 'aide-intro',
       'Chaque notion règle la simulation en un clic pour l\'illustrer en classe.'));
-    const grille = el('div', 'aide-cartes');
+    let grille = null, famille = null;      // une grille par famille de notions
     for (const n of notionsVues) {
+      if (!grille || n.famille !== famille) {
+        famille = n.famille;
+        if (famille) contenu.appendChild(el('h3', 'aide-h3-famille', famille));
+        grille = contenu.appendChild(el('div', 'aide-cartes'));
+      }
       // La carte n'est pas cliquable elle-même : seuls ses deux boutons agissent
       const c = el('div', 'aide-carte');
       c.appendChild(el('span', 'aide-carte-titre', n.titre));
@@ -371,7 +381,6 @@ const Aide = (function () {
       c.appendChild(actions);
       grille.appendChild(c);
     }
-    contenu.appendChild(grille);
   }
 
   function liste_(titre, items, classe) {

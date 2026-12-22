@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/pression/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation d'un gaz parfait : modèle cinétique de la pression et transformations</h1>
@@ -797,42 +798,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeaux Informations (un par onglet) ── -->
-    <div class="panel-hint collapsed" id="panel-hint-transformations" style="display:none">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint()" title="Afficher les informations">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Chaque transformation part de l'état laissé par la précédente : on enchaîne les étapes pour parcourir un chemin ou un cycle.<br>
-        <strong>État initial</strong> (section repliée) : dispositif (air de l'enceinte ou masses posées), nature du gaz et point de départ A (P₀, V₀, T₀). <em>↺ Recommencer depuis A</em> efface les étapes.<br>
-        <strong>Montage</strong> : piston tenu ou libre, source sous le cylindre (la flèche ▾ règle sa température), paroi du fond isolante, peu conductrice ou conductrice.<br>
-        <strong>Transformation</strong> : avec <em>Viser une valeur</em>, choisir d'agir sur le piston ou sur la source, régler la valeur visée et le <strong>nombre de pas</strong> (1 = brutal, ∞ = réversible), puis <em>Appliquer</em> ; l'état d'arrivée prévu est marqué en orange. Avec <em>À la main</em>, chaque clic sur ▼ ▲ ou − + fait un pas : attendre le voyant vert entre deux pas pour rester quasi statique.<br>
-        <strong>Cycles</strong> : Aller-retour, Carnot, Stirling ou Lenoir ; le cycle idéal s'affiche en gris, à suivre avec <em>Étape suivante</em> ou <em>Tout le cycle</em>.<br>
-        <strong>Étapes</strong> : un point par état d'équilibre (A, B, C…), un trait par transformation. Cliquer sur un point y fait passer les courbes de référence (↺ y revient) ; cliquer sur un trait met l'étape en évidence et en donne le bilan.<br>
-        <strong>Bilan</strong> : ΔU = W + Q et ΔS = S<sub>e</sub> + S<sub>c</sub> pour l'étape, depuis A ou sur le cycle, avec le verdict réversible ou irréversible.<br>
-        <strong>Graphes</strong> : les boutons P = f(V), T = f(S), T, P, V = f(t), Bilans = f(t) et Tableau affichent ou masquent chaque encart ; <em>Options ▾</em> ajoute les courbes de référence. <em>Bilans = f(t)</em> trace ΔU = W + Q et ΔS = S_éch + S_c reçus par le gaz depuis l'état initial ; le temps et les bilans courent d'une transformation à l'autre, sans repartir de zéro (sauf RAZ ou retour à un état) ; les cases de la légende affichent ou masquent chaque courbe. S_c ne fait que croître, et reste plat pour une transformation réversible. Un point n'est placé que si le gaz est uniforme : sinon, bande hachurée au cours du temps. Sur les diagrammes, chaque pas (1 ou N pas, à la main) est un segment pointillé d'un équilibre au suivant ; trait plein pour ∞ pas, ou derrière une paroi peu conductrice. Glisser déplace la vue, la molette zoome, <em>Ajuster</em>, <em>Auto</em> et <em>Tout voir</em> recadrent ; les séparations se déplacent à la souris.<br>
-        <strong>Tableau</strong> : le gaz face à l'extérieur, <strong>=</strong> (vert) ou <strong>≠</strong> (orange) ; <strong>?</strong> quand les tranches du gaz ne sont pas uniformes.<br>
-        <strong>Vitesse</strong> : jusqu'à ×1/5000 pour suivre un front dans le gaz ; <em>Auto</em> fait durer chaque action quelques secondes à l'écran, puis le temps accélère régulièrement (une décade toutes les 2 s) jusqu'à l'équilibre ; quand le calcul ne suit pas, le compteur de la scène indique en orange la vitesse atteinte.<br>
-        <strong>Options</strong> : molécules, couleur selon la température (bleu plus froid que 20 °C, rouge plus chaud), sondes, profils de pression et de température ; la case sous les profils les amplifie (écart à la moyenne).<br>
-        <strong>Modèle</strong> : P et T sont calculées tranche par tranche, les molécules ne font que les illustrer. Les échanges thermiques sont accélérés et le cylindre est élargi sur le dessin (section réelle : 20 cm²). Sous une masse posée, le piston bouge environ 170 fois plus lentement que le son ne traverse le gaz (rapport c/√(g·L)) : le gaz y reste uniforme.<br>
-        <strong>Raccourcis</strong> : Espace = pause, R = réinitialiser.
-      </div>
-    </div>
-
-    <div class="panel-hint collapsed" id="panel-hint-pression">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint()" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Chaque choc d'une molécule sur une paroi exerce une force.
-        La <strong>pression</strong> macroscopique P résulte de la somme statistique de ces chocs.
-        Le piston se saisit directement à la souris pour faire varier V.
-        <br><strong>Raccourcis</strong> : Espace = pause, R = réinitialiser.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Explorer une notion, mode d'emploi">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -841,7 +810,7 @@
 
 <!-- Ordre de chargement : onglet Pression (sim → recipient), onglet
      Transformations (tf-sim → tf-molecules → tf-scene → tf-graph → tf-etapes → tf-ui), puis ui (onglets, boucle,
-     initialisation) et sections repliables (en dernier) -->
+     initialisation), aide (../aide/aide.js, js/aide-contenu.js) et sections repliables (en dernier) -->
 <script src="js/sim.js"></script>
 <script src="js/recipient.js"></script>
 <script src="js/tf-sim.js"></script>
@@ -852,6 +821,8 @@
 <script src="js/tf-ui.js"></script>
 <script src="js/tf-cycles.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
