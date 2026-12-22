@@ -50,7 +50,8 @@ function reglerPrincipeAide(r) {
 
 // Onglet Titrage, burette pleine, V1 = 20 mL. r : { type, rxn (indice dans la
 // liste du type), titrante et titree ([mantisse, exposant], mol/L), pas (mL),
-// graphe (pH ou σ), n (graphe des quantités), especes, spectateurs, zoom }
+// graphe (pH ou σ), n (graphe des quantités), especes, spectateurs (affichés),
+// sansProduits (masqués), zoom }
 function reglerTitrageAide(r) {
   if (testState.actif) quitterModeTest();
   if (titrageTestState.actif) quitterModeTestTitrage();
@@ -77,6 +78,7 @@ function reglerTitrageAide(r) {
   reinitialiserTitrage();
   if (r.especes) {
     if (r.spectateurs) Object.keys(state.titrageEspecesVisible).forEach(e => { state.titrageEspecesVisible[e] = true; });
+    if (r.sansProduits) _especesGetRxnEntry().especes.forEach(e => { if (e.role === 'produit') state.titrageEspecesVisible[e.id] = false; });
     _construireLegendeEspeces();
   }
 }
@@ -99,6 +101,25 @@ const NOTIONS_AIDE = [
   },
   // ── Onglet Titrage ──
   {
+    // Diiode / thiosulfate : la réaction où les molécules se voient le mieux
+    // dans la burette (violet sur violet avec le permanganate).
+    // Produits masqués : ils surchargent le bécher et cachent les réactifs
+    id: 'reactif-limitant', onglets: ['titrage'],
+    titre: 'Changement de réactif limitant au cours d\'un titrage', niveaux: ['premiere'],
+    motsCles: 'molecules ions especes chimiques burette becher microscopique equivalence diiode thiosulfate exces',
+    resume: 'Les espèces chimiques sont représentées dans la burette et dans le bécher.',
+    parametres: ['Volume versé'],
+    reglages: [
+      'Diiode : 20 mL à 5,0×10⁻³ mol/L',
+      'Thiosulfate de sodium à 2,0×10⁻² mol/L',
+      'Volume équivalent : 10 mL',
+      'Zoom sur le bécher, seuls les réactifs sont représentés'
+    ],
+    note: 'Le vidage automatique s\'arrête à l\'équivalence. Pour voir le thiosulfate s\'accumuler, utiliser le robinet ou + 1 mL.',
+    sections: ['Options'], panneauEnHaut: true,
+    illustrer() { reglerTitrageAide({ type: 'colorimetrique', rxn: 0, titrante: [2, -2], titree: [5, -3], especes: true, sansProduits: true, zoom: true }); }
+  },
+  {
     // Fer(II) : le bécher devient rose à l'équivalence, sans indicateur
     id: 'colorimetrique', onglets: ['titrage'],
     titre: 'Titrage avec suivi colorimétrique', niveaux: ['premiere'],
@@ -114,24 +135,6 @@ const NOTIONS_AIDE = [
     note: 'Le vidage automatique s\'arrête à l\'équivalence. Pour aller au-delà, utiliser le robinet ou + 1 mL.',
     sections: ['Paramètres'], panneauEnHaut: true,
     illustrer() { reglerTitrageAide({ type: 'colorimetrique', rxn: 1, titrante: [2, -2], titree: [5, -2], n: true }); }
-  },
-  {
-    // Diiode / thiosulfate : la réaction où les molécules se voient le mieux
-    // dans la burette (violet sur violet avec le permanganate)
-    id: 'reactif-limitant', onglets: ['titrage'],
-    titre: 'Changement de réactif limitant au cours d\'un titrage', niveaux: ['premiere'],
-    motsCles: 'molecules ions especes chimiques burette becher microscopique equivalence diiode thiosulfate exces',
-    resume: 'Les espèces chimiques sont représentées dans la burette et dans le bécher.',
-    parametres: ['Volume versé'],
-    reglages: [
-      'Diiode : 20 mL à 5,0×10⁻³ mol/L',
-      'Thiosulfate de sodium à 2,0×10⁻² mol/L',
-      'Volume équivalent : 10 mL',
-      'Zoom sur le bécher'
-    ],
-    note: 'Le vidage automatique s\'arrête à l\'équivalence. Pour voir le thiosulfate s\'accumuler, utiliser le robinet ou + 1 mL.',
-    sections: ['Options'], panneauEnHaut: true,
-    illustrer() { reglerTitrageAide({ type: 'colorimetrique', rxn: 0, titrante: [2, -2], titree: [5, -3], especes: true, zoom: true }); }
   },
   {
     id: 'phmetrique', onglets: ['titrage'],

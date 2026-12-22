@@ -66,7 +66,7 @@ pour Principe, cinq notions et dix rubriques pour Titrage.
 - Volume équivalent de 10 ou 12 mL dans chaque notion, pour garder une dizaine de mL
   après l'équivalence.
 - Espèces représentées en colorimétrie : diiode / thiosulfate, la réaction où les
-  sphères se voient le mieux dans la burette.
+  sphères se voient le mieux dans la burette. Produits masqués, pour ne pas surcharger.
 - Pause : seul le vidage automatique est arrêté à l'ouverture de l'aide, puis repris.
 
 ---
