@@ -32,7 +32,9 @@ function curseurAide(id, v) {
 // Le cadre Objet couvre la scène au-delà de −28 cm environ, à partir de 13 cm
 // au-dessus de l'axe : un objet haut se place plus près.
 function reglerLentilleAide(r) {
-  // Départ propre : animations arrêtées, bascules ramenées à NON
+  // Départ propre : animations arrêtées, bascules ramenées à NON. Le mode
+  // Construction se quitte en premier, car il rend alors les réglages d'avant.
+  if (sim.mode === 'construction') setMode('instant');
   if (sim.infiniAnim)  toggleInfiniAnim();
   if (sim.infini)      toggleInfini();
   if (sim.multiPoints) toggleMultiPoints();
@@ -58,7 +60,7 @@ function reglerLentilleAide(r) {
   curseurAide('sl-nrays', r.rayons ?? 3);
   if (r.infini) toggleInfini();
   if (sim.conjugaison !== !!r.conjugaison) toggleConjugaison();
-  if (r.mode === 'anim') setMode('anim');   // en pause, à t = 0
+  if (r.mode) setMode(r.mode);   // à l'arrêt, au départ du tracé
   compute();
   updateTableHeight();
   draw();
@@ -85,21 +87,20 @@ const NOTIONS_AIDE = [
   {
     id: 'construction', titre: 'Construction de l\'image réelle d\'un objet',
     niveaux: ['seconde'],
-    motsCles: 'construire tracer trois rayons particuliers centre optique image reelle propagation schema',
-    resume: 'Les trois rayons particuliers avancent depuis l\'objet jusqu\'à l\'image.',
-    parametres: ['Position de l\'écran, à faire glisser jusqu\'à l\'image', 'Position de l\'objet', 'Taille de l\'objet AB'],
+    motsCles: 'construire tracer etapes trois rayons particuliers centre optique image reelle schema',
+    resume: 'L\'image se construit étape par étape, avec les trois rayons particuliers.',
+    parametres: ['Étapes de la construction', 'Position de l\'objet, à faire glisser sur l\'axe', 'Taille de l\'objet AB'],
     reglages: [
-      'Mode Propagation, à l\'arrêt, prêt à être lancé',
+      'Mode Construction, avant la première étape',
       'Objet de 12 cm, placé à 25 cm de la lentille',
-      'Distance focale de 10 cm',
-      'Écran éloigné de l\'image, qui y apparaît floue'
+      'Distance focale de 10 cm'
     ],
     sections: ['Paramètres optiques'],
     // OA = −25, f' = 10 : OA' = 16,7 cm et A'B' = −8 cm. Les trois rayons sont
-    // bien écartés, l'image se distingue de F', et l'objet n'est pas caché par
-    // le cadre Objet. Écran à 30 cm, loin derrière l'image et devant le cadre
-    // Image : le prof l'amène lui-même là où l'image devient nette.
-    illustrer() { reglerLentilleAide({ f: 10, AB: 12, OA: -25, OE: 30, mode: 'anim', demiVue: 45 }); }
+    // bien écartés et l'image se distingue de F'. L'écran n'est pas dessiné dans
+    // ce mode. Il attend à 30 cm, loin derrière l'image : en Instantané, le prof
+    // l'amène lui-même là où l'image devient nette.
+    illustrer() { reglerLentilleAide({ f: 10, AB: 12, OA: -25, OE: 30, mode: 'construction', demiVue: 45 }); }
   },
   {
     id: 'grandissement', titre: 'Grandissement',
@@ -121,19 +122,19 @@ const NOTIONS_AIDE = [
   {
     id: 'construction-virtuelle', titre: 'Construction de l\'image virtuelle d\'un objet',
     niveaux: ['premiere'],
-    motsCles: 'construire tracer rayons prolongement pointille image virtuelle droite agrandie loupe foyer propagation nature caracteristiques',
+    motsCles: 'construire tracer etapes rayons prolongement pointille image virtuelle droite agrandie loupe foyer propagation nature caracteristiques',
     resume: 'Les rayons ressortent de la lentille sans se croiser, et leurs prolongements donnent l\'image.',
-    parametres: ['Position de l\'objet, à faire glisser entre F et O', 'Taille de l\'objet AB', 'Position de l\'écran'],
+    parametres: ['Étapes de la construction', 'Position de l\'objet, à faire glisser entre F et O', 'Taille de l\'objet AB'],
     reglages: [
-      'Mode Propagation, à l\'arrêt, prêt à être lancé',
+      'Mode Construction, avant la première étape',
       'Objet de 7 cm, placé à 9 cm de la lentille, entre F et O',
-      'Distance focale de 15 cm',
-      'Cadres Objet et Image sur écran affichés'
+      'Distance focale de 15 cm'
     ],
     sections: ['Paramètres optiques'],
     // f' = 15, OA = −9 : OA' = −22,5 cm et A'B' = 17,5 cm. A', F, A et O sont
-    // bien espacés, et l'image, agrandie 2,5 fois, reste à droite du cadre Objet.
-    illustrer() { reglerLentilleAide({ f: 15, AB: 7, OA: -9, OE: 30, mode: 'anim', demiVue: 45 }); }
+    // bien espacés, et l'image, agrandie 2,5 fois, reste à droite du cadre Objet. Les
+    // cadres sont dépliés : ils reviennent quand on passe en Instantané.
+    illustrer() { reglerLentilleAide({ f: 15, AB: 7, OA: -9, OE: 30, mode: 'construction', demiVue: 45 }); }
   },
   {
     id: 'conjugaison', titre: 'Relation de conjugaison',
@@ -203,6 +204,20 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="4"><strong>Ralentir la propagation</strong> : régler le curseur Vitesse.</p>`
   },
   {
+    id: 'mode-construction', titre: 'Mode Construction',
+    motsCles: 'construction etape suivante precedente lecture raz bandeau consigne tracer rayons image nature grandissement',
+    image: ['images/aide/construction.webp', 'images/aide/construction-schema.webp'],
+    html: `
+      <p data-fleche="1"><strong>Construire l'image étape par étape</strong> : choisir Construction. Les rayons sont tracés un par un, comme sur une feuille.</p>
+      <p data-fleche="2"><strong>Tracer l'étape suivante</strong> : cliquer sur Étape ▶. Un clic pendant le tracé termine l'étape et lance la suivante.</p>
+      <p data-fleche="3"><strong>Revenir en arrière</strong> : cliquer sur ◀ Étape. RAZ efface toute la construction.</p>
+      <p data-fleche="4"><strong>Enchaîner les étapes</strong> : cliquer sur Lecture. Un court arrêt laisse le temps de lire chaque étape.</p>
+      <hr>
+      <p data-fleche="5"><strong>Suivre la construction</strong> : lire le bandeau au-dessus du schéma. Il décrit l'étape en cours. La dernière donne la nature de l'image et le grandissement.</p>
+      <p data-fleche="6"><strong>Modifier le montage</strong> : faire glisser l'objet ou régler les curseurs. La construction reste à la même étape. Le texte s'adapte à une image réelle, virtuelle ou à l'infini.</p>
+      <p><strong>Retrouver l'écran et les cadres</strong> : revenir en mode Instantané ou Propagation. Le mode Construction les masque. Il bloque aussi le nombre de rayons, Objet à l'infini, Points sources et Masquer l'objet.</p>`
+  },
+  {
     id: 'lentille', titre: 'Choix de la lentille',
     motsCles: 'convergente divergente type',
     image: 'images/aide/lentille.webp',
@@ -253,19 +268,25 @@ const RUBRIQUES_AIDE = [
   }
 ];
 
-// Deux animations possibles : la propagation des rayons et l'éloignement de
-// l'objet. L'aide n'arrête, puis ne relance, que celles qui avançaient.
+// Trois animations possibles : la propagation des rayons, l'éloignement de
+// l'objet et le tracé d'une construction. L'aide n'arrête, puis ne relance,
+// que celles qui avançaient.
 const pauseAide = {
-  propagation: false, infini: false,
+  propagation: false, infini: false, construction: null,
   avance() {
     return { propagation: sim.mode === 'anim' && !sim.animPaused,
-             infini: sim.infiniAnim && !sim.infiniAnimPaused };
+             infini: sim.infiniAnim && !sim.infiniAnimPaused,
+             construction: consEnCours ? { cible: consCible, lecture: consLecture } : null };
   },
-  enPause() { const a = this.avance(); return !a.propagation && !a.infini; },
+  enPause() { const a = this.avance(); return !a.propagation && !a.infini && !a.construction; },
   basculer() {
     if (!this.enPause()) Object.assign(this, this.avance());   // on retient quoi relancer
     if (this.propagation) togglePausePlay();
     if (this.infini)      toggleInfiniPlay();
+    if (this.construction) {
+      if (consEnCours) { consArreter(); draw(); }
+      else consDemarrer(this.construction.cible, this.construction.lecture);
+    }
   }
 };
 

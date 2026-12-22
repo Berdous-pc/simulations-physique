@@ -161,7 +161,7 @@ function drawConstruction(rays) {
     ctx.beginPath(); ctx.moveTo(Bp.x, Bp.y);
     ctx.lineTo(Bp.x, Bp.y + (sim.axisY - Bp.y) * consProgres(5)); ctx.stroke();
     ctx.restore();
-    pushLabel({
+    if (!surAxe(Bp.y)) pushLabel({
       text: "B'", x: Bp.x, y: Bp.y, color: col, fontPx: fs(30),
       placements: cornerPlacements(fs(8), fs(8), 1, h2 >= 0 ? -1 : 1),
       priority: 20,

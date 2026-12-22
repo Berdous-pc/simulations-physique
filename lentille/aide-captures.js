@@ -5,16 +5,24 @@
 function scene(r) { reglerLentilleAide(Object.assign({ f: 10, AB: 10 }, r)); }
 // Points relevés sur le schéma, dans la fenêtre de 1280 × 760
 const pt = (x, y) => () => ({ x, y });
+// Haut d'un onglet, à droite du titre de la section
+const droiteDe = s => () => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.right - 14, y: r.top }; };
 
 var CAPTURES_AIDE = [
   { id: 'scene', largeur: 640, preparer() { scene(); }, attente: 900, cadre: '#cv', marge: 0,
-    fleches: [[1, pt(242, 330), 'gauche', 50], [1, pt(493, 560), 'gauche', 50], [1, pt(852, 500), 'droite', 50],
+    fleches: [[1, pt(242, 330), 'gauche', 50], [1, pt(493, 620), 'gauche', 50], [1, pt(852, 500), 'droite', 50],
               [2, pt(398, 388), 'bas', 50], [3, pt(98, 722), 'haut', 45]] },
   { id: 'cadres', preparer() { scene({ ecranAuto: true }); }, cadre: () => ({ x: 750, y: 0, w: 248, h: 215 }),
     fleches: [[1, pt(768, 95), 'gauche'], [2, '#btn-auto-screen', 'bas'], [3, '#btn-img-collapse', 'droite']] },
   { id: 'mode', panneau: ["Mode d'affichage"], preparer() { scene({ mode: 'anim' }); },
-    fleches: [[1, '#btn-instant', 'gauche'], [2, '#btn-anim', 'droite'],
+    fleches: [[1, '#btn-instant', 'gauche'], [2, droiteDe('#btn-anim'), 'haut', 26],
               [3, '#speed-rewind', 'gauche'], [4, '#speed-track', 'droite']] },
+  { id: 'construction', panneau: ["Mode d'affichage"], preparer() { scene({ mode: 'construction' }); consAllerA(2); },
+    fleches: [[1, '#btn-construction', 'droite'], [2, '#cons-suiv', 'droite'],
+              [3, '#cons-prec', 'gauche'], [4, '#cons-lecture', 'gauche']] },
+  { id: 'construction-schema', largeur: 640, preparer() { scene({ AB: 12, OA: -25, mode: 'construction' }); consAllerA(4); }, attente: 600,
+    cadre: '#canvas-area', marge: 0,
+    fleches: [[5, '#cons-bandeau', 'droite'], [6, pt(242, 380), 'gauche', 50]] },
   { id: 'lentille', panneau: ['Choix de la lentille'],
     fleches: [[1, '#btn-conv', 'gauche'], [1, '#btn-div', 'droite']] },
   { id: 'parametres', panneau: ['Paramètres optiques'],
