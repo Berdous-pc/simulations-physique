@@ -355,16 +355,14 @@ function setLensType(type) {
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) headerTitle.textContent =
     type === 'conv' ? 'Lentille mince convergente' : 'Lentille mince divergente';
-  const sign = type === 'conv' ? '+' : '−';
-  document.getElementById('lbl-f').textContent = sign + sim.f.toFixed(1).replace('.', ',') + ' cm';
+  Saisie.maj();
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
 
 function onSliderF(val) {
   sim.f = parseFloat(val);
-  const sign = sim.lensType === 'conv' ? '+' : '−';
-  document.getElementById('lbl-f').textContent = sign + sim.f.toFixed(1).replace('.', ',') + ' cm';
+  Saisie.maj();
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -373,7 +371,7 @@ function onSliderF(val) {
 let lastABRaw = 30;
 
 function onSliderAB(rawVal) {
-  let raw = parseInt(rawVal);
+  let raw = parseFloat(rawVal);
   // Un objet de taille nulle n'a pas de sens : on franchit 0 dans le sens du
   // déplacement au lieu de sauter systématiquement vers +1 cm, et on recale le
   // curseur — sinon le thumb restait sur 0 pendant que l'étiquette affichait +1,0.
@@ -383,8 +381,7 @@ function onSliderAB(rawVal) {
   }
   lastABRaw = raw;
   sim.h = raw / 2;
-  const sign = sim.h > 0 ? '+' : '−';
-  document.getElementById('lbl-h').textContent = sign + Math.abs(sim.h).toFixed(1).replace('.', ',') + ' cm';
+  Saisie.maj();
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -396,10 +393,9 @@ function onSliderNRays(val) {
 }
 
 function onSliderAlpha(val) {
-  sim.alpha = -parseInt(val);
-  const displayAlpha = -sim.alpha;
-  // Angle compté en valeur absolue ; sim.alpha garde le sens d'inclinaison.
-  document.getElementById('lbl-alpha').textContent = Math.abs(displayAlpha) + '°';
+  // Le champ montre la valeur absolue ; sim.alpha garde le sens d'inclinaison.
+  sim.alpha = -parseFloat(val);
+  Saisie.maj();
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -534,7 +530,7 @@ function animerVersInfini() {
       // Le curseur α conservait sinon sa valeur précédente alors que les
       // rayons repartent à 0° : l'affichage mentait sur l'état réel.
       slAlpha.value = 0;
-      document.getElementById('lbl-alpha').textContent = '0°';
+      Saisie.maj();
 
       btnInfini.textContent = 'Objet à l\'infini : OUI';
       btnInfini.classList.add('active');
@@ -737,6 +733,41 @@ const SPEED_LABELS = ['×0,1', '×0,25', '×0,5', '×0,75', '×1'];
     document.addEventListener('touchcancel', onUp);
   });
 })();
+
+/* ═══════════════════════════════════════════════════
+   SAISIE AU CLAVIER (champs à côté des curseurs, saisie/saisie.js)
+   ─────────────────────────────────────────────────
+   Le champ appelle la même fonction que le curseur, avec la valeur exacte.
+════════════════════════════════════════════════════ */
+Saisie.lier({
+  champ: 'num-f', curseur: 'sl-f', min: -200, max: 200,
+  // Le signe est celui du type de lentille : on ne règle que la valeur absolue
+  lire: () => fmtSigne(sim.lensType === 'div' ? -sim.f : sim.f, 1),
+  regler: v => {
+    const f = Math.max(1, Math.abs(v));
+    document.getElementById('sl-f').value = f;
+    onSliderF(f);
+  },
+});
+Saisie.lier({
+  champ: 'num-h', curseur: 'sl-h', min: -50, max: 50, sansZero: () => true,
+  lire: () => fmtSigne(sim.h, 1),
+  regler: v => {
+    if (v === 0) return;                 // un objet de taille nulle n'a pas de sens
+    document.getElementById('sl-h').value = 2 * v;   // le curseur compte en demi-centimètres
+    onSliderAB(2 * v);
+  },
+});
+Saisie.lier({
+  champ: 'num-alpha', curseur: 'sl-alpha', min: -45, max: 45,
+  lire: () => String(Math.abs(sim.alpha)).replace('.', ','),
+  regler: (v, txt) => {
+    // Sans signe écrit, le sens d'inclinaison ne change pas
+    const a = /^[+−–-]/.test(txt) ? v : (sim.alpha > 0 ? -v : v);
+    document.getElementById('sl-alpha').value = a;
+    onSliderAlpha(a);
+  },
+});
 
 /* ═══════════════════════════════════════════════════
    RESIZE

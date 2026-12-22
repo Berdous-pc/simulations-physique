@@ -228,10 +228,26 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .param-label {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: clamp(12px, 1.15vw, 15px);
   color: #2c3e50;
 }
 .param-label span { font-weight: 600; color: #2a5080; font-variant-numeric: tabular-nums; }
+/* Champ numérique associé au curseur (saisie/saisie.js) */
+.param-field { flex: 0 0 auto; white-space: nowrap; }
+.param-num {
+  width: clamp(48px, 4.6vw, 62px);
+  padding: 1px 5px;
+  border: 1px solid #c3d0da;
+  border-radius: 5px;
+  background: #fff;
+  color: #2a5080;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.param-num:focus { outline: none; border-color: #4a7aaa; box-shadow: 0 0 0 2px rgba(74, 122, 170, 0.18); }
+.param-num:disabled { background: transparent; color: #b0b8c0; cursor: not-allowed; }
 input[type=range] { width: 100%; accent-color: #4a7aaa; cursor: pointer; }
 
 /* ════════════════════════════════════════════════════

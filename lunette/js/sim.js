@@ -258,9 +258,9 @@ function compute() {
   const O2A1 = sim.O1A1 - d;
 
   // Vérification afocalité : d ≈ f1+f2
-  sim.isAfocal = Math.abs(d - (f1 + f2)) < 0.5;
+  sim.isAfocal = Math.abs(d - (f1 + f2)) < 0.05;
 
-  if (sim.isAfocal || Math.abs(O2A1 + f2) < 0.4) {
+  if (sim.isAfocal || Math.abs(O2A1 + f2) < 0.05) {
     sim.O2A2 = Infinity;
     sim.h2   = Infinity;
   } else if (Math.abs(O2A1) < 0.01) {

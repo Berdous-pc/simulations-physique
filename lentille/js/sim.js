@@ -165,7 +165,7 @@ function compute() {
     sim.gamma = 0;
   } else if (Math.abs(OA) < 0.01) {
     sim.OA2 = Infinity; sim.gamma = Infinity; sim.h2 = Infinity;
-  } else if (Math.abs(OA + fEff) < 0.4) {
+  } else if (Math.abs(OA + fEff) < 0.05) {
     // Objet (quasi) au foyer objet : image rejetée à l'infini. Math.sign(0)
     // vaut 0 — sans le repli sur −1, OA' tomberait à 0 au lieu de +∞.
     sim.OA2   = -(Math.sign(OA + fEff) || -1) * 9999;

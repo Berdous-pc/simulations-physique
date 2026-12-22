@@ -118,7 +118,7 @@
         <div class="param-row">
           <div class="param-label">
             Angle α (objet à l'infini)
-            <span id="lbl-alpha">15°</span>
+            <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-alpha" aria-label="Angle α en degrés" title="Entre 0 et 30°, au dixième près ; écrire − ou + devant pour choisir le sens d'inclinaison"> °</span>
           </div>
           <input type="range" id="sl-alpha" min="-30" max="30" step="5" value="15"
                  oninput="onSliderAlpha(this.value)">
@@ -128,7 +128,7 @@
         <div class="param-row">
           <div class="param-label">
             <span class="param-label-text">Distance focale f'<sub>1</sub></span>
-            <span id="lbl-f1">+20,0 cm</span>
+            <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-f1" aria-label="Distance focale f'1 en centimètres" title="Entre 5 et 100 cm, au dixième près"> cm</span>
           </div>
           <input type="range" id="sl-f1" min="5" max="100" step="5" value="20"
                  oninput="onSliderF1(this.value)">
@@ -138,7 +138,7 @@
         <div class="param-row">
           <div class="param-label">
             <span class="param-label-text">Distance focale f'<sub>2</sub></span>
-            <span id="lbl-f2">+15,0 cm</span>
+            <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-f2" aria-label="Distance focale f'2 en centimètres" title="Entre 5 et 100 cm, au dixième près"> cm</span>
           </div>
           <input type="range" id="sl-f2" min="5" max="100" step="5" value="15"
                  oninput="onSliderF2(this.value)">
@@ -251,6 +251,7 @@
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/construction.js"></script>
+<script src="../saisie/saisie.js"></script>
 <script src="js/ui.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>

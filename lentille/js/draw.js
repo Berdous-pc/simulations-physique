@@ -424,7 +424,7 @@ function drawFocalPoints() {
    écrire « F = A » pour deux points seulement voisins énoncerait une
    égalité fausse, ce qui est bien pire qu'un chevauchement. Un critère en
    pixels laisserait le dézoom la fabriquer, et les tolérances de compute()
-   (0,4 cm autour du foyer objet) servent à décider du tracé des rayons,
+   (0,05 cm autour du foyer objet) servent à décider du tracé des rayons,
    pas à affirmer une égalité de points.
 
    AXIS_SAME_CM ne couvre donc que le bruit de l'arithmétique flottante.

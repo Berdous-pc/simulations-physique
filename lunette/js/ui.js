@@ -328,23 +328,21 @@ cv.addEventListener('touchend', e => {
    CONTRÔLES DU PANNEAU
 ════════════════════════════════════════════════════ */
 function onSliderAlpha(val) {
-  let a = parseInt(val);
+  let a = parseFloat(val);
   if (a === 0 && sim.rayMode === 'construction') {
     // Pas de construction possible à α = 0 : on saute de l'autre côté.
     a = sim.alpha > 0 ? -5 : 5;
     document.getElementById('sl-alpha').value = a;
   }
   sim.alpha = a;
-  // sim.alpha reste signé (sens d'inclinaison du faisceau) ; l'angle affiché
-  // est compté en valeur absolue.
-  document.getElementById('lbl-alpha').textContent = Math.abs(sim.alpha) + '°';
+  Saisie.maj();
   compute();
   sim.rayMode === 'instant' ? draw() : restartAnim();
 }
 
 function onSliderF1(val) {
   sim.f1 = parseFloat(val);
-  document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1).replace('.', ',') + ' cm';
+  Saisie.maj();
   if (sim.systemMode === 'lunette') enforceLensDistance();
   compute();
   sim.rayMode === 'instant' ? draw() : restartAnim();
@@ -352,7 +350,7 @@ function onSliderF1(val) {
 
 function onSliderF2(val) {
   sim.f2 = parseFloat(val);
-  document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1).replace('.', ',') + ' cm';
+  Saisie.maj();
   if (sim.systemMode === 'lunette') enforceLensDistance();
   compute();
   sim.rayMode === 'instant' ? draw() : restartAnim();
@@ -591,6 +589,32 @@ const SPEED_LABELS = ['×0,1', '×0,25', '×0,5', '×0,75', '×1'];
 })();
 
 /* ═══════════════════════════════════════════════════
+   SAISIE AU CLAVIER (champs à côté des curseurs, saisie/saisie.js)
+   ─────────────────────────────────────────────────
+   Le champ appelle la même fonction que le curseur, avec la valeur exacte.
+════════════════════════════════════════════════════ */
+for (const [n, regler] of [['f1', onSliderF1], ['f2', onSliderF2]]) {
+  Saisie.lier({
+    champ: 'num-' + n, curseur: 'sl-' + n, min: 5, max: 100,
+    lire: () => '+' + sim[n].toFixed(1).replace('.', ','),
+    regler: v => { document.getElementById('sl-' + n).value = v; regler(v); },
+  });
+}
+Saisie.lier({
+  champ: 'num-alpha', curseur: 'sl-alpha', min: -30, max: 30, sansZero: () => sim.rayMode === 'construction',
+  // sim.alpha reste signé (sens d'inclinaison du faisceau) ; l'angle affiché
+  // est compté en valeur absolue.
+  lire: () => String(Math.abs(sim.alpha)).replace('.', ','),
+  regler: (v, txt) => {
+    if (v === 0 && sim.rayMode === 'construction') return;   // rien à construire
+    // Sans signe écrit, le sens d'inclinaison ne change pas
+    const a = /^[+−–-]/.test(txt) ? v : (sim.alpha < 0 ? -v : v);
+    document.getElementById('sl-alpha').value = a;
+    onSliderAlpha(a);
+  },
+});
+
+/* ═══════════════════════════════════════════════════
    RESIZE
 ════════════════════════════════════════════════════ */
 let resizeTimer = null;
@@ -604,9 +628,6 @@ window.addEventListener('resize', () => {
 ════════════════════════════════════════════════════ */
 // Étiquettes initiales dérivées de sim, pour qu'elles ne puissent pas
 // diverger des valeurs de départ.
-document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1).replace('.', ',') + ' cm';
-document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1).replace('.', ',') + ' cm';
-document.getElementById('lbl-alpha').textContent = Math.abs(sim.alpha) + '°';
 document.getElementById('lbl-nrays').textContent = sim.nRays;
 
 resize();
