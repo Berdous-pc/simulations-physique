@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/cinetique/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de cinétique chimique — modèle des chocs efficaces A + B → C + D</h1>
@@ -257,36 +258,23 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Instructions ────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint()" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Modèle des <strong>chocs efficaces</strong> : un choc entre A et B ne donne la réaction
-        A + B → C + D que s'il est assez énergétique pour franchir l'<strong>énergie
-        d'activation</strong> ; sinon les molécules rebondissent.
-        <br>
-        Élever la <strong>température</strong> augmente la proportion de chocs efficaces.
-        <br>
-        Un <strong>catalyseur</strong> attire une A et une B et les fait réagir sans condition
-        d'énergie.
-        <br>
-        Le graphe suit l'évolution des quantités de chaque espèce au cours du temps.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
 
 </main>
 
-<!-- Ordre de chargement : sim (état + physique) → recipient (rendu bécher) → graph (rendu courbes) → ui (boucle) -->
+<!-- Ordre de chargement : sim (état + physique) → recipient (rendu bécher) → graph (rendu courbes) → ui (boucle) → aide -->
 <script src="js/sim.js"></script>
 <script src="js/recipient.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>

@@ -63,11 +63,13 @@ var MOL_RADIUS_FRAC = 0.007;  // le rayon en px est recalculé par recipient.js
 //
 // À froid, la voie directe est quasi gelée et seule la voie catalytique
 // fonctionne encore — ce qui est exactement le propos.
-// Calibré pour un t½ d'environ 20 s à 20 °C, avec 50 A + 50 B et sans
-// catalyseur. La sensibilité est FORTE et très non linéaire (c'est le propre
-// d'une loi d'Arrhenius) : mesuré sur cette base, 2,4 donne ~13 s, 2,8 ~20 s
-// et 3,2 ~56 s. Bouger ce paramètre de 0,1 change le temps de réaction
-// d'environ 12 % — ajuster par petits pas.
+// Temps de demi-réaction mesuré à 20 °C, avec 50 A + 50 B et sans catalyseur
+// (décembre 2026, fenêtre 1600 × 900, médiane de 7 essais) : ~25 s avec 2
+// simulations affichées, ~65 s avec une seule. Le récipient est alors deux
+// fois plus haut, donc les chocs y sont plus rares. D'un essai à l'autre, la
+// durée varie facilement du simple au double. La sensibilité est FORTE et très
+// non linéaire (c'est le propre d'une loi d'Arrhenius) : avec une seule
+// simulation, 2,4 donne ~27 s, 2,8 ~65 s et 3,2 ~170 s. Ajuster par petits pas.
 var ACTIVATION_SPEED_FACTOR = 2.8;   // × v0px
 
 // ── Sous-pas d'intégration par frame (anti-tunneling) ──────────────────

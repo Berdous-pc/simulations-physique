@@ -13,6 +13,7 @@ cinetique/
     ├── recipient.js
     ├── graph.js
     ├── ui.js
+    ├── aide-contenu.js     ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
     └── sections-repliables.js  ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -52,6 +53,20 @@ Conséquences dans le code :
   (`recipient-canvas-1/-2`, `cinetique-chart-1/-2`, `sl-T-1/-2`, `ro-A-1/-2`, …).
   Les éléments propres au mode double portent la classe `.duo-only`, masquée tant que
   `<body>` n'a pas la classe `duo`.
+
+### Menu d'aide (`js/aide-contenu.js`)
+
+Barre du bas « Accueil / ? Aide », fenêtre commune `../aide/` (règles :
+`CONTEXTE_PROJET.md` §10). `reglerAide()` remet tous les réglages, à t = 0 et à
+l'arrêt. Quand deux situations sont comparées, l'écart de durée doit être
+flagrant : la rapide finit en 10 s environ, la lente n'a pas fini après 20 s.
+
+| Notion | Simulation 1 | Simulation 2 | Fin de la réaction (médianes mesurées) |
+|---|---|---|---|
+| Température | 20 °C, 40 A, 80 B | 60 °C, 40 A, 80 B | plus de 70 s / 10 s |
+| Concentration des réactifs | 35 °C, 30 A, 45 B | 35 °C, 30 A, 120 B | plus de 40 s / 9 s |
+| Catalyseur | 20 °C, 30 A, 80 B | idem, 10 catalyseurs | plus de 40 s / 10 s |
+| Temps de demi-réaction | 40 °C, 80 A, 80 B | — | demi-réaction vers 6 s |
 
 ---
 
@@ -106,7 +121,7 @@ Charte graphique du projet (cf. `contexte_projet.md`). Particularités de cette 
 | `CATA_ATTACH_DIST_FACTOR` | 1,0 rayon | Distance en-deçà de laquelle une molécule en approche est considérée arrivée sur son site. Complété par un test « site atteignable dans la frame » (`dist <= seekSpeed × dt`) — sans lui, une molécule rapide dépasse le point du site à chaque pas et **orbite** autour du catalyseur sans jamais s'y adsorber |
 | `CATA_SEEK_SPEED_FACTOR` | 1,15 | Vivacité de l'attraction (× la plus grande des vitesses en jeu). Doit rester légèrement > 1 : assez pour rattraper un catalyseur en mouvement, sans que les molécules aient l'air propulsées. Ce qui rend le captage lisible n'est pas ce facteur mais la correction de l'overshoot ci-dessus. **Sans effet sur le bilan d'énergie** : une molécule en vol guidé est découplée des chocs et sa vitesse est écrasée à la sortie (cf. plus bas) |
 | `CATA_RESIDENCE_MS` | 1800 ms | Temps de résidence moyen d'une molécule **seule** sur un site, avant désorption spontanée |
-| `ACTIVATION_SPEED_FACTOR` | 2,8 × `v0px` | **Énergie d'activation** : vitesse d'approche minimale pour qu'un choc A + B soit efficace. Calibré pour un t½ ≈ 20 s à 20 °C avec 50 A + 50 B sans catalyseur. Sensibilité forte et non linéaire (Arrhenius) : sur cette base de mesure, 1,3 → 4 s, 2,0 → 9 s, 2,4 → 22 s, 2,8 → 33 s, 3,2 → 94 s. **Ajuster par pas de 0,1** (≈ 12 % de temps de réaction) |
+| `ACTIVATION_SPEED_FACTOR` | 2,8 × `v0px` | **Énergie d'activation** : vitesse d'approche minimale pour qu'un choc A + B soit efficace. Temps de demi-réaction mesuré à 20 °C avec 50 A + 50 B sans catalyseur (décembre 2026, fenêtre 1600 × 900) : ≈ 25 s avec 2 simulations, ≈ 65 s avec une seule, car le récipient est alors deux fois plus haut et les chocs plus rares. Durée très variable d'un essai à l'autre (42 à 95 s avec une seule simulation). Sensibilité forte et non linéaire (Arrhenius), avec une seule simulation : 2,4 → 27 s, 2,8 → 65 s, 3,2 → 170 s. **Ajuster par pas de 0,1** |
 | `SPECIES_COLORS` | `{A,B,C,D}` | Couleurs (fill/border) de chaque espèce — **source unique**, réutilisée par recipient.js, graph.js et les pastilles du readout (posées par ui.js). Réactifs A/B en teintes **vives** (bleu `#0f7fe0`, orange-rouge `#f04a10`), produits C/D en teintes **ternes** (vert-de-gris `#8fa896`, mauve grisé `#a89ab0`) pour que les réactifs restants ressortent au milieu des produits accumulés |
 
 #### Instance de simulation (`createSim(index)`)
