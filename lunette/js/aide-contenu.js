@@ -105,7 +105,7 @@ const NOTIONS_AIDE = [
     reglages: [
       'Lunette réglée, tracé complet',
       'f\'₁ = 60 cm et f\'₂ = 20 cm',
-      'Angle α de 5°, le plus petit réglage',
+      'Angle α de 5°',
       'Section Valeurs repliée, car elle affiche le grossissement'
     ],
     sections: ['Paramètres'],
@@ -179,12 +179,13 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'parametres', titre: 'Paramètres',
-    motsCles: 'angle alpha distance focale objectif oculaire nombre de rayons curseur',
+    motsCles: 'angle alpha distance focale objectif oculaire nombre de rayons curseur saisir clavier valeur exacte',
     image: 'images/aide/parametres.webp',
     html: `
-      <p data-fleche="1"><strong>Incliner les rayons</strong> : régler le curseur Angle α. L'objet est toujours à l'infini. Passer de l'autre côté de zéro change le sens d'inclinaison.</p>
+      <p data-fleche="1"><strong>Incliner les rayons</strong> : régler le curseur Angle α. L'objet est toujours à l'infini. Passer de l'autre côté de zéro change le sens d'inclinaison. Dans la case, un signe − ou + tapé devant la valeur choisit ce sens.</p>
       <p data-fleche="2"><strong>Régler les distances focales</strong> : utiliser les curseurs f'₁ pour l'objectif et f'₂ pour l'oculaire.</p>
-      <p data-fleche="3"><strong>Ajouter des rayons</strong> : utiliser le curseur Nombre de rayons.</p>`
+      <p data-fleche="3"><strong>Ajouter des rayons</strong> : utiliser le curseur Nombre de rayons.</p>
+      <p data-fleche="4"><strong>Saisir une valeur exacte</strong> : cliquer dans la case à côté du curseur, puis taper la valeur. Elle est arrondie au dixième. Entrée valide et Échap annule. Les touches ↑ et ↓ changent la valeur d'un dixième.</p>`
   },
   {
     id: 'options', titre: 'Options',
@@ -203,6 +204,19 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="1"><strong>Lire les longueurs</strong> : déplier la section Valeurs. Elle donne la distance entre les lentilles, la position et la taille de l'image intermédiaire. Les longueurs sont algébriques.</p>
       <p data-fleche="2"><strong>Lire l'angle de sortie et le grossissement</strong> : régler d'abord la lunette. Sinon, ces cases sont remplacées par la position et la taille de l'image finale. Le grossissement est calculé avec les distances focales.</p>
       <p data-fleche="3"><strong>Savoir si la lunette est réglée</strong> : lire la case Système. L'écart Δ est la distance qui sépare F'₁ et F₂.</p>`
+  },
+  {
+    id: 'export', titre: 'Exporter le schéma',
+    motsCles: 'export image png pdf imprimer copier coller enregistrer telecharger exercice cours document noir et blanc carreaux',
+    image: 'images/aide/export.webp',
+    html: `
+      <p><strong>Ouvrir la fenêtre d'export</strong> : cliquer sur Exporter le schéma…, en bas du panneau. L'aperçu reprend les réglages de la page. Les options choisies ici ne changent pas la simulation.</p>
+      <p data-fleche="1"><strong>Choisir le fond</strong> : cliquer sur Blanc ou Carreaux.</p>
+      <p data-fleche="2"><strong>Préparer un exercice</strong> : choisir Aucun, Avant L₁ ou Avant L₂, sous Rayons. L'image finale est alors décochée. Sa place reste libre sur le schéma pour la construire.</p>
+      <p data-fleche="3"><strong>Choisir ce qui apparaît</strong> : cocher ou décocher les rayons, la droite (B₁O₂), les images, les angles, les foyers, les noms, l'œil et l'échelle. Les cases grisées sont sans effet avec les réglages en cours.</p>
+      <p data-fleche="4"><strong>Cadrer le schéma</strong> : choisir Au plus près pour couper les bords vides, ou Comme la page. En dessous, la case Noir et blanc prépare l'impression.</p>
+      <p data-fleche="5"><strong>Coller le schéma dans un document</strong> : cliquer sur Copier l'image, puis coller dans le document.</p>
+      <p data-fleche="6"><strong>Enregistrer un fichier</strong> : choisir l'image ou le PDF. Le PDF tient sur une page A4.</p>`
   }
 ];
 

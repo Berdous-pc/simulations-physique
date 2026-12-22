@@ -9,6 +9,11 @@ const pt = (x, dy) => () => ({ x: xToPx(sim.x1 + x), y: cv.getBoundingClientRect
 // Haut d'un onglet, à droite du titre de la section
 const droiteDe = s => () => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.right - 14, y: r.top }; };
 
+// Fenêtre d'export : bord droit d'une rangée de boutons, ou de la colonne d'options
+const choixExport = cle => () => document.querySelector(`.exp-choix [data-cle="${cle}"]`).parentNode;
+const bordExport = s => { const o = document.querySelector('.exp-options').getBoundingClientRect(), r = document.querySelector(s).getBoundingClientRect();
+  return { x: o.right - 60, y: r.top + r.height / 2 }; };
+
 var CAPTURES_AIDE = [
   { id: 'scene', largeur: 640, preparer() { scene({ distance: 85 }); }, attente: 600, cadre: '#canvas-area', marge: 0,
     fleches: [[1, pt(0, 195), 'gauche', 50], [1, pt(85, 195), 'gauche', 50], [2, pt(58.5, -26), 'haut', 70],
@@ -25,9 +30,13 @@ var CAPTURES_AIDE = [
     cadre: '#canvas-area', marge: 0,
     fleches: [[5, '#cons-bandeau', 'droite'], [6, pt(0, 150), 'gauche', 50], [6, pt(70, 150), 'gauche', 50]] },
   { id: 'parametres', panneau: ['Paramètres'], preparer() { scene({ lunette: true }); },
-    fleches: [[1, '#sl-alpha', 'gauche'], [2, '#sl-f1', 'gauche'], [2, '#sl-f2', 'gauche'], [3, '#sl-nrays', 'gauche']] },
+    fleches: [[1, '#sl-alpha', 'gauche'], [2, '#sl-f1', 'gauche'], [2, '#sl-f2', 'gauche'], [3, '#sl-nrays', 'gauche'], [4, () => document.getElementById('num-f1').parentNode, 'droite']] },
   { id: 'options', panneau: ['Options'], preparer() { scene({ lunette: true }); },
     fleches: [[1, '#btn-oeil', 'gauche'], [2, '#btn-legende', 'gauche']] },
   { id: 'valeurs', panneau: ['Valeurs'], preparer() { scene({ lunette: true, alpha: 5 }); },
-    fleches: [[1, '#res-O1A1', 'gauche'], [2, '#res-alpha2', 'gauche'], [2, '#res-gross-afocal', 'gauche'], [3, '#res-systeme', 'gauche']] }
+    fleches: [[1, '#res-O1A1', 'gauche'], [2, '#res-alpha2', 'gauche'], [2, '#res-gross-afocal', 'gauche'], [3, '#res-systeme', 'gauche']] },
+  { id: 'export', preparer() { scene({ lunette: true }); ExportSchema.ouvrir(); }, attente: 500, cadre: '.exp-boite', marge: 0,
+    fleches: [[1, choixExport('fond'), 'droite'], [2, choixExport('rayons'), 'droite'], [3, () => bordExport('[data-cle="foyers"]'), 'droite'],
+              [4, choixExport('cadrage'), 'droite'], [5, () => document.querySelectorAll('.exp-boutons button')[0], 'bas'],
+              [6, () => document.querySelectorAll('.exp-boutons button')[1], 'bas'], [6, () => document.querySelectorAll('.exp-boutons button')[2], 'bas']] }
 ];

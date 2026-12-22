@@ -226,12 +226,13 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'parametres', titre: 'Paramètres optiques',
-    motsCles: 'distance focale taille objet AB nombre de rayons curseur renverser',
+    motsCles: 'distance focale taille objet AB nombre de rayons curseur renverser saisir clavier valeur exacte',
     image: 'images/aide/parametres.webp',
     html: `
       <p data-fleche="1"><strong>Régler la distance focale</strong> : utiliser le curseur Distance focale f'. Les points F et F' se déplacent sur l'axe.</p>
       <p data-fleche="2"><strong>Régler la taille de l'objet</strong> : utiliser le curseur Taille objet. Une valeur négative place l'objet sous l'axe.</p>
-      <p data-fleche="3"><strong>Ajouter des rayons</strong> : utiliser le curseur Nombre de rayons. Les trois premiers sont les rayons particuliers.</p>`
+      <p data-fleche="3"><strong>Ajouter des rayons</strong> : utiliser le curseur Nombre de rayons. Les trois premiers sont les rayons particuliers.</p>
+      <p data-fleche="4"><strong>Saisir une valeur exacte</strong> : cliquer dans la case à côté du curseur, puis taper la valeur. Elle est arrondie au dixième. Entrée valide et Échap annule. Les touches ↑ et ↓ changent la valeur d'un dixième.</p>`
   },
   {
     id: 'objet-infini', titre: 'Objet à l\'infini',
@@ -240,7 +241,7 @@ const RUBRIQUES_AIDE = [
     html: `
       <p data-fleche="1"><strong>Placer l'objet à l'infini</strong> : cliquer sur Objet à l'infini. Les rayons arrivent parallèles entre eux. Un second clic ramène l'objet à 25 cm de la lentille.</p>
       <p data-fleche="2"><strong>Éloigner l'objet peu à peu</strong> : cliquer sur Animation. L'objet recule jusqu'à l'infini en une dizaine de secondes. Pause fige le mouvement. Arrêter ramène l'objet à 25 cm de la lentille. Ce bouton est disponible en mode Instantané.</p>
-      <p data-fleche="3"><strong>Incliner les rayons</strong> : régler le curseur Angle α. Il est actif quand l'objet est à l'infini.</p>`
+      <p data-fleche="3"><strong>Incliner les rayons</strong> : régler le curseur Angle α, ou taper une valeur dans la case. Un signe − ou + tapé devant la valeur choisit le sens d'inclinaison. L'angle se règle quand l'objet est à l'infini.</p>`
   },
   {
     id: 'options', titre: 'Options',
@@ -265,6 +266,19 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/legende.webp',
     html: `
       <p data-fleche="1"><strong>Identifier un rayon</strong> : déplier la section Légende des rayons. Chaque rayon particulier a sa couleur. Les pointillés représentent les prolongements virtuels.</p>`
+  },
+  {
+    id: 'export', titre: 'Exporter le schéma',
+    motsCles: 'export image png pdf imprimer copier coller enregistrer telecharger exercice cours document noir et blanc carreaux',
+    image: 'images/aide/export.webp',
+    html: `
+      <p><strong>Ouvrir la fenêtre d'export</strong> : cliquer sur Exporter le schéma…, en bas du panneau. L'aperçu reprend les réglages de la page. Les options choisies ici ne changent pas la simulation.</p>
+      <p data-fleche="1"><strong>Choisir le fond</strong> : cliquer sur Blanc ou Carreaux.</p>
+      <p data-fleche="2"><strong>Préparer un exercice</strong> : choisir Aucun ou Avant la lentille, sous Rayons. L'image A'B' est alors décochée. Sa place reste libre sur le schéma pour la construire.</p>
+      <p data-fleche="3"><strong>Choisir ce qui apparaît</strong> : cocher ou décocher les rayons, l'objet, l'image, les foyers, les noms, l'écran et l'échelle. Les cases grisées sont sans effet avec les réglages en cours.</p>
+      <p data-fleche="4"><strong>Cadrer le schéma</strong> : choisir Au plus près pour couper les bords vides, ou Comme la page. En dessous, la case Noir et blanc prépare l'impression.</p>
+      <p data-fleche="5"><strong>Coller le schéma dans un document</strong> : cliquer sur Copier l'image, puis coller dans le document.</p>
+      <p data-fleche="6"><strong>Enregistrer un fichier</strong> : choisir l'image ou le PDF. Le PDF tient sur une page A4.</p>`
   }
 ];
 
