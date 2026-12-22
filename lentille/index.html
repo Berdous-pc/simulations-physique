@@ -26,6 +26,12 @@
 
   <!-- Zone canvas -->
   <div id="canvas-area">
+    <!-- Bandeau du mode Construction : texte de l'étape en cours -->
+    <div id="cons-bandeau" style="display:none;" aria-live="polite">
+      <span id="cons-num"></span><span id="cons-texte"></span>
+    </div>
+
+    <div id="canvas-wrap">
     <canvas id="cv"></canvas>
     <div id="drag-hint">Faites glisser l'objet, la lentille ou l'écran sur l'axe optique — molette pour changer l'échelle</div>
 
@@ -48,6 +54,7 @@
         </tr>
       </tbody>
     </table>
+    </div><!-- /canvas-wrap -->
   </div>
 
   <!-- Panneau droit -->
@@ -59,17 +66,28 @@
       <!-- Mode d'affichage des rayons -->
       <div class="panel-section">
         <div class="section-title">Mode d'affichage</div>
-        <div class="mode-tabs">
+        <div class="mode-tabs mode-tabs-3">
           <button class="mode-tab active" id="btn-instant" onclick="setMode('instant')">Instantané</button>
           <button class="mode-tab" id="btn-anim" onclick="setMode('anim')">Propagation</button>
+          <button class="mode-tab" id="btn-construction" onclick="setMode('construction')">Construction</button>
         </div>
 
         <!-- Contrôles de propagation (masqués en mode instantané) -->
         <div class="param-row param-row-speed" id="row-speed">
-          <div class="mode-row">
+          <div class="mode-row" id="cmd-propagation">
             <button id="speed-rewind" class="mode-btn" type="button" title="Maintenir pour rembobiner">⏪</button>
             <button id="btn-pause-play" class="mode-btn" onclick="togglePausePlay()">▶ Lancer</button>
             <button id="btn-reset-anim" class="mode-btn" onclick="resetAnim()">↺ RAZ</button>
+          </div>
+          <div id="cmd-construction" style="display:none;">
+            <div class="mode-row">
+              <button id="cons-prec" class="mode-btn" type="button" onclick="consEtapePrecedente()" title="Revenir à l'étape précédente">◀ Étape</button>
+              <button id="cons-suiv" class="mode-btn" type="button" onclick="consEtapeSuivante()" title="Tracer l'étape suivante">Étape ▶</button>
+            </div>
+            <div class="mode-row">
+              <button id="cons-lecture" class="mode-btn" type="button" onclick="consBasculerLecture()" title="Enchaîner toutes les étapes">▶ Lecture</button>
+              <button class="mode-btn" type="button" onclick="consRaz()">↺ RAZ</button>
+            </div>
           </div>
           <div class="param-label">
             <span>Vitesse</span><span id="lbl-speed">×1</span>
@@ -269,6 +287,7 @@
 ════════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/construction.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/sections-repliables.js"></script>
 

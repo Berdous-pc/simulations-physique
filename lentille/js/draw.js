@@ -259,7 +259,7 @@ function updateFrameMetrics() {
    resize() — Adapte le canvas à la taille de la fenêtre.
 ───────────────────────────────────────────────────── */
 function resize() {
-  const area = document.getElementById('canvas-area');
+  const area = document.getElementById('canvas-wrap');
   const W = area.clientWidth;
   const H = area.clientHeight;
   cv.width  = W * devicePixelRatio;
@@ -308,22 +308,27 @@ function draw() {
 
   const rays = computeRays();
   sim._lastRays = rays;
-  if (mode === 'instant') {
+  const construction = mode === 'construction';
+  if (construction) {
+    drawConstruction(rays);   // construction.js
+    consMajPanneau();
+  } else if (mode === 'instant') {
     drawRaysInstant(rays);
   } else {
     drawRaysAnim(rays, animT);
   }
 
-  drawScreen();
+  if (!construction) drawScreen();
   drawLens();
   if (!sim.infini && !sim.hideObject) drawObject();
 
   // En animation, l'image n'apparaît qu'une fois le front d'onde parvenu
   // jusqu'à elle : son étiquette doit suivre la même règle.
-  const imageShown = (mode === 'instant') || (animT >= animTImage);
+  const imageShown = construction ? consImageFaite()
+                   : (mode === 'instant') || (animT >= animTImage);
   drawImage(imageShown ? 1.0 : 0.0);
 
-  drawViewfinders();
+  if (!construction) drawViewfinders();
   drawScaleBar();
 
   // Les meubles HTML posés sur le canvas sont opaques : ils réservent leur
@@ -376,12 +381,10 @@ function drawGrid() {
 function drawAxis() {
   const { W, axisY } = sim;
   ctx.save();
-  ctx.strokeStyle = '#aaa';
+  ctx.strokeStyle = '#1a1a1a';   // même couleur que les foyers
   ctx.lineWidth = fs(1.5);
-  ctx.setLineDash([fs(8), fs(6)]);
   ctx.beginPath(); ctx.moveTo(0, axisY); ctx.lineTo(W, axisY);
   ctx.stroke();
-  ctx.setLineDash([]);
   ctx.restore();
 }
 
@@ -391,10 +394,10 @@ function drawAxis() {
 function drawFocalPoints() {
   const { f, axisY, lensType } = sim;
   const fEff = lensType === 'div' ? -f : f;
-  const arm  = fs(7);
+  const arm  = fs(9);
 
   ctx.save();
-  ctx.strokeStyle = '#888'; ctx.lineWidth = fs(1.8);
+  ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = fs(2.5);
   for (const cm of [-fEff, fEff]) {
     const x = cmToX(cm);
     ctx.beginPath();
@@ -438,15 +441,15 @@ function pushAxisPointLabels(imageShown) {
   // rank : ordre de lecture d'une étiquette fusionnée (le foyer en tête).
   // up : côté de l'axe préféré, opposé à la flèche dont le point est le pied.
   const pts = [
-    { rank: 0, cm: -fEff, text: 'F',   color: '#555' },
-    { rank: 1, cm:  fEff, text: "F'",  color: '#555' },
+    { rank: 0, cm: -fEff, text: 'F',   color: '#1a1a1a' },
+    { rank: 1, cm:  fEff, text: "F'",  color: '#1a1a1a' },
   ];
   if (!infini && !sim.hideObject) {
     pts.push({ rank: 2, cm: OA, text: 'A', color: '#c05020', up: h <= 0 });
   }
   if (imageShown && isFinite(OA2) && Math.abs(OA2) < FAR_CM) {
     pts.push({ rank: 3, cm: OA2, text: "A'",
-               color: OA2 > 0 ? '#2a6aaa' : '#b04020', up: h2 < 0 });
+               color: '#2a6aaa', up: h2 < 0 });
   }
 
   const marks = pts
@@ -464,7 +467,7 @@ function pushAxisPointLabels(imageShown) {
   for (const g of groups) {
     const ordered = g.parts.slice().sort((a, b) => a.rank - b.rank);
     // Un groupe qui contient un point objet ou image en prend la couleur :
-    // elle porte une information (réelle / virtuelle) que le gris n'a pas.
+    // elle dit s'il s'agit de l'objet ou de l'image, ce que le foyer ne dit pas.
     const carrier = ordered.find(m => m.up !== undefined) ?? ordered[0];
 
     pushLabel({
@@ -573,7 +576,7 @@ function drawObject() {
   const yB = cmToY(h);
 
   ctx.save();
-  ctx.strokeStyle = '#c05020'; ctx.lineWidth = fs(3);
+  ctx.strokeStyle = '#c05020'; ctx.lineWidth = fs(4);
   traceArrow(x, yA, yB, fs(8), fs(14));
   ctx.restore();
 
@@ -596,16 +599,12 @@ function drawImage(alphaVal) {
   const yA = sim.axisY;
   const yB = cmToY(h2);
 
-  const isReal   = OA2 > 0;
-  const col      = isReal ? '#2a6aaa' : '#b04020';
-  const dash     = isReal ? [] : [5, 4];
+  const col = '#2a6aaa';   // même couleur, réelle ou virtuelle
 
   ctx.save();
   ctx.globalAlpha = alphaVal;
-  ctx.strokeStyle = col; ctx.lineWidth = fs(3);
-  ctx.setLineDash(dash.map(d => fs(d)));
+  ctx.strokeStyle = col; ctx.lineWidth = fs(4);
   traceArrow(x, yA, yB, fs(7), fs(12));
-  ctx.setLineDash([]);
 
   if (infini) {
     const arm = fs(7);

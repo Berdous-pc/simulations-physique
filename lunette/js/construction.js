@@ -157,7 +157,8 @@ function consAvancer(dt) {
   const n   = Math.min(CONS_ETAPES.length - 1, Math.floor(sim.consT + CONS_EPS));
   const fin = n + 1;
   sim.consT = Math.min(fin, sim.consT + dt / CONS_ETAPES[n].duree);
-  if (sim.consT < fin) return;
+  if (sim.consT < fin - CONS_EPS) return;   // arrondis : 1,9999999 vaut 2
+  sim.consT = fin;
   if (fin >= consCible) consArreter();
   else if (consLecture) consAttente = CONS_PAUSE;
 }

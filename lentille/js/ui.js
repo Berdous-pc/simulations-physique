@@ -67,6 +67,8 @@ function startAnim() {
 /* ── Redémarre l'animation depuis le début (changement de paramètre) ── */
 function restartAnim() {
   if (sim.mode === 'anim') { sim.animRunning = false; startAnim(); }
+  // Construction : on garde l'étape atteinte, seul le schéma est refait.
+  else if (sim.mode === 'construction') draw();
 }
 
 /* ═══════════════════════════════════════════════════
@@ -94,6 +96,7 @@ function hitTest(mx, my) {
       my >= axisY - lensHpx - DRAG_RADIUS &&
       my <= axisY + lensHpx + DRAG_RADIUS) return 'lens';
 
+  if (sim.mode === 'construction') return null;   // écran non dessiné
   const scrX = cmToX(OE);
   if (Math.abs(mx - scrX) < DRAG_RADIUS &&
       my >= sim.axisY - lensHpx - DRAG_RADIUS &&
@@ -301,18 +304,36 @@ document.getElementById('btn-auto-screen').addEventListener('click', () => {
 ════════════════════════════════════════════════════ */
 
 function setMode(mode) {
+  const avant = sim.mode;
+  if (mode === 'construction' && avant === mode) return;
+  if (mode === 'construction') consEntrer();
   sim.mode = mode;
+  if (avant === 'construction') consQuitter();
   document.getElementById('btn-instant').classList.toggle('active', mode === 'instant');
   document.getElementById('btn-anim').classList.toggle('active',    mode === 'anim');
-  document.getElementById('row-speed').style.display = mode === 'anim' ? '' : 'none';
+  const cons = mode === 'construction';
+  document.getElementById('btn-construction').classList.toggle('active', cons);
+  document.getElementById('row-speed').style.display = mode === 'instant' ? 'none' : '';
+  document.getElementById('cmd-propagation').style.display  = cons ? 'none' : '';
+  document.getElementById('cmd-construction').style.display = cons ? '' : 'none';
+  document.getElementById('cons-bandeau').style.display     = cons ? '' : 'none';
 
   // Tant que l'animation vers l'infini tourne, ses deux boutons restent
   // actifs : les griser enfermerait l'utilisateur (les curseurs f', AB et
   // nb de rayons sont verrouillés pendant toute la durée de l'animation).
-  const inPropag = (mode === 'anim');
+  const inPropag = (mode !== 'instant');
   document.getElementById('btn-infini-anim').disabled =
     sim.infiniAnim ? false : (inPropag || sim.infini);
   document.getElementById('btn-infini-play').disabled = !sim.infiniAnim;
+
+  if (cons || avant === 'construction') {
+    // Le bandeau prend de la hauteur au canvas. resize() recentre la lentille :
+    // on lui rend la position choisie.
+    const lensX = sim.lensX;
+    resize();
+    sim.lensX = lensX;
+  }
+  if (cons) { draw(); return; }
 
   if (mode === 'instant') {
     sim.animRunning = false;
@@ -377,8 +398,8 @@ function onSliderNRays(val) {
 function onSliderAlpha(val) {
   sim.alpha = -parseInt(val);
   const displayAlpha = -sim.alpha;
-  const sign = displayAlpha >= 0 ? '+' : '';
-  document.getElementById('lbl-alpha').textContent = sign + displayAlpha + '°';
+  // Angle compté en valeur absolue ; sim.alpha garde le sens d'inclinaison.
+  document.getElementById('lbl-alpha').textContent = Math.abs(displayAlpha) + '°';
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -513,7 +534,7 @@ function animerVersInfini() {
       // Le curseur α conservait sinon sa valeur précédente alors que les
       // rayons repartent à 0° : l'affichage mentait sur l'état réel.
       slAlpha.value = 0;
-      document.getElementById('lbl-alpha').textContent = '+0°';
+      document.getElementById('lbl-alpha').textContent = '0°';
 
       btnInfini.textContent = 'Objet à l\'infini : OUI';
       btnInfini.classList.add('active');

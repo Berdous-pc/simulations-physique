@@ -52,8 +52,43 @@ main {
   background: #fdf8f0;
   border-right: 1px solid #c8c0b4;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+#canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   position: relative;
 }
+
+/* Bandeau du mode Construction. Hauteur fixe (deux lignes) : un texte plus
+   long ne doit pas redimensionner le canvas d'une étape à l'autre. */
+#cons-bandeau {
+  flex: 0 0 76px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  background: #dfeaf5;
+  border-bottom: 2px solid #2a6aaa;
+  font-size: clamp(15px, 1.65vw, 24px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1a3a5c;
+}
+#cons-num {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #2a6aaa;
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* Mode Construction : ni écran, ni cadres Objet / Image. */
+#canvas-wrap.sans-ecran .canvas-btn { display: none; }
 #canvas-area canvas {
   display: block;
   width: 100%;
@@ -269,6 +304,8 @@ input[type=range] {
 }
 .mode-tab.active { background: #2a6aaa; color: #fff; }
 .mode-tab:disabled { opacity: 0.4; cursor: default; }
+/* Rangée de trois onglets : police réduite pour que « Construction » tienne. */
+.mode-tabs-3 .mode-tab { flex: 1 1 auto; font-size: clamp(9px, 0.95vw, 13px); padding: 8px 1px; }
 
 /* ── Boutons d'action appariés (Play/Reset, Animation/Pause) ── */
 .mode-row { display: flex; gap: 6px; }
@@ -307,6 +344,8 @@ input[type=range] {
   transition: transform 0.1s, background 0.15s;
 }
 .btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+.option-check:has(input:disabled) { opacity: 0.4; }
 
 /* Commandes empilées : l'écart est porté par le conteneur, pas par une
    marge sur chaque élément. */
