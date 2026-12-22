@@ -276,8 +276,6 @@ function setOnglet(o) {
     document.getElementById('tab-' + id).classList.toggle('active', id === o);
     document.getElementById('section-' + id).classList.toggle('visible', id === o);
   });
-  document.getElementById('panel-hint-principe').style.display = o === 'principe' ? '' : 'none';
-  document.getElementById('panel-hint-titrage').style.display  = o === 'titrage'  ? '' : 'none';
 
   // Basculer la zone centrale
   const simPrincipe = document.getElementById('sim-area');
@@ -713,16 +711,6 @@ function _applyChartsLayout() {
 
   // Repositionner la boîte burette (le haut de #titrage-charts-zone peut changer)
   requestAnimationFrame(_updateBuretteBoxPosition);
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   TOGGLE INSTRUCTIONS
-══════════════════════════════════════════════════════════════════════════ */
-function toggleHint(id) {
-  const hint = document.getElementById('panel-hint-' + id);
-  hint.classList.toggle('collapsed');
-  const btn = document.getElementById('btn-hint-' + id);
-  btn.title = hint.classList.contains('collapsed') ? 'Afficher les instructions' : 'Masquer les instructions';
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

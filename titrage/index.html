@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/titrage/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de titrage colorimétrique, pH-métrique et conductimétrique</h1>
@@ -638,31 +639,10 @@
 
     </div><!-- /#panel-body -->
 
-    <div class="panel-hint collapsed" id="panel-hint-principe">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-principe" onclick="toggleHint('principe')" title="Masquer les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-principe-body">
-        <strong>Principe :</strong> ajustez la quantité de réactif titré, puis cliquez sur
-        <em>Augmenter l'avancement</em> pour simuler l'ajout progressif de titrant.
-        Lancez le mode Test pour vérifier si le principe d'un titrage est compris.
-      </div>
-    </div>
-    <div class="panel-hint collapsed" id="panel-hint-titrage" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-titrage" onclick="toggleHint('titrage')" title="Masquer les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-titrage-body">
-        <strong>Titrage :</strong> choisissez le <strong>type de titrage</strong> (colorimétrique, pH-métrique ou conductimétrique) et la <strong>réaction support</strong>, puis ajustez les <strong>concentrations</strong>, les <strong>volumes</strong> (solution titrée, eau distillée).<br>
-        Cliquez sur <em>Verser</em> ou appuyez sur le robinet de la burette pour ajouter la solution titrante et suivre son effet sur la solution titrée.<br>
-        Activez <strong>Représenter les espèces chimiques</strong> pour visualiser les molécules dans le bécher, <strong>Afficher les quantités de matière</strong> ou <strong>l'évolution du pH</strong> pour suivre les graphes associés, ou <strong>Zoom bécher</strong> pour un cadrage plus précis.<br>
-        Le bouton <strong>Valeur aléatoire</strong> tire une concentration titrée inconnue, et <strong>Cacher la concentration de la solution titrée</strong> permet de s'entrainer à la retrouver par le calcul à partir du volume à l'équivalence.<br>
-        Lancez le <strong>Mode Test</strong> pour évaluer la compréhension du titrage.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi et notions à explorer">? Aide</button>
     </div>
   </div><!-- /#panel -->
 
@@ -673,6 +653,8 @@
 <script src="js/zoom.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>

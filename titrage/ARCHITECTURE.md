@@ -11,6 +11,8 @@
 titrage/
 ├── index.html       ← HTML + SVG inline du dispositif
 ├── ARCHITECTURE.md  ← ce fichier
+├── aide-captures.js ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/     ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css
 └── js/
@@ -18,11 +20,13 @@ titrage/
     ├── sim.js       ← state global, calculs pH/σ, canvas molécules
     ├── zoom.js      ← caméra 2D des graphes : zoom molette / pincement + glisser
     ├── graph.js     ← graphes n=f(V), pH=f(V), σ=f(V), hover, points expérimentaux
-    └── ui.js        ← interface complète : modes Principe & Titrage, mode test (chargé en dernier)
+    ├── ui.js        ← interface complète : modes Principe & Titrage, mode test
+    └── aide-contenu.js ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
 ```
 
 Ordre de chargement critique (scope global, pas de modules ES) :
-`data.js` → `sim.js` → `zoom.js` → `graph.js` → `ui.js`
+`data.js` → `sim.js` → `zoom.js` → `graph.js` → `ui.js` → `../aide/aide.js` →
+`aide-contenu.js` → `sections-repliables.js`
 (`ui.js` se termine par l'appel à `init()`, tout doit être défini avant.)
 
 ---
@@ -49,6 +53,21 @@ Interface de simulation du dispositif de titrage. Accessible via l'onglet **"Tit
 - Vidage automatique jusqu'à Veq (colorimétrique) ou Veq+10 mL (pH/conducti).
 - Graphes en temps réel dans `#titrage-charts-zone`.
 - Mode test (quiz) intégré.
+
+---
+
+## Menu d'aide (`js/aide-contenu.js`)
+
+Règles : `CONTEXTE_PROJET.md` §10. Une aide par onglet : une notion et cinq rubriques
+pour Principe, cinq notions et dix rubriques pour Titrage.
+
+- `reglerPrincipeAide(r)` et `reglerTitrageAide(r)` quittent d'abord un mode test en
+  cours, puis remettent les options, le zoom et l'indicateur à plat.
+- Volume équivalent de 10 ou 12 mL dans chaque notion, pour garder une dizaine de mL
+  après l'équivalence.
+- Espèces représentées en colorimétrie : diiode / thiosulfate, la réaction où les
+  sphères se voient le mieux dans la burette.
+- Pause : seul le vidage automatique est arrêté à l'ouverture de l'aide, puis repris.
 
 ---
 
