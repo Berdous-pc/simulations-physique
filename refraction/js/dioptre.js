@@ -574,8 +574,9 @@ function dessinerDisque(ctx, W, H) {
   // Légende
   var pad = L.fs * 0.8;
   _legendeMilieu(ctx, 'Air', 'n = 1,00', pad, pad, L.fs, 'top');
+  // Valeurs masquées : l'indice aussi, puisque les élèves le cherchent
   _legendeMilieu(ctx, 'Demi-disque : plexiglas',
-                 'n = ' + fmtFr(simDD.n, 2), pad, H - pad, L.fs, 'bottom');
+                 'n = ' + (affichage.valeurs ? fmtFr(simDD.n, 2) : '?'), pad, H - pad, L.fs, 'bottom');
 
   if (affichage.normale) dessinerNormale(ctx, P, sc.nInc, L.Rp * 1.1);
   dessinerAngles(ctx, sc, L, 'arcs');

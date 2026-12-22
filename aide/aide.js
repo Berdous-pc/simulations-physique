@@ -17,6 +17,8 @@
 //      notions:   [{ id, titre, niveaux: ['seconde'…], resume,
 //                    parametres: [texte…], reglages: [texte…], note,
 //                    sections: [titre de section…], illustrer(),
+//                    panneauEnHaut: true,   // facultatif : ne pas défiler
+//                                           // jusqu'à la section dépliée
 //                    onglets: ['corde'] }],
 //      rubriques: [{ id, titre, motsCles, html, onglets: ['son', 'corde'] }]
 //    });
@@ -348,7 +350,7 @@ const Aide = (function () {
   function illustrer(n) {
     fermerAide();
     try { n.illustrer(); } catch (err) { console.error('Aide : notion « ' + n.titre + ' »', err); }
-    deplierSections(n.sections || [], true);
+    deplierSections(n.sections || [], true, n.panneauEnHaut);
   }
 
 
@@ -359,7 +361,7 @@ const Aide = (function () {
   // plierAutres), puis fait défiler le panneau jusqu'à la première. Passe
   // par le bouton chevron de sections-repliables.js : l'événement
   // sectionrepliee est émis comme pour un clic de l'utilisateur.
-  function deplierSections(titres, plierAutres) {
+  function deplierSections(titres, plierAutres, enHaut) {
     const voulus = titres.map(normaliser);
     let premiere = null;
     document.querySelectorAll('#panel-body .section-title[data-repliable]').forEach(t => {
@@ -372,7 +374,8 @@ const Aide = (function () {
       if (veut !== deplie && (veut || plierAutres)) btn.click();
       if (veut && !premiere) premiere = t.closest('.panel-section') || t;
     });
-    if (premiere) premiere.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (enHaut) document.getElementById('panel-body').scrollTop = 0;
+    else if (premiere) premiere.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
 

@@ -829,7 +829,7 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 
 ## 10. Menu d'aide et notions à explorer
 
-Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`. Les autres gardent l'ancien bandeau jusqu'à leur migration.
+Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`. Les autres gardent l'ancien bandeau jusqu'à leur migration.
 
 ### Pourquoi
 
@@ -861,7 +861,7 @@ L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au 
 
 - **Pour savoir quelles notions préparer, aller lire les programmes officiels** sur les chapitres concernés par la page : Seconde, Première spécialité et Terminale spécialité physique-chimie. **La CPGE ne compte que si la carte de la page sur l'accueil porte le tag CPGE** : sinon, ni notion ni badge CPGE. Si elle le porte, les filières **MPSI/MP et PCSI/PC** font référence. La liste des notions en découle : chaque notion du programme que la simulation peut illustrer est une candidate. Ne pas travailler de mémoire. Les PDF officiels sont dans **`aide/programmes/`**, sur le PC de l'auteur seulement (dossier exclu de Git) : Seconde, Première et Terminale spécialité (2019), MPSI, PCSI, MP et PC (2021). Vérifier de temps en temps qu'ils sont toujours en vigueur.
 - Le titre est **la notion dans les mots du programme** : c'est lui qui porte le sens, et la recherche s'appuie dessus. Les badges de niveau suivent les programmes où la notion apparaît.
-- **Pas de nombre imposé** par onglet. Ce qui compte : une liste **cohérente**, et **aucune carte créée pour rien**. Une carte se justifie si elle montre autre chose que ses voisines.
+- **Pas de nombre imposé** par onglet. Ce qui compte : une liste **cohérente**, et **aucune carte créée pour rien**. Une carte se justifie si elle montre autre chose que ses voisines. Elle doit aussi montrer autre chose que **la page à l'ouverture** : une notion qui reprend les réglages de base est inutile.
 - Une notion illustrable dans plusieurs onglets a **une version dans chacun**, avec le même titre et à la même place dans la liste.
 - **Ordre du programme** : dans chaque onglet, les notions suivent l'ordre des programmes, de la Seconde à la Terminale, puis l'ordre des chapitres.
 - Deux notions trop proches, par exemple avec la même vue et les mêmes réglages, sont **fusionnées**.

@@ -16,11 +16,12 @@ refraction/
     ├── dioptre.js   rendu canvas de l'onglet Snell-Descartes + glisser-déposer
     ├── prisme.js    rendu canvas de l'onglet Prisme + glisser-déposer
     ├── ui.js        onglets, panneau, afficheurs, resize, init
+    ├── aide-contenu.js  notions et mode d'emploi de la fenêtre d'aide (../aide/aide.js)
     └── sections-repliables.js  copie de titrage/ : sections Affichage et Mesures repliables (chargé en dernier)
 ```
 
 > Scope global (`var`, pas de modules ES). **Ordre de chargement critique** :
-> `sim → dioptre → prisme → ui` (prisme.js réutilise `sizeCanvas`, `_clamp`,
+> `sim → dioptre → prisme → ui → ../aide/aide.js → aide-contenu → sections-repliables` (prisme.js réutilise `sizeCanvas`, `_clamp`,
 > `_rectArrondi` et `_distSegment` de dioptre.js).
 
 ---
@@ -240,7 +241,7 @@ C'est au second dioptre que le zoom montre la séparation des couleurs
   par `history.replaceState`.
 - La case « Valeurs des angles » masque les valeurs sur le canvas (les arcs
   ne portent plus que i, i′, r) : utile pour faire mesurer les angles aux
-  élèves.
+  élèves. En mode Demi-disque, l'indice du schéma devient « n = ? ».
 - Le bloc « Mesures » (i, i′, r, angle limite) est dans une **section repliable,
   pliée au chargement** (`js/sections-repliables.js`, copie de `titrage/`) ;
   plus de bouton « Afficher les mesures ». Une grandeur par ligne (`.ro-line`) : la valeur passe sous son

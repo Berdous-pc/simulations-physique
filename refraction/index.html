@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/refraction/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation des lois de Snell-Descartes — réflexion, réfraction, réflexion totale et dispersion par un prisme (Seconde)</h1>
@@ -337,42 +338,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Informations Snell-Descartes ── -->
-    <div class="panel-hint collapsed" id="panel-hint-snell-descartes">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('snell-descartes')"
-                title="Afficher les informations">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>Deux milieux</strong> : choisissez chaque milieu dans la liste ou saisissez un indice dans la case de droite.
-        Orientez le laser avec le curseur ou en le faisant glisser dans le milieu du haut.<br>
-        <strong>Demi-disque</strong> : faites glisser le <strong>laser</strong>, le <strong>demi-disque</strong>
-        ou la <strong>couronne du rapporteur</strong> pour les faire tourner.
-        <em>Aligner le rapporteur</em> place son 0° sur la normale.<br>
-        <strong>Affichage</strong> : chaque rayon peut être masqué ; décochez
-        <em>Valeurs des angles</em> pour faire mesurer les angles sur le schéma.
-      </div>
-    </div>
-
-    <!-- ── Bandeau Informations Prisme ─────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-prisme" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('prisme')"
-                title="Afficher les informations">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>Source</strong> : faites-la glisser pour la déplacer, tirez sa <strong>poignée ronde</strong> pour l'orienter.<br>
-        <strong>Prisme</strong> : faites-le glisser pour le faire tourner ; matériau, angle au sommet
-        et incidence se règlent dans le panneau.<br>
-        <strong>Zoom</strong> : molette ; en vue zoomée, le glisser déplace la vue, le double-clic la réinitialise.<br>
-        <strong>Écran</strong> : l'encart de droite montre la tache agrandie dix fois.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -386,6 +355,8 @@
 <script src="js/dioptre.js"></script>
 <script src="js/prisme.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
