@@ -157,7 +157,7 @@ avec `simV.mode`). La Démonstration est la scène décrite ci-dessus. En **Libr
   durée affichée double (`libreTFin()`) ;
 - pas de **cotes** : la case est masquée (demande de l'auteur). Ni marques au sol,
   ni barre du front, ni « motif 2 », ni positions passées de E ;
-- sur la frise, T_E et T_R sont les durées du **dernier motif** émis et reçu.
+- frise agrandie de 30 % (`fFrise`), textes compris ; T_E et T_R y sont les durées du **dernier motif** émis et reçu.
 
 Le rendu ne connaît que des trajets (fonctions `traj…` de `sim.js`) : la
 Démonstration en utilise deux d'un seul tronçon (`trajSimple()`).

@@ -236,7 +236,8 @@ function dessinerProfil() {
   // De haut en bas : bande témoin (émetteur immobile), barre empilée des
   // longueurs, bande de l'émetteur en mouvement, cote v_E·T_E, frise (facultative).
   var f = borner(Math.min(w / 52, h / 26), 12, 24);
-  var hFrise = simD.showFrise ? 7.2 * f : 0;   // bande de la frise, en bas (facultative)
+  var fFrise = simD.mode === 'libre' ? 1.3 * f : f;   // une seule bande : la frise a plus de place
+  var hFrise = simD.showFrise ? 7.2 * fFrise : 0;   // bande de la frise, en bas (facultative)
   var hs = h - hFrise;                  // hauteur de la scène
   var s = w / SCENE_L;                  // px par cm
   var X = function (x) { return x * s; };
@@ -626,6 +627,7 @@ function dessinerProfil() {
 
   // ── Frise : axe du temps gradué en secondes, lignes de vie de E et de R ──
   if (!simD.showFrise) { _geo = null; return; }
+  f = fFrise;                           // toute la frise est à cette échelle
 
   var yLE = hs + 1.9 * f;               // ligne de vie de l'émetteur
   var yLR = hs + 3.8 * f;               // ligne de vie du récepteur
