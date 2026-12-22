@@ -261,16 +261,58 @@ function _niceStep(range, targetTicks) {
     return 10 * mag;
 }
 
-/* Séparateur décimal français, comme fmt() et fmtSci() côté animation. */
-function _fmtLabel(v) {
+/* ── Graduations ─────────────────────────────────────────────────
+   Le nombre de chiffres suit le PAS de l'axe : à précision fixe, deux
+   graduations voisines s'écrivaient pareil dès que le pas passait sous le
+   dernier chiffre affiché (0,005 → « 0,01 ; 0,01 », ou vx = 2,27×10⁷ répété
+   sur tout l'axe). La précision habituelle reste le minimum. Séparateur
+   décimal français, comme fmt() et fmtSci() côté animation. */
+function _fmtTick(v, step) {
     if (v === 0) return '0';
-    var av = Math.abs(v);
-    var dec;
-    if (av >= 100)     dec = 0;
-    else if (av >= 10) dec = 1;
-    else               dec = 2;
+    var av  = Math.abs(v);
+    var dec = av >= 100 ? 0 : av >= 10 ? 1 : 2;
+    dec = Math.min(12, Math.max(dec, -Math.floor(Math.log10(step) + 1e-9)));
     return v.toFixed(dec).replace('.', ',');
 }
+
+/* Même règle en écriture scientifique (3 chiffres significatifs au moins) */
+function _fmtTickSci(v, step) {
+    if (v === 0) return '0';
+    var sig = Math.floor(Math.log10(Math.abs(v)) + 1e-9) - Math.floor(Math.log10(step) + 1e-9) + 1;
+    return fmtSci(v, Math.min(12, Math.max(3, sig)));
+}
+
+/* Grandeur constante, ou presque (moins d'un millième de sa valeur) : l'axe
+   s'ouvre de 10 % de part et d'autre, pour des graduations lisibles et une
+   courbe plate au milieu. plancher : demi-étendue minimale, dans l'unité de
+   l'axe ; 0 pour une grandeur sans échelle naturelle (énergies en joules). */
+function _ouvrirBornes(min, max, plancher) {
+    var milieu = (min + max) / 2;
+    if (max - min > Math.max(Math.abs(milieu) * 1e-3, plancher * 1e-9)) {
+        return { min: min, max: max };
+    }
+    var demi = Math.max(Math.abs(milieu) * 0.1, plancher) || 1;
+    return { min: milieu - demi, max: milieu + demi };
+}
+
+/* Pas de l'axe horizontal, élargi tant que deux étiquettes voisines se
+   toucheraient (la police des graduations doit être posée sur ctx) */
+function _pasAxeX(ctx, xMin, xMax, plotW) {
+    var range = xMax - xMin;
+    var n     = Math.max(3, Math.floor(plotW / 80));
+    var step  = _niceStep(range, n);
+    while (n > 1) {
+        var large = Math.max(ctx.measureText(_fmtTick(xMin + step, step)).width,
+                             ctx.measureText(_fmtTick(xMax, step)).width);
+        if (step / range * plotW >= large + 6) break;
+        n--;
+        step = _niceStep(range, n);
+    }
+    return step;
+}
+
+/* Nombre de graduations visé selon la hauteur de tracé */
+function _nbTicksY(h) { return Math.max(3, Math.floor(h / 55)); }
 
 /* Tailles de police dynamiques (recalculées par frame) */
 var _gFontTick  = 12;
@@ -282,14 +324,13 @@ function _updateGraphFontSizes(H) {
 }
 
 /* Marge gauche minimale mesurée depuis la largeur réelle des labels Y */
-function _calcGraphLeftMarginRaw(ctx, yMin, yMax, fmtFn) {
-    fmtFn = fmtFn || _fmtLabel;
+function _calcGraphLeftMarginRaw(ctx, yMin, yMax, fmtFn, plotH) {
     ctx.font = _gFontTick + 'px monospace';
-    var step  = _niceStep(yMax - yMin, 5);
+    var step  = _niceStep(yMax - yMin, _nbTicksY(plotH));   // le pas réellement tracé
     var start = Math.ceil(yMin / step) * step;
     var wMax  = 0;
     for (var v = start; v <= yMax + step * 0.01; v += step) {
-        var w = ctx.measureText(fmtFn(Math.round(v / step) * step)).width;
+        var w = ctx.measureText(fmtFn(Math.round(v / step) * step, step)).width;
         if (w > wMax) wMax = w;
     }
     return Math.round(wMax + 14);
@@ -363,18 +404,17 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
         xMin = 0; xMax = gb.t.max;
         yMin = gb.energy.min; yMax = gb.energy.max;
         if (xMin === xMax) { xMax += 0.5; }
-        if (yMin === yMax) { yMin -= 1; yMax += 1; }
         var yPad = (yMax - yMin) * 0.12; yMin -= yPad; yMax += yPad;
         var xPad = (xMax - xMin) * 0.04; xMax += xPad;
     } else {
         xMin = 0; xMax = 10; yMin = -1; yMax = 10;
     }
 
-    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, _fmtLabel);
-    var ml = mlRaw + _gFontTitle + 8;
-    var mr = Math.max(10, Math.min(20, W * 0.04));
     var mt = Math.max(10, Math.round(_gFontTick * 0.8));
     var mb = Math.max(28, Math.round(_gFontTick * 1.6 + _gFontTitle * 1.5 + 4));
+    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, _fmtTick, H - mt - mb);
+    var ml = mlRaw + _gFontTitle + 8;
+    var mr = Math.max(10, Math.min(20, W * 0.04));
     var plotW = W - ml - mr, plotH = H - mt - mb;
     if (plotW < 20 || plotH < 20) return;
 
@@ -385,7 +425,7 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
     ctx.fillRect(x0 + ml, y0 + mt, plotW, plotH);
 
     /* Grille Y */
-    var stepY = _niceStep(yMax - yMin, Math.max(3, Math.floor(plotH / 55)));
+    var stepY = _niceStep(yMax - yMin, _nbTicksY(plotH));
     var startY = Math.ceil(yMin / stepY) * stepY;
     ctx.font = _gFontTick + 'px monospace';
     ctx.fillStyle = '#7a8a96';
@@ -397,11 +437,11 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
         ctx.strokeStyle = (vyr === 0) ? 'rgba(44,62,80,0.20)' : 'rgba(200,192,180,0.55)';
         ctx.lineWidth = (vyr === 0) ? 1.2 : 0.8;
         ctx.beginPath(); ctx.moveTo(x0 + ml, gy); ctx.lineTo(x0 + ml + plotW, gy); ctx.stroke();
-        ctx.fillText(_fmtLabel(vyr), x0 + ml - 6, gy);
+        ctx.fillText(_fmtTick(vyr, stepY), x0 + ml - 6, gy);
     }
 
     /* Grille X */
-    var stepX = _niceStep(xMax - xMin, Math.max(3, Math.floor(plotW / 80)));
+    var stepX = _pasAxeX(ctx, xMin, xMax, plotW);
     var startX = Math.ceil(xMin / stepX) * stepX;
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (var vx = startX; vx <= xMax + stepX * 0.01; vx += stepX) {
@@ -410,7 +450,7 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
         if (gx < x0 + ml - 2 || gx > x0 + ml + plotW + 2) continue;
         ctx.strokeStyle = 'rgba(200,192,180,0.55)'; ctx.lineWidth = 0.8;
         ctx.beginPath(); ctx.moveTo(gx, y0 + mt); ctx.lineTo(gx, y0 + mt + plotH); ctx.stroke();
-        ctx.fillText(_fmtLabel(vxr), gx, y0 + mt + plotH + 4);
+        ctx.fillText(_fmtTick(vxr, stepX), gx, y0 + mt + plotH + 4);
     }
 
     if (yMin < 0 && yMax > 0) {
@@ -502,7 +542,7 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
                 ctx.fillStyle = bestColor;
                 ctx.beginPath(); ctx.arc(bestX, bestY, 5, 0, Math.PI * 2); ctx.fill();
 
-                var lbl = 't = ' + _fmtLabel(bestXVal) + ' s    ' + bestName + ' = ' + _fmtLabel(bestYVal) + ' J';
+                var lbl = 't = ' + _fmtTick(bestXVal, stepX / 10) + ' s    ' + bestName + ' = ' + _fmtTick(bestYVal, stepY / 10) + ' J';
                 var lblW = _measureSubText(ctx, lbl, _gFontTick, _gTooltipFont), lblH = _gFontTick, PAD = 5;
                 var lx = bestX + 12;
                 if (lx + lblW + 8 > x0 + W) lx = bestX - 12 - lblW;
@@ -566,7 +606,8 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         xMin = bnd.xb.min * _xScale; xMax = bnd.xb.max * _xScale;
         yMin = bnd.yb.min; yMax = bnd.yb.max;
         if (xMin === xMax) { xMin -= 0.5; xMax += 0.5; }
-        if (yMin === yMax) { yMin -= 1;   yMax += 1;   }
+        var _bY = _ouvrirBornes(yMin, yMax, tabKey === 'ec(t)' ? 0 : 1);
+        yMin = _bY.min; yMax = _bY.max;
         var yPad = (yMax - yMin) * 0.12;
         yMin -= yPad; yMax += yPad;
         var xPad = (xMax - xMin) * 0.04;
@@ -596,15 +637,15 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
     /* Vitesses/accélérations/énergie en champ électrique : écriture scientifique (3 c.s.) */
     var _isVelAccTab = (tabKey === 'vx(t)' || tabKey === 'vy(t)' || tabKey === 'ax(t)' || tabKey === 'ay(t)' || tabKey === 'ec(t)');
     var _useSciY = _isVelAccTab && typeof activeTab !== 'undefined' && activeTab === 'champ-electrique';
-    var _yFmtFn  = _useSciY ? function(v) { return fmtSci(v, 3); } : _fmtLabel;
+    var _yFmtFn  = _useSciY ? _fmtTickSci : _fmtTick;
 
     /* ── Polices et marges dynamiques ── */
     _updateGraphFontSizes(H);
-    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, _yFmtFn);
-    var ml    = mlRaw + _gFontTitle + 8;
-    var mr    = Math.max(10, Math.min(20, W * 0.04));
     var mt    = Math.max(10, Math.round(_gFontTick * 0.8));
     var mb    = Math.max(28, Math.round(_gFontTick * 1.6 + _gFontTitle * 1.5 + 4));
+    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, _yFmtFn, H - mt - mb);
+    var ml    = mlRaw + _gFontTitle + 8;
+    var mr    = Math.max(10, Math.min(20, W * 0.04));
 
     var plotW = W - ml - mr;
     var plotH = H - mt - mb;
@@ -618,7 +659,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
     ctx.fillRect(x0 + ml, y0 + mt, plotW, plotH);
 
     /* ── Grille Y ── */
-    var stepY  = _niceStep(yMax - yMin, Math.max(3, Math.floor(plotH / 55)));
+    var stepY  = _niceStep(yMax - yMin, _nbTicksY(plotH));
     var startY = Math.ceil(yMin / stepY) * stepY;
 
     ctx.font         = _gFontTick + 'px monospace';
@@ -638,11 +679,11 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         ctx.lineTo(x0 + ml + plotW, gy);
         ctx.stroke();
 
-        ctx.fillText(_yFmtFn(vyr), x0 + ml - 6, gy);
+        ctx.fillText(_yFmtFn(vyr, stepY), x0 + ml - 6, gy);
     }
 
     /* ── Grille X ── */
-    var stepX  = _niceStep(xMax - xMin, Math.max(3, Math.floor(plotW / 80)));
+    var stepX  = _pasAxeX(ctx, xMin, xMax, plotW);
     var startX = Math.ceil(xMin / stepX) * stepX;
 
     ctx.textAlign    = 'center';
@@ -660,7 +701,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         ctx.lineTo(gx, y0 + mt + plotH);
         ctx.stroke();
 
-        ctx.fillText(_fmtLabel(vxr), gx, y0 + mt + plotH + 4);
+        ctx.fillText(_fmtTick(vxr, stepX), gx, y0 + mt + plotH + 4);
     }
 
     /* ── Ligne zéro Y ── */
@@ -846,9 +887,9 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
                 ctx.arc(bestX, bestY, 5, 0, Math.PI * 2);
                 ctx.fill();
 
-                var lbl  = xl.name + ' = ' + _fmtLabel(bestXVal) + (xl.unit ? ' ' + xl.unit : '') +
+                var lbl  = xl.name + ' = ' + _fmtTick(bestXVal, stepX / 10) + (xl.unit ? ' ' + xl.unit : '') +
                            '    ' +
-                           yl.name + ' = ' + _yFmtFn(bestYVal) + (yl.unit ? ' ' + yl.unit : '');
+                           yl.name + ' = ' + _yFmtFn(bestYVal, stepY / 10) + (yl.unit ? ' ' + yl.unit : '');
 
                 var lblW  = _measureSubText(ctx, lbl, _gFontTick, _gTooltipFont);
                 var lblH  = _gFontTick;

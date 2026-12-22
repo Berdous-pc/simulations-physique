@@ -550,10 +550,12 @@ function _gridSteps(range, pxSpan, idealPx) {
 
 /* Nombre de décimales à afficher pour un pas donné */
 function _gridDec(step) {
-    if (step >= 10)  return 0;
-    if (step >= 1)   return 0;
-    if (step >= 0.1) return 1;
-    return 2;
+    var dec = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+    /* Autant de décimales qu'il en faut pour écrire le pas exactement : à deux
+       décimales, un pas de 0,005 m donnait « 0,01 ; 0,01 » (champ électrique,
+       zoom maximal sur un petit condensateur). */
+    while (dec < 6 && Math.abs(step * Math.pow(10, dec) - Math.round(step * Math.pow(10, dec))) > 1e-6) dec++;
+    return dec;
 }
 
 /* ── Encombrement réel des titres d'axes ────────────────────────
