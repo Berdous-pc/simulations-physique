@@ -46,34 +46,37 @@ function modeSourceAide(onglet, mode) {
 }
 
 // Met l'onglet dans l'état voulu. r : {
-//   mode, frequence, vitesse (0 à 3 : ×0,10 … ×1,00), graphe (false ou
-//   'dpx' / 'dpt' / 'both'), lambda, balises: [1, 2], positions: {1: 0.2}
-//   (Corde : place des balises, en fraction de la longueur), lier (chronomètre),
-//   activer, pression (Son), selection (Son : abscisse relative à suivre) }
+//   mode, frequence, amplitude (Corde, Vagues), vitesse (0 à 3 : ×0,10 …
+//   ×1,00), graphe (false ou 'dpx' / 'dpt' / 'both'), lambda, balises: { 1: 10, 2: 30 } (distance à la
+//   source : m en Corde et en Vagues, cm en Son), balisesLambda: { 1: 1, 2: 2 }
+//   (la même chose en longueurs d'onde), lier (chronomètre), attenuation,
+//   pression et selection (Son : abscisse relative à suivre), aspect (Corde),
+//   geometrique et coupe (Vagues) }
+// La source reste prête mais non activée : c'est le prof qui la lance.
 function reglerOngletAide(onglet, r) {
   const s = ETATS_AIDE[onglet]();
   // Départ propre : onde effacée, milieu par défaut, vue du dessus. Le RAZ
-  // conserve la pause : on relance, la notion s'illustre animation en marche.
+  // conserve la pause : on relance, un clic sur Activer suffit alors.
   if (onglet === 'son') {
     resetSimAnim();
     if (sim.paused) togglePause();
-    curseurAide('sl-rho', 1.0); curseurAide('sl-kappa', KAPPA_DEFAULT); curseurAide('sl-atten', 0);
+    curseurAide('sl-rho', 1.0); curseurAide('sl-kappa', KAPPA_DEFAULT); curseurAide('sl-atten', r.attenuation || 0);
   } else if (onglet === 'corde') {
     resetSimAnimCorde();
     if (simCorde.paused) togglePauseCorde();
-    setCordeAspect('continu');
-    curseurAide('sl-mu', MU_DEFAULT); curseurAide('sl-T-tension', T_DEFAULT); curseurAide('sl-atten-corde', 0);
+    setCordeAspect(r.aspect || 'continu');
+    curseurAide('sl-mu', MU_DEFAULT); curseurAide('sl-T-tension', T_DEFAULT); curseurAide('sl-atten-corde', r.attenuation || 0);
   } else {
     resetSimAnimVagues();   // remet aussi le chronomètre à zéro
     if (simVagues.paused) togglePauseVagues();
-    if (simVagues.viewMode !== 'top' && !simVagues.transAnim) toggleViewVagues();
-    curseurAide('sl-h-vagues', 0.003); curseurAide('sl-g-vagues', 9.81); curseurAide('sl-atten-vagues', 0);
-    if (simVagues.geoAttenuation) toggleGeoAttenVagues();
+    curseurAide('sl-h-vagues', 0.003); curseurAide('sl-g-vagues', 9.81); curseurAide('sl-atten-vagues', r.attenuation || 0);
+    if (!!simVagues.geoAttenuation !== !!r.geometrique) toggleGeoAttenVagues();
   }
   const suf = SUFFIXE_AIDE[onglet];
   curseurAide('sl-speed' + (onglet === 'son' ? '' : suf), r.vitesse === undefined ? 3 : r.vitesse);
   modeSourceAide(onglet, r.mode || 'impulse');
   if (r.frequence) curseurAide(onglet === 'son' ? 'sl-freq' : 'sl-freq' + suf, r.frequence);
+  if (onglet !== 'son') curseurAide('sl-ampl' + suf, r.amplitude || 2);
 
   // Graphe : visible ou non, et lequel
   if (!!s.graphVisible !== !!r.graphe) {
@@ -86,14 +89,33 @@ function reglerOngletAide(onglet, r) {
     if (onglet === 'son') toggleLambdaSon(); else if (onglet === 'corde') toggleLambdaCorde(); else toggleLambdaVagues();
   }
 
-  // Balises
+  // Balises : éteintes, placées, puis allumées si la notion s'en sert
+  const places = r.balisesLambda ? {} : (r.balises || {});
+  if (r.balisesLambda) {
+    const lambda = (onglet === 'vagues' ? s.c_ms : s.c_cms) / s.freq;
+    for (const n in r.balisesLambda) places[n] = r.balisesLambda[n] * lambda;
+  }
   for (const n of [1, 2]) {
     const b = n === 1 ? s.beacon1 : s.beacon2;
-    if (b.active !== (r.balises || []).includes(n)) toggleBeaconActive(n);
-    // Position choisie (fraction de la longueur), sinon celle du RAZ
-    if (r.positions && r.positions[n] !== undefined && onglet === 'corde') {
-      b.frac = r.positions[n];
-      b.x = simCorde.cordeLeft + simCorde.cordeLength * b.frac;
+    if (b.active) toggleBeaconActive(n);
+    if (places[n] === undefined) continue;
+    if (onglet === 'son') b.frac = places[n] / TUBE_LENGTH_CM;
+    if (onglet === 'corde') b.frac = places[n] / CORDE_LENGTH_M;
+    toggleBeaconActive(n);
+    if (onglet === 'vagues') {   // l'allumage la pose sur l'axe, à sa place par défaut
+      b.x = Math.round(s.sourceX + places[n] * C_BASE_VAGUES);
+      b.rx = b.x / s.canvasW;
+    }
+  }
+
+  // Vagues : vue du dessus ou en coupe. Après les balises, que le passage en
+  // coupe garde si elles sont sur l'axe, à droite de la source.
+  if (onglet === 'vagues') {
+    if ((s.viewMode === 'coupe') !== !!r.coupe) toggleViewVagues();
+    else {   // transition interrompue par la RAZ : bouton remis d'accord avec la vue
+      const btn = document.getElementById('btn-view-coupe-vagues');
+      btn.classList.toggle('active', !!r.coupe);
+      btn.textContent = r.coupe ? 'Vue du dessus' : 'Vue en coupe';
     }
   }
 
@@ -106,13 +128,10 @@ function reglerOngletAide(onglet, r) {
     }
   }
 
-  // Chronomètre lancé par le bouton Activer
+  // Chronomètre lancé par le bouton Activer : si la notion le demande, et
+  // toujours pour une onde entretenue
   const lier = document.getElementById('chk-chrono-link' + suf);
-  if (lier && r.lier !== undefined) lier.checked = r.lier;
-
-  if (r.activer) {
-    if (onglet === 'son') toggleSourceActiveSon(); else if (onglet === 'corde') toggleSourceActiveCorde(); else toggleSourceActiveVagues();
-  }
+  if (lier) lier.checked = !!r.lier || (r.mode || 'impulse') !== 'impulse';
 }
 
 // Notion : réglages de l'onglet et ce que la fiche annonce (niveaux,
@@ -133,21 +152,56 @@ function notionAide(d) {
 //  paramètres pour lesquels elle a été pensée et la mise en place. Seules
 //  les sections qui contiennent ces paramètres sont dépliées.
 // ═══════════════════════════════════════════════════════════════════════
+// Notions communes à plusieurs onglets : même titre partout
+const TITRES_NOTIONS = {
+  propagation: 'Propagation d\'une perturbation sans transport de matière',
+  celerite:    'Célérité d\'une onde et influence du milieu',
+  retard:      'Retard d\'une onde progressive',
+  periodes:    'Période, longueur d\'onde et célérité',
+  phase:       'Points en phase et en opposition de phase'
+};
+const IMPULSION_PRETE = 'Source en impulsion, prête : elle part au clic sur Activer.';
+
+// Rangées dans l'ordre des programmes : Seconde (propagation, vitesse,
+// période et fréquence), Première (célérité, retard, onde périodique, longueur
+// d'onde), Terminale (atténuation). Chaque onglet garde cet ordre.
 const NOTIONS_AIDE = [
 
-  // ── Son ──
-  // Impulsion (une seule perturbation, facile à suivre), ralentie ×0,50,
-  // un paquet de particules sélectionné au milieu du tube : il avance puis
-  // revient à sa place. La source attend le clic du prof.
+  // ── Propagation d'une perturbation ──────────────────────────────────
+  // Une impulsion, facile à suivre, ralentie ×0,50 ; un élément du milieu est
+  // repéré : il bouge puis revient à sa place.
+  // Son : un paquet de particules sélectionné au milieu du tube.
   notionAide({
     id: 'transport-matiere', onglet: 'son', niveaux: ['seconde', 'premiere'],
-    titre: 'Propagation d\'une perturbation sans transport de matière',
+    titre: TITRES_NOTIONS.propagation,
     r: { mode: 'impulse', vitesse: 2, selection: 0.5 },
     resume: 'Une impulsion, un groupe de particules suivi au milieu du tube.',
     parametres: ['Particules suivies : Sélectionner des particules, puis clic dans le tube.'],
-    reglages: ['Source en impulsion, prête : elle part au clic sur Activer.', 'Animation ralentie ×0,50.', 'Un groupe de particules sélectionné au milieu du tube.'],
+    reglages: [IMPULSION_PRETE, 'Animation ralentie ×0,50.', 'Un groupe de particules sélectionné au milieu du tube.'],
     motsCles: 'perturbation matiere particules deplacement mecanique onde progressive'
   }),
+  // Corde en points matériels, balise au milieu pour en suivre un.
+  notionAide({
+    id: 'propagation-corde', onglet: 'corde', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.propagation,
+    r: { mode: 'impulse', vitesse: 2, aspect: 'discret', amplitude: 4, balises: { 1: 2.5 } },
+    resume: 'Une impulsion, corde dessinée en points, un point suivi par une balise.',
+    parametres: ['Point suivi, en faisant glisser la balise.'],
+    reglages: [IMPULSION_PRETE, 'Animation ralentie ×0,50.', 'Corde en aspect Discret, amplitude de 4 cm.', 'Balise 1 sur un point du milieu de la corde.'],
+    motsCles: 'perturbation matiere point deplacement vertical transversale mecanique onde progressive discret'
+  }),
+  // Vue en coupe : la balise flotte et monte ou descend sur place.
+  notionAide({
+    id: 'propagation-vagues', onglet: 'vagues', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.propagation,
+    r: { mode: 'impulse', vitesse: 2, amplitude: 3, coupe: true, balises: { 1: 0.3 } },
+    resume: 'Une impulsion, vue en coupe, une balise qui flotte à la surface.',
+    parametres: ['Position de la balise, en la faisant glisser.'],
+    reglages: [IMPULSION_PRETE, 'Animation ralentie ×0,50.', 'Vue en coupe du bassin, amplitude de 3.', 'Balise 1 posée sur l\'eau, à 30 cm de la source.'],
+    motsCles: 'perturbation matiere bouchon flotteur deplacement vertical coupe mecanique onde progressive houle'
+  }),
+
+  // ── Compressions et dilatations ─────────────────────────────────────
   // Sinusoïdale à 0,95 Hz : c ≈ 12,4 cm/s, λ ≈ 13 cm, soit 3 longueurs
   // d'onde dans le tube de 40 cm. Coloriage selon la pression et graphe
   // ΔP(x) sous le tube, qui montrent les mêmes zones de deux façons.
@@ -160,91 +214,197 @@ const NOTIONS_AIDE = [
     reglages: ['Source sinusoïdale à 0,95 Hz, prête : elle part au clic sur Activer. Environ trois longueurs d\'onde dans le tube.', 'Tube colorié selon la pression.', 'Graphe ΔP(x) affiché sous le tube.'],
     motsCles: 'onde sonore pression surpression depression longitudinale'
   }),
-  // Impulsion, chronomètre lancé avec la source ; la section du milieu est
-  // dépliée pour changer κ (gaz → solide) ou ρ entre deux mesures.
+
+  // ── Célérité et influence du milieu ─────────────────────────────────
+  // Une impulsion, chronomètre lancé avec la source ; la section du milieu
+  // est dépliée pour le changer entre deux mesures.
   notionAide({
-    id: 'celerite-son', onglet: 'son', niveaux: ['seconde'],
-    titre: 'Vitesse du son selon le milieu',
+    id: 'celerite-son', onglet: 'son', niveaux: ['seconde', 'premiere'],
+    titre: TITRES_NOTIONS.celerite,
     r: { mode: 'impulse', lier: true },
     sections: ['Propriétés du milieu'],
     resume: 'Une impulsion chronométrée, milieu réglable du gaz au solide.',
     parametres: ['Rigidité κ du milieu, du gaz au solide.', 'Masse volumique ρ.'],
-    reglages: ['Source en impulsion, prête : elle part au clic sur Activer.', 'Chronomètre lancé avec la source.', 'Section Propriétés du milieu dépliée.'],
-    motsCles: 'celerite vitesse son milieu gaz solide rigidite masse volumique chronometre'
+    reglages: [IMPULSION_PRETE, 'Chronomètre lancé avec la source.', 'Section Propriétés du milieu dépliée.'],
+    motsCles: 'celerite vitesse propagation son milieu gaz solide rigidite masse volumique chronometre'
   }),
-
-  // ── Corde ──
-  // Impulsion, chronomètre lié à la source. 5 m à 2 m/s : 2,5 s, lisible
-  // à ×1. La section de la corde est dépliée pour changer T ou μ.
+  // 5 m à 2 m/s : 2,5 s, lisible à ×1.
   notionAide({
     id: 'celerite-corde', onglet: 'corde', niveaux: ['premiere'],
-    titre: 'Célérité d\'une onde mécanique',
+    titre: TITRES_NOTIONS.celerite,
     r: { mode: 'impulse', lier: true },
     sections: ['Propriétés de la corde'],
     resume: 'Une impulsion chronométrée sur une corde de 5 m.',
     parametres: ['Tension T de la corde.', 'Masse linéique μ.'],
-    reglages: ['Source en impulsion, prête : elle part au clic sur Activer.', 'Chronomètre lancé avec la source.', 'Section Propriétés de la corde dépliée.'],
-    motsCles: 'celerite vitesse tension masse lineique milieu chronometre onde progressive'
+    reglages: [IMPULSION_PRETE, 'Chronomètre lancé avec la source.', 'Section Propriétés de la corde dépliée.'],
+    motsCles: 'celerite vitesse propagation tension masse lineique milieu chronometre onde progressive'
   }),
-  // Impulsion ralentie ×0,50, balises à 1,5 m et 3,25 m (0,875 s d'écart à
-  // 2 m/s) et graphe y(t) : les deux passages sur le même axe des temps.
+  notionAide({
+    id: 'profondeur', onglet: 'vagues', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.celerite,
+    r: { mode: 'impulse', lier: true },
+    sections: ['Propriétés du milieu'],
+    resume: 'Une impulsion chronométrée, profondeur de l\'eau réglable.',
+    parametres: ['Profondeur h de l\'eau.'],
+    reglages: [IMPULSION_PRETE, 'Chronomètre lancé avec la source.', 'Section Propriétés du milieu dépliée.'],
+    motsCles: 'celerite vitesse propagation profondeur pesanteur milieu chronometre'
+  }),
+
+  // ── Période et fréquence d'un signal sonore ─────────────────────────
+  // 0,50 Hz : T = 2,0 s tombe sur les graduations du graphe ΔP(t). Une seule
+  // balise, près de la source ; ni λ ni graphe spatial, hors programme de 2de.
+  notionAide({
+    id: 'periode-frequence-son', onglet: 'son', niveaux: ['seconde'],
+    titre: 'Période et fréquence d\'un signal sonore',
+    r: { mode: 'sinus', frequence: 0.5, balises: { 1: 10 }, graphe: 'dpt' },
+    resume: 'Un signal sonore périodique capté par une balise, graphe ΔP(t).',
+    parametres: ['Fréquence de la source.'],
+    reglages: ['Source sinusoïdale à 0,50 Hz, prête : elle part au clic sur Activer.', 'Balise 1 à 10 cm de la source.', 'Graphe ΔP(t) de la balise.'],
+    motsCles: 'periode frequence signal sonore periodique representation temporelle T = 1 / f hertz'
+  }),
+
+  // ── Retard ──────────────────────────────────────────────────────────
+  // Impulsion ralentie ×0,50, deux balises et le graphe temporel : les deux
+  // passages sur le même axe des temps.
+  // Son : 20 cm d'écart à 12,4 cm/s, soit 1,6 s.
+  notionAide({
+    id: 'retard-son', onglet: 'son', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.retard,
+    r: { mode: 'impulse', vitesse: 2, balises: { 1: 10, 2: 30 }, graphe: 'dpt' },
+    resume: 'Une impulsion, deux balises, graphe ΔP(t) des deux points.',
+    parametres: ['Position des balises, en les faisant glisser.'],
+    reglages: [IMPULSION_PRETE, 'Animation ralentie ×0,50.', 'Balises 1 et 2 à 10 cm et 30 cm de la source.', 'Graphe ΔP(t) des deux balises.'],
+    motsCles: 'retard tau balise graphe temps distance duree de propagation onde progressive'
+  }),
+  // Corde : 2 m d'écart à 2 m/s, soit 1 s.
   notionAide({
     id: 'retard', onglet: 'corde', niveaux: ['premiere'],
-    titre: 'Retard d\'une onde progressive',
-    r: { mode: 'impulse', vitesse: 2, balises: [1, 2], graphe: 'dpt' },
+    titre: TITRES_NOTIONS.retard,
+    r: { mode: 'impulse', vitesse: 2, balises: { 1: 1, 2: 3 }, graphe: 'dpt' },
     resume: 'Une impulsion, deux balises, graphe y(t) des deux points.',
     parametres: ['Position des balises, en les faisant glisser.'],
-    reglages: ['Source en impulsion, prête : elle part au clic sur Activer.', 'Animation ralentie ×0,50.', 'Balises 1 et 2 posées sur la corde.', 'Graphe y(t) des deux balises.'],
-    motsCles: 'retard tau balise graphe temps distance onde progressive'
+    reglages: [IMPULSION_PRETE, 'Animation ralentie ×0,50.', 'Balises 1 et 2 à 1 m et 3 m de la source.', 'Graphe y(t) des deux balises.'],
+    motsCles: 'retard tau balise graphe temps distance duree de propagation onde progressive'
   }),
-  // Sinusoïdale à 1,5 Hz (λ ≈ 1,33 m : près de 4 longueurs
-  // d'onde sur 5 m), flèche λ, une balise et les deux graphes côte à côte.
+  // Vagues : 20 cm d'écart à 17 cm/s, soit 1,2 s.
   notionAide({
-    id: 'double-periodicite', onglet: 'corde', niveaux: ['premiere', 'terminale'],
-    titre: 'Onde périodique : période et longueur d\'onde',
-    r: { mode: 'sinus', balises: [1], graphe: 'both', lambda: true },
-    resume: 'Source sinusoïdale prête, graphes y(x) et y(t) côte à côte.',
-    parametres: ['Fréquence de la source.'],
-    reglages: ['Source sinusoïdale à 1,5 Hz, prête : elle part au clic sur Activer. Près de quatre longueurs d\'onde sur la corde.', 'Flèche de longueur d\'onde et balise 1 affichées.', 'Graphes y(x) et y(t) côte à côte.'],
-    motsCles: 'double periodicite spatiale temporelle lambda periode frequence sinusoidale v = lambda / T'
+    id: 'retard-vagues', onglet: 'vagues', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.retard,
+    r: { mode: 'impulse', vitesse: 2, balises: { 1: 0.1, 2: 0.3 }, graphe: 'dpt' },
+    resume: 'Une impulsion, deux balises, graphe y(t) des deux points.',
+    parametres: ['Position des balises, en les faisant glisser.'],
+    reglages: [IMPULSION_PRETE, 'Animation ralentie ×0,50.', 'Balises 1 et 2 à 10 cm et 30 cm de la source.', 'Graphe y(t) des deux balises.'],
+    motsCles: 'retard tau balise graphe temps distance duree de propagation onde progressive'
   }),
-  // Sinusoïdale à 1 Hz : λ = 2 m tout rond (c = 2 m/s). Balises
-  // à 1 m et 3 m, soit un écart de λ : en phase au départ. La balise 2
-  // glissée à 2 m (écart λ/2) les met en opposition de phase. Graphe y(t)
-  // des deux balises, flèche λ pour juger l'écart sur la corde.
+
+  // ── Onde périodique et onde sinusoïdale ─────────────────────────────
+  // Le motif périodique n'existe que sur la corde. 1 Hz : λ = 2 m, deux
+  // motifs et demi sur la corde et un motif par seconde sur y(t).
+  notionAide({
+    id: 'periodique-sinusoidale', onglet: 'corde', niveaux: ['premiere'],
+    titre: 'Onde périodique et onde sinusoïdale',
+    r: { mode: 'periodic', frequence: 1, amplitude: 3, balises: { 1: 1 }, graphe: 'dpt' },
+    resume: 'Onde périodique non sinusoïdale, une balise, graphe y(t).',
+    parametres: ['Type de source : Périodique ou Sinusoïdale.'],
+    reglages: ['Source périodique à 1 Hz, amplitude de 3 cm, prête : elle part au clic sur Activer.', 'Balise 1 à 1 m de la source.', 'Graphe y(t) de la balise.'],
+    motsCles: 'periodique sinusoidale motif elementaire forme signal periode'
+  }),
+
+  // ── Période, longueur d'onde et célérité ────────────────────────────
+  // Flèche λ, une balise et les deux graphes côte à côte ; sections du milieu
+  // et des valeurs dépliées : λ dépend de la source et du milieu.
+  // Son à 0,80 Hz : T = 1,25 s, λ ≈ 15,5 cm.
+  notionAide({
+    id: 'periodes-son', onglet: 'son', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.periodes,
+    r: { mode: 'sinus', frequence: 0.8, balises: { 1: 10 }, graphe: 'both', lambda: true },
+    sections: ['Propriétés du milieu', 'Propriétés de l\'onde'],
+    resume: 'Source sinusoïdale prête, flèche λ, graphes ΔP(x) et ΔP(t) côte à côte.',
+    parametres: ['Fréquence de la source.', 'Rigidité κ et masse volumique ρ du milieu.'],
+    reglages: ['Source sinusoïdale à 0,80 Hz, prête : elle part au clic sur Activer.', 'Flèche de longueur d\'onde et balise 1 affichées.', 'Graphes ΔP(x) et ΔP(t) côte à côte.', 'Sections Propriétés du milieu et Propriétés de l\'onde dépliées.'],
+    motsCles: 'double periodicite spatiale temporelle lambda periode frequence sinusoidale relation v = lambda / T'
+  }),
+  // Corde à 1,5 Hz : λ ≈ 1,33 m, près de 4 longueurs d'onde sur 5 m.
+  notionAide({
+    id: 'double-periodicite', onglet: 'corde', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.periodes,
+    r: { mode: 'sinus', frequence: 1.5, balises: { 1: 1 }, graphe: 'both', lambda: true },
+    sections: ['Propriétés de la corde', 'Propriétés de l\'onde'],
+    resume: 'Source sinusoïdale prête, flèche λ, graphes y(x) et y(t) côte à côte.',
+    parametres: ['Fréquence de la source.', 'Tension T et masse linéique μ de la corde.'],
+    reglages: ['Source sinusoïdale à 1,5 Hz, prête : elle part au clic sur Activer. Près de quatre longueurs d\'onde sur la corde.', 'Flèche de longueur d\'onde et balise 1 affichées.', 'Graphes y(x) et y(t) côte à côte.', 'Sections Propriétés de la corde et Propriétés de l\'onde dépliées.'],
+    motsCles: 'double periodicite spatiale temporelle lambda periode frequence sinusoidale relation v = lambda / T'
+  }),
+  // Vagues à 1,5 Hz : λ ≈ 11,4 cm, 9 longueurs d'onde sur la largeur.
+  notionAide({
+    id: 'lambda-frequence', onglet: 'vagues', niveaux: ['premiere'],
+    titre: TITRES_NOTIONS.periodes,
+    r: { mode: 'sinus', frequence: 1.5, balises: { 1: 0.2 }, graphe: 'both', lambda: true },
+    sections: ['Propriétés du milieu', 'Propriétés de l\'onde'],
+    resume: 'Source sinusoïdale prête, flèche λ, graphes y(x) et y(t) côte à côte.',
+    parametres: ['Fréquence de la source.', 'Profondeur h de l\'eau.'],
+    reglages: ['Source sinusoïdale à 1,5 Hz, prête : elle part au clic sur Activer.', 'Flèche de longueur d\'onde et balise 1 affichées.', 'Graphes y(x) et y(t) côte à côte.', 'Sections Propriétés du milieu et Propriétés de l\'onde dépliées.'],
+    motsCles: 'double periodicite spatiale temporelle lambda periode frequence sinusoidale cercles relation v = lambda / T'
+  }),
+
+  // ── Points en phase et en opposition de phase ───────────────────────
+  // Deux balises distantes d'une longueur d'onde, donc en phase au départ, avec
+  // la flèche λ pour juger l'écart et le graphe temporel des deux points.
+  // Son à 1 Hz : λ ≈ 12,4 cm, il reste de la place pour glisser la balise 2.
+  notionAide({
+    id: 'phase-son', onglet: 'son', niveaux: ['premiere', 'terminale'],
+    titre: TITRES_NOTIONS.phase,
+    r: { mode: 'sinus', frequence: 1, balisesLambda: { 1: 1, 2: 2 }, graphe: 'dpt', lambda: true },
+    resume: 'Onde sinusoïdale, deux balises distantes de λ, graphe ΔP(t).',
+    parametres: ['Position de la balise 2, en la faisant glisser : à 18,6 cm, l\'écart vaut λ/2.'],
+    reglages: ['Source sinusoïdale à 1 Hz, prête : elle part au clic sur Activer. Longueur d\'onde d\'environ 12 cm.', 'Balises 1 et 2 écartées d\'une longueur d\'onde.', 'Flèche de longueur d\'onde affichée.', 'Graphe ΔP(t) des deux balises.'],
+    motsCles: 'phase opposition de phase dephasage balise lambda demi longueur d onde'
+  }),
+  // Corde à 1 Hz : λ = 2 m tout rond (c = 2 m/s).
   notionAide({
     id: 'phase', onglet: 'corde', niveaux: ['premiere', 'terminale'],
-    titre: 'Points en phase et en opposition de phase',
-    r: { mode: 'sinus', frequence: 1, balises: [1, 2], positions: { 1: 0.2, 2: 0.6 }, graphe: 'dpt', lambda: true },
+    titre: TITRES_NOTIONS.phase,
+    r: { mode: 'sinus', frequence: 1, balises: { 1: 1, 2: 3 }, graphe: 'dpt', lambda: true },
     resume: 'Onde sinusoïdale de λ = 2 m, deux balises distantes de λ, graphe y(t).',
     parametres: ['Position de la balise 2, en la faisant glisser : à 2 m, l\'écart vaut λ/2.'],
     reglages: ['Source sinusoïdale à 1 Hz, prête : elle part au clic sur Activer. Longueur d\'onde de 2 m.', 'Balise 1 à 1 m, balise 2 à 3 m : écart d\'une longueur d\'onde.', 'Flèche de longueur d\'onde affichée.', 'Graphe y(t) des deux balises.'],
     motsCles: 'phase opposition de phase dephasage balise lambda demi longueur d onde'
   }),
-
-  // ── Vagues ──
-  // Sinusoïdale, flèche λ et graphe y(x) le long de l'axe : λ se
-  // lit sur les cercles et sur la courbe.
+  // Vagues : balises à 2λ et 3λ de la source, à côté de la flèche λ.
   notionAide({
-    id: 'lambda-frequence', onglet: 'vagues', niveaux: ['premiere'],
-    titre: 'Longueur d\'onde et fréquence',
-    r: { mode: 'sinus', lambda: true, graphe: 'dpx' },
-    resume: 'Source sinusoïdale prête, flèche λ, graphe y(x) le long de l\'axe.',
-    parametres: ['Fréquence de la source.'],
-    reglages: ['Source sinusoïdale, prête : elle part au clic sur Activer.', 'Flèche de longueur d\'onde affichée.', 'Graphe y(x) le long de l\'axe qui passe par la source.'],
-    motsCles: 'lambda frequence periode relation celerite cercles v = lambda / T'
+    id: 'phase-vagues', onglet: 'vagues', niveaux: ['premiere', 'terminale'],
+    titre: TITRES_NOTIONS.phase,
+    r: { mode: 'sinus', frequence: 1.5, balisesLambda: { 1: 2, 2: 3 }, graphe: 'dpt', lambda: true },
+    resume: 'Ondes circulaires, deux balises distantes de λ, graphe y(t).',
+    parametres: ['Position de la balise 2, en la faisant glisser : à 28,6 cm, l\'écart vaut λ/2.'],
+    reglages: ['Source sinusoïdale à 1,5 Hz, prête : elle part au clic sur Activer. Longueur d\'onde d\'environ 11 cm.', 'Balises 1 et 2 écartées d\'une longueur d\'onde.', 'Flèche de longueur d\'onde affichée.', 'Graphe y(t) des deux balises.'],
+    motsCles: 'phase opposition de phase dephasage balise lambda demi longueur d onde cercles'
   }),
-  // Impulsion, chronomètre lié ; la section du milieu est dépliée pour
-  // changer h entre deux mesures.
+
+  // ── Atténuation ─────────────────────────────────────────────────────
+  // Graphe spatial : l'enveloppe se lit d'un coup d'œil. Son : à une
+  // dimension, seule l'absorption existe.
   notionAide({
-    id: 'profondeur', onglet: 'vagues', niveaux: ['premiere'],
-    titre: 'Célérité des ondes à la surface de l\'eau',
-    r: { mode: 'impulse', lier: true },
+    id: 'attenuation-son', onglet: 'son', niveaux: ['terminale'],
+    titre: 'Atténuation par absorption',
+    r: { mode: 'sinus', frequence: 0.95, attenuation: 0.4, pression: true, graphe: 'dpx' },
     sections: ['Propriétés du milieu'],
-    resume: 'Une impulsion chronométrée, profondeur de l\'eau réglable.',
-    parametres: ['Profondeur h de l\'eau.'],
-    reglages: ['Source en impulsion, prête : elle part au clic sur Activer.', 'Chronomètre lancé avec la source.', 'Section Propriétés du milieu dépliée.'],
-    motsCles: 'celerite profondeur pesanteur milieu chronometre vitesse'
+    resume: 'Onde sonore dans un milieu absorbant, graphe ΔP(x).',
+    parametres: ['Atténuation du milieu.'],
+    reglages: ['Source sinusoïdale à 0,95 Hz, prête : elle part au clic sur Activer.', 'Atténuation du milieu réglée à 0,40.', 'Tube colorié selon la pression.', 'Graphe ΔP(x) affiché sous le tube.', 'Section Propriétés du milieu dépliée.'],
+    motsCles: 'attenuation absorption amplitude intensite sonore amortissement'
+  }),
+  // Vagues : atténuation géométrique au départ, l'absorption s'ajoute ou la
+  // remplace depuis la même section.
+  notionAide({
+    id: 'attenuation-vagues', onglet: 'vagues', niveaux: ['terminale'],
+    titre: 'Atténuation géométrique et atténuation par absorption',
+    r: { mode: 'sinus', frequence: 1.5, amplitude: 3, geometrique: true, graphe: 'dpx' },
+    sections: ['Propriétés du milieu'],
+    resume: 'Ondes circulaires, les deux atténuations réglables, graphe y(x).',
+    parametres: ['Atténuation géométrique, avec son bouton.', 'Atténuation par absorption, avec le curseur Atténuation.'],
+    reglages: ['Source sinusoïdale à 1,5 Hz, prête : elle part au clic sur Activer.', 'Amplitude de 3, atténuation géométrique activée, absorption nulle.', 'Graphe y(x) le long de l\'axe qui passe par la source.', 'Section Propriétés du milieu dépliée.'],
+    motsCles: 'attenuation geometrique absorption amplitude distance cercles amortissement'
   })
 ];
 

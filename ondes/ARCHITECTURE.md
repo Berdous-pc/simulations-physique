@@ -1771,9 +1771,13 @@ Contenu de la fenêtre d'aide, chargé après `ui.js` et avant
 rubrique porte la liste `onglets` où elle apparaît, et `Aide.init` reçoit
 `onglet: () => activeTab`. Les notions (« Explorer une notion ») passent par
 `reglerOngletAide(onglet, r)`, qui remet l'onglet dans un état connu (RAZ,
-milieu par défaut) puis règle source, vitesse, graphe, flèche λ, balises,
-chronomètre lié et, pour le Son, coloriage et particules suivies, toujours via
-les fonctions des boutons et curseurs. La pause pendant l'aide vise la
+milieu par défaut) puis règle source, vitesse, graphe, flèche λ, balises (à une
+distance donnée de la source, ou à un nombre de λ), atténuation, chronomètre lié,
+et selon l'onglet : coloriage et particules suivies, aspect de la corde, vue en
+coupe, toujours via les fonctions des boutons et curseurs. La source reste prête
+mais non activée : c'est le prof qui la lance. `NOTIONS_AIDE` est rangé dans
+l'ordre des programmes ; une notion commune à plusieurs onglets y a une version
+par onglet, sous le même titre (`TITRES_NOTIONS`). La pause pendant l'aide vise la
 simulation de l'onglet affiché.
 
 `_syncUIToSim()` recale au chargement tous les curseurs et readouts sur l'état

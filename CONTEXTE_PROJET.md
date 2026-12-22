@@ -859,9 +859,11 @@ L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au 
 
 ### Choisir les notions
 
-- **Pour savoir quelles notions préparer, aller lire les programmes officiels** sur les chapitres concernés par la page : Seconde, Première spécialité et Terminale spécialité physique-chimie. Pour la CPGE, les filières **MPSI/MP et PCSI/PC** font référence. La liste des notions en découle : chaque notion du programme que la simulation peut illustrer est une candidate. Ne pas travailler de mémoire.
+- **Pour savoir quelles notions préparer, aller lire les programmes officiels** sur les chapitres concernés par la page : Seconde, Première spécialité et Terminale spécialité physique-chimie. **La CPGE ne compte que si la carte de la page sur l'accueil porte le tag CPGE** : sinon, ni notion ni badge CPGE. Si elle le porte, les filières **MPSI/MP et PCSI/PC** font référence. La liste des notions en découle : chaque notion du programme que la simulation peut illustrer est une candidate. Ne pas travailler de mémoire. Les PDF officiels sont dans **`aide/programmes/`**, sur le PC de l'auteur seulement (dossier exclu de Git) : Seconde, Première et Terminale spécialité (2019), MPSI, PCSI, MP et PC (2021). Vérifier de temps en temps qu'ils sont toujours en vigueur.
 - Le titre est **la notion dans les mots du programme** : c'est lui qui porte le sens, et la recherche s'appuie dessus. Les badges de niveau suivent les programmes où la notion apparaît.
-- **Liste courte par onglet**, deux à quatre notions, pour ne pas faire peur.
+- **Pas de nombre imposé** par onglet. Ce qui compte : une liste **cohérente**, et **aucune carte créée pour rien**. Une carte se justifie si elle montre autre chose que ses voisines.
+- Une notion illustrable dans plusieurs onglets a **une version dans chacun**, avec le même titre et à la même place dans la liste.
+- **Ordre du programme** : dans chaque onglet, les notions suivent l'ordre des programmes, de la Seconde à la Terminale, puis l'ordre des chapitres.
 - Deux notions trop proches, par exemple avec la même vue et les mêmes réglages, sont **fusionnées**.
 - Claude propose la liste, l'auteur valide avant le codage.
 
