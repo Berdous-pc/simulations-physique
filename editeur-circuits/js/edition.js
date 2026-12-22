@@ -433,13 +433,40 @@ function cadreDe(elements) {
 // composant : autour de son propre centre). Les fils extérieurs ne bougent
 // pas. Le centre est pris pour que les points restent sur la grille.
 function pivoterGroupe(circuit, ids, sens) {
+  const c = _centreDuGroupe(circuit, ids);
+  return !!c && _transformerSeul(circuit, ids, _quartDeTour(c, sens));
+}
+function _centreDuGroupe(circuit, ids) {
   const membres = circuit.elements.filter(e => ids.includes(e.id));
-  if (membres.length === 1) return pivoter(circuit, membres[0].id, sens);
+  if (membres.length === 1 && estComposant(membres[0])) return centreElement(membres[0]);
   const k = cadreDe(membres);
-  if (!k) return false;
+  if (!k) return null;
   let cx = (k.x0 + k.x1) / 2, cy = (k.y0 + k.y1) / 2;
   if ((cx % 1 !== 0) !== (cy % 1 !== 0)) { if (cx % 1 !== 0) cx -= 0.5; else cy -= 0.5; }
-  return _transformerSeul(circuit, ids, _quartDeTour([cx, cy], sens));
+  return [cx, cy];
+}
+
+// Éléments « en main » (pivotés là où la place manque, cf. editeur.js) :
+// `quarts` quarts de tour horaires puis un décalage, d'un seul coup.
+function _mouvementBloc(circuit, ids, quarts, dx, dy) {
+  const quart = _quartDeTour(_centreDuGroupe(circuit, ids), 1);
+  return p => {
+    let q = p;
+    for (let i = 0; i < quarts; i++) q = quart(q);
+    return [q[0] + dx, q[1] + dy];
+  };
+}
+function bougerBloc(circuit, ids, quarts, dx, dy) {
+  return _transformerSeul(circuit, ids, _mouvementBloc(circuit, ids, quarts, dx, dy));
+}
+// Copies des éléments ainsi placés, sans toucher au circuit (dessin)
+function blocBouge(circuit, ids, quarts, dx, dy) {
+  const f = _mouvementBloc(circuit, ids, quarts, dx, dy);
+  return circuit.elements.filter(e => ids.includes(e.id)).map(e => {
+    const x = JSON.parse(JSON.stringify(e));
+    for (const k of _champs(x)) x[k] = f(x[k]);
+    return x;
+  });
 }
 
 function supprimer(circuit, id) {

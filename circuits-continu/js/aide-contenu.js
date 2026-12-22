@@ -147,7 +147,7 @@ const RUBRIQUES_AIDE = [
     motsCles: 'deplacer pivoter tourner rotation supprimer effacer selection multiple groupe dupliquer annuler refaire inverser',
     html: `
       <p><strong>Déplacer un composant</strong> : faire glisser le composant. Il se détache de ses fils. Pour que les fils suivent le composant, maintenir la touche <kbd>Maj</kbd> pendant le déplacement.</p>
-      <p><strong>Faire pivoter un composant</strong> : cliquer sur le composant, puis tourner la molette ou appuyer sur <kbd>R</kbd>. Les fils ne bougent pas. Après un demi-tour, le composant est donc branché à l'envers.</p>
+      <p><strong>Faire pivoter un composant</strong> : cliquer sur le composant, puis tourner la molette ou appuyer sur <kbd>R</kbd>. Les fils ne bougent pas. Après un demi-tour, le composant est donc branché à l'envers. Quand la place manque, le composant devient rouge et suit la souris. Cliquer à un endroit libre pour le poser, ou appuyer sur <kbd>Échap</kbd> pour annuler.</p>
       <p><strong>Inverser les bornes d'un composant</strong> : cliquer sur le composant, puis sur ⇄ Inverser dans sa bulle. Ce bouton existe pour les composants qui ont un sens : générateur, pile, diode, DEL, ampèremètre, voltmètre et moteur.</p>
       <p><strong>Supprimer un élément</strong> : faire un clic droit sur le composant ou sur le fil. Autre possibilité : le sélectionner, puis appuyer sur <kbd>Suppr</kbd>.</p>
       <p><strong>Sélectionner plusieurs éléments</strong> : faire glisser la souris dans le vide pour tracer un cadre autour des éléments. Pour ajouter un élément à la sélection, maintenir <kbd>Ctrl</kbd> et cliquer dessus. Le groupe se déplace, pivote, se duplique ou se supprime d'un seul coup. Pour désélectionner, cliquer dans le vide.</p>
