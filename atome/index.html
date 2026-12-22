@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/atome/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation — Structure électronique des atomes : les 3 premières lignes du tableau périodique (H à Ar)</h1>
@@ -299,38 +300,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Informations ────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-atome">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint()"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Cliquez sur un <strong>élément</strong> du tableau périodique pour afficher
-        la structure électronique de son atome, ou utilisez les boutons
-        <strong>Élément précédent / suivant</strong> dans les coins hauts du
-        schéma pour parcourir la série (un jeu par atome en comparaison).<br>
-        <strong>Noyau</strong> : protons (rouge) et neutrons (blanc) de l'isotope
-        le plus abondant — faites-le <strong>tourner</strong> en le faisant glisser
-        avec la souris.<br>
-        <strong>Comparer</strong> : coupe la zone en deux et affiche côte à
-        côte l'atome sélectionné et celui choisi dans la liste juste en dessous
-        (gaz nobles en gras).<br>
-        <strong>Disperser le noyau</strong> : les nucléons sortent un par un et
-        se rangent dans un cadre pour être comptés.<br>
-        <strong>Visualiser la charge</strong> : les protons et les électrons
-        sortent et se rangent dans deux colonnes pour être comptés.<br>
-        <strong>Ioniser</strong> : ajoutez ou retirez jusqu'à 3 électrons
-        (l'électron le plus externe part ou arrive en premier) — le symbole,
-        la charge et la configuration électronique s'actualisent.<br>
-        <strong>Électrons</strong> : répartis sur les sous-couches 1s, 2s, 2p…
-        dans l'ordre de remplissage.<br>
-        <strong>Mode Test</strong> : 5 éléments tirés au sort, deux thèmes au
-        choix (Constitution des atomes ou stabilité des éléments).
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -343,12 +316,14 @@
 </div>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → draw → ui → test
+     Ordre de chargement : sim → draw → ui → test → aide
 ════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/test.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"

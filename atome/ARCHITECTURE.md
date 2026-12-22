@@ -15,6 +15,8 @@
 atome/
 ├── index.html       ← structure HTML uniquement
 ├── ARCHITECTURE.md  ← ce fichier
+├── aide-captures.js ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/     ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css    ← tout le CSS (charte du site)
 └── js/
@@ -22,12 +24,19 @@ atome/
     ├── draw.js      ← rendu canvas du schéma de l'atome
     ├── ui.js        ← tableau périodique cliquable, panneau, resize, init
     ├── test.js      ← mode test (quiz)
+    ├── aide-contenu.js ← mode d'emploi illustré (fenêtre commune `../aide/`)
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
 Scope global (pas de modules ES) — l'ordre de chargement `sim → draw → ui → test`
 est critique (`ui.js` fait l'init au chargement ; `test.js` n'expose que des
 gestionnaires appelés plus tard, il peut donc venir après).
+
+## Menu d'aide (`js/aide-contenu.js`)
+
+Règles : `CONTEXTE_PROJET.md` §10. Cinq rubriques, **aucune notion** : un clic dans le
+tableau périodique suffit à préparer la page. Pas de pause à l'ouverture de l'aide,
+les animations ne durent que quelques secondes.
 
 ## Données (`sim.js`)
 

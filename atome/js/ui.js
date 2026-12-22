@@ -397,14 +397,6 @@ function toggleStable() {
 }
 
 /* ─────────────────────────────────────────────────
-   Bandeau informations
-───────────────────────────────────────────────── */
-function toggleHint() {
-  var hint = document.getElementById('panel-hint-atome');
-  if (hint) hint.classList.toggle('collapsed');
-}
-
-/* ─────────────────────────────────────────────────
    Tableau périodique : réduire / déplier
    Le schéma de l'atome est le seul élément élastique de la
    colonne : replier le tableau lui rend toute la hauteur.
