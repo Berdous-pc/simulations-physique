@@ -273,11 +273,12 @@ class EditeurCircuit {
       y0 = Math.min(...pts.map(q => q[1])) - m; y1 = Math.max(...pts.map(q => q[1])) + m;
       // Afficheurs des appareils (A, V), plus larges que la marge : appareil
       // vertical → afficheur sur le côté (≈ 2,7 pas du milieu, côté choisi au
-      // dessin, donc les deux comptés) ; horizontal → au-dessus (≈ 2,6 pas)
+      // dessin, donc les deux comptés) ; horizontal → au-dessus ou en dessous
+      // (≈ 2,1 pas)
       for (const el of this.circuit.elements) {
         if (el.type !== 'A' && el.type !== 'V') continue;
         const [mx, my] = milieuDipole(el), d = 0.5;
-        const ext = el.a[1] === el.b[1] ? [[mx - 1.3, my - 2.6], [mx + 1.3, my - 2.6]] : [[mx - 2.7, my + 0.9], [mx + 2.7, my + 0.9]];
+        const ext = el.a[1] === el.b[1] ? [[mx - 1.3, my - 2.1], [mx + 1.3, my + 2.1]] : [[mx - 2.7, my + 0.9], [mx + 2.7, my + 0.9]];
         for (const [qx, qy] of ext) {
           x0 = Math.min(x0, qx - d); x1 = Math.max(x1, qx + d);
           y0 = Math.min(y0, qy - d); y1 = Math.max(y1, qy + d);
@@ -1706,7 +1707,7 @@ class EditeurCircuit {
       return { ax, ay, gauche, dessous, cadre };
     };
     // Centre du circuit : étiquettes vers l'intérieur, flèches de tension
-    // vers l'extérieur. Composants du bord d'abord (intérieur, sauf si
+    // et afficheurs des appareils vers l'extérieur. Composants du bord d'abord (intérieur, sauf si
     // l'étiquette y mord trop sur un composant), puis ceux des branches du
     // milieu : côté où l'étiquette mord le moins sur les autres étiquettes
     // et les composants (à égalité, le moins encombré)
@@ -1732,13 +1733,16 @@ class EditeurCircuit {
       const bord = horizontal ? (m[1] <= y0c + 0.01 || m[1] >= y1c - 0.01) : (m[0] <= x0c + 0.01 || m[0] >= x1c - 0.01);
       let cote = null;
       if (bord && (horizontal ? Math.abs(m[1] - cy) > 0.01 : Math.abs(m[0] - cx) > 0.01)) cote = horizontal ? (m[1] < cy ? 1 : -1) : (m[0] > cx ? -1 : 1);
+      // Appareil à afficheur : vers l'extérieur (bandeau large, et jamais de
+      // flèche de tension à lui laisser), l'intérieur reste dégagé
+      if (cote && appareil) cote = -cote;
       // préférence d'une branche du milieu : côté le moins encombré (au-dessus, à droite à égalité)
       const db = this._debord(el, c), plus = k => (db ? Math.max(0, db[k] - 0.4) : 0);
       const encLigne = (y, xa, xb) => { let n = 0; for (let x = Math.min(xa, xb); x <= Math.max(xa, xb); x++) if (occupes.has(cleDePoint([x, y]))) n++; return n; };
       const pref = horizontal
         ? (encLigne(el.a[1] + 1, el.a[0], el.b[0]) + plus('bas') < encLigne(el.a[1] - 1, el.a[0], el.b[0]) + plus('haut') ? 1 : -1)
         : (encombrement(el.a[0] - 1, el.a[1], el.b[1]) + plus('gauche') < encombrement(el.a[0] + 1, el.a[1], el.b[1]) + plus('droite') ? -1 : 1);
-      // bord : l'intérieur, sauf si l'étiquette y mordrait trop sur un composant ou une autre étiquette
+      // bord : l'intérieur (appareil : l'extérieur), sauf si l'étiquette y mordrait trop sur un composant ou une autre étiquette
       items.push({ el, nom, val, appareil, horizontal, bord: !!cote, pref: cote || pref, prix: cote ? 0.5 * p * p : 1 });
     }
     const cadres = [];
