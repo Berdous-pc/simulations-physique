@@ -37,11 +37,13 @@ function curseurAide(id, v) {
 // ── Ondes lumineuses ──
 // r : { source: 'mono' | 'blanche', lambda (nm), a (µm), d, D (m),
 //       faisceau: 'off' | 'laserOnly' | 'visible', vue: '3d' | 'top' |
-//       'side' | 'screen', echelle (vue Dessus), angle, longueurs, graphe }
+//       'side' | 'screen', echelle (vue Dessus), angle, longueurs, graphe,
+//       forme (clé de MASK_SHAPES, fente verticale par défaut) }
 function reglerLumineusesAide(r) {
   resetSim();   // valeurs par défaut, vue 3D, options éteintes
   curseurAide('sl-d', r.d);   // d d'abord : il fixe la borne de D
   curseurAide('sl-D', r.D);
+  if (r.forme) updateMaskShape(r.forme);
   curseurAide('sl-a', r.a);
   if (r.lambda) curseurAide('sl-lambda', r.lambda);
   setLightSource(r.source || 'mono');
@@ -98,6 +100,32 @@ const NOTIONS_AIDE = [
     reglages: ['Laser de 633 nm, fente verticale de 80 µm.', 'Écran à D = 3,0 m, la plus grande distance du banc.', 'Vue 3D, faisceau visible.', 'Sections Paramètres expérimentaux et Options dépliées.'],
     motsCles: 'diffraction lumiere fente laser tache centrale ouverture'
   }),
+  // Trou circulaire au départ : figure à deux dimensions, nettement
+  // différente de celle de la fente (notion précédente). a = 50 µm et D = 3 m
+  // conviennent aux cinq formes : tache et premiers anneaux ou lobes tiennent
+  // sur l'écran. Le fil donne la figure de la fente de même largeur.
+  notionAide({
+    id: 'formes-ouverture', onglet: 'lumineuses', niveaux: ['terminale'],
+    titre: 'Diffraction par différentes ouvertures',
+    r: { d: 0.15, D: 3, a: 50, lambda: 633, forme: 'cercle', vue: 'screen' },
+    sections: ['Paramètres expérimentaux'],
+    resume: 'Trou circulaire au départ, figure vue de face, forme de l\'ouverture au choix.',
+    parametres: ['Forme de l\'ouverture : fente verticale ou horizontale, trou carré ou circulaire, fil.'],
+    reglages: ['Laser de 633 nm, trou circulaire de 50 µm de rayon.', 'Écran à D = 3,0 m, la plus grande distance du banc.', 'Vue Écran : la figure de face.', 'Section Paramètres expérimentaux dépliée.'],
+    motsCles: 'forme ouverture trou circulaire carre fente horizontale verticale fil cheveu diametre tache anneaux airy'
+  }),
+  // Vue Écran, a = 50 µm et D = 3 m : tache de 7,6 cm à 633 nm, plusieurs
+  // taches secondaires de chaque côté ; elle passe à 4,8 cm à 400 nm.
+  notionAide({
+    id: 'influence-lambda', onglet: 'lumineuses', niveaux: ['terminale'],
+    titre: 'Influence de la longueur d\'onde et de la taille de l\'ouverture',
+    r: { d: 0.15, D: 3, a: 50, lambda: 633, vue: 'screen' },
+    sections: ['Paramètres expérimentaux'],
+    resume: 'Figure de diffraction vue de face, longueur d\'onde et largeur de la fente réglables.',
+    parametres: ['Longueur d\'onde λ.', 'Largeur de la fente a.'],
+    reglages: ['Laser de 633 nm, fente de 50 µm, écran à D = 3,0 m.', 'Vue Écran : la figure de face.', 'Section Paramètres expérimentaux dépliée.'],
+    motsCles: 'longueur d onde couleur laser tache centrale largeur lambda taille ouverture fente a'
+  }),
   // Vue Dessus, échelle adaptée à l'angle : la fente, l'axe et l'écran
   // forment le triangle rectangle de la tangente (côtés D et L/2, angle θ
   // sur la fente). Rayons vers les premiers minima, flèches D et L, θ = λ/a
@@ -113,18 +141,6 @@ const NOTIONS_AIDE = [
     parametres: ['Largeur de la fente a et longueur d\'onde λ, pour θ = λ / a.', 'Distance fente-écran D, pour θ = L / 2D.'],
     reglages: ['Laser de 633 nm, fente de 80 µm, écran à D = 2,0 m.', 'Vue de dessus, échelle adaptée à l\'angle.', 'Angle de diffraction tracé, longueurs d, D et L affichées.', 'Sections Paramètres expérimentaux et Valeurs dépliées.'],
     motsCles: 'ecart angulaire angle theta lambda a tangente tan L 2D largeur tache centrale petits angles demonstration relation'
-  }),
-  // Vue Écran, a = 50 µm et D = 3 m : tache de 7,6 cm à 633 nm, plusieurs
-  // taches secondaires de chaque côté ; elle passe à 4,8 cm à 400 nm.
-  notionAide({
-    id: 'influence-lambda', onglet: 'lumineuses', niveaux: ['terminale'],
-    titre: 'Influence de la longueur d\'onde sur la diffraction',
-    r: { d: 0.15, D: 3, a: 50, lambda: 633, vue: 'screen' },
-    sections: ['Paramètres expérimentaux'],
-    resume: 'Figure de diffraction vue de face, longueur d\'onde réglable.',
-    parametres: ['Longueur d\'onde λ.'],
-    reglages: ['Laser de 633 nm, fente de 50 µm, écran à D = 3,0 m.', 'Vue Écran : la figure de face.', 'Section Paramètres expérimentaux dépliée.'],
-    motsCles: 'longueur d onde couleur laser tache centrale largeur lambda'
   }),
   // Lumière blanche, vue Écran, a = 50 µm, D = 3 m : tache de 5,0 cm pour
   // le violet à 7,9 cm pour le rouge, bords irisés bien visibles. Le bouton
@@ -145,13 +161,13 @@ const NOTIONS_AIDE = [
   // λ = a = 4 cm : l'onde ressort presque circulaire de l'ouverture.
   notionAide({
     id: 'diffraction-surface', onglet: 'surfaces', niveaux: ['terminale'],
-    titre: 'Diffraction d\'une onde à la surface de l\'eau',
+    titre: 'Conditions d\'observation de la diffraction à la surface de l\'eau',
     r: { lambda: 4, a: 4 },
     sections: ['Paramètres', 'Options'],
     resume: 'Ouverture de la taille de la longueur d\'onde : λ = a = 4 cm.',
     parametres: ['Largeur de l\'ouverture a.'],
     reglages: ['Longueur d\'onde de 4 cm, ouverture de 4 cm.', 'Animation à l\'arrêt, prête à être lancée.', 'Sections Paramètres et Options dépliées, graphe éteint.'],
-    motsCles: 'diffraction onde mecanique cuve a ondes ouverture vagues'
+    motsCles: 'diffraction conditions observation onde mecanique cuve a ondes ouverture vagues'
   }),
   // λ = 3 cm, a = 6 cm : sin θ = 0,5, θ = 30°, bien lisible sur le bassin.
   notionAide({

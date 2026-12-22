@@ -190,7 +190,7 @@ const NOTIONS_AIDE = [
     r: { lambda: 3, b: 9 },
     sections: ['Paramètres', 'Options'],
     resume: 'Deux sources synchrones écartées de 3λ.',
-    parametres: ['Écartement des sources b.', 'Longueur d\'onde λ.'],
+    parametres: ['Sources 1 et 2, à allumer ou à éteindre.', 'Écartement des sources b.', 'Longueur d\'onde λ.'],
     reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Animation à l\'arrêt, prête à être lancée.', 'Sections Paramètres et Options dépliées, zones d\'interférences non tracées.'],
     motsCles: 'cuve a ondes deux sources synchrones figure d interferences franges hyperboles'
   }),
@@ -215,13 +215,13 @@ const NOTIONS_AIDE = [
   // en M (renfort, éteint).
   notionAide({
     id: 'condition-surface', onglet: 'surfaces', niveaux: ['terminale'],
-    titre: 'Conditions d\'interférences : δ = kλ et δ = (k + ½)λ',
+    titre: 'Interférences constructives et destructives : différence de marche',
     r: { lambda: 3, b: 9, dist: 'lambda' },
     sections: ['Options', 'Valeurs'],
     resume: 'Distances au point M en longueurs d\'onde.',
     parametres: ['Position du point M, en le faisant glisser.'],
     reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Animation à l\'arrêt, prête à être lancée.', 'Distances S₁M et S₂M en longueurs d\'onde.', 'Zones d\'interférences non tracées, graphe éteint.', 'Sections Options et Valeurs dépliées.'],
-    motsCles: 'difference de marche delta k lambda constructive destructive point M distance'
+    motsCles: 'conditions interferences difference de marche delta k lambda constructive destructive point M distance'
   }),
 
   // ── Ondes lumineuses ──
@@ -232,13 +232,27 @@ const NOTIONS_AIDE = [
   // dépliée pour changer l'allure du faisceau ou afficher les longueurs.
   notionAide({
     id: 'fentes-young', onglet: 'lumineuses', niveaux: ['terminale'],
-    titre: 'Interférences lumineuses : fentes d\'Young',
+    titre: 'Interférences lumineuses : fentes et trous d\'Young',
     r: { d: 0.15, D: 3, a: 50, b: 0.20, lambda: 633, faisceau: 'visible', vue: '3d' },
     sections: ['Paramètres expérimentaux', 'Options'],
     resume: 'Laser rouge, fentes de 50 µm écartées de 0,20 mm, montage en vue 3D.',
-    parametres: ['Écartement des fentes b.', 'Options d\'affichage du faisceau.'],
+    parametres: ['Forme des ouvertures : fentes ou trous d\'Young.', 'Écartement des ouvertures b.', 'Options d\'affichage du faisceau.'],
     reglages: ['Laser de 633 nm, fentes de 50 µm écartées de 0,20 mm.', 'Écran à D = 3,0 m, la plus grande distance du banc.', 'Vue 3D, faisceau visible.', 'Sections Paramètres expérimentaux et Options dépliées.'],
-    motsCles: 'fentes d young franges brillantes sombres interferences lumiere laser'
+    motsCles: 'fentes trous d young franges brillantes sombres interferences lumiere laser'
+  }),
+  // Graphe affiché : l'enveloppe (diffraction) et les franges
+  // (interférences) s'y distinguent. a = 40 µm, b = 0,30 mm : tache centrale
+  // de 9,5 cm et 15 franges de 6,3 mm, deux échelles bien séparées. Il reste
+  // de la marge dans les deux sens sur a et sur b.
+  notionAide({
+    id: 'distinguer', onglet: 'lumineuses', niveaux: ['terminale'],
+    titre: 'Distinguer diffraction et interférences',
+    r: { d: 0.15, D: 3, a: 40, b: 0.30, lambda: 633, vue: 'screen', graphe: true },
+    sections: ['Paramètres expérimentaux'],
+    resume: 'Figure vue de face et graphe d\'intensité, a et b réglables.',
+    parametres: ['Largeur de chaque fente a.', 'Écartement des centres b.'],
+    reglages: ['Laser de 633 nm, fentes de 40 µm écartées de 0,30 mm, écran à D = 3,0 m.', 'Vue Écran : la figure de face.', 'Graphe Intensité affiché.', 'Section Paramètres expérimentaux dépliée.'],
+    motsCles: 'diffraction interferences distinguer enveloppe franges tache centrale largeur ecartement graphe intensite'
   }),
   // a = 20 µm, le minimum : tache centrale de 19 cm, 19 franges à parcourir
   // avec M (7 avec les 50 µm des autres notions), i = 9,5 mm inchangé.
