@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/radioactivite/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de la décroissance radioactive par le modèle des dés</h1>
@@ -328,30 +329,10 @@
 
     </div><!-- #panel-body -->
 
-    <div class="panel-hint collapsed" id="panel-hint">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-discret" onclick="toggleHint('discret')" title="Masquer les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-body">
-        <strong>Mode Libre :</strong> lancez tous les dés ou uniquement les dés
-        dont la face est encore grise. Un dé qui tombe sur 6 se colore en rouge
-        et ne participe plus aux lancers suivants.
-      </div>
-    </div>
-
-    <div class="panel-hint collapsed" id="panel-hint-continu" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" id="btn-hint-continu" onclick="toggleHint('continu')" title="Masquer les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body" id="panel-hint-continu-body">
-        <strong>Mode Continu :</strong> décroissance radioactive selon une loi exponentielle (N(t) = N₀·exp(−λt)).<br>
-        Appuyez sur <em>Simuler et remplacer</em> pour démarrer l'animation et tracer la courbe.
-        Appuyez sur <em>Simuler et ajouter</em> pour visualiser plusieurs séries.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- #panel -->
@@ -364,6 +345,8 @@
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"

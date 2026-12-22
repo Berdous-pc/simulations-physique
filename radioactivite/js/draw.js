@@ -563,7 +563,7 @@ function drawTangenteContinu(ctx, fig, toX, toY, xMinV, xMaxV, ml, mt, gW, gH, i
   const tStr    = formatTimeInUnit(fig.t0, tFacSerie);
   const line1   = `t = ${tStr},  ${yPrefix} = ${yStr}`;
   const slopeInUnit = fig.slope * tFacSerie;
-  const line2 = `Pente : ${formatSci(slopeInUnit)} Désintégrations par ${tUnitSerie}`;
+  const line2 = `Pente : ${formatSci(slopeInUnit)} ${isN ? 'Désintégrations' : 's⁻¹'} par ${tUnitSerie}`;
   const crossZone = drawTangetteLabel(ctx, px, py, line1, line2, fig.serie.color, ml, mt, gW, gH, isHovered);
   ctx.restore();
   return isFig ? crossZone : null;
@@ -597,9 +597,9 @@ function drawGraphAuto() {
   /* Courbes individuelles */
   for (const s of state.series) {
     if (s.hidden || !s.showIndiv) continue;
-    ctx.save(); ctx.globalAlpha = 0.25;
+    ctx.save(); ctx.globalAlpha = 0.5;   // visibles au vidéoprojecteur
     for (const sim of s.sims) {
-      ctx.strokeStyle = s.color; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.strokeStyle = s.color; ctx.lineWidth = 1.5; ctx.beginPath();
       let first = true;
       for (let i = 0; i < sim.length; i++) {
         const px = toX(i), py = toY(sim[i]);

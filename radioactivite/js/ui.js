@@ -24,7 +24,7 @@
      toggleZoomContinu, prevViewContinu,
      toggleReticuleContinu, toggleTangenteContinu,
      expandRecipient, collapseRecipient,
-     setMode, setModePrincipal, toggleHint,
+     setMode, setModePrincipal,
      onNdiceChange, onNdiceChangeAuto, onNsimChange,
      onPipChange, onPipAutoChange,
      onLambdaInput, onLambdaBlur, onNoyauSelect,
@@ -509,6 +509,7 @@ function simulerEtRemplacer() {
     const last     = state.series[state.series.length - 1];
     const newSerie = buildSerie(results, last.color);
     newSerie.id    = last.id;
+    newSerie.showIndiv = last.showIndiv;   // garde les courbes individuelles affichées
     state.series[state.series.length - 1] = newSerie;
   }
   document.getElementById('auto-progress').textContent = 'Série remplacée.';
@@ -870,6 +871,13 @@ function updateContinuTimeDisplay(t) {
 ══════════════════════════════════════════════════ */
 
 function setContinuGraphMode(mode) {
+  /* Tangentes figées : A = λN, donc la valeur et la pente changent d'un facteur λ */
+  if (mode !== state.graphModeContinu) {
+    for (const fig of state.tangentesFigContinu) {
+      const k = mode === 'A' ? fig.serie.lambda : 1 / fig.serie.lambda;
+      fig.v0 *= k; fig.slope *= k;
+    }
+  }
   state.graphModeContinu = mode;
   document.getElementById('btn-show-nt').classList.toggle('active', mode === 'N');
   document.getElementById('btn-show-at').classList.toggle('active', mode === 'A');
@@ -921,12 +929,6 @@ function setMode(mode) {
   document.getElementById('auto-graph-area').classList.toggle('visible', mode === 'auto');
   document.getElementById('legend-area').classList.toggle('visible',     mode === 'auto');
 
-  const hintBody = document.getElementById('panel-hint-body');
-  if (mode === 'libre') {
-    hintBody.innerHTML = '<strong>Mode Libre :</strong> lancez tous les dés ou uniquement les dés dont la face est encore grise. Un dé qui tombe sur 6 se colore en rouge et ne participe plus aux lancers suivants.';
-  } else {
-    hintBody.innerHTML = '<strong>Mode Automatique :</strong> paramétrez des simulations de lancers de dés, puis ajoutez-les au graphe pour comparer différents paramètres. Jusqu\'à 10 séries superposables. Le graphe affiché correspond à une moyenne sur le nombre de simulations sélectionné.';
-  }
   resizeCanvases();
   drawDice(); drawGraphLibre(); drawGraphAuto();
 }
@@ -938,8 +940,6 @@ function setModePrincipal(mode) {
   document.getElementById('tab-continu').classList.toggle('active', mode === 'continu');
   document.getElementById('section-discret').classList.toggle('visible', mode === 'discret');
   document.getElementById('section-continu').classList.toggle('visible', mode === 'continu');
-  document.getElementById('panel-hint').style.display         = (mode === 'discret') ? '' : 'none';
-  document.getElementById('panel-hint-continu').style.display = (mode === 'continu') ? '' : 'none';
 
   if (mode === 'continu') {
     document.getElementById('sim-area').classList.remove('visible');
@@ -957,14 +957,6 @@ function setModePrincipal(mode) {
   resizeCanvases();
   drawGraphContinu();
   drawRecipient();
-}
-
-function toggleHint(id) {
-  const idMap = { discret: 'panel-hint', continu: 'panel-hint-continu' };
-  const hint  = document.getElementById(idMap[id] || 'panel-hint-' + id);
-  hint.classList.toggle('collapsed');
-  const btn = document.getElementById('btn-hint-' + id);
-  btn.title = hint.classList.contains('collapsed') ? 'Afficher les instructions' : 'Masquer les instructions';
 }
 
 /* ══════════════════════════════════════════════════
