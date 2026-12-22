@@ -820,14 +820,14 @@ function drawFinalImage() {
   const arrowDir = h2 >= 0 ? 1 : -1;
 
   ctx.save();
-  ctx.strokeStyle = col; ctx.lineWidth = fs(2); ctx.setLineDash(dash.map(fs));
+  ctx.strokeStyle = col; ctx.lineWidth = fs(4); ctx.setLineDash(dash.map(fs));
   ctx.beginPath(); ctx.moveTo(x, yA); ctx.lineTo(x, yB); ctx.stroke();
+  ctx.setLineDash([]);   // pointe toujours en trait plein
   ctx.beginPath();
   ctx.moveTo(x - fs(7), yB + arrowDir * fs(12));
   ctx.lineTo(x, yB);
   ctx.lineTo(x + fs(7), yB + arrowDir * fs(12));
   ctx.stroke();
-  ctx.setLineDash([]);
   ctx.restore();
 
   pushLabel({

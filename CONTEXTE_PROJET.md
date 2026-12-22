@@ -829,7 +829,7 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 
 ## 10. Menu d'aide et notions à explorer
 
-Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/`, `derivee/`, `courant/` (sans notion) et `pression/` (notions dans l'onglet Transformations seulement). Les autres gardent l'ancien bandeau jusqu'à leur migration.
+Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/`, `derivee/`, `courant/` (sans notion), `pression/` (notions dans l'onglet Transformations seulement) et `lunette/`. Il ne reste que `doppler/`, qui garde l'ancien bandeau jusqu'à la refonte d'un de ses onglets.
 
 ### Pourquoi
 

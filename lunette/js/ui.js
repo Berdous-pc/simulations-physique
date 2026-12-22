@@ -344,7 +344,7 @@ function onSliderAlpha(val) {
 
 function onSliderF1(val) {
   sim.f1 = parseFloat(val);
-  document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1) + ' cm';
+  document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1).replace('.', ',') + ' cm';
   if (sim.systemMode === 'lunette') enforceLensDistance();
   compute();
   sim.rayMode === 'instant' ? draw() : restartAnim();
@@ -352,7 +352,7 @@ function onSliderF1(val) {
 
 function onSliderF2(val) {
   sim.f2 = parseFloat(val);
-  document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1) + ' cm';
+  document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1).replace('.', ',') + ' cm';
   if (sim.systemMode === 'lunette') enforceLensDistance();
   compute();
   sim.rayMode === 'instant' ? draw() : restartAnim();
@@ -478,7 +478,7 @@ function resetAnim() {
    par un facteur 2 en dur dans la marche avant de animLoop — que la branche
    de rembobinage, elle, n'avait pas. */
 const SPEED_VALS   = [0.1, 0.25, 0.5, 0.75, 1.0];
-const SPEED_LABELS = ['×0.1', '×0.25', '×0.5', '×0.75', '×1'];
+const SPEED_LABELS = ['×0,1', '×0,25', '×0,5', '×0,75', '×1'];
 
 (function() {
   let isDragging = false, isRewind = false;
@@ -493,6 +493,9 @@ const SPEED_LABELS = ['×0.1', '×0.25', '×0.5', '×0.75', '×1'];
       startAnimLoop();
     }
   }
+
+  // Utilisé par l'aide pour repartir à la vitesse ×1 (js/aide-contenu.js)
+  window.reglerVitesse = setSpeedIdx;
 
   function updateThumb(pct) {
     const track = document.getElementById('speed-track');
@@ -601,8 +604,8 @@ window.addEventListener('resize', () => {
 ════════════════════════════════════════════════════ */
 // Étiquettes initiales dérivées de sim, pour qu'elles ne puissent pas
 // diverger des valeurs de départ.
-document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1) + ' cm';
-document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1) + ' cm';
+document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1).replace('.', ',') + ' cm';
+document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1).replace('.', ',') + ' cm';
 document.getElementById('lbl-alpha').textContent = Math.abs(sim.alpha) + '°';
 document.getElementById('lbl-nrays').textContent = sim.nRays;
 
@@ -615,8 +618,3 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 setTimeout(() => { document.getElementById('drag-hint').classList.add('hidden'); }, 5000);
-
-function toggleHint() {
-  var hint = document.getElementById('panel-hint');
-  if (hint) hint.classList.toggle('collapsed');
-}
