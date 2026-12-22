@@ -61,7 +61,7 @@ var SURF_WHEEL_SENS      = 0.0015; // molette : facteur exp(deltaY · sens) sur 
 // ── Relation entre les deux sources (liste « Sources »), cf. setSurfSrcMode ──
 var SURF_PHASE_DEFAULT = 1;     // déphasage au départ, en multiples de π (opposition de phase)
 var SURF_PHASE_SNAP    = 0.06;  // aimantation du curseur sur 0, π et 2π
-var SURF_DF_DEFAULT    = 0.2;   // écart de fréquence au départ (Hz) : une frange toutes les 5 s
+var SURF_DF_DEFAULT    = 1;     // écart de fréquence au départ (Hz) : une frange par seconde
 
 var SURF_GRAPH_WINDOW   = 5;    // fenêtre temporelle du graphe y(t), en s
 // ── Dimensionnement de la grille de calcul du champ ───────────────────
@@ -392,6 +392,13 @@ function _surfK2(k1) {
     return k1 * (1 + simSurf.df * simSurf.lambda / SURF_C_CM);
 }
 
+// Plus petite des deux longueurs d'onde (px) : c'est elle que la grille, les bandes de la vue
+// plongeante et les graphes doivent résoudre
+function _surfLambdaMinPx() {
+    var s = simSurf;
+    return s.lambda * s.pxPerCm / (1 + s.df * s.lambda / SURF_C_CM);
+}
+
 function _rebuildSurfFieldCache() {
     var s = simSurf;
     if (s.canvasW < 10 || s.canvasH < 10) return;
@@ -402,7 +409,7 @@ function _rebuildSurfFieldCache() {
     // Dimensions de la grille — tout se joue sur UN scalaire, le nombre de cellules par pixel
     // CSS : les deux exigences (cadrage écran / échantillonnage de λ, cf. constantes en tête de
     // fichier) ayant le rapport d'aspect du canvas, la grille le conserve quoi qu'il arrive.
-    var m = Math.max(1 / SURF_GRID_FACTOR, SURF_GRID_CELLS_PER_LAMBDA / lambda_px);
+    var m = Math.max(1 / SURF_GRID_FACTOR, SURF_GRID_CELLS_PER_LAMBDA / _surfLambdaMinPx());
     if (m > 1) m = 1; // plafond écran : au-delà d'une cellule par pixel, rien ne s'affiche de plus
     var gw = s.canvasW * m;
     var gh = s.canvasH * m;
@@ -677,7 +684,7 @@ function _surfFieldEnvelope(px, py, tOverride) {
 // sinon le point M et les plans de coupe se désolidarisent de la nappe qu'ils sont censés suivre.
 function _surfAmp3D() {
     var s = simSurf;
-    var cap = SURF_3D_STEEPNESS * s.lambda * s.pxPerCm;
+    var cap = SURF_3D_STEEPNESS * _surfLambdaMinPx();
     return (cap < SURF_3D_AMP_PX) ? cap : SURF_3D_AMP_PX;
 }
 
@@ -932,7 +939,7 @@ function _render3DSurfView(ctx, W, H, cosWT, sinWT, cosWT2, sinWT2, t) {
     //     champ. C'est cette exigence-là qui manquait : elle ne l'emporte que pour λ_px inférieur
     //     à ~13 px, c'est-à-dire précisément le régime de dézoom à petite λ où les crêtes se
     //     crénelaient, et où le maillon faible était la profondeur, pas la grille.
-    var lambda_px_3d = s.lambda * s.pxPerCm;
+    var lambda_px_3d = _surfLambdaMinPx();
     var mDepth = (lambda_px_3d > 0)
         ? Math.max(1 / SURF_GRID_FACTOR, SURF_GRID_CELLS_PER_LAMBDA / lambda_px_3d)
         : 1 / SURF_GRID_FACTOR;
@@ -1704,7 +1711,7 @@ function _updateSurfPointData(tFrom, tTo) {
     var p = s.point;
     var lambda_px = s.lambda * s.pxPerCm;
     var c_px = SURF_C_CM * s.pxPerCm;
-    var period = (lambda_px > 0 && c_px > 0) ? lambda_px / c_px : (tTo - tFrom);
+    var period = (lambda_px > 0 && c_px > 0) ? _surfLambdaMinPx() / c_px : (tTo - tFrom);
     var dtMax = Math.max(period / 20, 0.0005);
     var span = tTo - tFrom;
     var steps = Math.max(1, Math.ceil(span / dtMax));
@@ -1877,7 +1884,7 @@ function _drawSurfAmpY(ctx, x0, y0, W, H) {
     var pW = W - GL - GR, pH = H - GT - GB;
     if (pW < 20 || pH < 20) return;
 
-    var N = _surfGraphSampleCount(s.canvasH, s.lambda * s.pxPerCm, pW);
+    var N = _surfGraphSampleCount(s.canvasH, _surfLambdaMinPx(), pW);
     var yCms = [], amps = [];
     var maxAmp = 0;
     for (var i = 0; i <= N; i++) {
@@ -1971,7 +1978,7 @@ function _drawSurfAmpX(ctx, x0, y0, W, H) {
     var pW = W - GL - GR, pH = H - GT - GB;
     if (pW < 20 || pH < 20) return;
 
-    var N = _surfGraphSampleCount(s.canvasW, s.lambda * s.pxPerCm, pW);
+    var N = _surfGraphSampleCount(s.canvasW, _surfLambdaMinPx(), pW);
     var xCms = [], amps = [];
     var maxAmp = 0;
     for (var i = 0; i <= N; i++) {

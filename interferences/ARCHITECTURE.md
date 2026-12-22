@@ -442,6 +442,8 @@ fait pas réapparaître tout le bassin — seul un nouveau front part de l'insta
 - S₂ est en avance de `phi2 + 2π·df·t` sur S₁ (`_surfAvancePhase2`) : une simple rotation de
   `(P₂, Q₂)` au rendu. λ et le curseur λ restent ceux de S₁ ; à fréquence différente, S₂ a son
   propre nombre d'onde (`_surfK2`), donc son sinus et son cosinus sont recalculés dans le cache.
+- Δf va jusqu'à 3 Hz (S₁ : 3,2 Hz à λ = 3 cm). La longueur d'onde de S₂ devient alors bien plus
+  courte que λ : grille, vue plongeante et graphes se calent sur la plus petite (`_surfLambdaMinPx`).
 - Passer à `'frequences'` ou changer Δf garde la phase de S₂ continue ; une RAZ remet les deux
   sources en phase à t = 0.
 - **Zones d'interférences** : r₂ − r₁ = (n + φ/2π)·λ (constructif), n + ½ pour le destructif

@@ -196,8 +196,8 @@ const NOTIONS_AIDE = [
   }),
   // Mêmes λ et b. Sources en phase au départ : figure stable. Paramètres
   // dépliée pour la liste « Sources » ; ses curseurs apparaissent avec leur
-  // mode, déjà réglés sur π et sur 0,2 Hz (la figure défile d'une frange
-  // toutes les 5 s). Options dépliée pour les zones d'interférences.
+  // mode, déjà réglés sur π et sur 1 Hz (la figure défile d'une frange
+  // par seconde). Options dépliée pour les zones d'interférences.
   notionAide({
     id: 'observation-surface', onglet: 'surfaces', niveaux: ['terminale'],
     titre: 'Conditions d\'observation des interférences',
