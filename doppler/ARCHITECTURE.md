@@ -61,8 +61,9 @@ Pour que la contraction **se voie** et ne se lise pas seulement sur une cote :
   à chaque dépôt) a été essayé puis écarté par l'auteur : ne pas le remettre ;
 - **motifs de couleur alternée** (bleu, ocre) côté récepteur.
 
-Par défaut l'onde est une **vague vue de côté** : la lecture est immédiate. Un
-mode **Son** (voir plus bas) montre la même scène en particules. Choix arrêtés
+La page s'ouvre en mode **Libre** et **Son** (demande de l'auteur ; ces boutons
+viennent en premier). La Démonstration a été conçue pour une **vague vue de côté** ;
+le mode **Son** (voir plus bas) montre la même scène en particules. Choix arrêtés
 avec l'auteur :
 
 - **l'eau est plate à t = 0** ; l'émetteur part de l'altitude 0 en montant, et
@@ -92,11 +93,11 @@ date fixée.
   14 cm). Il s'éloigne : départ à `D_ELOIGNE` = 1,5 λ_E du récepteur — pas plus
   près, sinon le front atteindrait R avant le début du motif 2 et les étapes de
   la démonstration seraient dans le désordre.
-- **Eau plate à t = 0.** `dopDateEmission(x, t)` renvoie la date d'émission de
+- **Eau plate à t = 0.** `trajDateEmission(tr, x, t)` renvoie la date d'émission de
   ce qui se trouve en x (formule différente devant et derrière l'émetteur,
   continue à sa position) ; elle est négative là où l'onde n'est pas arrivée.
-  `dopDateEmissionV(x, t, vE)` fait de même pour une vitesse donnée (0 : témoin).
-  L'élongation `dopElongation` vaut `sin(2π·f_E·te)` si te > 0, zéro sinon.
+  `tr` est le trajet de l'émetteur (témoin ou mobile).
+  L'élongation `trajElong(tr, te)` vaut `sin(2π·f_E·te)` si te > 0, zéro sinon.
 - `dopXRepere(n, t)` : abscisse du point émis vers le récepteur à n·T_E (n = 0 :
   front, n = 1 : début du motif 2).
 - **Instants clés** `dopCles()` : `[0, T_E, t₁, t₂, t_fin]` — départ du front,
@@ -122,9 +123,9 @@ se déduit d'une **taille de police `f`** proportionnelle au canvas (bornée à
 
 | Zone | Contenu |
 |---|---|
-| bande témoin | émetteur immobile (`dessinerBande(y0T, yFondT, 0)`) ; son récepteur clignote au rythme T_E |
+| bande témoin | émetteur immobile (`dessinerBande(…, trT)`) ; son récepteur clignote au rythme T_E |
 | barre empilée | ligne 1 : « c·t » puis « λ_E = c·T_E » ; ligne 2 : λ_R (rouge) ; segment vert v_E·T_E sur la ligne la plus courte. Libellé long s'il tient dans la barre, court sinon (`libelle`) |
-| bande mobile | `dessinerBande(y0, yFond, vEs)` : surface en trait fin, motifs colorés en trait épais, gros points et marques au sol des débuts de motif ; titre « Émetteur mobile » toujours à gauche (police réduite quand l'émetteur part de la gauche, pour tenir avant lui) ; étiquette « motif 2 » ; flotteurs E et R centrés sur la surface et tracés entièrement par-dessus l'eau (pas de voile sur la moitié basse : écarté par l'auteur) ; vecteur v_E solidaire de E |
+| bande mobile | `dessinerBande(…, trM)` : surface en trait fin, motifs colorés en trait épais, gros points et marques au sol des débuts de motif ; titre « Émetteur mobile » toujours à gauche (police réduite quand l'émetteur part de la gauche, pour tenir avant lui) ; étiquette « motif 2 » ; flotteurs E et R centrés sur la surface et tracés entièrement par-dessus l'eau (pas de voile sur la moitié basse : écarté par l'auteur) ; vecteur v_E solidaire de E |
 | cote v_E·T_E (vert, au sol) | « v_E·t » puis « v_E·T_E », positions « E à t = 0 » / « E à t = T_E » ; estompée après T_E |
 | échelle et chronomètre | sur la ligne de la cote au sol : segment « 10 cm » du côté opposé au départ de l'émetteur (il remplace l'ancienne règle graduée, supprimée pour gagner de la hauteur), chronomètre « t = 2,20 s » à droite (aiguille : un tour par T_E) |
 | frise du temps (facultative, `simD.showFrise`) | fond teinté ; deux **lignes de vie** précédées des pastilles E et R ; **axe du temps** fléché « t (s) », gradué tous les 0,1 s, chiffré tous les 0,5 s ; **peigne** des débuts de motif, ronds de la couleur du motif (bleu, ocre), qui n'apparaissent qu'une fois atteints (aucune empreinte des événements à venir) : tous les T_E sur la ligne E, tous les T_R sur la ligne R ; en option (`simD.showLiens`, case décochée par défaut), un trait relie l'émission n° k à sa réception et **avance avec le motif** (éventail qui se resserre ou s'ouvre) ; durées T_E (au-dessus de la ligne E) et T_R (sous la ligne R), à la même échelle ; curseur portant une **bulle de date** |
@@ -138,12 +139,35 @@ gagnée va à l'amplitude (plafonnée à 3 f) puis à la profondeur d'eau (`jeu`
 L'amplitude `A` se déduit de la hauteur restante (`(hs − 10,95 f) / 4`) ; `f`
 vaut `min(w/52, h/26)`.
 
+**Modes Démonstration et Libre** (`simD.mode`, `setModeD()` ; à ne pas confondre
+avec `simV.mode`). La Démonstration est la scène décrite ci-dessus. En **Libre** :
+
+- une seule bande, sans témoin ni étapes, haute de 4/3 de celles de la
+  démonstration (demande de l'auteur : pas plus), centrée dans la scène ;
+- v_E = 0 et cases d'*Affichage* décochées au départ ; `_reglages` garde les
+  réglages de chaque mode quand on passe à l'autre ;
+- changer de **sens** replace E à son départ (14 cm ou 78 cm), à t = 0 et à
+  l'arrêt, comme en Démonstration (demande de l'auteur : pas de demi-tour) ;
+- v_E et f_E modifiables en route sans téléportation : `simD.trajet` est une
+  liste de **tronçons** à v et f constantes (`libreNouveauTroncon()`). Le modèle
+  reste analytique, donc le temps se parcourt toujours dans les deux sens ;
+  `_suivreTrajet()` remet alors les commandes aux réglages de la date affichée ;
+- quand E atteint R ou quitte l'écran, `avancerTemps()` appelle `razDemo()` :
+  retour à t = 0, à l'arrêt, mêmes réglages. Émetteur immobile : pas de fin, la
+  durée affichée double (`libreTFin()`) ;
+- pas de **cotes** : la case est masquée (demande de l'auteur). Ni marques au sol,
+  ni barre du front, ni « motif 2 », ni positions passées de E ;
+- sur la frise, T_E et T_R sont les durées du **dernier motif** émis et reçu.
+
+Le rendu ne connaît que des trajets (fonctions `traj…` de `sim.js`) : la
+Démonstration en utilise deux d'un seul tronçon (`trajSimple()`).
+
 **Mode Son** (`simD.rendu = 'son'`, boutons *Type d'onde*, `setRendu()`). Seul le
 dessin change : mêmes dates, cotes, frise et valeurs (choix de l'auteur : garder
-20 cm/s et 1 à 2 Hz, avec une mention « modèle très ralenti » dans le panneau).
+20 cm/s et 1 à 2 Hz, avec une mention « modèle très ralenti » en bas de la section *Valeurs*).
 
 - Une particule de position de repos x est dessinée en
-  `x + a·sin(2π·f_E·te(x))`, avec le même `te` que la vague. L'élongation
+  `x + trajDepl(te(x))`, soit a·sin(2π·f_E·te), avec le même `te` que la vague. L'élongation
   verticale devient un déplacement horizontal, positif vers R. Aucune mémoire :
   les positions de repos viennent de `_hasard()`, une par case d'une grille.
 - **Un début de motif est au centre d'une compression** côté récepteur (le

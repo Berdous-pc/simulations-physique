@@ -75,7 +75,11 @@ function _boucle(ts) {
 function avancerTemps(dt) {
   var arret = simD.cible >= 0 ? dopCles()[simD.cible] : dopTFin();
   simD.t += dt * simD.vitesse;
-  if (simD.t >= arret) {
+  if (simD.mode === 'libre') {
+    // Émetteur arrivé au récepteur ou sorti de l'écran : retour au départ avec les
+    // mêmes réglages, à l'arrêt. Immobile, l'animation n'a pas de fin.
+    if (simD.t >= arret && dopVEs() !== 0) { razDemo(); return; }
+  } else if (simD.t >= arret) {
     simD.t = arret;
     arreterLecture();
   }
@@ -107,11 +111,14 @@ function _majBoutonLecture() {
 // Bouton Lecture / Pause : déroule l'animation jusqu'au bout (repart de 0 si elle est finie)
 function basculerLecture() {
   if (simD.lecture) { arreterLecture(); return; }
-  if (simD.t >= dopTFin() - 1e-6) simD.t = 0;
+  if (simD.t >= dopTFin() - 1e-6) razDemo();
   demarrerLecture(-1);
 }
 
-function razDemo() { allerA(0); }
+function razDemo() {
+  if (simD.mode === 'libre') libreDepart();   // oublie le trajet joué, garde les réglages
+  allerA(0);
+}
 
 // Place la date à la main (curseur, frise, étape précédente) : met en pause.
 function allerA(t) {
@@ -146,6 +153,7 @@ function onSliderVitesse(v) {
 
 // Met à jour tout ce qui dépend de la date : curseur, démonstration, scène
 function majTemps() {
+  if (simD.mode === 'libre') _suivreTrajet();
   var tFin = dopTFin(), c = dopCles();
   document.getElementById('sl-temps').value = Math.round(simD.t / tFin * 1000);
   _setText('lbl-temps', fmtFR(simD.t, 2) + ' s');
@@ -196,6 +204,13 @@ function _majTextesSens() {
 // Applique un changement de paramètre en restant sur la même étape : si la
 // date était exactement un instant clé (qui dépend des paramètres), elle le reste.
 function _changerParam(appliquer) {
+  if (simD.mode === 'libre') {          // seule l'onde émise ensuite change
+    appliquer();
+    libreNouveauTroncon();
+    _majValeurs();
+    majTemps();
+    return;
+  }
   var ancre = dopIndiceCle(simD.t);
   appliquer();
   simD.t = ancre >= 0 ? dopCles()[ancre] : Math.min(simD.t, dopTFin());
@@ -208,10 +223,78 @@ function setSens(sens) {
   if (sens === simD.sens) return;
   simD.sens = sens;
   _majValeurs();
-  allerA(0);
-  document.getElementById('sens-rapproche').classList.toggle('active', sens > 0);
-  document.getElementById('sens-eloigne').classList.toggle('active', sens < 0);
+  razDemo();
+  _majCommandes();
+}
+
+// Boutons et curseurs de l'émetteur, d'après simD
+function _majCommandes() {
+  document.getElementById('sens-rapproche').classList.toggle('active', simD.sens > 0);
+  document.getElementById('sens-eloigne').classList.toggle('active', simD.sens < 0);
+  document.getElementById('sl-ve').value = simD.vE;
+  document.getElementById('sl-fe').value = simD.fE;
+  _setText('lbl-ve', fmtFR(simD.vE, 0) + ' cm/s');
+  _setText('lbl-fe', fmtFR(simD.fE, 1) + ' Hz');
   _majTextesSens();
+}
+
+// Mode Libre : en parcourant le temps, les commandes reprennent les réglages qui
+// étaient en vigueur à la date affichée.
+function _suivreTrajet() {
+  var s = trajSeg(simD.trajet, simD.t);
+  if (s.v === dopVEs() && s.f === simD.fE) return;
+  simD.vE = Math.abs(s.v);
+  if (s.v !== 0) simD.sens = s.v > 0 ? 1 : -1;
+  simD.fE = s.f;
+  _majCommandes();
+  _majValeurs();
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  Modes Démonstration / Libre
+// ══════════════════════════════════════════════════════════════════════
+
+// Réglages propres à chaque mode, retrouvés quand on y revient (ceux du mode
+// Libre, ouvert par défaut, sont dans simD)
+var CLES_MODE = ['sens', 'vE', 'fE', 'showCotes', 'showFrise', 'showLiens', 'showDemo'];
+var _reglages = {
+  demo: { sens: 1, vE: 8, fE: 1, showCotes: true, showFrise: true, showLiens: false, showDemo: false }
+};
+
+function setModeD(mode) {
+  if (mode === simD.mode) return;
+  arreterLecture();
+  var garde = {};
+  CLES_MODE.forEach(function (c) { garde[c] = simD[c]; });
+  _reglages[simD.mode] = garde;
+  CLES_MODE.forEach(function (c) { simD[c] = _reglages[mode][c]; });
+  simD.mode = mode;
+  simD.t = 0;
+  _majMode();
+  majTemps();
+  resizeAll();
+}
+
+// Panneau et trajet de départ, d'après simD.mode
+function _majMode() {
+  var libre = simD.mode === 'libre';
+  if (libre) libreDepart();
+  document.getElementById('mode-demo').classList.toggle('active', !libre);
+  document.getElementById('mode-libre').classList.toggle('active', libre);
+  document.getElementById('row-etapes').style.display = libre ? 'none' : '';
+  document.getElementById('row-showCotes').style.display = libre ? 'none' : '';
+  document.getElementById('row-showDemo').style.display = libre ? 'none' : '';
+  _majCases();
+  _majCommandes();
+  _majAffichageDemo();
+  _majValeurs();
+}
+
+// Cases de la section Affichage, d'après simD
+function _majCases() {
+  ['showCotes', 'showFrise', 'showLiens', 'showDemo'].forEach(function (cle) {
+    document.getElementById('cb-' + cle).checked = simD[cle];
+  });
 }
 
 // Représentation de l'onde : 'vague' ou 'son'. Seul le dessin change, la date
@@ -283,19 +366,12 @@ function init() {
   initDessus();                       // dessus.js
 
   // Les curseurs reprennent l'état (un rechargement peut restaurer d'anciennes valeurs)
-  document.getElementById('sl-ve').value = simD.vE;
-  document.getElementById('sl-fe').value = simD.fE;
   document.getElementById('sl-vitesse').value = simD.vitesse;
-  ['showCotes', 'showFrise', 'showLiens', 'showDemo'].forEach(function (cle) {
-    document.getElementById('cb-' + cle).checked = simD[cle];
-  });
-  _majAffichageDemo();
+  _majMode();
 
   var hash = window.location.hash.replace('#', '');
   if (VALID_TABS.indexOf(hash) !== -1) activeTab = hash;
 
-  _majTextesSens();
-  _majValeurs();
   setMainTab(activeTab);
   majTemps();
 }

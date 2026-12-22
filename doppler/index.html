@@ -123,12 +123,21 @@
       <div class="panel-main-section" id="section-demonstration">
 
         <div class="panel-section">
+          <div class="section-title">Mode</div>
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="mode-libre" onclick="setModeD('libre')">Libre</button>
+            <button class="mode-tab" id="mode-demo" onclick="setModeD('demo')">Démonstration</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
           <div class="section-title">Type d'onde</div>
           <div class="mode-tabs">
-            <button class="mode-tab active" id="rendu-vague" onclick="setRendu('vague')">Vague</button>
-            <button class="mode-tab" id="rendu-son" onclick="setRendu('son')">Son</button>
+            <button class="mode-tab active" id="rendu-son" onclick="setRendu('son')">Son</button>
+            <button class="mode-tab" id="rendu-vague" onclick="setRendu('vague')">Vague</button>
           </div>
-          <div class="input-hint" id="hint-son" style="display:none;">Modèle très ralenti : ces valeurs ne sont pas celles d'un son dans l'air.</div>
         </div>
 
         <div class="sep"></div>
@@ -139,7 +148,7 @@
             <button class="btn btn-play" id="btn-lecture" onclick="basculerLecture()">▶ Lecture</button>
             <button class="btn btn-raz" onclick="razDemo()">↺ RAZ</button>
           </div>
-          <div class="btn-row btn-row-after-btn">
+          <div class="btn-row btn-row-after-btn" id="row-etapes" style="display:none;">
             <button class="btn btn-raz" id="btn-etape-prec" onclick="etapePrecedente()"
                     title="Revenir à l'instant clé précédent">◀ Étape</button>
             <button class="btn btn-raz" id="btn-etape-suiv" onclick="etapeSuivante()"
@@ -174,9 +183,9 @@
           <div class="param-row param-row-after-btn">
             <label>
               <span>Vitesse v<sub>E</sub></span>
-              <span class="param-value" id="lbl-ve">8 cm/s</span>
+              <span class="param-value" id="lbl-ve">0 cm/s</span>
             </label>
-            <input type="range" id="sl-ve" min="0" max="10" step="1" value="8"
+            <input type="range" id="sl-ve" min="0" max="10" step="1" value="0"
                    oninput="onSliderVE(this.value)">
           </div>
           <div class="param-row">
@@ -194,8 +203,8 @@
 
         <div class="panel-section">
           <div class="section-title" data-repliable>Affichage</div>
-          <label class="check-row">
-            <input type="checkbox" id="cb-showCotes" checked onchange="toggleAffichage('showCotes', this.checked)">
+          <label class="check-row" id="row-showCotes" style="display:none;">
+            <input type="checkbox" id="cb-showCotes" onchange="toggleAffichage('showCotes', this.checked)">
             <span>Cotes (λ<sub>E</sub>, λ<sub>R</sub>, v<sub>E</sub>·T<sub>E</sub>)</span>
           </label>
           <label class="check-row">
@@ -206,7 +215,7 @@
             <input type="checkbox" id="cb-showLiens" onchange="toggleAffichage('showLiens', this.checked)">
             Frise : relier émissions et réceptions
           </label>
-          <label class="check-row">
+          <label class="check-row" id="row-showDemo" style="display:none;">
             <input type="checkbox" id="cb-showDemo" onchange="toggleAffichage('showDemo', this.checked)">
             Démonstration écrite
           </label>
@@ -247,6 +256,7 @@
               <span class="ro-item-val" id="ro-fr">—</span>
             </div>
           </div>
+          <div class="input-hint" id="hint-son">Modèle très ralenti : ces valeurs ne sont pas celles d'un son dans l'air.</div>
         </div>
 
       </div><!-- fin #section-demonstration -->
@@ -412,11 +422,16 @@
                 title="Afficher les informations">▲</button>
       </div>
       <div class="panel-hint-body">
+        <strong>Mode</strong> : <em>Démonstration</em> compare un émetteur immobile et un émetteur mobile, étape par étape ;
+        <em>Libre</em> montre un seul émetteur, immobile au départ. Sa vitesse et sa fréquence se règlent
+        pendant la lecture, et seule l'onde émise ensuite change. Changer de sens replace l'émetteur au départ. Quand il atteint le récepteur ou quitte l'écran,
+        l'animation revient au départ avec les mêmes réglages : cliquez de nouveau sur <em>Lecture</em>.
+        Les options d'<em>Affichage</em> y sont décochées au départ.<br>
         <strong>Type d'onde</strong> : <em>Vague</em> montre l'onde à la surface de l'eau ; <em>Son</em> montre la même
         onde dans l'air, avec une membrane qui vibre à la place de l'émetteur et des particules à la place de l'eau.
         On peut changer à tout moment : la date et les réglages sont conservés. En mode Son,
         chaque début de motif correspond à une zone où les particules sont resserrées.<br>
-        <strong>Lecture</strong> déroule toute l'animation ; <strong>Étape ▶</strong> s'arrête à l'instant clé suivant
+        <strong>Lecture</strong> déroule toute l'animation ; en mode Démonstration, <strong>Étape ▶</strong> s'arrête à l'instant clé suivant
         (début du motif 2, arrivée du front au récepteur, arrivée du début du motif 2, puis fin de l'animation :
         la dernière étape laisse défiler les motifs suivants). Les émetteurs et les
         récepteurs clignotent à chaque début de motif ; le récepteur du haut clignote au rythme de l'émission.<br>
@@ -424,9 +439,9 @@
         pour parcourir l'animation à la main. Sur la frise, les ronds bleus concernent le front de l'onde, les ronds
         ocre le début du motif 2 ; elle peut être masquée dans <em>Affichage</em>, où l'on peut aussi
         relier chaque émission à sa réception.<br>
-        <strong>Émetteur</strong> : choisissez s'il se rapproche ou s'éloigne du récepteur R (l'animation repart
+        <strong>Émetteur</strong>, en mode Démonstration : choisissez s'il se rapproche ou s'éloigne du récepteur R (l'animation repart
         alors de t = 0), puis réglez sa vitesse et sa fréquence ; la scène se met à jour sans changer d'étape.<br>
-        <strong>Deux bandes</strong> : en haut l'émetteur immobile (témoin), en bas l'émetteur mobile ;
+        <strong>Deux bandes</strong>, en mode Démonstration : en haut l'émetteur immobile (témoin), en bas l'émetteur mobile ;
         les deux émettent en même temps. En mode Vague, un gros point marque le début de chaque motif ; le trait vert au bas de la bande
         repère où se trouvait l'émetteur à ce moment-là.<br>
         La <strong>démonstration écrite</strong> s'affiche en cochant la case dans <em>Affichage</em> ;
