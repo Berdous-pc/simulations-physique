@@ -294,12 +294,6 @@ function setMainTab(tab) {
         if (sec) sec.style.display = (t === tab) ? '' : 'none';
         if (btn) btn.classList.toggle('active', t === tab);
     });
-    /* Bandeau instructions */
-    var hints = document.querySelectorAll('.panel-hint');
-    hints.forEach(function(h) { h.style.display = 'none'; });
-    var activeHint = document.getElementById('panel-hint-' + tab);
-    if (activeHint) activeHint.style.display = '';
-
     /* Runs sauvegardées */
     if (tab === 'champ-electrique') {
         renderSavedRunsE();
@@ -894,14 +888,6 @@ function togglePinMode() {
     var btn = document.getElementById('btn-pin-mode');
     if (btn) btn.classList.toggle('active', _pinModeActive);
     if (_animCanvas) _animCanvas.style.cursor = _pinModeActive ? 'crosshair' : '';
-}
-
-/* ─────────────────────────────────────────────────
-   Bandeau instructions
-───────────────────────────────────────────────── */
-function toggleHint(tab) {
-    var hint = document.getElementById('panel-hint-' + tab);
-    if (hint) hint.classList.toggle('collapsed');
 }
 
 /* ─────────────────────────────────────────────────

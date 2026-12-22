@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/champ_uniforme/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation — Mécanique : mouvement dans un champ uniforme (pesanteur ou électrique)</h1>
@@ -562,47 +563,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Instructions ────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-champ-pesanteur">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('champ-pesanteur')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Réglez les <strong>conditions initiales</strong>, puis cliquez sur <em>▶ Lancer</em>.<br>
-        <strong>Vecteurs</strong> (position, vitesse, accélération, forces) : affichés
-        au survol d'un point, ou en l'épinglant (📍).<br>
-        <strong>Graphes</strong> (option <em>Afficher graphe</em>) : position, vitesse, accélération, trajectoire et
-        énergies en fonction du temps.<br>
-        <strong>Sauvegarde</strong> (✦) : jusqu'à 5 simulations comparables simultanément,
-        sur l'animation et les graphes.<br>
-        <strong>Raccourcis</strong> : Espace = lancer/pause, R = remise à zéro.
-      </div>
-    </div>
-
-    <!-- ── Bandeau électrique ────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint-champ-electrique" style="display:none;">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint('champ-electrique')"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Choisissez une <strong>particule</strong> et réglez ses conditions initiales,
-        puis cliquez sur <em>▶ Lancer</em>.<br>
-        <strong>Vecteurs</strong> (vitesse, accélération, forces) : affichés au survol
-        d'un point, ou en l'épinglant (📍).<br>
-        <strong>Zoom</strong> : rapproche l'affichage des armatures.<br>
-        <strong>Graphes</strong> (option <em>Afficher graphe</em>) : position, vitesse, accélération, trajectoire et
-        énergies en fonction du temps.<br>
-        <strong>Sauvegarde</strong> (✦) : jusqu'à 5 simulations comparables simultanément.<br>
-        <strong>Raccourcis</strong> : Espace = lancer/pause, R = remise à zéro.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -610,12 +574,14 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → draw → graph → ui
+     Ordre de chargement : sim → draw → graph → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
