@@ -82,6 +82,8 @@ function startAnim() {
 
 function restartAnim() {
   if (sim.rayMode === 'anim') startAnim();
+  // Construction : on garde l'étape atteinte, seul le schéma est refait.
+  else if (sim.rayMode === 'construction') majConstruction();
 }
 
 /* ═══════════════════════════════════════════════════
@@ -326,9 +328,16 @@ cv.addEventListener('touchend', e => {
    CONTRÔLES DU PANNEAU
 ════════════════════════════════════════════════════ */
 function onSliderAlpha(val) {
-  sim.alpha = parseInt(val);
-  const sign = sim.alpha >= 0 ? '+' : '';
-  document.getElementById('lbl-alpha').textContent = sign + sim.alpha + '°';
+  let a = parseInt(val);
+  if (a === 0 && sim.rayMode === 'construction') {
+    // Pas de construction possible à α = 0 : on saute de l'autre côté.
+    a = sim.alpha > 0 ? -5 : 5;
+    document.getElementById('sl-alpha').value = a;
+  }
+  sim.alpha = a;
+  // sim.alpha reste signé (sens d'inclinaison du faisceau) ; l'angle affiché
+  // est compté en valeur absolue.
+  document.getElementById('lbl-alpha').textContent = Math.abs(sim.alpha) + '°';
   compute();
   sim.rayMode === 'instant' ? draw() : restartAnim();
 }
@@ -373,10 +382,22 @@ function setSystemMode(mode) {
 }
 
 function setRayMode(mode) {
+  const avant = sim.rayMode;
+  if (mode === 'construction' && avant === mode) return;
+  if (mode === 'construction') consEntrer();
   sim.rayMode = mode;
+  if (avant === 'construction') consQuitter();
   document.getElementById('btn-instant').classList.toggle('active', mode === 'instant');
   document.getElementById('btn-anim').classList.toggle('active', mode === 'anim');
-  document.getElementById('row-speed').style.display = mode === 'anim' ? '' : 'none';
+  const cons = mode === 'construction';
+  document.getElementById('btn-construction').classList.toggle('active', cons);
+  document.getElementById('row-speed').style.display = mode === 'instant' ? 'none' : '';
+  document.getElementById('cmd-propagation').style.display  = cons ? 'none' : '';
+  document.getElementById('cmd-construction').style.display = cons ? '' : 'none';
+  document.getElementById('cons-bandeau').style.display     = cons ? '' : 'none';
+  // Le bandeau prend de la hauteur au canvas : on le redimensionne.
+  if (cons || avant === 'construction') resize();
+  if (cons) return;   // resize() a déjà dessiné, via majConstruction()
   if (mode === 'instant') {
     stopAnimLoop(); draw();
   } else {
@@ -582,7 +603,7 @@ window.addEventListener('resize', () => {
 // diverger des valeurs de départ.
 document.getElementById('lbl-f1').textContent = '+' + sim.f1.toFixed(1) + ' cm';
 document.getElementById('lbl-f2').textContent = '+' + sim.f2.toFixed(1) + ' cm';
-document.getElementById('lbl-alpha').textContent = (sim.alpha >= 0 ? '+' : '') + sim.alpha + '°';
+document.getElementById('lbl-alpha').textContent = Math.abs(sim.alpha) + '°';
 document.getElementById('lbl-nrays').textContent = sim.nRays;
 
 resize();

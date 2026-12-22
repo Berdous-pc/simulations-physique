@@ -62,7 +62,8 @@ const sim = {
   frameW: 0, frameH: 0, barH: 0, frameMargin: 0,
 
   // ── Mode d'affichage ──
-  mode: 'instant', // 'instant' | 'anim'
+  mode: 'instant', // 'instant' | 'anim' | 'construction'
+  consT: 0,        // avancement du mode Construction, en étapes (construction.js)
 
   // ── Type de lentille ──
   lensType: 'conv', // 'conv' | 'div'
@@ -211,7 +212,9 @@ function updatePanel() {
   const reel = isFinite(OA2) && !quasiInfini && OA2 > 0;
   let nature = '', cls = '';
   if (infini) {
-    nature = 'Réelle, au foyer image'; cls = 'reel';
+    // Lentille divergente : F' est avant la lentille, l'image y est virtuelle.
+    nature = OA2 > 0 ? 'Réelle, au foyer image' : 'Virtuelle, au foyer image';
+    cls    = OA2 > 0 ? 'reel' : 'virt';
   } else if (!isFinite(OA2) || quasiInfini) {
     nature = 'À l\'infini'; cls = '';
   } else if (reel) {
