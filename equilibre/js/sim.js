@@ -92,13 +92,20 @@ var HISTORY_MAX_MS = 300000;   // 5 min
 // √(1/N_A + 1/N_B + 1/N_C + 1/N_D), soit ~±40 % avec une centaine de
 // molécules — un bruit intrinsèque, pas un défaut de simulation (c'est
 // justement parce que N ~ 10²³ en chimie réelle que K apparaît comme une
-// constante bien définie). Moyenner sur 40 s de temps simulé, soit
-// 40000/200 = 200 points d'historique, divise ce bruit par ~14 : le
-// marqueur de la frise vient alors visiblement se coller à K.
-var QR_AVG_WINDOW_MS = 40000;
+// constante bien définie). D'où une moyenne glissante, dont
+// la durée dépend du régime (cf. _pushQrSample) :
+//  - régime transitoire : fenêtre courte, pour que le marqueur de la frise
+//    suive l'évolution sans traîner la trace du départ ;
+//  - régime permanent (Qr instantané a rejoint K) : la fenêtre s'allonge peu
+//    à peu jusqu'à la durée longue, qui lisse mieux les fluctuations.
+// Au-delà de 40 s, le lissage ne gagne presque plus rien (essais avec 150
+// molécules).
+var QR_AVG_MIN_MS = 10000;
+var QR_AVG_MAX_MS = 40000;
 
-// Nombre d'échantillons couvrant cette fenêtre (200 points).
-var QR_AVG_SAMPLES = Math.round(QR_AVG_WINDOW_MS / HISTORY_PERIOD);
+// Nombres d'échantillons couvrant ces deux durées (50 et 200 points).
+var QR_AVG_MIN_SAMPLES = Math.round(QR_AVG_MIN_MS / HISTORY_PERIOD);
+var QR_AVG_MAX_SAMPLES = Math.round(QR_AVG_MAX_MS / HISTORY_PERIOD);
 
 // ── Couleurs des espèces (réutilisées par recipient.js, graph.js, frise.js) ──
 // Contrairement à cinetique/, C et D ne sont pas de simples « produits en
@@ -244,8 +251,8 @@ function createSim(index) {
     _historyTimer: 0,
 
     // ── Fenêtre glissante de Qr : tampon circulaire ──────────────────────
-    // Les produits N_A·N_B et N_C·N_D des QR_AVG_SAMPLES derniers
-    // échantillons, avec leurs sommes courantes — averagedReactionQuotient()
+    // Les produits N_A·N_B et N_C·N_D des derniers échantillons
+    // (QR_AVG_MIN_SAMPLES à QR_AVG_MAX_SAMPLES selon le régime), avec leurs sommes courantes — averagedReactionQuotient()
     // n'a ainsi qu'une division à faire, au lieu de resommer 200 points à
     // chaque redraw de la frise. Les valeurs étant des produits d'entiers,
     // l'ajout/retrait incrémental sur les sommes reste EXACT (entiers bien
@@ -256,6 +263,9 @@ function createSim(index) {
     _qrAB: [], _qrCD: [],
     _qrHead: 0, _qrCount: 0,
     _qrSumAB: 0, _qrSumCD: 0,
+    // Côté de K d'où part Qr (signe, null : pas encore d'échantillon), et
+    // nombre d'échantillons depuis que Qr a rejoint K (0 : transitoire)
+    _qrSide: null, _qrSteady: 0,
 
     // Grille spatiale de détection des collisions (cf. _collidePairs)
     _grid: [], _gridCols: 0, _gridRows: 0
@@ -424,27 +434,53 @@ function averagedReactionQuotient(s) {
   return s._qrSumCD / s._qrSumAB;
 }
 
+// Écart de Qr à K, sous une forme sans division : N_C·N_D − K·N_A·N_B, du
+// signe de Qr − K. Si K est infini, K n'est « rejoint » que lorsque N_A·N_B
+// s'annule. NaN si K est indéterminé : le régime permanent n'est alors
+// jamais détecté (rien n'évolue).
+function _qrGap(s, ab, cd) {
+  var K = equilibriumConstant(s);
+  if (K === null) return NaN;
+  return K === Infinity ? -ab : cd - K * ab;
+}
+
 // Ajoute un échantillon au tampon circulaire de la fenêtre glissante, en
 // maintenant les sommes courantes. Alimenté à CHAQUE échantillon, y compris
 // une fois l'historique du graphe figé (cf. HISTORY_MAX_MS) : c'est ce qui
 // permet à la frise de rester vivante indéfiniment.
+//
+// Durée de la fenêtre. Le régime permanent commence quand Qr instantané
+// atteint ou franchit K pour la première fois (chercher l'instant où Qr « ne
+// varie plus » serait fragile : il fluctue toujours). La fenêtre garde sa
+// durée minimale tant qu'elle contient des échantillons antérieurs à cet
+// instant ; ensuite elle n'en évince plus aucun et s'allonge donc d'un
+// échantillon à la fois, jusqu'à sa durée maximale. La moyenne reste ainsi
+// continue, sans raccord entre deux calculs. K ne sert qu'à choisir les
+// échantillons retenus : la valeur affichée reste une mesure.
 function _pushQrSample(s, c) {
   var ab = c.A * c.B;
   var cd = c.C * c.D;
-  if (s._qrCount < QR_AVG_SAMPLES) {
-    // Phase de remplissage : on empile, `_qrHead` (index du plus ancien)
-    // reste à 0.
-    s._qrAB.push(ab);
-    s._qrCD.push(cd);
-    s._qrCount++;
+
+  if (s._qrSteady > 0) {
+    s._qrSteady++;
   } else {
-    // Tampon plein : le plus ancien sort des sommes et cède sa case.
+    var gap = _qrGap(s, ab, cd);
+    if (s._qrSide === null) s._qrSide = Math.sign(gap);
+    if (gap * s._qrSide <= 0) s._qrSteady = 1;
+  }
+  var size = Math.min(QR_AVG_MAX_SAMPLES, Math.max(QR_AVG_MIN_SAMPLES, s._qrSteady));
+
+  // Les plus anciens sortent des sommes et libèrent leur case
+  while (s._qrCount >= size) {
     s._qrSumAB -= s._qrAB[s._qrHead];
     s._qrSumCD -= s._qrCD[s._qrHead];
-    s._qrAB[s._qrHead] = ab;
-    s._qrCD[s._qrHead] = cd;
-    s._qrHead = (s._qrHead + 1) % QR_AVG_SAMPLES;
+    s._qrHead = (s._qrHead + 1) % QR_AVG_MAX_SAMPLES;
+    s._qrCount--;
   }
+  var i = (s._qrHead + s._qrCount) % QR_AVG_MAX_SAMPLES;
+  s._qrAB[i] = ab;
+  s._qrCD[i] = cd;
+  s._qrCount++;
   s._qrSumAB += ab;
   s._qrSumCD += cd;
 }
@@ -457,6 +493,8 @@ function _resetQrWindow(s) {
   s._qrCount = 0;
   s._qrSumAB = 0;
   s._qrSumCD = 0;
+  s._qrSide = null;
+  s._qrSteady = 0;
 }
 
 function recordHistoryPoint(s) {

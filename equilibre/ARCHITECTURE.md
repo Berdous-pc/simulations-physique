@@ -14,6 +14,7 @@ equilibre/
     ├── graph.js
     ├── frise.js            ← propre à cette page (axe Qr)
     ├── ui.js
+    ├── aide-contenu.js     ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
     └── sections-repliables.js  ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -21,6 +22,25 @@ Cette page est dérivée de `cinetique/` (même structure générale : récipien
 graphe à gauche, panneau de contrôle à droite, mode 1 ou 2 simulations). Se
 reporter à `cinetique/ARCHITECTURE.md` pour tout ce qui n'est pas listé
 ci-dessous ; ce document ne détaille que ce qui diffère.
+
+## `js/aide-contenu.js` — Menu d'aide
+
+Barre du bas « Accueil / ? Aide », fenêtre commune `../aide/` (règles :
+`CONTEXTE_PROJET.md` §10). Les quatre notions affichent deux simulations.
+`reglerAide()` remet tous les réglages, à t = 0 et à l'arrêt.
+
+Les valeurs viennent d'essais sur la vraie simulation. Pas plus de 160
+molécules par récipient, pour ne pas charger l'écran à deux simulations. L'évolution utile tient
+en 10 à 20 s à vitesse ×1. Les notions qui affichent la frise ont des
+probabilités plus élevées : Qr est moyenné sur 10 s au moins et
+garderait sinon plus longtemps la trace du départ.
+
+| Notion | Quantités A/B/C/D | Probabilités | Vue |
+|---|---|---|---|
+| Transformation totale / non totale | 60/100/0/0 | 50/0 et 50/50 | graphe |
+| Équilibre dynamique et Qr | 75/75/0/0 | 80/20 et 20/80 | frise |
+| Critère d'évolution spontanée | 60/60/15/15 et 15/15/60/60 | 40/40 | frise |
+| Rendement et excès d'un réactif | 40/40/0/0 et 40/120/0/0 | 20/20 | graphe |
 
 ---
 
@@ -147,7 +167,7 @@ Quatre fonctions, toutes dans `sim.js` :
 |---|---|
 | `reactionQuotient(c)` | Q<sub>r</sub> = (N<sub>C</sub>×N<sub>D</sub>)/(N<sub>A</sub>×N<sub>B</sub>) **instantané**, depuis un comptage `countSpecies(s)`. En nombre de molécules — proportionnel aux concentrations à volume constant. `null` si indéterminé (0/0), `Infinity` si seul le dénominateur est nul |
 | `equilibriumConstant(s)` | K = `probAB / probCD` (cf. démonstration ci-dessous). `null` si les deux probabilités sont nulles, `Infinity` si seul le sens indirect est bloqué |
-| `averagedReactionQuotient(s)` | Q<sub>r</sub> **moyenné** sur `QR_AVG_WINDOW_MS` = 40 s de temps simulé, soit `QR_AVG_SAMPLES` = 200 points à `HISTORY_PERIOD` = 200 ms. Lecture en O(1) d'un tampon circulaire à sommes courantes (cf. plus bas), indépendant de `s.history` |
+| `averagedReactionQuotient(s)` | Q<sub>r</sub> **moyenné** sur 10 à 40 s de temps simulé selon le régime (`QR_AVG_MIN_MS` / `QR_AVG_MAX_MS`), soit 50 à 200 points à `HISTORY_PERIOD` = 200 ms. Lecture en O(1) d'un tampon circulaire à sommes courantes (cf. plus bas), indépendant de `s.history` |
 | `theoreticalEquilibrium(s)` | quantités **N_A/B/C/D théoriques à l'équilibre** (cf. section dédiée), affichées en pointillés sur le graphe |
 
 #### Pourquoi K = probAB / probCD
@@ -181,11 +201,24 @@ importantes :
    contaminerait définitivement une moyenne de Q<sub>r</sub>, alors qu'ici il
    n'ajoute que 0 au dénominateur cumulé.
 
+#### La durée de la fenêtre dépend du régime
+
+- **Régime transitoire** : 10 s, pour suivre l'évolution sans traîner la trace
+  du départ.
+- **Régime permanent** : il commence quand Q<sub>r</sub> instantané atteint ou
+  franchit K pour la première fois (`_qrSteady` > 0). Dès que la fenêtre ne
+  contient plus d'échantillon antérieur à cet instant, elle n'en évince plus
+  aucun : elle s'allonge d'un point à la fois, de 10 à 40 s, puis glisse.
+
+Il n'y a donc qu'un seul calcul, continu par construction. K ne sert qu'à
+choisir les échantillons retenus ; la valeur affichée reste une mesure. Si K
+est infini, il est « rejoint » quand N_A·N_B s'annule.
+
 #### La fenêtre de moyennage se réinitialise avec K
 
 Changer une probabilité change K, sans RAZ (cf. `setReactionProbability`
-ci-dessus). Sans précaution, la fenêtre glissante de 40 s continuerait donc à
-mélanger, pendant ces 40 s, des échantillons visant l'ANCIEN K et le
+ci-dessus). Sans précaution, la fenêtre glissante continuerait donc à
+mélanger, pendant 10 à 40 s, des échantillons visant l'ANCIEN K et le
 NOUVEAU — la moyenne affichée dériverait de façon trompeuse au lieu de
 sauter proprement vers la nouvelle cible.
 
@@ -203,9 +236,9 @@ termes — d'où l'absence de division par le compte dans le code.)
 #### Le tampon circulaire
 
 La fenêtre n'est pas relue dans `s.history` : `_pushQrSample(s, c)` entretient
-un tampon circulaire de `QR_AVG_SAMPLES` = 200 cases (`s._qrAB` / `s._qrCD`,
+un tampon circulaire de `QR_AVG_MAX_SAMPLES` = 200 cases (`s._qrAB` / `s._qrCD`,
 tête `s._qrHead`) **et** les sommes courantes `s._qrSumAB` / `s._qrSumCD`, en
-retranchant l'échantillon évincé et en ajoutant le nouveau.
+retranchant les échantillons évincés et en ajoutant le nouveau.
 `averagedReactionQuotient()` se réduit alors à une division. Les échantillons
 étant des produits d'entiers très en deçà de 2⁵³, ce cumul incrémental reste
 **exact** : aucune dérive de virgule flottante n'est possible.

@@ -34,11 +34,6 @@ var SPEED_LABELS = ['0,10', '0,50', '1,00', '2,00'];
 //  Boucle d'animation (RAF)
 // ══════════════════════════════════════════════════════════════════════
 
-function toggleHint() {
-  var hint = document.getElementById('panel-hint');
-  if (hint) hint.classList.toggle('collapsed');
-}
-
 function loop(ts) {
   requestAnimationFrame(loop);
 
