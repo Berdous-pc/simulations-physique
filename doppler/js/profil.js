@@ -25,6 +25,7 @@ var COL_ONDE_BG = '#7fa3c6';   // reste de la surface de l'eau
 var COL_EMET    = '#2a8a50';   // émetteur, v_E·T_E, T_E
 var COL_RECEP   = '#b04020';   // récepteur, T_R
 var COL_LP      = '#b04020';   // λ_R
+var COL_AIR     = '#5d7285';   // mode Son : particules, toutes de la même couleur
 var POLICE      = "'Segoe UI', Arial, sans-serif";
 
 // Géométrie de la dernière image (lue par les interactions de la frise)
@@ -183,6 +184,24 @@ function _pastille(ctx, x, y, r, couleur, lettre, alpha) {
   ctx.restore();
 }
 
+// Mode Son : membrane verticale vue par la tranche, centrée en (x, y).
+// l : épaisseur ; hm : hauteur ; r : rayon de la pastille qui porte la lettre.
+function _membrane(ctx, x, y, l, hm, r, couleur, lettre, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = couleur;
+  ctx.fillRect(x - l / 2, y - hm / 2, l, hm);
+  ctx.restore();
+  if (lettre) _pastille(ctx, x, y, r, couleur, lettre, alpha);
+}
+
+// Nombre pseudo-aléatoire de [0 ; 1[, toujours le même pour un même n : les
+// particules gardent leur place d'une image à l'autre sans rien mémoriser.
+function _hasard(n) {
+  var v = Math.sin(n * 12.9898) * 43758.5453;
+  return v - Math.floor(v);
+}
+
 // Anneau qui s'élargit en s'effaçant : signale une émission ou une réception.
 // p : avancement de 0 à 1.
 function _eclat(ctx, x, y, r, couleur, p) {
@@ -251,19 +270,65 @@ function dessinerProfil() {
     var te = dopDateEmissionV(x, t, vE);
     return te > 0 ? Math.sin(phase * te) : 0;
   };
+  // ── Mode Son : les bandes d'eau deviennent des bandes d'air ─────────
+  // Même mise en page ; les niveaux y0 et y0T passent au milieu des bandes et
+  // l'élongation devient un déplacement horizontal, positif vers le récepteur.
+  var son = simD.rendu === 'son', aSon = son ? dopAmplitudeSon() : 0;
+  var yHautT = y0T - A - 0.1 * f, yHaut = y0 - A - 0.1 * f;   // haut des bandes
+  if (son) {
+    y0T = (yHautT + yFondT) / 2;
+    y0 = (yHaut + yFond) / 2;
+    A = 0;                              // plus aucun mouvement vertical
+  }
   // Émetteurs et récepteurs flottent à cheval sur la surface, qu'ils suivent
   var dyE = A * Math.sin(phase * t);
   var yE = y0 - dyE, yET = y0T - dyE;
   var yR = y0 - A * elong(X_RECEPTEUR, vEs), yRT = y0T - A * elong(X_RECEPTEUR, 0);
 
+  // Déplacements horizontaux (mode Son), en cm
+  var dxE = aSon * Math.sin(phase * t);
+  var dxR = aSon * elong(X_RECEPTEUR, vEs), dxRT = aSon * elong(X_RECEPTEUR, 0);
+
   var coulMotif = function (m) { return (m % 2) ? COL_MOTIF2 : COL_ONDE; };
+
+  // ── Mode Son : une bande d'air en particules ────────────────────────
+  // Une particule de position de repos x est en x + a·sin(2π·f_E·te(x)). Une par
+  // case d'une grille ; d'une ligne à l'autre le décalage suit le nombre d'or, avec
+  // un peu de hasard : densité bien uniforme au repos, sans alignements visibles.
+  function dessinerAir(yh, yb, vE) {
+    var rp = borner(0.13 * f, 1.5, 3), case_ = 3.1 * rp;
+    var nx = Math.ceil((w + 4 * aSon * s) / case_);
+    var ny = Math.max(1, Math.floor((yb - yh - 2 * rp) / case_)), hc = (yb - yh - 2 * rp) / ny;
+    var i, j;
+    ctx.fillStyle = '#fdfbf6';
+    ctx.fillRect(0, yh, w, yb - yh);
+    ctx.fillStyle = COL_AIR;
+    ctx.beginPath();
+    for (i = 0; i < nx; i++) {
+      for (j = 0; j < ny; j++) {
+        var n = i * 97 + j;
+        var x = (i + (j * 0.618034 + 0.6 * _hasard(n + 0.5)) % 1) * case_ / s - 2 * aSon;
+        var te = dopDateEmissionV(x, t, vE);
+        if (te > 0) x += aSon * Math.sin(phase * te);
+        var yp = yh + rp + (j + _hasard(n + 7777.5)) * hc;
+        ctx.moveTo(X(x) + rp, yp);
+        ctx.arc(X(x), yp, rp, 0, 2 * Math.PI);
+      }
+    }
+    ctx.fill();
+    ctx.strokeStyle = '#c8c0b4';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, yh); ctx.lineTo(w, yh);
+    ctx.stroke();
+  }
 
   // ── Une bande d'eau : profil de l'onde, motifs colorés, débuts de motif ──
   // y0b : niveau de repos ; yFondB : fond ; vE : vitesse algébrique de l'émetteur
-  function dessinerBande(y0b, yFondB, vE) {
+  function dessinerSurface(y0b, yFondB, vE) {
     var xEb = xE0 + vE * t;
     var pas = 2, n = Math.floor(w / pas) + 1;
-    var ys = new Float32Array(n), mo = new Int16Array(n), i, k;
+    var ys = new Float32Array(n), mo = new Int16Array(n), i;
     for (i = 0; i < n; i++) {
       var xi = (i * pas) / s, te = dopDateEmissionV(xi, t, vE);
       ys[i] = y0b - A * (te > 0 ? Math.sin(phase * te) : 0);   // plat tant que le front n'est pas passé
@@ -302,8 +367,15 @@ function dessinerProfil() {
     }
     if (cur >= 0) ctx.stroke();
     ctx.lineCap = 'butt';
+  }
 
-    // Fond de l'eau
+  // Une bande complète : le milieu (eau ou air), le sol et les débuts de motif
+  function dessinerBande(y0b, yHautB, yFondB, vE) {
+    var k;
+    if (son) dessinerAir(yHautB, yFondB, vE);
+    else dessinerSurface(y0b, yFondB, vE);
+
+    // Fond de la bande
     ctx.strokeStyle = '#c8c0b4';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -323,6 +395,7 @@ function dessinerProfil() {
       ctx.moveTo(xm, yFondB); ctx.lineTo(xm, yFondB - 0.6 * f);
       ctx.stroke();
     }
+    if (son) return;                    // en mode Son, les compressions suffisent
     for (k = kmax; k >= 0; k--) {
       var xk = xE0 + vE * k * TE + V_ONDE * (t - k * TE);
       if (xk > SCENE_L + 1) continue;
@@ -336,8 +409,8 @@ function dessinerProfil() {
     }
   }
 
-  dessinerBande(y0T, yFondT, 0);
-  dessinerBande(y0, yFond, vEs);
+  dessinerBande(y0T, yHautT, yFondT, 0);
+  dessinerBande(y0, yHaut, yFond, vEs);
 
   texteIndices(ctx, 'Émetteur immobile (témoin)', 0.6 * f, yLblT, f * 0.85, COL_GRIS, 'left', true);
   // Toujours à gauche ; quand l'émetteur part de la gauche, la police est réduite
@@ -403,7 +476,7 @@ function dessinerProfil() {
   }
   // Début du motif 2 (bande mobile) : étiquette au-dessus du gros point
   if (xC2 !== null && xC2 <= SCENE_L + 0.01 && t > TE + 1e-9) {
-    texteIndices(ctx, 'motif 2', X(xC2) - 0.3 * f, y0 - A - 0.65 * f, f * 0.8, COL_MOTIF2, 'right', true, true);
+    texteIndices(ctx, 'motif 2', X(xC2) - 0.3 * f, yHaut - 0.55 * f, f * 0.8, COL_MOTIF2, 'right', true, true);
   }
 
   // ── Cotes ───────────────────────────────────────────────────────────
@@ -484,8 +557,13 @@ function dessinerProfil() {
 
   // ── Émetteurs (positions passées en pâle) et récepteurs ─────────────
   // À t = 0 et à t = T_E l'émetteur est à l'altitude 0 (début d'un motif)
-  if (t > 0) _pastille(ctx, X(xE0), y0, r, COL_EMET, '', 0.3);
-  if (t > TE + 1e-9) _pastille(ctx, X(dopXE(TE)), y0, r, COL_EMET, '', 0.3);
+  var lm = 0.42 * f, hm = yFond - yHaut, hmT = yFondT - yHautT;   // membranes (mode Son)
+  var fantome = function (x) {
+    if (son) _membrane(ctx, X(x), y0, lm, hm, r, COL_EMET, '', 0.3);
+    else _pastille(ctx, X(x), y0, r, COL_EMET, '', 0.3);
+  };
+  if (t > 0) fantome(xE0);
+  if (t > TE + 1e-9) fantome(dopXE(TE));
 
   // Clignotements à chaque début de motif : émis (les deux E, toutes les T_E),
   // reçu en bas toutes les T_R, reçu par le témoin toutes les T_E. Les deux
@@ -504,17 +582,28 @@ function dessinerProfil() {
   // clair : la barre du front et la vague passent derrière elle au début
   if (simD.vE > 0) {
     var lv = (0.8 + 2.4 * simD.vE / VE_MAX) * f, sg = simD.sens;
-    fleche(ctx, X(xE) + sg * r, X(xE) + sg * (r + lv), yE,
+    var xv = X(xE + dxE);
+    fleche(ctx, xv + sg * r, xv + sg * (r + lv), yE,
            { couleur: COL_EMET, epais: 2.5, tete: 0.6 * f });
-    texteVecteur(ctx, 'v_{E}', X(xE) + sg * (r + lv / 2), yE - 1.0 * f, f * 0.85, COL_EMET,
+    texteVecteur(ctx, 'v_{E}', xv + sg * (r + lv / 2), yE - 1.0 * f, f * 0.85, COL_EMET,
                  'center', true, true);
   }
-  // Bande témoin : émetteur immobile ; son récepteur clignote au rythme T_E
-  _pastille(ctx, X(xE0), yET, r, COL_EMET, 'E', 1);
-  _pastille(ctx, X(X_RECEPTEUR), yRT, r, COL_RECEP, 'R', 1);
-  // Bande mobile
-  _pastille(ctx, X(xE), yE, r, COL_EMET, 'E', 1);
-  _pastille(ctx, X(X_RECEPTEUR), yR, r, COL_RECEP, 'R', 1);
+  if (son) {
+    // Membrane qui vibre (E) et membrane de micro, plus fine (R), mise en
+    // mouvement par l'onde ; elles suivent les particules voisines
+    var lr = 0.22 * f;
+    _membrane(ctx, X(xE0 + dxE), y0T, lm, hmT, r, COL_EMET, 'E', 1);
+    _membrane(ctx, X(X_RECEPTEUR + dxRT), y0T, lr, hmT, r, COL_RECEP, 'R', 1);
+    _membrane(ctx, X(xE + dxE), y0, lm, hm, r, COL_EMET, 'E', 1);
+    _membrane(ctx, X(X_RECEPTEUR + dxR), y0, lr, hm, r, COL_RECEP, 'R', 1);
+  } else {
+    // Bande témoin : émetteur immobile ; son récepteur clignote au rythme T_E
+    _pastille(ctx, X(xE0), yET, r, COL_EMET, 'E', 1);
+    _pastille(ctx, X(X_RECEPTEUR), yRT, r, COL_RECEP, 'R', 1);
+    // Bande mobile
+    _pastille(ctx, X(xE), yE, r, COL_EMET, 'E', 1);
+    _pastille(ctx, X(X_RECEPTEUR), yR, r, COL_RECEP, 'R', 1);
+  }
 
   // ── Frise : axe du temps gradué en secondes, lignes de vie de E et de R ──
   if (!simD.showFrise) { _geo = null; return; }

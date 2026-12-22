@@ -1,7 +1,7 @@
 # Architecture — Effet Doppler
 
 Page à **deux onglets** : *Principe* (vue de profil, 1D : démonstration
-animée de la formule, onde à la surface de l'eau) et *Effet Doppler* (vue de dessus, 2D : onde
+animée de la formule, onde à la surface de l'eau ou onde sonore en particules) et *Effet Doppler* (vue de dessus, 2D : onde
 sonore, émetteur et récepteur mobiles, crêtes circulaires, écrans
 d'oscilloscope). Les deux onglets sont **autonomes** : états distincts (`simD`,
 `simV`), unités distinctes (cm et s / m et s), ils ne partagent que des
@@ -61,8 +61,9 @@ Pour que la contraction **se voie** et ne se lise pas seulement sur une cote :
   à chaque dépôt) a été essayé puis écarté par l'auteur : ne pas le remettre ;
 - **motifs de couleur alternée** (bleu, ocre) côté récepteur.
 
-L'onde est une **vague vue de côté**, pas un son en particules : la formule est
-la même, la lecture est immédiate. Choix arrêtés avec l'auteur :
+Par défaut l'onde est une **vague vue de côté** : la lecture est immédiate. Un
+mode **Son** (voir plus bas) montre la même scène en particules. Choix arrêtés
+avec l'auteur :
 
 - **l'eau est plate à t = 0** ; l'émetteur part de l'altitude 0 en montant, et
   l'onde n'existe que là où son front est passé ;
@@ -136,6 +137,25 @@ gagnée va à l'amplitude (plafonnée à 3 f) puis à la profondeur d'eau (`jeu`
 
 L'amplitude `A` se déduit de la hauteur restante (`(hs − 10,95 f) / 4`) ; `f`
 vaut `min(w/52, h/26)`.
+
+**Mode Son** (`simD.rendu = 'son'`, boutons *Type d'onde*, `setRendu()`). Seul le
+dessin change : mêmes dates, cotes, frise et valeurs (choix de l'auteur : garder
+20 cm/s et 1 à 2 Hz, avec une mention « modèle très ralenti » dans le panneau).
+
+- Une particule de position de repos x est dessinée en
+  `x + a·sin(2π·f_E·te(x))`, avec le même `te` que la vague. L'élongation
+  verticale devient un déplacement horizontal, positif vers R. Aucune mémoire :
+  les positions de repos viennent de `_hasard()`, une par case d'une grille.
+- **Un début de motif est au centre d'une compression** côté récepteur (le
+  déplacement y passe par zéro en montant, sa pente en x est la plus négative) :
+  λ_R se lit entre deux compressions.
+- Amplitude `dopAmplitudeSon()` : `SON_CONTRASTE` = 2π·a/λ pour la plus petite
+  longueur d'onde de la scène. Doit rester < 1, sinon des particules se doublent.
+- Membrane sans boîtier, particules **des deux côtés**, toutes de la même
+  couleur. Colorer les particules par motif et poser les gros points sur les débuts
+  de motif a été essayé puis écarté par l'auteur : ne pas les remettre.
+- R est une membrane de micro, plus fine, déplacée comme l'air voisin.
+- Mise en page inchangée : `y0` et `y0T` passent au milieu des bandes, `A` à 0.
 
 **Clignotements** (`_eclat`, halo plein + anneau) à chaque début de motif :
 les deux émetteurs toutes les T_E, le récepteur du bas toutes les T_R, le

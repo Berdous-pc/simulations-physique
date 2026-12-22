@@ -214,6 +214,16 @@ function setSens(sens) {
   _majTextesSens();
 }
 
+// Représentation de l'onde : 'vague' ou 'son'. Seul le dessin change, la date
+// et la lecture en cours sont conservées.
+function setRendu(rendu) {
+  simD.rendu = rendu;
+  document.getElementById('rendu-vague').classList.toggle('active', rendu === 'vague');
+  document.getElementById('rendu-son').classList.toggle('active', rendu === 'son');
+  document.getElementById('hint-son').style.display = rendu === 'son' ? '' : 'none';
+  dessinerProfil();
+}
+
 function onSliderVE(v) {
   _changerParam(function () { simD.vE = parseFloat(v); });
   _setText('lbl-ve', fmtFR(simD.vE, 0) + ' cm/s');

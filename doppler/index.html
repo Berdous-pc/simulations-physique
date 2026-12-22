@@ -123,6 +123,17 @@
       <div class="panel-main-section" id="section-demonstration">
 
         <div class="panel-section">
+          <div class="section-title">Type d'onde</div>
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="rendu-vague" onclick="setRendu('vague')">Vague</button>
+            <button class="mode-tab" id="rendu-son" onclick="setRendu('son')">Son</button>
+          </div>
+          <div class="input-hint" id="hint-son" style="display:none;">Modèle très ralenti : ces valeurs ne sont pas celles d'un son dans l'air.</div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
           <div class="section-title">Animation</div>
           <div class="btn-row">
             <button class="btn btn-play" id="btn-lecture" onclick="basculerLecture()">▶ Lecture</button>
@@ -401,6 +412,10 @@
                 title="Afficher les informations">▲</button>
       </div>
       <div class="panel-hint-body">
+        <strong>Type d'onde</strong> : <em>Vague</em> montre l'onde à la surface de l'eau ; <em>Son</em> montre la même
+        onde dans l'air, avec une membrane qui vibre à la place de l'émetteur et des particules à la place de l'eau.
+        On peut changer à tout moment : la date et les réglages sont conservés. En mode Son,
+        chaque début de motif correspond à une zone où les particules sont resserrées.<br>
         <strong>Lecture</strong> déroule toute l'animation ; <strong>Étape ▶</strong> s'arrête à l'instant clé suivant
         (début du motif 2, arrivée du front au récepteur, arrivée du début du motif 2, puis fin de l'animation :
         la dernière étape laisse défiler les motifs suivants). Les émetteurs et les
@@ -412,7 +427,7 @@
         <strong>Émetteur</strong> : choisissez s'il se rapproche ou s'éloigne du récepteur R (l'animation repart
         alors de t = 0), puis réglez sa vitesse et sa fréquence ; la scène se met à jour sans changer d'étape.<br>
         <strong>Deux bandes</strong> : en haut l'émetteur immobile (témoin), en bas l'émetteur mobile ;
-        les deux émettent en même temps. Un gros point marque le début de chaque motif ; le trait vert sous l'eau
+        les deux émettent en même temps. En mode Vague, un gros point marque le début de chaque motif ; le trait vert au bas de la bande
         repère où se trouvait l'émetteur à ce moment-là.<br>
         La <strong>démonstration écrite</strong> s'affiche en cochant la case dans <em>Affichage</em> ;
         ses lignes s'allument au fil de l'animation.

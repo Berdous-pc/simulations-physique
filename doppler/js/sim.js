@@ -24,6 +24,7 @@ var D_ELOIGNE  = 1.5;   // quand il s'éloigne, il part à 1,5 λ_E du récepteu
 var MARGE_BORD = 5;     // l'émetteur s'arrête à 5 cm du bord gauche (cm)
 var MARGE_R    = 8;     // … ou à 8 cm du récepteur (cm)
 var N_RECEP    = 6;     // débuts de motif reçus avant la fin de l'animation (au plus)
+var SON_CONTRASTE = 0.9;  // mode Son : 2π·a/λ dans la zone la plus serrée (< 1 : les particules ne se doublent pas)
 var VE_MAX      = 10;    // vitesse maximale de l'émetteur (cm/s) — synchronisé avec index.html
 var T_FIN_MARGE = 0.3;   // l'animation se poursuit 0,3 T_E après la dernière réception
 // ── État ──────────────────────────────────────────────────────────────
@@ -35,6 +36,7 @@ var simD = {
   sens: 1,           // +1 : l'émetteur se rapproche du récepteur ; -1 : il s'éloigne
   vE: 8,             // vitesse de l'émetteur (cm/s), toujours positive
   fE: 1,             // fréquence d'émission (Hz)
+  rendu: 'vague',    // 'vague' : surface de l'eau ; 'son' : membrane et particules (même modèle)
   showCotes: true,   // cotes λ_E, λ_R et v_E·T_E sur la scène
   showFrise: true,   // frise du temps sous la scène
   showLiens: false,  // frise : trait reliant chaque émission à sa réception
@@ -108,6 +110,13 @@ function dopDateEmissionV(x, t, vE) {
 function dopElongation(x, t) {
   var te = dopDateEmission(x, t);
   return te > 0 ? Math.sin(2 * Math.PI * simD.fE * te) : 0;
+}
+
+// Mode Son : amplitude a (cm) du mouvement de la membrane et des particules.
+// Réglée sur la plus petite longueur d'onde de la scène, λ_E − v_E·T_E (du côté
+// vers lequel va l'émetteur). Commune aux deux bandes : c'est le même émetteur.
+function dopAmplitudeSon() {
+  return SON_CONTRASTE * (V_ONDE - simD.vE) * dopTE() / (2 * Math.PI);
 }
 
 // Abscisse à la date t du début du motif n + 1 émis vers le récepteur (n = 0 :
