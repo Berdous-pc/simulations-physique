@@ -648,7 +648,6 @@ function resetSim() {
   sim.V_L      = 7.0;
   sim.Nmol     = 100;
   sim.simTime  = 0;
-  sim.paused   = false;
   sim.gravityFactor = 0;
   sim.speedFactor  = 1;
 

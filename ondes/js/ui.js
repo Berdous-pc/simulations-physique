@@ -405,6 +405,7 @@ function _setPaused(paused) {
 
 function togglePause() { _setPaused(!sim.paused); }
 
+// La RAZ conserve l'état Pause / Reprendre.
 function resetSimAnim() {
     resetAnim();
     lastSrcUpdateSon = 0;
@@ -415,8 +416,6 @@ function resetSimAnim() {
     // resetAnim remet sourceMode à null : on réapplique la sélection du
     // menu déroulant, qui elle n'est pas remise à zéro.
     _applySourceModeSon();
-    var btn = document.getElementById('btn-playpause');
-    if (btn) { btn.textContent = '⏸ Pause'; btn.className = 'btn btn-pause'; }
     sim.pressureColorMode = false;
     var btnPc = document.getElementById('btn-pressure-color');
     if (btnPc) btnPc.classList.remove('active');
@@ -1024,6 +1023,7 @@ function _setPausedCorde(paused) {
 
 function togglePauseCorde() { _setPausedCorde(!simCorde.paused); }
 
+// La RAZ conserve l'état Pause / Reprendre.
 function resetSimAnimCorde() {
     resetAnimCorde();
     lastSrcUpdate = 0;
@@ -1034,8 +1034,6 @@ function resetSimAnimCorde() {
     // resetAnimCorde remet sourceMode à null : on réapplique la sélection
     // du menu déroulant, qui elle n'est pas remise à zéro.
     _applySourceModeCorde();
-    var btn = document.getElementById('btn-playpause-corde');
-    if (btn) { btn.textContent = '⏸ Pause'; btn.className = 'btn btn-pause'; }
 
     // Le réticule est un mode d'inspection : la remise à zéro le relâche
     // aussi, sans quoi le bouton restait allumé sur une scène vierge.

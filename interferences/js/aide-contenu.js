@@ -78,8 +78,8 @@ function reglerPrincipeAide(r) {
 // r : { lambda (cm), b (cm), interf: 'none' | 'constructive' |
 //       'destructive' | 'both', dist: 'none' | 'cm' | 'lambda', graphe }
 function reglerSurfacesAide(r) {
-  resetSurfaces();   // λ, b, cadrage, vue, options, sources, animation relancée
-  togglePauseSurfaces();   // à l'arrêt à t = 0 : le prof lance l'animation
+  resetSurfaces();   // λ, b, cadrage, vue, options, sources
+  if (!simSurf.paused) togglePauseSurfaces();   // à l'arrêt à t = 0 : le prof lance l'animation
   curseurAide('sl-speed-surf', 3);
   curseurAide('sl-lambda-surf', r.lambda);
   curseurAide('sl-b-surf', r.b);

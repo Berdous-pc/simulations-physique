@@ -205,8 +205,8 @@ function syncUIToSim() {
   // Bouton Play/Pause
   _updatePlayPauseBtn();
 
-  // Pression
-  updatePressure();
+  // Afficheurs : en pause, la boucle ne les rafraîchit pas
+  updateReadouts();
 }
 
 function _updateLabelN(Nmol) {

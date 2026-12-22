@@ -56,8 +56,8 @@ function reglerLumineusesAide(r) {
 // ── Ondes de surface ──
 // r : { lambda (cm), a (cm), angle, graphe }
 function reglerSurfacesAide(r) {
-  resetSurfaces();   // λ, a, cadrage, graphe et angle par défaut, animation relancée
-  togglePauseSurfaces();   // à l'arrêt à t = 0 : le prof lance l'animation
+  resetSurfaces();   // λ, a, cadrage, graphe et angle par défaut
+  if (!simSurf.paused) togglePauseSurfaces();   // à l'arrêt à t = 0 : le prof lance l'animation
   curseurAide('sl-speed-surf', 3);
   curseurAide('sl-lambda-surf', r.lambda);
   curseurAide('sl-a-surf', r.a);

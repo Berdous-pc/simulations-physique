@@ -1979,7 +1979,6 @@ function pruneImpulsesCorde() {
 
 function resetAnimCorde() {
     simCorde.simTime            = 0;
-    simCorde.paused             = false;
     simCorde.sourceMode         = null;
     simCorde.sinusoidalActive   = false;
     simCorde.sinPhase           = 0;
@@ -2151,7 +2150,6 @@ function pruneImpulses() {
 
 function resetAnim() {
     sim.simTime            = 0;
-    sim.paused             = false;
     sim.sourceMode         = null;
     sim.sinusoidalActive   = false;
     sim.sinPhase           = 0;

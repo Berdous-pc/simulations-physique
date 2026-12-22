@@ -2526,9 +2526,9 @@ function _syncSurfDistBtn() {
 //  ouverts, options d'affichage. C'est ce qui la distingue du bouton
 //  « Par défaut » (resetSurfaces), qui lui repart des valeurs initiales.
 // ─────────────────────────────────────────────────────────────────────
+// L'état Pause / Reprendre n'est pas touché : une RAZ en pause reste en pause.
 function razSurfaces() {
     simSurf.simTime = 0;
-    simSurf.paused  = false;
     // Sans cela, le dt de la première frame après la RAZ vaudrait le temps
     // écoulé depuis la dernière, et l'onde repartirait déjà en avance.
     _surfLastFrameT = null;
@@ -2550,13 +2550,10 @@ function razSurfaces() {
     // touche pas — au lieu de le vider.
     simSurf.s1Toggles = simSurf.s1Enabled ? [] : [{ t: 0, enabled: false }];
     simSurf.s2Toggles = simSurf.s2Enabled ? [] : [{ t: 0, enabled: false }];
-
-    var btnPlay = document.getElementById('btn-playpause-surf');
-    if (btnPlay) { btnPlay.textContent = '⏸ Pause'; btnPlay.className = 'btn btn-pause'; }
 }
 
+// Comme la RAZ, conserve l'état Pause / Reprendre.
 function resetSurfaces() {
-    simSurf.paused  = false;
     simSurf.simTime = 0;
     simSurf.lambda  = 4;
     simSurf.b       = 8;
@@ -2599,9 +2596,6 @@ function resetSurfaces() {
     var lblB      = document.getElementById('lbl-b-surf');
     if (lblLambda) lblLambda.textContent = simSurf.lambda.toFixed(1).replace('.', ',');
     if (lblB)      lblB.textContent = simSurf.b.toFixed(1).replace('.', ',');
-
-    var btnPlay = document.getElementById('btn-playpause-surf');
-    if (btnPlay) { btnPlay.textContent = '⏸ Pause'; btnPlay.className = 'btn btn-pause'; }
 
     simSurf.showGraph = false;
     syncSurfGraphUI();

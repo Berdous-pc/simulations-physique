@@ -1638,8 +1638,6 @@ function dissReset() {
   dissState.restingGrains = [];
   dissState.nApporte = 0;
   dissState.heldGrain = null;
-  dissState.paused = false;
-  _updateDissPlayBtn();
   buildDissPile();
   renderDissTable();
   dissDrawScene();

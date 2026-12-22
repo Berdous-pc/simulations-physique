@@ -1354,7 +1354,6 @@ function resetSim() {
   sim.semiVd      = 0;
   sim.semiI       = 0;
   resetInsulator();
-  sim.paused      = false;
   sim.speedFactor = 1;
   sim.vdNorm      = 0;
   sim.I_mA        = 0;

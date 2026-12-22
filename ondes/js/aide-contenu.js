@@ -52,16 +52,20 @@ function modeSourceAide(onglet, mode) {
 //   activer, pression (Son), selection (Son : abscisse relative à suivre) }
 function reglerOngletAide(onglet, r) {
   const s = ETATS_AIDE[onglet]();
-  // Départ propre : onde effacée, milieu par défaut, vue du dessus
+  // Départ propre : onde effacée, milieu par défaut, vue du dessus. Le RAZ
+  // conserve la pause : on relance, la notion s'illustre animation en marche.
   if (onglet === 'son') {
     resetSimAnim();
+    if (sim.paused) togglePause();
     curseurAide('sl-rho', 1.0); curseurAide('sl-kappa', KAPPA_DEFAULT); curseurAide('sl-atten', 0);
   } else if (onglet === 'corde') {
     resetSimAnimCorde();
+    if (simCorde.paused) togglePauseCorde();
     setCordeAspect('continu');
     curseurAide('sl-mu', MU_DEFAULT); curseurAide('sl-T-tension', T_DEFAULT); curseurAide('sl-atten-corde', 0);
   } else {
     resetSimAnimVagues();   // remet aussi le chronomètre à zéro
+    if (simVagues.paused) togglePauseVagues();
     if (simVagues.viewMode !== 'top' && !simVagues.transAnim) toggleViewVagues();
     curseurAide('sl-h-vagues', 0.003); curseurAide('sl-g-vagues', 9.81); curseurAide('sl-atten-vagues', 0);
     if (simVagues.geoAttenuation) toggleGeoAttenVagues();

@@ -2121,7 +2121,9 @@ function _drawCrosshairVagues(ctx, W, H) {
 
 function resetVagues() {
     simVagues.simTime         = 0;
-    simVagues.paused          = false;
+    // La RAZ conserve l'état Pause / Reprendre. Une transition de vue gèle la
+    // simulation : l'interrompre ici doit rendre l'état d'avant la transition.
+    if (simVagues.transAnim) simVagues.paused = simVagues.transAnim.wasPaused;
     simVagues.transAnim       = null;
     // L'onde en vol vit désormais dans l'historique : c'est lui qu'il faut vider
     // pour la faire disparaître. La phase repart de 0 pour que la source réémette
@@ -2193,8 +2195,8 @@ function togglePauseVagues() {
 
 function resetSimAnimVagues() {
     resetVagues();
-    var btn = document.getElementById('btn-playpause-vagues');
-    if (btn) { btn.textContent = '⏸ Pause'; btn.className = 'btn btn-pause'; }
+    // En pause, la boucle ne resynchronise pas le bouton Activer.
+    _syncSourceButtonsVagues();
 }
 
 function onSliderFreqVagues(v) {
