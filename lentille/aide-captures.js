@@ -1,0 +1,30 @@
+// Captures fléchées du mode d'emploi, fabriquées par aide/captures.py
+// (outil local : ce fichier n'est pas chargé par la page).
+// Les numéros sont ceux des lignes data-fleche de js/aide-contenu.js.
+
+function scene(r) { reglerLentilleAide(Object.assign({ f: 10, AB: 10 }, r)); }
+// Points relevés sur le schéma, dans la fenêtre de 1280 × 760
+const pt = (x, y) => () => ({ x, y });
+
+var CAPTURES_AIDE = [
+  { id: 'scene', largeur: 640, preparer() { scene(); }, attente: 900, cadre: '#cv', marge: 0,
+    fleches: [[1, pt(242, 330), 'gauche', 50], [1, pt(493, 560), 'gauche', 50], [1, pt(852, 500), 'droite', 50],
+              [2, pt(398, 388), 'bas', 50], [3, pt(98, 722), 'haut', 45]] },
+  { id: 'cadres', preparer() { scene({ ecranAuto: true }); }, cadre: () => ({ x: 750, y: 0, w: 248, h: 215 }),
+    fleches: [[1, pt(768, 95), 'gauche'], [2, '#btn-auto-screen', 'bas'], [3, '#btn-img-collapse', 'droite']] },
+  { id: 'mode', panneau: ["Mode d'affichage"], preparer() { scene({ mode: 'anim' }); },
+    fleches: [[1, '#btn-instant', 'gauche'], [2, '#btn-anim', 'droite'],
+              [3, '#speed-rewind', 'gauche'], [4, '#speed-track', 'droite']] },
+  { id: 'lentille', panneau: ['Choix de la lentille'],
+    fleches: [[1, '#btn-conv', 'gauche'], [1, '#btn-div', 'droite']] },
+  { id: 'parametres', panneau: ['Paramètres optiques'],
+    fleches: [[1, '#sl-f', 'gauche'], [2, '#sl-h', 'gauche'], [3, '#sl-nrays', 'gauche']] },
+  { id: 'objet-infini', panneau: ["Objet à l'infini"], preparer() { scene(); },
+    fleches: [[1, '#btn-infini', 'gauche'], [2, '#btn-infini-anim', 'gauche'], [3, '#sl-alpha', 'gauche']] },
+  { id: 'options', panneau: ['Options'],
+    fleches: [[1, '#btn-multipoints', 'gauche'], [2, '#btn-conjugaison', 'gauche'], [3, '#chk-hide-object', 'gauche']] },
+  { id: 'valeurs', panneau: ['Valeurs'], preparer() { scene(); },
+    fleches: [[1, '#res-OA', 'gauche'], [2, () => [...document.querySelectorAll('#results-grid .readout')].pop(), 'gauche']] },
+  { id: 'legende', panneau: ['Légende des rayons'], preparer() { scene(); },
+    fleches: [[1, '#legend-main', 'gauche']] }
+];

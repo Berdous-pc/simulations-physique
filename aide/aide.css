@@ -193,12 +193,15 @@
 /* Rubrique illustrée : capture fléchée, et numéro de la flèche devant sa ligne */
 .aide-illustree { display: flex; align-items: flex-start; gap: clamp(16px, 2vw, 28px); }
 .aide-illustree.large { flex-direction: column; }
+.aide-illustree + .aide-illustree { margin-top: 22px; }
 .aide-illustree .aide-texte { flex: 1; min-width: 0; }
 /* À côté d'une image haute, le texte reste visible quand on descend */
 .aide-illustree:not(.large) .aide-texte { position: sticky; top: 0; }
 .aide-image { flex: none; max-width: 100%; height: auto; }
 .aide-illustree:not(.large) .aide-image { max-width: 55%; }
-.aide-illustree:not(.sans-image) p[data-fleche] { position: relative; padding-left: 32px; }
+/* Lignes sans flèche : même retrait, pour que tout le texte reste aligné */
+.aide-illustree:not(.sans-image) .aide-texte > * { padding-left: 32px; }
+.aide-illustree:not(.sans-image) p[data-fleche] { position: relative; }
 .aide-illustree:not(.sans-image) p[data-fleche]::before {
   content: attr(data-fleche);
   position: absolute; left: 0; top: 0.1em;

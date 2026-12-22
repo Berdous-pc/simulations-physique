@@ -21,7 +21,9 @@
 //                                           // jusqu'à la section dépliée
 //                    onglets: ['corde'] }],
 //      rubriques: [{ id, titre, motsCles, html, onglets: ['son', 'corde'],
-//                    image: 'images/aide/x.webp' }]  // facultatif, voir captures.py
+//                    image: 'images/aide/x.webp' }]  // facultatif, voir captures.py ;
+//                    // {onglet} dans le nom : une image par onglet ;
+//                    // liste d'images : une par partie du texte, séparées par <hr>
 //    });
 //
 //  Pages à onglets : une aide PAR ONGLET. La page dit quel onglet est
@@ -274,10 +276,15 @@ const Aide = (function () {
     else if (e.type === 'notion') dessinerNotion(e.notion);
     else {
       contenu.appendChild(el('h2', 'aide-h2', e.titre));
-      const d = el('div', 'aide-texte');
-      d.innerHTML = e.rubrique.html;
-      if (e.rubrique.image) contenu.appendChild(illustration(e.rubrique, d));
-      else contenu.appendChild(d);
+      // Plusieurs images : chacune illustre une partie du texte (séparées par <hr>)
+      const images = [].concat(e.rubrique.image || []);
+      const parties = images.length > 1 ? e.rubrique.html.split('<hr>') : [e.rubrique.html];
+      parties.forEach((html, i) => {
+        const d = el('div', 'aide-texte');
+        // Espaces insécables : ni guillemet ni deux-points seul au bord d'une ligne
+        d.innerHTML = html.replace(/« /g, '«\u00a0').replace(/ (»|:)/g, '\u00a0$1');
+        contenu.appendChild(images[i] ? illustration(images[i], d) : d);
+      });
     }
     surligner(contenu);
     marquerSelection();
@@ -289,14 +296,14 @@ const Aide = (function () {
   // Rubrique illustrée : capture fléchée (aide/captures.py) et son texte.
   // Les lignes <p data-fleche="n"> portent le numéro de leur flèche. Une
   // image étroite se met à gauche du texte, une large au-dessus.
-  function illustration(r, texte) {
+  function illustration(image, texte) {
     const bloc = el('div', 'aide-illustree');
     const img = el('img', 'aide-image');
     img.alt = '';                         // le texte dit tout ce que montre l'image
     img.addEventListener('load', () => bloc.classList.toggle('large', img.naturalWidth > 420));
     // Image absente : le texte reste seul, sans numéros
     img.addEventListener('error', () => { img.remove(); bloc.classList.add('sans-image'); });
-    img.srcset = r.image + ' 2x';         // double définition, affichée à sa taille réelle
+    img.srcset = image.replace('{onglet}', onglet) + ' 2x';         // double définition, affichée à sa taille réelle
     bloc.appendChild(img);
     bloc.appendChild(texte);
     return bloc;

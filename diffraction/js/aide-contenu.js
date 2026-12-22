@@ -192,92 +192,149 @@ const RUBRIQUES_AIDE = [
   {
     id: 'parametres-lum', titre: 'Paramètres expérimentaux', onglets: ['lumineuses'],
     motsCles: 'source monochromatique lumiere blanche longueur d onde fente forme ouverture distance ecran laser defaut',
+    image: 'images/aide/parametres-lum.webp',
     html: `
-      <p><strong>Choisir la source</strong> : cliquer sur Monochromatique ou sur Lumière blanche. La longueur d'onde ne se règle qu'en monochromatique.</p>
-      <p><strong>Changer l'ouverture</strong> : choisir sa forme dans la liste, puis régler sa taille a avec le curseur.</p>
-      <p><strong>Déplacer l'écran</strong> : régler D, la distance fente-écran.</p>
-      <p><strong>Déplacer la fente</strong> : régler d, la distance laser-fente. Le banc a une longueur fixe : plus d est grand, plus D est limité.</p>
-      <p><strong>Tout remettre à zéro</strong> : cliquer sur Par défaut.</p>`
+      <p data-fleche="1"><strong>Choisir la source</strong> : cliquer sur Monochromatique ou sur Lumière blanche. La longueur d'onde ne se règle qu'en monochromatique.</p>
+      <p data-fleche="2"><strong>Changer l'ouverture</strong> : choisir sa forme dans la liste, puis régler sa taille a avec le curseur.</p>
+      <p data-fleche="3"><strong>Déplacer l'écran</strong> : régler D, la distance fente-écran.</p>
+      <p data-fleche="4"><strong>Déplacer la fente</strong> : régler d, la distance laser-fente. Le banc a une longueur fixe : plus d est grand, plus D est limité.</p>
+      <p data-fleche="5"><strong>Tout remettre à zéro</strong> : cliquer sur Par défaut.</p>`
   },
   {
     id: 'options-lum', titre: 'Options', onglets: ['lumineuses'],
     motsCles: 'faisceau laser visible angle diffraction longueurs fleches graphe intensite',
+    image: 'images/aide/options-lum.webp',
     html: `
-      <p><strong>Montrer le faisceau</strong> : cliquer sur Faisceau lumineux. Chaque clic passe à l'état suivant : non visible, laser seul, visible.</p>
-      <p><strong>Tracer l'angle de diffraction</strong> : cliquer sur le bouton du même nom. Des rayons vont de la fente aux premiers minima de l'écran.</p>
-      <p><strong>Afficher les longueurs</strong> : cliquer sur le bouton du même nom. Des flèches donnent d, D et la largeur L de la tache centrale.</p>
-      <p><strong>Afficher le graphe</strong> : cliquer sur Graphe Intensité. Le graphe I(x) apparaît sous la scène.</p>`
+      <p data-fleche="1"><strong>Montrer le faisceau</strong> : cliquer sur Faisceau lumineux. Chaque clic passe à l'état suivant : non visible, laser seul, visible.</p>
+      <p data-fleche="2"><strong>Tracer l'angle de diffraction</strong> : cliquer sur le bouton du même nom. Des rayons vont de la fente aux premiers minima de l'écran.</p>
+      <p data-fleche="3"><strong>Afficher les longueurs</strong> : cliquer sur le bouton du même nom. Des flèches donnent d, D et la largeur L de la tache centrale.</p>
+      <p data-fleche="4"><strong>Afficher le graphe</strong> : cliquer sur Graphe Intensité. Le graphe I(x) apparaît sous la scène.</p>`
   },
   {
     id: 'valeurs-lum', titre: 'Valeurs', onglets: ['lumineuses'],
     motsCles: 'angle theta largeur tache centrale valeurs lecture',
+    image: 'images/aide/valeurs-lum.webp',
     html: `
-      <p><strong>Lire l'angle et la tache</strong> : déplier la section Valeurs. Elle donne l'angle de diffraction θ et la largeur de la tache centrale.</p>
+      <p data-fleche="1"><strong>Lire l'angle et la tache</strong> : déplier la section Valeurs. Elle donne l'angle de diffraction θ et la largeur de la tache centrale.</p>
       <p><strong>En lumière blanche</strong> : chaque couleur a sa ligne.</p>`
   },
   {
-    id: 'scene-lum', titre: 'Vues de la scène', onglets: ['lumineuses'],
-    motsCles: 'vue 3d dessus profil ecran souris tourner zoom molette decomposer echelle angle',
+    id: 'vue-3d', titre: 'Vue 3D', onglets: ['lumineuses'],
+    motsCles: 'vue scene 3d souris tourner zoom molette deplacer camera',
+    image: 'images/aide/vue-3d.webp',
     html: `
-      <p><strong>Tourner autour du montage</strong> : cliquer-glisser dans la scène, en vue 3D.</p>
-      <p><strong>Zoomer</strong> : utiliser la molette.</p>
-      <p><strong>Changer de point de vue</strong> : cliquer sur Vue 3D, Dessus, Profil ou Écran, en haut de la scène.</p>
-      <p><strong>Voir l'angle de diffraction</strong> : en vue Dessus, cliquer sur « Adapter l'échelle à l'angle de diffraction ». L'angle est agrandi pour devenir visible.</p>
-      <p><strong>Séparer les couleurs</strong> : en lumière blanche et en vue Écran, cliquer sur « Décomposer la figure de diffraction ». Chaque couleur se décale avec sa propre figure.</p>`
+      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Vue 3D, en haut de la scène.</p>
+      <p data-fleche="2"><strong>Tourner autour du montage</strong> : cliquer-glisser dans la scène.</p>
+      <p><strong>Zoomer</strong> : tourner la molette. La vue se rapproche de la partie du montage placée sous la souris.</p>
+      <p><strong>Déplacer la vue</strong> : cliquer-glisser avec le bouton droit.</p>
+      <p><strong>Retrouver la vue de départ</strong> : cliquer sur Par défaut, dans la section Paramètres expérimentaux. Les réglages reviennent aussi à leur valeur de départ.</p>`
+  },
+  {
+    id: 'vue-dessus', titre: 'Vue Dessus', onglets: ['lumineuses'],
+    motsCles: 'vue scene dessus echelle angle adapter agrandir largeur table',
+    image: ['images/aide/vue-dessus.webp', 'images/aide/vue-dessus-echelle.webp'],
+    html: `
+      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Dessus. La table entière est visible, du laser à gauche jusqu'à l'écran à droite.</p>
+      <p><strong>Souris et molette</strong> : elles n'agissent pas dans cette vue. Le cadrage est fixe.</p>
+      <p data-fleche="2"><strong>Agrandir l'angle de diffraction</strong> : cliquer sur « Adapter l'échelle à l'angle de diffraction ». Ce bouton n'existe que dans cette vue.</p>
+      <hr>
+      <p data-fleche="3"><strong>Lire la vue agrandie</strong> : la scène est étirée en largeur seulement. Les distances d et D ne changent pas.</p>
+      <p><strong>Revenir à l'échelle réelle</strong> : cliquer à nouveau sur le bouton. Changer de vue la rétablit aussi.</p>
+      <p data-fleche="4"><strong>Ajouter des repères</strong> : dans la section Options, cliquer sur Tracer l'angle de diffraction et sur Afficher les longueurs. La largeur L de la tache centrale s'affiche à côté de l'écran.</p>`
+  },
+  {
+    id: 'vue-profil', titre: 'Vue Profil', onglets: ['lumineuses'],
+    motsCles: 'vue scene profil cote distances',
+    image: 'images/aide/vue-profil.webp',
+    html: `
+      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Profil. Le montage est vu de côté, à hauteur de table.</p>
+      <p><strong>Avec une fente horizontale</strong> : la lumière s'étale verticalement. C'est cette vue qui montre l'élargissement du faisceau, et non la vue Dessus.</p>
+      <p><strong>Souris et molette</strong> : elles n'agissent pas dans cette vue. Le cadrage est fixe.</p>
+      <p data-fleche="2"><strong>Lire les distances</strong> : dans la section Options, cliquer sur Afficher les longueurs. Les distances d et D s'affichent sous le faisceau.</p>`
+  },
+  {
+    id: 'vue-ecran', titre: 'Vue Écran', onglets: ['lumineuses'],
+    motsCles: 'vue scene ecran face zoom molette figure graphe',
+    image: 'images/aide/vue-ecran.webp',
+    html: `
+      <p data-fleche="1"><strong>Choisir cette vue</strong> : cliquer sur Écran. Seul l'écran reste visible, vu de face.</p>
+      <p data-fleche="2"><strong>Zoomer</strong> : tourner la molette sur la figure. Le zoom va jusqu'à ×15 et reste centré sur l'écran.</p>
+      <p data-fleche="3"><strong>Comparer avec le graphe</strong> : cliquer sur Graphe Intensité, dans la section Options. Le graphe garde le même axe horizontal que la figure, même après un zoom.</p>
+      <p data-fleche="4"><strong>Séparer les couleurs</strong> : en lumière blanche, le bouton « Décomposer la figure de diffraction » apparaît. Voir la rubrique Décomposer la figure.</p>`
+  },
+  {
+    id: 'decomposer', titre: 'Décomposer la figure', onglets: ['lumineuses'],
+    motsCles: 'lumiere blanche couleurs decomposer separer recomposer spectre violet rouge irisation',
+    image: ['images/aide/decomposer-avant.webp', 'images/aide/decomposer-apres.webp'],
+    html: `
+      <p data-fleche="1"><strong>Se placer en vue Écran</strong> : choisir Lumière blanche dans la section Paramètres expérimentaux, puis cliquer sur Écran.</p>
+      <p data-fleche="2"><strong>Séparer les couleurs</strong> : cliquer sur « Décomposer la figure de diffraction ». Ce bouton n'apparaît qu'en lumière blanche.</p>
+      <hr>
+      <p data-fleche="3"><strong>Observer chaque couleur</strong> : six figures se séparent, du violet en haut au rouge en bas. Chacune est celle que donnerait cette couleur seule.</p>
+      <p><strong>Comparer les figures</strong> : les couleurs ne se déplacent que verticalement. Leurs largeurs se comparent donc directement, d'une ligne à l'autre.</p>
+      <p><strong>Agrandir la figure</strong> : tourner la molette sur l'écran.</p>
+      <p><strong>Avec une fente horizontale</strong> : les six figures se placent côte à côte.</p>
+      <p><strong>Recomposer la lumière blanche</strong> : cliquer à nouveau sur le bouton. Changer de vue ou de source la recompose aussi.</p>`
   },
   {
     id: 'graphe-lum', titre: 'Graphe Intensité', onglets: ['lumineuses'],
     motsCles: 'graphe intensite I(x) epingler point lien figure maxima minima couleurs legende',
+    image: 'images/aide/graphe-lum.webp',
     html: `
-      <p><strong>Lire un point</strong> : survoler la courbe. Le point le plus proche s'affiche.</p>
-      <p><strong>Garder un point</strong> : cliquer sur Épingler, puis sur la courbe. Recliquer sur l'épingle la retire.</p>
-      <p><strong>Relier le graphe à l'écran</strong> : en vue Écran et en monochromatique, cliquer sur Lien figure. Des pointillés relient maxima et minima à la figure.</p>
+      <p data-fleche="1"><strong>Lire un point</strong> : survoler la courbe. Le point le plus proche s'affiche.</p>
+      <p data-fleche="2"><strong>Garder un point</strong> : cliquer sur Épingler, puis sur la courbe. Recliquer sur l'épingle la retire.</p>
+      <p data-fleche="3"><strong>Relier le graphe à l'écran</strong> : en vue Écran et en monochromatique, cliquer sur Lien figure. Des pointillés relient maxima et minima à la figure.</p>
       <p><strong>En lumière blanche</strong> : cocher ou décocher les couleurs dans la légende du graphe.</p>
-      <p><strong>Agrandir le graphe</strong> : faire glisser la barre entre la scène et le graphe.</p>`
+      <p data-fleche="4"><strong>Agrandir le graphe</strong> : faire glisser la barre entre la scène et le graphe.</p>`
   },
 
   // ── Ondes de surface ──
   {
     id: 'animation-surf', titre: 'Animation', onglets: ['surfaces'],
     motsCles: 'pause reprendre raz vitesse ralenti zoom',
+    image: 'images/aide/animation-surf.webp',
     html: `
-      <p><strong>Mettre en pause</strong> : cliquer sur Pause. Le bouton Reprendre relance l'animation.</p>
-      <p><strong>Repartir de zéro</strong> : cliquer sur RAZ. Les réglages sont conservés.</p>
-      <p><strong>Ralentir l'animation</strong> : déplacer le curseur Vitesse, de ×1 à ×0,1.</p>
-      <p><strong>Zoomer</strong> : déplacer le curseur Zoom, ou utiliser la molette sur le bassin. La barre graduée en bas à gauche sert de repère.</p>`
+      <p data-fleche="1"><strong>Mettre en pause</strong> : cliquer sur Pause. Le bouton Reprendre relance l'animation.</p>
+      <p data-fleche="2"><strong>Repartir de zéro</strong> : cliquer sur RAZ. Les réglages sont conservés.</p>
+      <p data-fleche="3"><strong>Ralentir l'animation</strong> : déplacer le curseur Vitesse, de ×1 à ×0,1.</p>
+      <p data-fleche="4"><strong>Zoomer</strong> : déplacer le curseur Zoom, ou utiliser la molette sur le bassin. La barre graduée en bas à gauche sert de repère.</p>`
   },
   {
     id: 'parametres-surf', titre: 'Paramètres', onglets: ['surfaces'],
     motsCles: 'longueur d onde ouverture largeur defaut',
+    image: 'images/aide/parametres-surf.webp',
     html: `
-      <p><strong>Changer la longueur d'onde</strong> : déplacer le curseur λ.</p>
-      <p><strong>Changer l'ouverture</strong> : déplacer le curseur a.</p>
-      <p><strong>Tout remettre à zéro</strong> : cliquer sur Par défaut.</p>`
+      <p data-fleche="1"><strong>Changer la longueur d'onde</strong> : déplacer le curseur λ.</p>
+      <p data-fleche="2"><strong>Changer l'ouverture</strong> : déplacer le curseur a.</p>
+      <p data-fleche="3"><strong>Tout remettre à zéro</strong> : cliquer sur Par défaut.</p>`
   },
   {
     id: 'options-surf', titre: 'Options', onglets: ['surfaces'],
     motsCles: 'angle diffraction graphe afficher avertissement',
+    image: 'images/aide/options-surf.webp',
     html: `
-      <p><strong>Tracer l'angle de diffraction</strong> : cliquer sur le bouton du même nom. Les deux directions du premier minimum apparaissent.</p>
+      <p data-fleche="1"><strong>Tracer l'angle de diffraction</strong> : cliquer sur le bouton du même nom. Les deux directions du premier minimum apparaissent.</p>
       <p><strong>Si un message s'affiche</strong> : l'angle est trop petit pour se voir dans le bassin. Dézoomer peut suffire.</p>
-      <p><strong>Afficher le graphe</strong> : cliquer sur Afficher graphe. Il apparaît sous le bassin.</p>`
+      <p data-fleche="2"><strong>Afficher le graphe</strong> : cliquer sur Afficher graphe. Il apparaît sous le bassin.</p>`
   },
   {
     id: 'valeurs-surf', titre: 'Valeurs', onglets: ['surfaces'],
     motsCles: 'rapport lambda a angle theta valeurs lecture',
+    image: 'images/aide/valeurs-surf.webp',
     html: `
-      <p><strong>Lire les valeurs</strong> : déplier la section Valeurs. Elle donne le rapport λ/a et l'angle de diffraction θ.</p>`
+      <p data-fleche="1"><strong>Lire les valeurs</strong> : déplier la section Valeurs. Elle donne le rapport λ/a et l'angle de diffraction θ.</p>`
   },
   {
     id: 'graphes-surf', titre: 'Graphes et point M', onglets: ['surfaces'],
     motsCles: 'graphe hauteur temps amplitude y point M axe coupe deux graphes',
+    image: 'images/aide/graphes-surf.webp',
     html: `
-      <p><strong>Choisir le graphe</strong> : cliquer sur Hauteur(t) ou Amplitude(y), au-dessus du graphe.</p>
-      <p><strong>Voir les deux graphes</strong> : cliquer sur « 1 graphe ». Le bouton passe à « 2 graphes ».</p>
+      <p data-fleche="1"><strong>Voir les deux graphes</strong> : cliquer sur « 1 graphe ». Le bouton passe à « 2 graphes ».</p>
+      <p data-fleche="2"><strong>Choisir le graphe</strong> : ouvrir la liste au-dessus du graphe, puis choisir Hauteur(t) ou Amplitude(y).</p>
       <p><strong>Hauteur(t)</strong> : la hauteur de l'eau au point M, au cours du temps.</p>
       <p><strong>Amplitude(y)</strong> : l'amplitude des vagues le long de l'axe de coupe vertical.</p>
-      <p><strong>Déplacer le point M ou l'axe</strong> : les faire glisser dans le bassin.</p>
-      <p><strong>Agrandir le graphe</strong> : faire glisser la barre entre le bassin et le graphe.</p>`
+      <p data-fleche="3"><strong>Déplacer le point M ou l'axe</strong> : les faire glisser dans le bassin.</p>
+      <p data-fleche="4"><strong>Agrandir le graphe</strong> : faire glisser la barre entre le bassin et le graphe.</p>`
   }
 ];
 

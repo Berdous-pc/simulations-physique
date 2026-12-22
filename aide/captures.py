@@ -13,11 +13,14 @@ dans l'état voulu, découpe la zone, dessine les flèches numérotées et écri
 <page>/images/aide/<id>.webp en double définition. À relancer après toute
 modification visible de la page. Demande Chrome, Pillow et websocket-client.
 
-Une capture : { id, preparer(), attente (ms), cadre, marge, largeur, fleches }
+Une capture : { id, preparer() (peut être async), attente (ms), cadre, marge, largeur, fleches }
   cadre    élément, sélecteur ou liste (rectangle qui les contient tous),
            ou fonction qui rend { x, y, w, h }
-  panneau  à la place de cadre : titres des sections concernées. L'image montre
+  panneau  à la place de cadre : titres des sections concernées, ou sélecteur d'une
+           commande si la section n'a pas de titre. L'image montre
            tout le panneau, ces sections dépliées, les autres pliées et pâlies
+  souris   fonction qui rend { x, y } : place la souris là avant la capture
+  haut     hauteur de la fenêtre pour cette image (760 par défaut)
   largeur  largeur affichée au plus, en px (sinon taille réelle)
   fleches  [numéro, cible, côté, longueur] : la cible est un élément, un
            sélecteur ou une fonction qui rend { x, y } ; le numéro se place
@@ -46,16 +49,27 @@ window.sectionAide = titre => {
   if (b && b.getAttribute('aria-expanded') === 'false') b.click();
   return t.closest('.panel-section');
 };
+// Ligne d'une commande (.param-row), et point d'un élément en fractions de sa taille
+window.ligneAide = c => elAide(c).closest('.param-row');
+window.pointAide = (c, fx, fy) => {
+  const b = elAide(c).getBoundingClientRect();
+  return { x: b.left + fx * b.width, y: b.top + fy * b.height };
+};
 // Panneau entier : déplie les sections voulues, plie et pâlit les autres
+// (une section sans titre se désigne par le sélecteur d'une de ses commandes)
 window.preparerPanneauAide = titres => {
-  const vues = [...document.querySelectorAll('#panel-body .section-title')].filter(t => t.getClientRects().length);
-  const absents = titres.filter(x => !vues.some(t => t.textContent.trim() === x));
-  if (absents.length) throw new Error('Section absente : ' + absents.join(', '));
-  for (const t of vues) {
-    const voulu = titres.includes(t.textContent.trim()), b = t.querySelector('.section-toggle');
-    if (b && (b.getAttribute('aria-expanded') === 'true') !== voulu) b.click();
-    if (!voulu) t.closest('.panel-section').style.opacity = 0.4;
+  const trouves = new Set();
+  for (const s of document.querySelectorAll('#panel-body .panel-section')) {
+    if (!s.getClientRects().length || s.querySelector('.panel-section')) continue;
+    const t = [...s.querySelectorAll('.section-title')].find(t => t.getClientRects().length);
+    const noms = titres.filter(x => (t && t.textContent.trim() === x) || (/^[.#]/.test(x) && s.querySelector(x)));
+    noms.forEach(x => trouves.add(x));
+    const b = t && t.querySelector('.section-toggle');
+    if (b && (b.getAttribute('aria-expanded') === 'true') !== noms.length > 0) b.click();
+    if (!noms.length) s.style.opacity = 0.4;
   }
+  const absents = titres.filter(x => !trouves.has(x));
+  if (absents.length) throw new Error('Section absente : ' + absents.join(', '));
 };
 // Du haut du panneau (onglets compris) au bas de la dernière section
 window.rectPanneauAide = () => {
@@ -91,7 +105,7 @@ class Page:
         self.proc = subprocess.Popen([
             CHROME, '--headless=new', '--remote-debugging-port=0', '--remote-allow-origins=*',
             '--user-data-dir=' + self.profil, '--allow-file-access-from-files', '--no-first-run',
-            '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--hide-scrollbars', 'about:blank'],
+            '--hide-scrollbars', 'about:blank'],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         f = os.path.join(self.profil, 'DevToolsActivePort')
         for _ in range(100):
@@ -138,9 +152,8 @@ class Page:
 
 
 def flecher(img, m):
-    """Découpe le cadre et dessine les flèches. Tout est dessiné en x4 puis réduit."""
+    """Dessine les flèches sur l'image du cadre. Tout est dessiné en x4 puis réduit."""
     g, h, d, b = m['cadre']
-    img = img.crop([round(2 * v) for v in (g, h, d, b)])
     ech = min(1, m['largeur'] / (d - g)) if m['largeur'] else 1       # px affichés par px de page
     if m['panneau']: ech = max(PANNEAU_ECH, min(1, PANNEAU_MAX / (b - h)))
     L, H = round((d - g) * ech), round((b - h) * ech)
@@ -187,22 +200,35 @@ def main():
     config = open(os.path.join(dossier, 'aide-captures.js'), encoding='utf-8').read()
     sortie = os.path.join(dossier, 'images', 'aide'); os.makedirs(sortie, exist_ok=True)
     p = Page('file:///' + os.path.join(dossier, 'index.html').replace('\\', '/'))
+    rate = False
     try:
         p.charger(config)
-        ids = json.loads(p.js('JSON.stringify(CAPTURES_AIDE.map(c => [c.id, !!c.panneau]))'))
-        for i, (ident, panneau) in enumerate(ids):
+        ids = json.loads(p.js('JSON.stringify(CAPTURES_AIDE.map(c => [c.id, !!c.panneau, c.haut || 0]))'))
+        for i, (ident, panneau, haut) in enumerate(ids):
             if voulus and ident not in voulus: continue
-            p.charger(config, HAUT_PANNEAU if panneau else FENETRE[1])   # page neuve pour chaque image
-            att = p.js('(c => { if (c.preparer) c.preparer(); if (c.panneau) preparerPanneauAide(c.panneau); return c.attente || 0; })(CAPTURES_AIDE[%d])' % i)
-            time.sleep(0.25 + att / 1000)
-            m = json.loads(p.js('mesurerAide(CAPTURES_AIDE[%d])' % i))
-            png = base64.b64decode(p.cmd('Page.captureScreenshot', format='png')['data'])
-            img = flecher(Image.open(io.BytesIO(png)), m)
-            f = os.path.join(sortie, ident + '.webp')
-            img.save(f, 'WEBP', quality=88, method=6)
-            print('%-16s %4d x %-4d %3d ko' % (ident, img.width // 2, img.height // 2, os.path.getsize(f) // 1024))
+            try:
+                p.charger(config, haut or (HAUT_PANNEAU if panneau else FENETRE[1]))   # page neuve pour chaque image
+                att = p.js('(async c => { if (c.preparer) await c.preparer(); if (c.panneau) preparerPanneauAide(c.panneau); return c.attente || 0; })(CAPTURES_AIDE[%d])' % i)
+                time.sleep(0.25 + att / 1000)
+                sou = p.js('(c => c.souris ? JSON.stringify(c.souris()) : "")(CAPTURES_AIDE[%d])' % i)
+                if sou:
+                    sou = json.loads(sou)
+                    for d in (3, 0):               # deux mouvements : entrée puis arrêt
+                        p.cmd('Input.dispatchMouseEvent', type='mouseMoved', x=sou['x'] + d, y=sou['y'])
+                    time.sleep(0.25)
+                m = json.loads(p.js('mesurerAide(CAPTURES_AIDE[%d])' % i))
+                g, h, d, b = m['cadre']
+                png = base64.b64decode(p.cmd('Page.captureScreenshot', format='png', captureBeyondViewport=False,
+                                             clip=dict(x=g, y=h, width=d - g, height=b - h, scale=1))['data'])
+                img = flecher(Image.open(io.BytesIO(png)), m)
+                f = os.path.join(sortie, ident + '.webp')
+                img.save(f, 'WEBP', quality=88, method=6)
+                print('%-16s %4d x %-4d %3d ko' % (ident, img.width // 2, img.height // 2, os.path.getsize(f) // 1024))
+            except Exception as e:             # une image ratée n'arrête pas les autres
+                print('ÉCHEC', ident, str(e)[:400]); rate = True
     finally:
         p.fermer()
+    sys.exit(1 if rate else 0)
 
 
 if __name__ == '__main__':

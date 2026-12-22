@@ -281,9 +281,9 @@ const RUBRIQUES_AIDE = [
     motsCles: 'noyau intact desintegre gris rouge six modele',
     image: 'images/aide/des.webp',
     html: `
+      <p><strong>Voir les dés</strong> : choisir le mode Libre.</p>
       <p data-fleche="1"><strong>Repérer les noyaux intacts</strong> : chaque dé représente un noyau. Les dés gris sont les noyaux intacts.</p>
-      <p data-fleche="2"><strong>Repérer les noyaux désintégrés</strong> : un dé qui tombe sur 6 devient rouge.</p>
-      <p><strong>Voir les dés</strong> : choisir le mode Libre.</p>`
+      <p data-fleche="2"><strong>Repérer les noyaux désintégrés</strong> : un dé qui tombe sur 6 devient rouge.</p>`
   },
   {
     id: 'tableau', titre: 'Tableau et graphe', onglets: ['discret'],
@@ -303,8 +303,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="3"><strong>Lire un point quelconque</strong> : cliquer sur +. Un réticule suit la souris.</p>
       <p data-fleche="4"><strong>Revenir à la vue d'avant</strong> : cliquer sur la flèche, après un zoom à la loupe.</p>
       <p data-fleche="5"><strong>Zoomer sur une zone</strong> : cliquer sur la loupe, puis encadrer la zone. La molette zoome aussi.</p>
-      <p data-fleche="6"><strong>Retrouver les courbes en entier</strong> : cliquer sur Adapter.</p>
-      <p><strong>Déplacer la vue</strong> : faire glisser le graphe.</p>`
+      <p><strong>Déplacer la vue</strong> : faire glisser le graphe.</p>
+      <p data-fleche="6"><strong>Retrouver les courbes en entier</strong> : cliquer sur Adapter.</p>`
   },
   {
     id: 'outils-c', titre: 'Outils du graphe', onglets: ['continu'],
@@ -316,8 +316,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="3"><strong>Lire un point quelconque</strong> : cliquer sur +. Un réticule suit la souris.</p>
       <p data-fleche="4"><strong>Revenir à la vue d'avant</strong> : cliquer sur la flèche, après un zoom à la loupe.</p>
       <p data-fleche="5"><strong>Zoomer sur une zone</strong> : cliquer sur la loupe, puis encadrer la zone. La molette zoome aussi.</p>
-      <p data-fleche="6"><strong>Retrouver les courbes en entier</strong> : cliquer sur Adapter.</p>
-      <p><strong>Déplacer la vue</strong> : faire glisser le graphe.</p>`
+      <p><strong>Déplacer la vue</strong> : faire glisser le graphe.</p>
+      <p data-fleche="6"><strong>Retrouver les courbes en entier</strong> : cliquer sur Adapter.</p>`
   },
   {
     id: 'echantillon', titre: 'Échantillon radioactif', onglets: ['continu'],

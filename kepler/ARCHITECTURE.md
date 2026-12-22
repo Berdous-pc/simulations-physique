@@ -11,6 +11,8 @@
 kepler/
 ├── index.html       ← structure HTML uniquement
 ├── ARCHITECTURE.md  ← ce fichier
+├── aide-captures.js       ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/           ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css    ← tout le CSS (charte du site)
 └── js/               (scope global, ordre de chargement critique)

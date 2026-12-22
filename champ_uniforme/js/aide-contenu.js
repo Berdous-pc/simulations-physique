@@ -215,68 +215,76 @@ const RUBRIQUES_AIDE = [
   {
     id: 'controles', titre: 'Contrôles',
     motsCles: 'lancer pause raz vitesse animation rembobiner sauvegarder raccourcis clavier espace',
+    image: 'images/aide/controles-{onglet}.webp',
     html: `
-      <p><strong>Lancer le mouvement</strong> : cliquer sur Lancer, ou appuyer sur Espace. Le bouton devient Pause.</p>
-      <p><strong>Revenir au départ</strong> : cliquer sur RAZ, ou appuyer sur R. Les réglages sont conservés.</p>
-      <p><strong>Revenir en arrière</strong> : garder le bouton de rembobinage enfoncé. Il se trouve à gauche du curseur Vitesse d'animation.</p>
-      <p><strong>Ralentir</strong> : déplacer le curseur Vitesse d'animation vers la gauche.</p>
-      <p><strong>Garder un mouvement à l'écran</strong> : attendre la fin du mouvement, puis cliquer sur Sauvegarder.</p>`
+      <p data-fleche="1"><strong>Lancer le mouvement</strong> : cliquer sur Lancer, ou appuyer sur Espace. Le bouton devient Pause.</p>
+      <p data-fleche="2"><strong>Revenir au départ</strong> : cliquer sur RAZ, ou appuyer sur R. Les réglages sont conservés.</p>
+      <p data-fleche="3"><strong>Garder un mouvement à l'écran</strong> : attendre la fin du mouvement, puis cliquer sur Sauvegarder.</p>
+      <p data-fleche="4"><strong>Revenir en arrière</strong> : garder le bouton de rembobinage enfoncé. Il se trouve à gauche du curseur Vitesse d'animation.</p>
+      <p data-fleche="5"><strong>Ralentir</strong> : déplacer le curseur Vitesse d'animation vers la gauche.</p>`
   },
   {
     id: 'trajectoire', titre: 'Trajectoire',
     motsCles: 'chronophotographie courbe les deux delta t points',
+    image: 'images/aide/trajectoire-{onglet}.webp',
     html: `
-      <p><strong>Choisir le tracé</strong> : cliquer sur Chronophoto., Trajectoire ou Les deux. Les points des graphes suivent ce choix.</p>
-      <p><strong>Rapprocher les points</strong> : diminuer la durée Δt.</p>`
+      <p data-fleche="1"><strong>Choisir le tracé</strong> : cliquer sur Chronophoto., Trajectoire ou Les deux. Les points des graphes suivent ce choix.</p>
+      <p data-fleche="2"><strong>Rapprocher les points</strong> : diminuer la durée Δt.</p>`
   },
   {
     id: 'conditions', titre: 'Conditions initiales', onglets: ['champ-pesanteur'],
     motsCles: 'masse hauteur vitesse initiale angle',
+    image: 'images/aide/conditions.webp',
     html: `
-      <p><strong>Préparer le tir</strong> : régler la masse, la hauteur, la vitesse initiale et l'angle. Chaque changement ramène le ballon au départ.</p>`
+      <p data-fleche="1"><strong>Préparer le tir</strong> : régler la masse, la hauteur, la vitesse initiale et l'angle. Chaque changement ramène le ballon au départ.</p>`
   },
   {
     id: 'forces', titre: 'Forces extérieures', onglets: ['champ-pesanteur'],
     motsCles: 'pesanteur g frottements vent champ lune planete',
+    image: 'images/aide/forces.webp',
     html: `
-      <p><strong>Changer l'intensité de la pesanteur</strong> : déplacer le curseur g.</p>
-      <p><strong>Dessiner le champ</strong> : cocher Représenter le champ.</p>
-      <p><strong>Ajouter les frottements de l'air</strong> : cliquer sur Activer les frottements.</p>
-      <p><strong>Ajouter du vent</strong> : déplacer le curseur Vent horizontal. Vers la gauche, le vent souffle vers la gauche.</p>`
+      <p data-fleche="1"><strong>Changer l'intensité de la pesanteur</strong> : déplacer le curseur g.</p>
+      <p data-fleche="2"><strong>Dessiner le champ</strong> : cocher Représenter le champ.</p>
+      <p data-fleche="3"><strong>Ajouter les frottements de l'air</strong> : cliquer sur Activer les frottements.</p>
+      <p data-fleche="4"><strong>Ajouter du vent</strong> : déplacer le curseur Vent horizontal. Vers la gauche, le vent souffle vers la gauche.</p>`
   },
   {
     id: 'conditions-e', titre: 'Conditions initiales', onglets: ['champ-electrique'],
     motsCles: 'armatures parallele perpendiculaire particule electron proton champ E longueur ecartement vitesse angle signe',
+    image: 'images/aide/conditions-e.webp',
     html: `
-      <p><strong>Orienter le condensateur</strong> : choisir des armatures parallèles ou perpendiculaires à l'axe x. Chaque position garde ses propres réglages.</p>
-      <p><strong>Changer de particule</strong> : ouvrir la liste Particule. La charge et la masse y sont indiquées.</p>
-      <p><strong>Régler le champ</strong> : taper une valeur et choisir la puissance de dix. Un signe moins inverse le sens du champ.</p>
-      <p><strong>Modifier le condensateur</strong> : régler la longueur L des armatures parallèles, ou l'écartement e des armatures perpendiculaires.</p>
-      <p><strong>Dessiner le champ</strong> : cocher Représenter le champ.</p>`
+      <p data-fleche="1"><strong>Orienter le condensateur</strong> : choisir des armatures parallèles ou perpendiculaires à l'axe x. Chaque position garde ses propres réglages.</p>
+      <p data-fleche="2"><strong>Changer de particule</strong> : ouvrir la liste Particule. La charge et la masse y sont indiquées.</p>
+      <p data-fleche="3"><strong>Régler le champ</strong> : taper une valeur et choisir la puissance de dix. Un signe moins inverse le sens du champ.</p>
+      <p data-fleche="4"><strong>Modifier le condensateur</strong> : régler la longueur L des armatures parallèles, ou l'écartement e des armatures perpendiculaires.</p>
+      <p data-fleche="5"><strong>Dessiner le champ</strong> : cocher Représenter le champ.</p>`
   },
   {
     id: 'vecteurs', titre: 'Vecteurs',
     motsCles: 'position vitesse acceleration force somme coordonnees survol',
+    image: 'images/aide/vecteurs-{onglet}.webp',
     html: `
-      <p><strong>Afficher un vecteur</strong> : cliquer sur son bouton. Il apparaît sur le mobile et sur chaque point de la chronophotographie.</p>
-      <p><strong>Lire les coordonnées</strong> : cocher Afficher les coordonnées, puis passer la souris sur un point.</p>`
+      <p data-fleche="1"><strong>Afficher un vecteur</strong> : cliquer sur son bouton. Il apparaît sur le mobile et sur chaque point de la chronophotographie.</p>
+      <p data-fleche="2"><strong>Lire les coordonnées</strong> : cocher Afficher les coordonnées, puis passer la souris sur un point.</p>`
   },
   {
     id: 'graphes', titre: 'Graphes', onglets: ['champ-pesanteur'],
     motsCles: 'afficher graphe deux graphes position vitesse acceleration trajectoire energies Ec Epp Em',
+    image: 'images/aide/graphes.webp',
     html: `
       <p><strong>Afficher un graphe</strong> : cliquer sur Afficher graphe, dans la section Options.</p>
-      <p><strong>Choisir la grandeur</strong> : ouvrir la liste au-dessus du graphe.</p>
-      <p><strong>Afficher deux graphes</strong> : cliquer sur 1 graphe. Un second graphe apparaît à côté.</p>
+      <p data-fleche="1"><strong>Afficher deux graphes</strong> : cliquer sur 1 graphe. Un second graphe apparaît à côté.</p>
+      <p data-fleche="2"><strong>Choisir la grandeur</strong> : ouvrir la liste au-dessus du graphe.</p>
       <p><strong>Étudier les énergies</strong> : choisir Énergies dans la liste. Cocher ensuite les courbes voulues.</p>`
   },
   {
     id: 'graphes-e', titre: 'Graphes', onglets: ['champ-electrique'],
     motsCles: 'afficher graphe deux graphes position vitesse acceleration trajectoire energie cinetique Ec',
+    image: 'images/aide/graphes-e.webp',
     html: `
       <p><strong>Afficher un graphe</strong> : cliquer sur Afficher graphe, dans la section Options.</p>
-      <p><strong>Choisir la grandeur</strong> : ouvrir la liste au-dessus du graphe. L'énergie cinétique s'y trouve sous le nom Ec(t).</p>
-      <p><strong>Afficher deux graphes</strong> : cliquer sur 1 graphe. Un second graphe apparaît à côté.</p>`
+      <p data-fleche="1"><strong>Afficher deux graphes</strong> : cliquer sur 1 graphe. Un second graphe apparaît à côté.</p>
+      <p data-fleche="2"><strong>Choisir la grandeur</strong> : ouvrir la liste au-dessus du graphe. L'énergie cinétique s'y trouve sous le nom Ec(t).</p>`
   },
 
   // ── Barre au-dessus de l'animation ──────────────────────────────────
@@ -284,28 +292,31 @@ const RUBRIQUES_AIDE = [
   {
     id: 'barre', titre: 'Barre d\'outils', onglets: ['champ-pesanteur'],
     motsCles: 'repere orthonorme adapte vue projection axe vecteurs composantes epingler descente',
+    image: 'images/aide/barre.webp',
     html: `
-      <p><strong>Agrandir la trajectoire</strong> : cliquer sur Repère. Le repère passe d'orthonormé à adapté.</p>
-      <p><strong>Projeter le mouvement sur un axe</strong> : ouvrir le menu Vue. Un clic sur Plan Oxy ramène la vue normale.</p>
-      <p><strong>Afficher les composantes</strong> : ouvrir le menu Vecteurs, puis choisir Composantes ou Vecteur et composantes.</p>
-      <p><strong>Garder les vecteurs d'un point</strong> : cliquer sur Épingler, puis sur un point de la trajectoire. Un second clic sur ce point retire l'épingle. La flèche du bouton permet de choisir les vecteurs.</p>`
+      <p data-fleche="1"><strong>Agrandir la trajectoire</strong> : cliquer sur Repère. Le repère passe d'orthonormé à adapté.</p>
+      <p data-fleche="2"><strong>Projeter le mouvement sur un axe</strong> : ouvrir le menu Vue. Un clic sur Plan Oxy ramène la vue normale.</p>
+      <p data-fleche="3"><strong>Afficher les composantes</strong> : ouvrir le menu Vecteurs, puis choisir Composantes ou Vecteur et composantes.</p>
+      <p data-fleche="4"><strong>Garder les vecteurs d'un point</strong> : cliquer sur Épingler, puis sur un point de la trajectoire. Un second clic sur ce point retire l'épingle. La flèche du bouton permet de choisir les vecteurs.</p>`
   },
   {
     id: 'barre-e', titre: 'Barre d\'outils', onglets: ['champ-electrique'],
     motsCles: 'vecteurs composantes epingler zoom defaut',
+    image: 'images/aide/barre-e.webp',
     html: `
-      <p><strong>Afficher les composantes</strong> : ouvrir le menu Vecteurs, puis choisir Composantes ou Vecteur et composantes.</p>
-      <p><strong>Garder les vecteurs d'un point</strong> : cliquer sur Épingler, puis sur un point de la trajectoire. Un second clic sur ce point retire l'épingle. La flèche du bouton permet de choisir les vecteurs.</p>
-      <p><strong>Zoomer sur le condensateur</strong> : cliquer sur le bouton +. Le bouton Défaut ramène à la vue de départ.</p>`
+      <p data-fleche="1"><strong>Afficher les composantes</strong> : ouvrir le menu Vecteurs, puis choisir Composantes ou Vecteur et composantes.</p>
+      <p data-fleche="2"><strong>Garder les vecteurs d'un point</strong> : cliquer sur Épingler, puis sur un point de la trajectoire. Un second clic sur ce point retire l'épingle. La flèche du bouton permet de choisir les vecteurs.</p>
+      <p data-fleche="3"><strong>Zoomer sur le condensateur</strong> : cliquer sur le bouton +. Le bouton Défaut ramène à la vue de départ.</p>`
   },
   {
     id: 'sauvegardes', titre: 'Simulations sauvegardées',
     motsCles: 'sauvegarder comparer masquer supprimer details rejouer adapter',
+    image: 'images/aide/sauvegardes-{onglet}.webp',
     html: `
       <p><strong>Comparer des mouvements</strong> : sauvegarder un premier mouvement, changer un réglage, puis relancer. Cinq mouvements peuvent être gardés.</p>
-      <p><strong>Masquer un mouvement</strong> : cliquer sur l'œil de son étiquette, au-dessus de l'animation. La croix le supprime.</p>
-      <p><strong>Retrouver ses réglages</strong> : cliquer sur la flèche de son étiquette.</p>
-      <p><strong>Revoir tous les mouvements ensemble</strong> : cliquer sur Tout rejouer.</p>`
+      <p data-fleche="1"><strong>Masquer un mouvement</strong> : cliquer sur l'œil de son étiquette, au-dessus de l'animation. La croix le supprime.</p>
+      <p data-fleche="2"><strong>Retrouver ses réglages</strong> : cliquer sur la flèche de son étiquette.</p>
+      <p data-fleche="3"><strong>Revoir tous les mouvements ensemble</strong> : cliquer sur Tout rejouer.</p>`
   }
 ];
 

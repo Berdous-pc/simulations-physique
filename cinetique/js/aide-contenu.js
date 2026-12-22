@@ -127,26 +127,29 @@ const RUBRIQUES_AIDE = [
   {
     id: 'controle', titre: 'Contrôle',
     motsCles: 'lancer pause raz vitesse animation ralentir accelerer',
+    image: 'images/aide/controle.webp',
     html: `
-      <p><strong>Lancer la réaction</strong> : cliquer sur Lancer. Le bouton devient Pause.</p>
-      <p><strong>Revenir au départ</strong> : cliquer sur RAZ. Les réglages sont conservés.</p>
-      <p><strong>Ralentir ou accélérer</strong> : déplacer le curseur Vitesse d'animation.</p>`
+      <p data-fleche="1"><strong>Lancer la réaction</strong> : cliquer sur Lancer. Le bouton devient Pause.</p>
+      <p data-fleche="2"><strong>Revenir au départ</strong> : cliquer sur RAZ. Les réglages sont conservés.</p>
+      <p data-fleche="3"><strong>Ralentir ou accélérer</strong> : déplacer le curseur Vitesse d'animation.</p>`
   },
   {
     id: 'parametres', titre: 'Paramètres',
     motsCles: 'nombre simulations comparer temperature molecules catalyseurs rayon action chocs efficaces',
+    image: 'images/aide/parametres.webp',
     html: `
-      <p><strong>Comparer deux réactions</strong> : choisir 2 simulations. Chacune garde ses propres réglages. Elles démarrent ensemble.</p>
-      <p><strong>Changer la température</strong> : déplacer le curseur Température. Le changement s'applique tout de suite, même pendant la réaction.</p>
-      <p><strong>Choisir les quantités initiales</strong> : déplacer les curseurs Molécules A et Molécules B. Chaque changement ramène la réaction au départ.</p>
-      <p><strong>Ajouter des catalyseurs</strong> : déplacer le curseur Catalyseurs. Ils apparaissent en noir dans le récipient. La réaction revient au départ.</p>
-      <p><strong>Voir la zone d'attraction d'un catalyseur</strong> : cocher Afficher le rayon d'action. La case est active dès qu'il y a un catalyseur.</p>`
+      <p data-fleche="1"><strong>Comparer deux réactions</strong> : choisir 2 simulations. Chacune garde ses propres réglages. Elles démarrent ensemble.</p>
+      <p data-fleche="2"><strong>Changer la température</strong> : déplacer le curseur Température. Le changement s'applique tout de suite, même pendant la réaction.</p>
+      <p data-fleche="3"><strong>Choisir les quantités initiales</strong> : déplacer les curseurs Molécules A et Molécules B. Chaque changement ramène la réaction au départ.</p>
+      <p data-fleche="4"><strong>Ajouter des catalyseurs</strong> : déplacer le curseur Catalyseurs. Ils apparaissent en noir dans le récipient. La réaction revient au départ.</p>
+      <p data-fleche="5"><strong>Voir la zone d'attraction d'un catalyseur</strong> : cocher Afficher le rayon d'action. La case est active dès qu'il y a un catalyseur.</p>`
   },
   {
     id: 'quantites', titre: 'Quantités',
     motsCles: 'quantites actuelles nombre molecules',
+    image: 'images/aide/quantites.webp',
     html: `
-      <p><strong>Lire les quantités</strong> : ouvrir la section Quantités. Le nombre de molécules de chaque espèce y est mis à jour en continu.</p>`
+      <p data-fleche="1"><strong>Lire les quantités</strong> : ouvrir la section Quantités. Le nombre de molécules de chaque espèce y est mis à jour en continu.</p>`
   },
 
   // ── Scène ───────────────────────────────────────────────────────────
@@ -154,16 +157,18 @@ const RUBRIQUES_AIDE = [
   {
     id: 'recipient', titre: 'Récipient',
     motsCles: 'chocs efficaces rebond energie activation catalyseur molecules modele',
+    image: 'images/aide/recipient.webp',
     html: `
-      <p><strong>Comprendre les chocs</strong> : une molécule A et une molécule B réagissent si elles se heurtent assez vite. Sinon, elles rebondissent.</p>
-      <p><strong>Suivre un catalyseur</strong> : il attire une molécule A et une molécule B, puis les fait réagir quelle que soit leur vitesse. Il reste ensuite disponible.</p>`
+      <p data-fleche="1"><strong>Comprendre les chocs</strong> : une molécule A et une molécule B réagissent si elles se heurtent assez vite. Sinon, elles rebondissent.</p>
+      <p data-fleche="2"><strong>Suivre un catalyseur</strong> : il attire une molécule A et une molécule B, puis les fait réagir quelle que soit leur vitesse. Il reste ensuite disponible.</p>`
   },
   {
     id: 'graphe', titre: 'Graphe',
     motsCles: 'graphe courbes legende masquer survol lire valeur temps',
+    image: 'images/aide/graphe.webp',
     html: `
-      <p><strong>Masquer une courbe</strong> : décocher son nom dans la légende.</p>
-      <p><strong>Lire une valeur</strong> : passer la souris près d'une courbe. Le temps et le nombre de molécules s'affichent.</p>
+      <p data-fleche="1"><strong>Masquer une courbe</strong> : décocher son nom dans la légende.</p>
+      <p data-fleche="2"><strong>Lire une valeur</strong> : passer la souris près d'une courbe. Le temps et le nombre de molécules s'affichent.</p>
       <p><strong>Comparer deux graphes</strong> : afficher 2 simulations. Les deux graphes ont toujours la même échelle.</p>`
   }
 ];

@@ -376,6 +376,8 @@ editeur-circuits/            ← socle commun aux pages de circuits (cette page,
 circuits-continu/
 ├── index.html
 ├── ARCHITECTURE.md          ← ce fichier (ancien PLAN_CIRCUITS_CONTINU.md)
+├── aide-captures.js       ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/           ← ces images, fabriquées par `../aide/captures.py`
 ├── css/style.css
 ├── tests/tests.html, tests.js ← banc du moteur, de la signature et de l'édition (fait)
 └── js/

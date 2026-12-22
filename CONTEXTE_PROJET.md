@@ -859,13 +859,16 @@ L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au 
 
 ### Images fléchées du mode d'emploi
 
-Un texte seul est trop abstrait : on ne sait pas de quoi il parle. **Chaque rubrique a une image avec des flèches numérotées**, et chaque numéro est repris devant sa ligne de texte (`<p data-fleche="1">`). Première page faite, à prendre pour modèle : `radioactivite/`. Les pages migrées avant elle restent à illustrer.
+Un texte seul est trop abstrait : on ne sait pas de quoi il parle. **Chaque rubrique a une image avec des flèches numérotées**, et chaque numéro est repris devant sa ligne de texte (`<p data-fleche="1">`). Toutes les pages migrées sont illustrées. Toute nouvelle rubrique a son image. Exception : un tableau de raccourcis ou une liste de modèles, qui ne montrent rien à l'écran.
 
-- **Section du panneau** : montrer **le panneau entier**, onglets compris. Seules les sections de la rubrique sont dépliées, les autres sont pliées et pâlies (`panneau: ['Contrôles']`).
+- **Section du panneau** : montrer **le panneau entier**, onglets compris. Seules les sections de la rubrique sont dépliées, les autres sont pliées et pâlies (`panneau: ['Contrôles']`). Une section sans titre se désigne par une de ses commandes (`panneau: ['#sl-n-disque']`).
+- **Rubrique commune à plusieurs onglets** : une image par onglet, car le panneau change. Écrire `{onglet}` dans le nom (`image: 'images/aide/animation-{onglet}.webp'`).
 - **Zone de la scène** (graphe, tableau, légende…) : montrer la zone seule, en action : courbe tracée, tangente posée, point survolé.
-- **Une ligne par flèche**, numérotée dans l'ordre de lecture de l'image. Les flèches ne cachent rien d'utile. Une ligne sans flèche n'a pas de numéro.
+- **Scène à plusieurs vues** (3D, Dessus, Profil, Écran) : une rubrique par vue, avec ses contrôles (souris, molette, cadrage) et les boutons qui n'apparaissent que là. Une fonctionnalité forte, comme « Décomposer la figure », a sa propre rubrique.
+- **Avant / après** : plusieurs images dans une rubrique, `image: ['…/avant.webp', '…/apres.webp']`, et le texte coupé par `<hr>` : chaque image est suivie de sa partie. La numérotation continue d'une image à l'autre.
+- **Une ligne par flèche**, numérotée dans l'ordre de lecture de l'image. Les flèches ne cachent rien d'utile. Une ligne sans flèche n'a pas de numéro. Elle est alignée sur les autres et se lit comme la suite du point précédent : **la placer juste après le point auquel elle se rapporte**, jamais rejetée en fin de liste par défaut.
 - Panneau long : flèches sur les côtés plutôt qu'en bas, pour qu'elles se voient sans défiler.
-- **Ne jamais faire les images à la main** : les décrire dans `<page>/aide-captures.js`, puis lancer `python aide/captures.py <page> [id…]`. Le script écrit `<page>/images/aide/<id>.webp`, à déclarer dans la rubrique (`image: 'images/aide/<id>.webp'`). **À relancer après toute modification visible de la page.**
+- **Ne jamais faire les images à la main** : les décrire dans `<page>/aide-captures.js`, puis lancer `python aide/captures.py <page> [id…]`. Le script écrit `<page>/images/aide/<id>.webp`, à déclarer dans la rubrique (`image: 'images/aide/<id>.webp'`). **À relancer après toute modification visible de la page.** Regarder ensuite les images : une flèche placée par des coordonnées ne suit pas un élément déplacé.
 
 ### Choisir les notions
 

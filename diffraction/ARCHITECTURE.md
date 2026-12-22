@@ -6,6 +6,8 @@
 diffraction/
 ├── index.html
 ├── ARCHITECTURE.md      ← ce fichier
+├── aide-captures.js       ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/           ← ces images, fabriquées par `../aide/captures.py`
 ├── PISTES_EVOLUTION.md
 ├── css/
 │   └── style.css

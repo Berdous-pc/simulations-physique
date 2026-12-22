@@ -135,63 +135,69 @@ const RUBRIQUES_AIDE = [
   {
     id: 'prise-en-main', titre: 'Construire un circuit',
     motsCles: 'poser ajouter composant palette fil relier brancher bulle reglage valeur interrupteur nouveau',
+    image: 'images/aide/prise-en-main.webp',
     html: `
-      <p><strong>Poser un composant</strong> : faire glisser le composant depuis la palette jusqu'à la grille. Pour l'insérer dans un circuit existant, le lâcher directement sur un fil.</p>
-      <p><strong>Relier deux composants</strong> : faire glisser la souris d'une borne à l'autre. Les bornes sont les petits ronds blancs. Pour brancher un fil sur un autre fil, partir de ce fil ou y arriver. Un nœud se crée à cet endroit.</p>
-      <p><strong>Régler un composant</strong> : cliquer sur le composant. Une bulle s'ouvre avec ses réglages. Un condensateur peut y être chargé dès le départ.</p>
-      <p><strong>Ouvrir ou fermer un interrupteur</strong> : cliquer sur l'interrupteur.</p>
-      <p><strong>Partir d'un circuit tout prêt</strong> : choisir un circuit dans la liste Circuits tout prêts, dans la section Circuit. Pour repartir d'une grille vide, cliquer sur Nouveau circuit.</p>`
+      <p data-fleche="1"><strong>Poser un composant</strong> : faire glisser le composant depuis la palette jusqu'à la grille. Pour l'insérer dans un circuit existant, le lâcher directement sur un fil.</p>
+      <p data-fleche="2"><strong>Relier deux composants</strong> : faire glisser la souris d'une borne à l'autre. Les bornes sont les petits ronds blancs. Pour brancher un fil sur un autre fil, partir de ce fil ou y arriver. Un nœud se crée à cet endroit.</p>
+      <p data-fleche="3"><strong>Régler un composant</strong> : cliquer sur le composant. Une bulle s'ouvre avec ses réglages. Un condensateur peut y être chargé dès le départ.</p>
+      <p data-fleche="4"><strong>Ouvrir ou fermer un interrupteur</strong> : cliquer sur l'interrupteur.</p>
+      <p data-fleche="5"><strong>Partir d'un circuit tout prêt</strong> : choisir un circuit dans la liste Circuits tout prêts, dans la section Circuit. Pour repartir d'une grille vide, cliquer sur Nouveau circuit.</p>`
   },
   {
     id: 'modifier', titre: 'Modifier le circuit',
     motsCles: 'deplacer pivoter tourner rotation supprimer effacer selection multiple groupe dupliquer annuler refaire inverser',
+    image: 'images/aide/modifier.webp',
     html: `
-      <p><strong>Déplacer un composant</strong> : faire glisser le composant. Il se détache de ses fils. Pour que les fils suivent le composant, maintenir la touche <kbd>Maj</kbd> pendant le déplacement.</p>
-      <p><strong>Faire pivoter un composant</strong> : cliquer sur le composant, puis tourner la molette ou appuyer sur <kbd>R</kbd>. Les fils ne bougent pas. Après un demi-tour, le composant est donc branché à l'envers. Quand la place manque, le composant devient rouge et suit la souris. Cliquer à un endroit libre pour le poser, ou appuyer sur <kbd>Échap</kbd> pour annuler.</p>
-      <p><strong>Inverser les bornes d'un composant</strong> : cliquer sur le composant, puis sur ⇄ Inverser dans sa bulle. Ce bouton existe pour les composants qui ont un sens : générateur, pile, diode, DEL, ampèremètre, voltmètre et moteur.</p>
-      <p><strong>Supprimer un élément</strong> : faire un clic droit sur le composant ou sur le fil. Autre possibilité : le sélectionner, puis appuyer sur <kbd>Suppr</kbd>.</p>
+      <p data-fleche="1"><strong>Déplacer un composant</strong> : faire glisser le composant. Il se détache de ses fils. Pour que les fils suivent le composant, maintenir la touche <kbd>Maj</kbd> pendant le déplacement.</p>
+      <p data-fleche="2"><strong>Faire pivoter un composant</strong> : cliquer sur le composant, puis sur ⟳ Pivoter dans sa bulle. La molette et la touche <kbd>R</kbd> font de même. Les fils ne bougent pas. Après un demi-tour, le composant est donc branché à l'envers. Quand la place manque, le composant devient rouge et suit la souris. Cliquer à un endroit libre pour le poser, ou appuyer sur <kbd>Échap</kbd> pour annuler.</p>
+      <p data-fleche="3"><strong>Inverser les bornes d'un composant</strong> : cliquer sur le composant, puis sur ⇄ Inverser dans sa bulle. Ce bouton existe pour les composants qui ont un sens : générateur, pile, diode, DEL, ampèremètre, voltmètre et moteur.</p>
+      <p data-fleche="4"><strong>Supprimer un élément</strong> : faire un clic droit sur le composant ou sur le fil. Autre possibilité : le sélectionner, puis cliquer sur Supprimer ou appuyer sur <kbd>Suppr</kbd>.</p>
       <p><strong>Sélectionner plusieurs éléments</strong> : faire glisser la souris dans le vide pour tracer un cadre autour des éléments. Pour ajouter un élément à la sélection, maintenir <kbd>Ctrl</kbd> et cliquer dessus. Le groupe se déplace, pivote, se duplique ou se supprime d'un seul coup. Pour désélectionner, cliquer dans le vide.</p>
-      <p><strong>Annuler une modification</strong> : cliquer sur Annuler dans le panneau, ou appuyer sur <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Refaire, ou <kbd>Ctrl</kbd>+<kbd>Y</kbd>, rétablit la modification annulée.</p>`
+      <p data-fleche="5"><strong>Annuler une modification</strong> : cliquer sur Annuler dans le panneau, ou appuyer sur <kbd>Ctrl</kbd>+<kbd>Z</kbd>. Refaire, ou <kbd>Ctrl</kbd>+<kbd>Y</kbd>, rétablit la modification annulée.</p>`
   },
   {
     id: 'vue', titre: 'Zoomer, se déplacer',
     motsCles: 'zoom vue deplacer molette pincer doigt tactile ajuster',
+    image: 'images/aide/vue.webp',
     html: `
-      <p><strong>Zoomer</strong> : tourner la molette quand rien n'est sélectionné. Les boutons + et −, en bas du schéma, font de même.</p>
-      <p><strong>Voir tout le circuit</strong> : cliquer sur ⤢ en bas du schéma. La vue s'ajuste au circuit.</p>
+      <p data-fleche="1"><strong>Zoomer</strong> : tourner la molette quand rien n'est sélectionné. Les boutons + et −, en bas du schéma, font de même.</p>
+      <p data-fleche="2"><strong>Voir tout le circuit</strong> : cliquer sur ⤢ en bas du schéma. La vue s'ajuste au circuit.</p>
       <p><strong>Déplacer la vue</strong> : faire glisser avec le bouton droit de la souris, ou avec la molette enfoncée.</p>
       <p><strong>Sur un écran tactile</strong> : pincer avec deux doigts pour zoomer. Glisser avec deux doigts pour déplacer la vue.</p>`
   },
   {
     id: 'calcul', titre: 'Calcul et mesures',
     motsCles: 'calcul temps reel pause grise boucle ampèremetre voltmetre afficheur court-circuit grille fondu remplacer condensateur decharger moteur bloquer alerte',
+    image: 'images/aide/calcul.webp',
     html: `
-      <p><strong>Lire les mesures</strong> : les grandeurs du circuit sont calculées en temps réel. Les ampèremètres et les voltmètres affichent leur mesure comme au laboratoire. Ils se branchent par leurs bornes COM et A, ou COM et V.</p>
-      <p><strong>Repérer un composant hors circuit</strong> : un composant grisé n'est pas dans une boucle fermée. Aucun courant ne le traverse.</p>
-      <p><strong>Figer le circuit</strong> : cliquer sur Pause. Les afficheurs ne changent plus, ce qui laisse le temps de les lire.</p>
-      <p><strong>Décharger les condensateurs</strong> : cliquer sur Décharger les condensateurs pour les vider tous. Pour n'en vider qu'un, utiliser le bouton Décharger de sa bulle.</p>
-      <p><strong>Remplacer un composant grillé</strong> : cliquer sur la lampe, la DEL ou le fusible, puis sur Remplacer dans sa bulle.</p>
-      <p><strong>Bloquer un moteur</strong> : cliquer sur le moteur, puis sur Bloquer dans sa bulle. Le bouton Débloquer le libère.</p>
-      <p><strong>Lire les alertes</strong> : les alertes s'affichent sous les boutons de la section Contrôles. Elles signalent un court-circuit, une pile qui s'use ou un moteur bloqué.</p>`
+      <p data-fleche="1"><strong>Lire les mesures</strong> : les grandeurs du circuit sont calculées en temps réel. Les ampèremètres et les voltmètres affichent leur mesure comme au laboratoire. Ils se branchent par leurs bornes COM et A, ou COM et V.</p>
+      <p data-fleche="2"><strong>Repérer un composant hors circuit</strong> : un composant grisé n'est pas dans une boucle fermée. Aucun courant ne le traverse.</p>
+      <p data-fleche="3"><strong>Figer le circuit</strong> : cliquer sur Pause. Les afficheurs ne changent plus, ce qui laisse le temps de les lire.</p>
+      <p data-fleche="4"><strong>Décharger les condensateurs</strong> : cliquer sur Décharger les condensateurs pour les vider tous. Pour n'en vider qu'un, utiliser le bouton Décharger de sa bulle.</p>
+      <p data-fleche="5"><strong>Remplacer un composant grillé</strong> : cliquer sur la lampe, la DEL ou le fusible, puis sur Remplacer dans sa bulle.</p>
+      <p data-fleche="6"><strong>Bloquer un moteur</strong> : cliquer sur le moteur, puis sur Bloquer dans sa bulle. Le bouton Débloquer le libère.</p>
+      <p data-fleche="7"><strong>Lire les alertes</strong> : les alertes s'affichent sous les boutons de la section Contrôles. Elles signalent un court-circuit, une pile qui s'use ou un moteur bloqué.</p>`
   },
   {
     id: 'affichage', titre: 'Affichage',
     motsCles: 'schema montage symbole paillasse sens du courant fleche tension potentiel couleur point nom A B',
+    image: 'images/aide/affichage.webp',
     html: `
-      <p><strong>Passer du schéma au montage</strong> : dans la section Affichage, choisir Schéma ou Montage. Schéma utilise les symboles normalisés. Montage dessine les composants comme sur la paillasse. Le circuit et les mesures restent les mêmes.</p>
-      <p><strong>Afficher le sens du courant</strong> : cliquer sur Sens du courant. Une flèche apparaît sur chaque fil parcouru par un courant. Les flèches indiquent le sens conventionnel du courant.</p>
-      <p><strong>Afficher les tensions</strong> : cliquer sur Tensions. Une flèche apparaît à côté de chaque dipôle. Elle pointe vers la borne au potentiel le plus élevé. Les cases Nom et Valeur choisissent ce qui est écrit à côté de la flèche.</p>
+      <p data-fleche="1"><strong>Passer du schéma au montage</strong> : dans la section Affichage, choisir Schéma ou Montage. Schéma utilise les symboles normalisés. Montage dessine les composants comme sur la paillasse. Le circuit et les mesures restent les mêmes.</p>
+      <p data-fleche="2"><strong>Afficher le sens du courant</strong> : cliquer sur Sens du courant. Une flèche apparaît sur chaque fil parcouru par un courant. Les flèches indiquent le sens conventionnel du courant.</p>
+      <p data-fleche="3"><strong>Afficher les tensions</strong> : cliquer sur Tensions. Une flèche apparaît à côté de chaque dipôle. Elle pointe vers la borne au potentiel le plus élevé. Les cases Nom et Valeur choisissent ce qui est écrit à côté de la flèche.</p>
       <p><strong>Nommer un point</strong> : cliquer sur une jonction, un bout de fil ou une borne. Le nom se donne dans la bulle qui s'ouvre. Une tension entre deux points nommés A et B s'appelle alors U<sub>AB</sub>.</p>
-      <p><strong>Colorer les potentiels</strong> : cliquer sur Couleur des potentiels. Les fils reliés entre eux prennent la même couleur. Deux fils de même couleur sont au même potentiel.</p>`
+      <p data-fleche="4"><strong>Colorer les potentiels</strong> : cliquer sur Couleur des potentiels. Les fils reliés entre eux prennent la même couleur. Deux fils de même couleur sont au même potentiel.</p>`
   },
   {
     id: 'partager', titre: 'Partager un circuit',
     motsCles: 'exporter importer copier coller lien fichier txt image png pdf nom verrou verrouiller enregistrer ouvrir exercice',
+    image: 'images/aide/partager.webp',
     html: `
-      <p><strong>Donner un nom au circuit</strong> : ouvrir le menu Exporter. Le nom se saisit en haut du menu.</p>
-      <p><strong>Envoyer un circuit</strong> : ouvrir le menu Exporter, puis choisir Copier le texte, Copier le lien ou Enregistrer dans un fichier. Le texte se colle dans un message ou un document. Le lien ouvre la page avec ce circuit.</p>
-      <p><strong>Faire une image pour un cours</strong> : ouvrir le menu Exporter, puis choisir Exporter sous forme d'image. Un aperçu sur fond blanc s'ouvre. Cocher ce qui doit apparaître sur l'image. Pour une image d'exercice, décocher Mesures. Les appareils n'affichent alors aucune valeur. L'image se copie, ou s'enregistre en PNG ou en PDF.</p>
-      <p><strong>Ouvrir un circuit reçu</strong> : ouvrir le menu Importer, puis coller le texte ou le lien, ou choisir le fichier. Un fichier peut aussi être déposé directement sur le schéma.</p>
+      <p data-fleche="1"><strong>Donner un nom au circuit</strong> : ouvrir le menu Exporter. Le nom se saisit en haut du menu.</p>
+      <p data-fleche="2"><strong>Envoyer un circuit</strong> : ouvrir le menu Exporter, puis choisir Copier le texte, Copier le lien ou Enregistrer dans un fichier. Le texte se colle dans un message ou un document. Le lien ouvre la page avec ce circuit.</p>
+      <p data-fleche="3"><strong>Faire une image pour un cours</strong> : ouvrir le menu Exporter, puis choisir Exporter sous forme d'image. Un aperçu sur fond blanc s'ouvre. Cocher ce qui doit apparaître sur l'image. Pour une image d'exercice, décocher Mesures. Les appareils n'affichent alors aucune valeur. L'image se copie, ou s'enregistre en PNG ou en PDF.</p>
+      <p data-fleche="4"><strong>Ouvrir un circuit reçu</strong> : ouvrir le menu Importer, puis coller le texte ou le lien, ou choisir le fichier. Un fichier peut aussi être déposé directement sur le schéma.</p>
       <p><strong>Verrouiller un circuit</strong> : cliquer sur Verrouiller. Le circuit ne peut plus être modifié. Les interrupteurs et les réglages restent utilisables. Le verrou est conservé quand le circuit est copié, enregistré ou partagé.</p>`
   },
   {

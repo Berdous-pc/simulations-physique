@@ -9,6 +9,8 @@ rayon laser) et *Prisme* (dispersion de la lumière blanche).
 refraction/
 ├── index.html
 ├── ARCHITECTURE.md      ← ce fichier
+├── aide-captures.js       ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/           ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css
 └── js/

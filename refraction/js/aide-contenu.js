@@ -125,36 +125,48 @@ const RUBRIQUES_AIDE = [
   {
     id: 'milieux', titre: 'Deux milieux', onglets: ['snell-descartes'],
     motsCles: 'milieu indice inverser personnalise laser incidence angle curseur glisser',
+    image: 'images/aide/milieux.webp',
     html: `
-      <p><strong>Choisir un milieu</strong> : ouvrir la liste Milieu 1 ou Milieu 2. L'indice s'affiche dans la case de droite.</p>
-      <p><strong>Saisir un indice</strong> : écrire une valeur entre 1,00 et 3,00 dans la case de droite. Le milieu devient Personnalisé.</p>
-      <p><strong>Échanger les milieux</strong> : cliquer sur Inverser les milieux.</p>
-      <p><strong>Orienter le laser</strong> : déplacer le curseur Angle d'incidence. Autre possibilité : faire glisser le laser dans le milieu du haut.</p>`
+      <p data-fleche="1"><strong>Choisir un milieu</strong> : ouvrir la liste Milieu 1 ou Milieu 2. L'indice s'affiche dans la case de droite.</p>
+      <p data-fleche="2"><strong>Saisir un indice</strong> : écrire une valeur entre 1,00 et 3,00 dans la case de droite. Le milieu devient Personnalisé.</p>
+      <p data-fleche="3"><strong>Échanger les milieux</strong> : cliquer sur Inverser les milieux.</p>
+      <p data-fleche="4"><strong>Orienter le laser</strong> : déplacer le curseur Angle d'incidence. Autre possibilité : faire glisser le laser dans le milieu du haut.</p>`
   },
   {
     id: 'disque', titre: 'Demi-disque', onglets: ['snell-descartes'],
     motsCles: 'demi disque rapporteur couronne aligner normale plexiglas indice laser tourner reinitialiser',
+    image: 'images/aide/disque.webp',
     html: `
-      <p><strong>Déplacer le laser</strong> : le faire glisser autour du rapporteur. Il s'accroche tous les 5°.</p>
-      <p><strong>Tourner le demi-disque</strong> : le faire glisser. Le rapporteur ne le suit pas.</p>
-      <p><strong>Tourner le rapporteur</strong> : faire glisser sa couronne graduée.</p>
-      <p><strong>Placer le zéro sur la normale</strong> : cliquer sur Aligner le rapporteur sur la normale.</p>
-      <p><strong>Changer l'indice</strong> : déplacer le curseur Indice du plexiglas.</p>
-      <p><strong>Revenir au montage de départ</strong> : cliquer sur Réinitialiser. L'indice est conservé.</p>`
+      <p data-fleche="1"><strong>Changer l'indice</strong> : déplacer le curseur Indice du plexiglas.</p>
+      <p data-fleche="2"><strong>Placer le zéro sur la normale</strong> : cliquer sur Aligner le rapporteur sur la normale.</p>
+      <p data-fleche="3"><strong>Revenir au montage de départ</strong> : cliquer sur Réinitialiser. L'indice est conservé.</p>`
   },
   {
     id: 'affichage-snell', titre: 'Affichage', onglets: ['snell-descartes'],
     motsCles: 'afficher masquer rayon normale angles valeurs exercice',
+    image: 'images/aide/affichage-snell.webp',
     html: `
-      <p><strong>Afficher ou masquer un élément</strong> : cocher ou décocher sa case. Masquer le rayon incident masque aussi le laser.</p>
-      <p><strong>Faire mesurer les angles</strong> : décocher Valeurs des angles. Les arcs restent tracés, sans leur valeur. En mode Demi-disque, l'indice est masqué lui aussi sur le schéma.</p>`
+      <p data-fleche="1"><strong>Afficher ou masquer un élément</strong> : cocher ou décocher sa case. Masquer le rayon incident masque aussi le laser.</p>
+      <p data-fleche="2"><strong>Faire mesurer les angles</strong> : décocher Valeurs des angles. Les arcs restent tracés, sans leur valeur. En mode Demi-disque, l'indice est masqué lui aussi sur le schéma.</p>`
   },
   {
     id: 'mesures-snell', titre: 'Mesures', onglets: ['snell-descartes'],
     motsCles: 'mesures angle limite lecture incidence reflexion refraction',
+    image: 'images/aide/mesures-snell.webp',
     html: `
-      <p><strong>Lire les angles</strong> : déplier la section Mesures. Elle donne les trois angles, au dixième de degré.</p>
-      <p><strong>Lire l'angle limite</strong> : regarder la dernière ligne. L'angle limite n'existe que si le premier milieu a l'indice le plus grand.</p>`
+      <p data-fleche="1"><strong>Lire les angles</strong> : déplier la section Mesures. Elle donne les trois angles, au dixième de degré.</p>
+      <p data-fleche="2"><strong>Lire l'angle limite</strong> : regarder la dernière ligne. L'angle limite n'existe que si le premier milieu a l'indice le plus grand.</p>`
+  },
+
+  {
+    id: 'scene-disque', titre: 'Rapporteur et demi-disque', onglets: ['snell-descartes'],
+    motsCles: 'laser rapporteur demi-disque plexiglas tourner glisser graduation normale',
+    image: 'images/aide/scene-disque.webp',
+    html: `
+      <p><strong>Voir ce montage</strong> : choisir Demi-disque en haut du panneau.</p>
+      <p data-fleche="1"><strong>Déplacer le laser</strong> : le faire glisser autour du rapporteur. Il s'accroche tous les 5°.</p>
+      <p data-fleche="2"><strong>Tourner le demi-disque</strong> : le faire glisser. Le rapporteur ne le suit pas.</p>
+      <p data-fleche="3"><strong>Tourner le rapporteur</strong> : faire glisser sa couronne graduée.</p>`
   },
 
   // ── Onglet Prisme ───────────────────────────────────────────────────
@@ -162,43 +174,48 @@ const RUBRIQUES_AIDE = [
   {
     id: 'scene-prisme', titre: 'Scène', onglets: ['prisme'],
     motsCles: 'glisser source poignee tourner prisme zoom molette vue ecran loupe agrandi double clic',
+    image: 'images/aide/scene-prisme.webp',
     html: `
-      <p><strong>Déplacer la source</strong> : faire glisser son boîtier.</p>
-      <p><strong>Orienter la source</strong> : faire glisser sa poignée ronde.</p>
-      <p><strong>Tourner le prisme</strong> : le faire glisser.</p>
+      <p data-fleche="1"><strong>Déplacer la source</strong> : faire glisser son boîtier.</p>
+      <p data-fleche="2"><strong>Orienter la source</strong> : faire glisser sa poignée ronde.</p>
+      <p data-fleche="3"><strong>Tourner le prisme</strong> : le faire glisser.</p>
+      <p data-fleche="4"><strong>Voir la lumière reçue par l'écran</strong> : regarder l'encart de droite. Il montre l'écran agrandi dix fois.</p>
       <p><strong>Zoomer</strong> : tourner la molette. La vue s'agrandit autour du pointeur. Faire glisser la souris déplace alors la vue.</p>
-      <p><strong>Revenir à la vue d'ensemble</strong> : double-cliquer sur la scène.</p>
-      <p><strong>Voir la lumière reçue par l'écran</strong> : regarder l'encart de droite. Il montre l'écran agrandi dix fois.</p>`
+      <p><strong>Revenir à la vue d'ensemble</strong> : double-cliquer sur la scène.</p>`
   },
   {
     id: 'source-prisme', titre: 'Source', onglets: ['prisme'],
     motsCles: 'lumiere blanche monochromatique longueur d onde lambda couleur',
+    image: 'images/aide/source-prisme.webp',
     html: `
-      <p><strong>Changer de source</strong> : choisir Lumière blanche ou Monochromatique.</p>
-      <p><strong>Choisir la couleur</strong> : en Monochromatique, déplacer le curseur Longueur d'onde λ.</p>`
+      <p data-fleche="1"><strong>Changer de source</strong> : choisir Lumière blanche ou Monochromatique.</p>
+      <p data-fleche="2"><strong>Choisir la couleur</strong> : en Monochromatique, déplacer le curseur Longueur d'onde λ.</p>`
   },
   {
     id: 'prisme', titre: 'Prisme', onglets: ['prisme'],
     motsCles: 'materiau verre flint angle sommet rotation incidence reinitialiser',
+    image: 'images/aide/prisme.webp',
     html: `
-      <p><strong>Changer de matériau</strong> : ouvrir la liste. L'indice est écrit entre parenthèses.</p>
-      <p><strong>Changer la forme du prisme</strong> : déplacer le curseur Angle au sommet A.</p>
-      <p><strong>Tourner le prisme</strong> : déplacer le curseur Rotation du prisme.</p>
-      <p><strong>Changer l'angle d'incidence</strong> : déplacer le curseur Angle d'incidence. La source tourne autour du point où le rayon entre dans le prisme.</p>
-      <p><strong>Revenir au montage de départ</strong> : cliquer sur Réinitialiser. Le matériau et la source sont conservés.</p>`
+      <p data-fleche="1"><strong>Changer de matériau</strong> : ouvrir la liste. L'indice est écrit entre parenthèses.</p>
+      <p data-fleche="2"><strong>Changer la forme du prisme</strong> : déplacer le curseur Angle au sommet A.</p>
+      <p data-fleche="3"><strong>Tourner le prisme</strong> : déplacer le curseur Rotation du prisme.</p>
+      <p data-fleche="4"><strong>Changer l'angle d'incidence</strong> : déplacer le curseur Angle d'incidence. La source tourne autour du point où le rayon entre dans le prisme.</p>
+      <p data-fleche="5"><strong>Revenir au montage de départ</strong> : cliquer sur Réinitialiser. Le matériau et la source sont conservés.</p>`
   },
   {
     id: 'affichage-prisme', titre: 'Affichage', onglets: ['prisme'],
     motsCles: 'normales faces spectre continu discret six couleurs',
+    image: 'images/aide/affichage-prisme.webp',
     html: `
-      <p><strong>Tracer les normales</strong> : cocher Normales aux faces.</p>
-      <p><strong>Séparer les couleurs</strong> : choisir Spectre discret. La lumière blanche est réduite à six couleurs. Spectre continu les rétablit toutes.</p>`
+      <p data-fleche="1"><strong>Tracer les normales</strong> : cocher Normales aux faces.</p>
+      <p data-fleche="2"><strong>Séparer les couleurs</strong> : choisir Spectre discret. La lumière blanche est réduite à six couleurs. Spectre continu les rétablit toutes.</p>`
   },
   {
     id: 'mesures-prisme', titre: 'Mesures', onglets: ['prisme'],
     motsCles: 'mesures indice deviation rouge violet ecart',
+    image: 'images/aide/mesures-prisme.webp',
     html: `
-      <p><strong>Lire l'indice et la déviation</strong> : déplier la section Mesures. En lumière blanche, les valeurs sont données pour le rouge et pour le violet.</p>
+      <p data-fleche="1"><strong>Lire l'indice et la déviation</strong> : déplier la section Mesures. En lumière blanche, les valeurs sont données pour le rouge et pour le violet.</p>
       <p><strong>Si un message s'affiche</strong> : le faisceau manque le prisme, ou une réflexion totale s'y produit.</p>`
   }
 ];

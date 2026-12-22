@@ -144,27 +144,30 @@ const RUBRIQUES_AIDE = [
   {
     id: 'controle', titre: 'Contrôle',
     motsCles: 'lancer pause raz vitesse animation ralentir accelerer',
+    image: 'images/aide/controle.webp',
     html: `
-      <p><strong>Lancer la réaction</strong> : cliquer sur Lancer. Le bouton devient Pause.</p>
-      <p><strong>Revenir au départ</strong> : cliquer sur RAZ. Les réglages sont conservés.</p>
-      <p><strong>Ralentir ou accélérer</strong> : déplacer le curseur Vitesse d'animation.</p>`
+      <p data-fleche="1"><strong>Lancer la réaction</strong> : cliquer sur Lancer. Le bouton devient Pause.</p>
+      <p data-fleche="2"><strong>Revenir au départ</strong> : cliquer sur RAZ. Les réglages sont conservés.</p>
+      <p data-fleche="3"><strong>Ralentir ou accélérer</strong> : déplacer le curseur Vitesse d'animation.</p>`
   },
   {
     id: 'parametres', titre: 'Paramètres',
     motsCles: 'nombre simulations comparer molecules quantites initiales probabilite chocs efficaces constante K',
+    image: 'images/aide/parametres.webp',
     html: `
-      <p><strong>Comparer deux réactions</strong> : choisir 2 simulations. Chacune garde ses propres réglages. Elles démarrent ensemble.</p>
-      <p><strong>Choisir les quantités initiales</strong> : déplacer les curseurs Molécules A, B, C et D. Chaque changement ramène la réaction au départ.</p>
-      <p><strong>Régler les chocs efficaces</strong> : déplacer les curseurs Probabilité A + B et Probabilité C + D. Le changement s'applique tout de suite, même pendant la réaction.</p>
+      <p data-fleche="1"><strong>Comparer deux réactions</strong> : choisir 2 simulations. Chacune garde ses propres réglages. Elles démarrent ensemble.</p>
+      <p data-fleche="2"><strong>Choisir les quantités initiales</strong> : déplacer les curseurs Molécules A, B, C et D. Chaque changement ramène la réaction au départ.</p>
+      <p data-fleche="3"><strong>Régler les chocs efficaces</strong> : déplacer les curseurs Probabilité A + B et Probabilité C + D. Le changement s'applique tout de suite, même pendant la réaction.</p>
       <p><strong>Changer la constante d'équilibre</strong> : modifier l'une des deux probabilités. K est égale à leur rapport.</p>
       <p><strong>Empêcher la réaction inverse</strong> : mettre la probabilité C + D à 0 %.</p>`
   },
   {
     id: 'quantites', titre: 'Quantités',
     motsCles: 'quantites finales theoriques actuelles pointilles nombre molecules',
+    image: 'images/aide/quantites.webp',
     html: `
-      <p><strong>Lire les quantités</strong> : ouvrir la section Quantités. Le nombre de molécules de chaque espèce y est mis à jour en continu.</p>
-      <p><strong>Afficher l'état final attendu</strong> : cliquer sur Quantités finales théoriques. Des pointillés apparaissent sur le graphe.</p>`
+      <p data-fleche="1"><strong>Afficher l'état final attendu</strong> : cliquer sur Quantités finales théoriques. Des pointillés apparaissent sur le graphe.</p>
+      <p data-fleche="2"><strong>Lire les quantités</strong> : ouvrir la section Quantités. Le nombre de molécules de chaque espèce y est mis à jour en continu.</p>`
   },
 
   // ── Scène ───────────────────────────────────────────────────────────
@@ -172,18 +175,20 @@ const RUBRIQUES_AIDE = [
   {
     id: 'graphe', titre: 'Graphe',
     motsCles: 'graphe courbes legende masquer survol lire valeur temps onglet',
+    image: 'images/aide/graphe.webp',
     html: `
-      <p><strong>Masquer une courbe</strong> : décocher sa lettre dans la légende.</p>
-      <p><strong>Lire une valeur</strong> : passer la souris près d'une courbe. Le temps et le nombre de molécules s'affichent.</p>
+      <p data-fleche="1"><strong>Masquer une courbe</strong> : décocher sa lettre dans la légende.</p>
+      <p data-fleche="2"><strong>Lire une valeur</strong> : passer la souris près d'une courbe. Le temps et le nombre de molécules s'affichent.</p>
       <p><strong>Afficher le graphe avec deux simulations</strong> : cliquer sur l'onglet Graphe, à côté de chaque récipient.</p>`
   },
   {
     id: 'frise', titre: 'Frise du quotient de réaction',
     motsCles: 'frise Qr quotient reaction K constante equilibre instantane moyenne echelle logarithmique onglet',
+    image: 'images/aide/frise.webp',
     html: `
-      <p><strong>Situer Qr par rapport à K</strong> : comparer la pastille orange au trait pointillé. La pastille indique Qr, le trait indique K.</p>
+      <p data-fleche="1"><strong>Situer Qr par rapport à K</strong> : comparer la pastille orange au trait pointillé. La pastille indique Qr, le trait indique K.</p>
+      <p data-fleche="2"><strong>Voir la valeur du moment</strong> : cocher Afficher Qr instantané. Un trait orange pâle apparaît.</p>
       <p><strong>Comprendre le retard de la pastille</strong> : Qr y est moyenné sur les 10 dernières secondes. Une fois l'équilibre atteint, la moyenne est progressivement étalée sur 40 secondes pour lisser les variations.</p>
-      <p><strong>Voir la valeur du moment</strong> : cocher Afficher Qr instantané. Un trait orange pâle apparaît.</p>
       <p><strong>Afficher la frise avec deux simulations</strong> : cliquer sur l'onglet Frise Qr, à côté de chaque récipient.</p>`
   }
 ];
