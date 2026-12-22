@@ -49,7 +49,8 @@ function reglerPrincipeAide(r) {
 }
 
 // Onglet Titrage, burette pleine, V1 = 20 mL. r : { type, rxn (indice dans la
-// liste du type), titrante et titree ([mantisse, exposant], mol/L), pas (mL),
+// liste du type), titrante et titree ([mantisse, exposant], mol/L), eau
+// (distillée, mL), pas (mL),
 // graphe (pH ou σ), n (graphe des quantités), especes, spectateurs (affichés),
 // sansProduits (masqués), zoom }
 function reglerTitrageAide(r) {
@@ -61,7 +62,7 @@ function reglerTitrageAide(r) {
   choisirAide('sel-type-titrage', r.type, onTypeTitrageChange);
   choisirAide('sel-rxn-titrage', r.rxn, onTitrageRxnChange);
   document.getElementById('sel-v1').value = 20;
-  document.getElementById('sel-veau').value = 0;
+  document.getElementById('sel-veau').value = r.eau || 0;
   _setConcInputs(r.titrante[0], r.titrante[1], r.titree[0], r.titree[1]);
   _syncPanelToState();
   choisirAide('sel-pas-acquisition', (r.pas || 1).toFixed(1), onPasAcquisitionChange);
@@ -76,8 +77,9 @@ function reglerTitrageAide(r) {
   basculeAide(state.titrageShowEspeces, r.especes, toggleEspeces);
   basculeAide(state.titrageZoomBecher, r.zoom, toggleZoomBecher);
   reinitialiserTitrage();
+  // Cochés même si les espèces sont cachées : ils apparaîtront avec elles
+  if (r.spectateurs) _especesGetRxnEntry().especes.forEach(e => { state.titrageEspecesVisible[e.id] = true; });
   if (r.especes) {
-    if (r.spectateurs) Object.keys(state.titrageEspecesVisible).forEach(e => { state.titrageEspecesVisible[e] = true; });
     if (r.sansProduits) _especesGetRxnEntry().especes.forEach(e => { if (e.role === 'produit') state.titrageEspecesVisible[e.id] = false; });
     _construireLegendeEspeces();
   }
@@ -169,21 +171,22 @@ const NOTIONS_AIDE = [
     illustrer() { reglerTitrageAide({ type: 'phmetrique', rxn: 1, titrante: [1, -2], titree: [6, -3], pas: 0.5, zoom: true }); }
   },
   {
-    // Spectateurs cochés : ce sont eux qui expliquent la pente
+    // 250 mL d'eau : dilution négligeable, les deux portions sont presque droites.
+    // Espèces cachées au départ ; spectateurs déjà cochés, car ils expliquent la pente
     id: 'conductimetrique', onglets: ['titrage'],
     titre: 'Titrage avec suivi conductimétrique', niveaux: ['terminale'],
-    motsCles: 'conductivite ions spectateurs pente droites equivalence conductivite ionique molaire precipitation',
+    motsCles: 'conductivite ions spectateurs pente droites equivalence conductivite ionique molaire precipitation dilution eau distillee',
     resume: 'L\'acide chlorhydrique est titré par la soude.',
     parametres: ['Solution titrée', 'Volume versé'],
     reglages: [
       'Acide chlorhydrique : 20 mL à 6,0×10⁻³ mol/L',
       'Soude à 1,0×10⁻² mol/L',
-      'Volume équivalent : 12 mL',
-      'Tous les ions représentés, même les spectateurs',
-      'Zoom sur le bécher, avec la courbe de conductivité'
+      'Eau distillée : 250 mL, pour négliger la dilution',
+      'Volume équivalent : 12 mL'
     ],
-    sections: ['Options'], panneauEnHaut: true,
-    illustrer() { reglerTitrageAide({ type: 'conductimetrique', rxn: 0, titrante: [1, -2], titree: [6, -3], especes: true, spectateurs: true, zoom: true }); }
+    note: 'Pour voir les ions dans le bécher, cliquer sur Représenter les espèces chimiques dans les Options.',
+    sections: ['Paramètres', 'Options'], panneauEnHaut: true,
+    illustrer() { reglerTitrageAide({ type: 'conductimetrique', rxn: 0, titrante: [1, -2], titree: [6, -3], eau: 250, spectateurs: true }); }
   }
 ];
 

@@ -67,6 +67,8 @@ pour Principe, cinq notions et dix rubriques pour Titrage.
   après l'équivalence.
 - Espèces représentées en colorimétrie : diiode / thiosulfate, la réaction où les
   sphères se voient le mieux dans la burette. Produits masqués, pour ne pas surcharger.
+- Conductimétrie : 250 mL d'eau distillée. La pente avant l'équivalence ne varie plus
+  que de 6 %, contre 51 % sans eau. Espèces cachées au départ, spectateurs déjà cochés.
 - Pause : seul le vidage automatique est arrêté à l'ouverture de l'aide, puis repris.
 
 ---
