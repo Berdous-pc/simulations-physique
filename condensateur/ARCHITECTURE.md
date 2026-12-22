@@ -6,6 +6,8 @@
 condensateur/
 ├── index.html
 ├── ARCHITECTURE.md         ← ce fichier
+├── aide-captures.js        ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/            ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css
 └── js/
@@ -13,6 +15,7 @@ condensateur/
     ├── circuit.js
     ├── graph.js
     ├── ui.js
+    ├── aide-contenu.js         ← notion à explorer et mode d'emploi (fenêtre commune `../aide/`)
     └── sections-repliables.js   ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -390,7 +393,7 @@ calcul de placement était auparavant dupliqué.
 
 ### `js/ui.js` — Contrôles UI et boucle d'animation
 
-**Chargé en dernier.** Orchestre la simulation.
+**Chargé après `graph.js`.** Orchestre la simulation.
 
 #### Contrôles
 
@@ -437,6 +440,21 @@ initGraphHover()  → attache les écouteurs souris aux graphes
 updateReadouts()  → affiche les valeurs initiales
 requestAnimationFrame(loop)  → démarre la boucle
 ```
+
+---
+
+## Menu d'aide (`js/aide-contenu.js`)
+
+Règles : `CONTEXTE_PROJET.md` §10. Chargé après `../aide/aide.js`, lui-même chargé
+après `ui.js`, et avant `sections-repliables.js`.
+
+Une seule notion, « Temps caractéristique d'un circuit RC » : la charge et la
+décharge se montrent déjà en un clic avec les réglages d'ouverture. Réglages :
+C = 200 µF, R₁ = 5 kΩ, R₂ = 20 kΩ, soit τ = 1 s en charge et 4 s en décharge. Le
+tracé se fige au bout de 7 s, puis de 28 s ; la fenêtre de 40 s montre les deux
+phases sans défiler. La section Valeurs instantanées reste repliée, car elle
+affiche τ. `reglerAide()` remet aussi à plat le mode du tracé, le réticule, la
+loupe et l'historique des vues.
 
 ---
 

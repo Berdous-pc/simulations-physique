@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/condensateur/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de la charge et décharge d'un condensateur dans un circuit RC</h1>
@@ -194,31 +195,22 @@
 
    </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Instructions ────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint()" title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Choisissez la phase <strong>Charge</strong> ou <strong>Décharge</strong>, réglez la tension E,
-        la capacité C et les résistances R₁/R₂, puis observez l'évolution de la tension Uc(t)
-        et du courant i(t) sur les graphes.<br>
-        Le mode <strong>Synchronisé</strong> arrête le tracé
-        quand l'intensité affichée est nulle et que Uc a atteint sa valeur finale ;
-        le mode <strong>Continu</strong> trace en continu, sans s'arrêter entre les phases.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi et notions à explorer">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
 </main>
 
-<!-- Ordre de chargement : sim (état) → circuit → graph → ui (boucle) -->
+<!-- Ordre de chargement : sim (état) → circuit → graph → ui (boucle) → aide -->
 <script src="js/sim.js"></script>
 <script src="js/circuit.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
