@@ -461,11 +461,6 @@ function initFuseeRewind() {
   });
 }
 
-function toggleHint() {
-  var hint = _el('panel-hint');
-  if (hint) hint.classList.toggle('collapsed');
-}
-
 // ══════════════════════════════════════════════════════════════════════
 //  Animation « Δt → 0 »
 //  Δt décroît jusqu'à zéro : la sécante (AB) pivote et vient se coucher

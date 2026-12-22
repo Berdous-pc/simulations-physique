@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/derivee/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de la dérivée d'une fonction — taux de variation, passage à la limite et tangente à une courbe</h1>
@@ -233,28 +234,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Informations ─────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint()"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        <strong>A</strong> et <strong>B</strong> encadrent le point
-        <strong>M</strong> à la distance <strong>Δ</strong> : la pente de
-        (AB) est le taux de variation. Le bouton <em>Δt → 0</em> resserre Δ
-        pour approcher le nombre dérivé.<br>
-        <strong>Chronophotographie</strong> : le point d'étude se choisit
-        parmi des relevés pris à intervalle constant depuis <strong>M₀</strong>.<br>
-        <strong>Décollage</strong> : la courbe s'écrit pendant le vol ; M, les
-        cotes et la sécante n'apparaissent qu'à l'arrivée à 500 m.<br>
-        Sur le graphe : <em>glisser sur la courbe</em> déplace M,
-        <em>glisser ailleurs</em> déplace la vue, la <em>molette</em> zoome,
-        <em>double-clic</em> pour revenir à la vue initiale.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Explorer une notion, mode d'emploi">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -262,13 +245,15 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → courbe → graph → fusee → ui
+     Ordre de chargement : sim → courbe → graph → fusee → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/courbe.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/fusee.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"

@@ -36,6 +36,8 @@ plusieurs fonctions au choix, une animation `Δt → 0` et le graphe de `f′`.
 derivee/
 ├── index.html         ← structure HTML uniquement
 ├── ARCHITECTURE.md    ← ce fichier
+├── aide-captures.js   ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/       ← ces images, fabriquées par `../aide/captures.py`
 ├── fusée.png          ← image de la fusée (mode décollage)
 ├── css/
 │   └── style.css
@@ -45,11 +47,12 @@ derivee/
     ├── graph.js       ← graphe de la fonction dérivée
     ├── fusee.js       ← panneau du décollage (fusée, sol, alignement)
     ├── ui.js          ← contrôles du panneau, animation, boucle
+    ├── aide-contenu.js ← notions et mode d'emploi (fenêtre commune `../aide/`)
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
 Ordre de chargement critique (scope global, pas de modules ES) :
-`sim.js` → `courbe.js` → `graph.js` → `fusee.js` → `ui.js` → `sections-repliables.js`.
+`sim.js` → `courbe.js` → `graph.js` → `fusee.js` → `ui.js` → `../aide/aide.js` → `aide-contenu.js` → `sections-repliables.js`.
 `fusee.js` lit `geoCourbe`, posé par `courbe.js` : il doit donc être tracé
 APRÈS `drawCourbe()` à chaque image.
 
@@ -400,3 +403,18 @@ canevas par la différence des `getBoundingClientRect()` des deux. Relue à
 chaque tracé, elle suit le splitter et les redimensionnements. L'élève peut
 alors aller à l'horizontale du point de la courbe jusqu'à la fusée : c'est
 tout l'objet du mode.
+
+---
+
+## 9. Menu d'aide (`js/aide-contenu.js`)
+
+Règles : `CONTEXTE_PROJET.md` §10. Deux notions et six rubriques.
+
+- `reglerDeriveeAide(r)` remet la page à plat sur `z(t)` avant de poser `t0`, `dt` et
+  la définition du taux.
+- Taux de variation : définition **non symétrique**. Sur une parabole, le taux
+  symétrique est égal au nombre dérivé quel que soit Δt, la valeur ne bougerait pas.
+- Vitesse : décollage et chronophotographie, un relevé par seconde. `t0` est un multiple
+  du pas, sinon `chronoRecale()` retouche Δt.
+- Pause : le vol et l'animation « Δt → 0 » sont arrêtés à l'ouverture de l'aide ;
+  seuls ceux qui tournaient repartent.
