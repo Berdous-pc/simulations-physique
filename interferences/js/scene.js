@@ -2251,6 +2251,7 @@ function setSceneView(view) {
   if (view !== sim.view) annulerDecompose();
   sim.view = view;
   syncBoutonDecompose();
+  syncBoutonMarche();
   syncBoutonEchelleAngle();
   // Reconstruit écran/enveloppe/rayons : leur LARGEUR dépend de sim.view (bouton "Adapter
   // l'échelle", vue Dessus — cf. facteurLargeurEchelle), contrairement à avant ce bouton où

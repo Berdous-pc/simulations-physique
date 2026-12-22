@@ -58,6 +58,11 @@ var SURF_VIEW_DEFAULT_CM = 80;   // → ×1
 var SURF_ZOOM_STEPS      = 240;
 var SURF_WHEEL_SENS      = 0.0015; // molette : facteur exp(deltaY · sens) sur la largeur de vue
 
+// ── Relation entre les deux sources (liste « Sources »), cf. setSurfSrcMode ──
+var SURF_PHASE_DEFAULT = 1;     // déphasage au départ, en multiples de π (opposition de phase)
+var SURF_PHASE_SNAP    = 0.06;  // aimantation du curseur sur 0, π et 2π
+var SURF_DF_DEFAULT    = 0.2;   // écart de fréquence au départ (Hz) : une frange toutes les 5 s
+
 var SURF_GRAPH_WINDOW   = 5;    // fenêtre temporelle du graphe y(t), en s
 // ── Dimensionnement de la grille de calcul du champ ───────────────────
 // Deux exigences concurrentes, toutes deux au rapport d'aspect du canvas (cf.
@@ -224,6 +229,15 @@ var simSurf = {
     s1Toggles : [],
     s2Toggles : [],
 
+    // ── Relation entre les sources : S₂ peut être déphasée, ou vibrer à une autre
+    //    fréquence que S₁ (λ, réglée au curseur, reste celle de S₁). La phase de S₂
+    //    est en avance de phi2 + 2π·df·t sur celle de S₁, cf. _surfAvancePhase2.
+    srcMode : 'phase',            // 'phase' | 'dephasees' | 'frequences'
+    dphi    : SURF_PHASE_DEFAULT, // déphasage réglé (× π), actif en mode 'dephasees'
+    dfReg   : SURF_DF_DEFAULT,    // écart réglé (Hz), actif en mode 'frequences'
+    df      : 0,                  // écart de fréquence effectif (Hz)
+    phi2    : 0,                  // avance de phase constante de S₂ (rad)
+
     // ── Géométrie canvas ─────────────────────────────────────────────
     canvasW     : 0,
     canvasH     : 0,
@@ -368,6 +382,16 @@ function _surfPointSourcePQ(env, k, r) {
     return { P: env * Math.sin(k * r), Q: -env * Math.cos(k * r) };
 }
 
+// Avance de phase de S₂ sur S₁, à l'émission, à l'instant t
+function _surfAvancePhase2(t) {
+    return simSurf.phi2 + 2 * Math.PI * simSurf.df * t;
+}
+
+// Nombre d'onde de S₂ : même célérité, fréquence augmentée de df
+function _surfK2(k1) {
+    return k1 * (1 + simSurf.df * simSurf.lambda / SURF_C_CM);
+}
+
 function _rebuildSurfFieldCache() {
     var s = simSurf;
     if (s.canvasW < 10 || s.canvasH < 10) return;
@@ -431,7 +455,11 @@ function _rebuildSurfFieldCache() {
     // NB : ces deux identités sont purement GÉOMÉTRIQUES (elles ne portent que sur r/P/Q, jamais
     // sur l'état allumé/éteint des sources) — elles restent donc vraies quel que soit l'historique
     // des bascules. C'est ce qui les distingue de la symétrie du CHAMP, cf. drawSurfaces.
+    //
+    // Sources de fréquences différentes : k₂ ≠ k₁, seuls r et l'enveloppe se déduisent encore
+    // par miroir, le sinus et le cosinus de la source 2 sont recalculés.
     var hh = (gh + 1) >> 1; // lignes réellement calculées (moitié haute, arrondie au-dessus)
+    var k2 = _surfK2(k);
 
     for (var gy = 0; gy < hh; gy++) {
         var py = (gy + 0.5) / gh * s.canvasH;
@@ -450,6 +478,7 @@ function _rebuildSurfFieldCache() {
             r1arr[idx] = r1; P1[idx] = Pv; Q1[idx] = Qv;
             // Miroir gauche/droite → source 2, sans le moindre calcul supplémentaire.
             var mir = row + (gw - 1 - gx);
+            if (k2 !== k) { Pv = env * Math.sin(k2 * r1); Qv = -env * Math.cos(k2 * r1); }
             r2arr[mir] = r1; P2[mir] = Pv; Q2[mir] = Qv;
         }
     }
@@ -578,7 +607,7 @@ function _surfSourcesAt(s, lambda_px, px, py) {
     var dx2 = px - s.s2.x, dy2 = py - s.s2.y;
     var r2 = Math.sqrt(dx2 * dx2 + dy2 * dy2);
     var pq1 = _surfPointSourcePQ(_surfSourceEnv(R0, r1), k, r1);
-    var pq2 = _surfPointSourcePQ(_surfSourceEnv(R0, r2), k, r2);
+    var pq2 = _surfPointSourcePQ(_surfSourceEnv(R0, r2), _surfK2(k), r2);
     return { r1: r1, r2: r2, P1: pq1.P, Q1: pq1.Q, P2: pq2.P, Q2: pq2.Q };
 }
 
@@ -592,9 +621,10 @@ function _surfFieldRaw(px, py, tOverride) {
 
     var f = _surfSourcesAt(s, lambda_px, px, py);
     var cosWT = Math.cos(omega * t), sinWT = Math.sin(omega * t);
+    var a2 = omega * t + _surfAvancePhase2(t);
     var raw = 0;
     if (_surfSourceContrib(s.s1Toggles, t, f.r1, c_px)) raw += f.P1 * cosWT + f.Q1 * sinWT;
-    if (_surfSourceContrib(s.s2Toggles, t, f.r2, c_px)) raw += f.P2 * cosWT + f.Q2 * sinWT;
+    if (_surfSourceContrib(s.s2Toggles, t, f.r2, c_px)) raw += f.P2 * Math.cos(a2) + f.Q2 * Math.sin(a2);
     return raw;
 }
 
@@ -614,7 +644,13 @@ function _surfFieldEnvelope(px, py, tOverride) {
     var f = _surfSourcesAt(s, lambda_px, px, py);
     var P = 0, Q = 0;
     if (_surfSourceContrib(s.s1Toggles, t, f.r1, c_px)) { P += f.P1; Q += f.Q1; }
-    if (_surfSourceContrib(s.s2Toggles, t, f.r2, c_px)) { P += f.P2; Q += f.Q2; }
+    if (_surfSourceContrib(s.s2Toggles, t, f.r2, c_px)) {
+        // Avance de phase de S₂ : rotation de (P₂, Q₂). Si les fréquences diffèrent, elle
+        // tourne avec t et l'amplitude calculée est celle de l'instant présent.
+        var av = _surfAvancePhase2(t), cA = Math.cos(av), sA = Math.sin(av);
+        P += f.P2 * cA + f.Q2 * sA;
+        Q += f.Q2 * cA - f.P2 * sA;
+    }
     return Math.sqrt(P * P + Q * Q);
 }
 
@@ -707,9 +743,11 @@ function drawSurfaces() {
 
     var t = s.simTime;
     var cosWT = Math.cos(s.omega * t), sinWT = Math.sin(s.omega * t);
+    var a2 = s.omega * t + _surfAvancePhase2(t);   // phase de S₂, cf. setSurfSrcMode
+    var cosWT2 = Math.cos(a2), sinWT2 = Math.sin(a2);
 
     if (is3D) {
-        _render3DSurfView(ctx, W, H, cosWT, sinWT, t);
+        _render3DSurfView(ctx, W, H, cosWT, sinWT, cosWT2, sinWT2, t);
     } else {
         var gw = s.gridW, gh = s.gridH;
         var img  = s._imgData;
@@ -736,7 +774,7 @@ function drawSurfaces() {
                 var idx = gy * gw + gx;
                 var raw = 0;
                 raw += _surfSourceGate(s.s1Toggles, boundS1, t, r1a[idx], cpx, edgePx) * (P1a[idx] * cosWT + Q1a[idx] * sinWT);
-                raw += _surfSourceGate(s.s2Toggles, boundS2, t, r2a[idx], cpx, edgePx) * (P2a[idx] * cosWT + Q2a[idx] * sinWT);
+                raw += _surfSourceGate(s.s2Toggles, boundS2, t, r2a[idx], cpx, edgePx) * (P2a[idx] * cosWT2 + Q2a[idx] * sinWT2);
                 if (raw > 1) raw = 1; else if (raw < -1) raw = -1;
                 var t01 = (raw + 1) * 0.5;
                 var p = idx * 4;
@@ -760,7 +798,8 @@ function drawSurfaces() {
         ctx.filter = 'none';
     }
 
-    if (s.interfMode !== 'none') _drawSurfInterfZones(ctx, is3D);
+    // Fréquences différentes : les zones n'ont plus de position fixe, rien à tracer
+    if (s.interfMode !== 'none' && s.srcMode !== 'frequences') _drawSurfInterfZones(ctx, is3D);
 
     _drawSurfSources(ctx, is3D);
     _drawSurfPoint(ctx, is3D);
@@ -797,7 +836,7 @@ function _blendWithSurfBg(rgb, alpha) {
     ];
 }
 
-function _render3DSurfView(ctx, W, H, cosWT, sinWT, t) {
+function _render3DSurfView(ctx, W, H, cosWT, sinWT, cosWT2, sinWT2, t) {
     var s = simSurf;
     var gw = s.gridW, gh = s.gridH;
     var dpr = window.devicePixelRatio || 1;
@@ -848,7 +887,7 @@ function _render3DSurfView(ctx, W, H, cosWT, sinWT, t) {
             var idxc = gyc * gw + gxc;
             var rawc = 0;
             rawc += _surfSourceGate(s.s1Toggles, boundS1, t, r1c_[idxc], cpxc, edgePx) * (P1c[idxc] * cosWT + Q1c[idxc] * sinWT);
-            rawc += _surfSourceGate(s.s2Toggles, boundS2, t, r2c_[idxc], cpxc, edgePx) * (P2c[idxc] * cosWT + Q2c[idxc] * sinWT);
+            rawc += _surfSourceGate(s.s2Toggles, boundS2, t, r2c_[idxc], cpxc, edgePx) * (P2c[idxc] * cosWT2 + Q2c[idxc] * sinWT2);
             rawGrid[idxc] = rawc;
         }
     }
@@ -1131,6 +1170,7 @@ function _surfAmpXActive() {
 }
 
 // ── Zones d'interférences (hyperboles pointillées, foyers = les 2 sources) ──
+// (Sources en phase ; pour un déphasage φ, cf. _surfAddInterfFamille.)
 // Le lieu des points où la différence de marche |r1-r2| vaut une constante d est une hyperbole
 // de foyers S1/S2 (2 branches, une par source "favorisée"). Constructif : d = n·λ (n entier,
 // n=0 → droite médiatrice, cas dégénéré de l'hyperbole avec a=0). Destructif : d = (n+½)·λ.
@@ -1158,17 +1198,13 @@ function _drawSurfInterfZones(ctx, is3D) {
     if (wantC) {
         ctx.strokeStyle = SURF_COL_INTERF_CONSTRUCTIVE;
         ctx.beginPath();
-        for (var n = 0; n * lambda_px < b_px - 1e-6; n++) {
-            _surfAddInterfCurve(ctx, s, cx, cy, c, n * lambda_px, theta);
-        }
+        _surfAddInterfFamille(ctx, s, cx, cy, c, lambda_px, 0, theta);
         ctx.stroke();
     }
     if (wantD) {
         ctx.strokeStyle = SURF_COL_INTERF_DESTRUCTIVE;
         ctx.beginPath();
-        for (var m = 0; (m + 0.5) * lambda_px < b_px - 1e-6; m++) {
-            _surfAddInterfCurve(ctx, s, cx, cy, c, (m + 0.5) * lambda_px, theta);
-        }
+        _surfAddInterfFamille(ctx, s, cx, cy, c, lambda_px, 0.5, theta);
         ctx.stroke();
     }
     ctx.restore();
@@ -1183,18 +1219,28 @@ function _surfPathTo(ctx, x, y, theta, drawing) {
     return true;
 }
 
-// Ajoute au chemin en cours la portion visible de l'hyperbole |r1-r2| = d (foyers en
-// (cx∓c, cy)) — d = 0 dégénère en la droite médiatrice x = cx.
+// Toutes les courbes d'une famille : S₂ en avance de φ rattrape un trajet plus long de φ/2π·λ,
+// donc r2 − r1 = (n + décalage + φ/2π)·λ, n entier relatif (décalage 0 : constructif,
+// ½ : destructif). φ = 0 redonne |r1 − r2| = n·λ ou (n+½)·λ.
+function _surfAddInterfFamille(ctx, s, cx, cy, c, lambda_px, decalage, theta) {
+    var u = decalage + s.phi2 / (2 * Math.PI);
+    var nMax = 2 * c / lambda_px;
+    for (var n = Math.ceil(-nMax - u); n + u <= nMax; n++) {
+        _surfAddInterfCurve(ctx, s, cx, cy, c, (n + u) * lambda_px, theta);
+    }
+}
+
+// Ajoute au chemin en cours la portion visible de la branche d'hyperbole r2 − r1 = d (foyers
+// en (cx∓c, cy)), du côté de S₁ si d > 0 — d = 0 dégénère en la droite médiatrice x = cx.
 function _surfAddInterfCurve(ctx, s, cx, cy, c, d, theta) {
-    var a = d / 2;
+    var a = Math.abs(d) / 2;
     if (a < 1e-6) {
         _surfAddBisectorPoints(ctx, s, cx, cy, c, theta);
         return;
     }
-    if (a >= c) return; // pas d'hyperbole réelle (d ≥ b)
+    if (a >= c - 5e-7) return; // pas d'hyperbole réelle (d ≥ b)
     var bh = Math.sqrt(c * c - a * a);
-    _surfAddBranchPoints(ctx, s, cx, cy, a, bh, +1, theta);
-    _surfAddBranchPoints(ctx, s, cx, cy, a, bh, -1, theta);
+    _surfAddBranchPoints(ctx, s, cx, cy, a, bh, d > 0 ? -1 : +1, theta);
 }
 
 function _surfAddBisectorPoints(ctx, s, cx, cy, c, theta) {
@@ -2473,6 +2519,61 @@ function toggleSurfSource(n, checked) {
     s[togglesKey].push({ t: s.simTime, enabled: checked });
 }
 
+// ── Relation entre les sources (liste « Sources ») ────────────────────
+//  En phase, déphasées (curseur Δφ) ou de fréquences différentes (curseur Δf).
+//  Chaque curseur n'est visible que dans son mode. Comme λ, un changement
+//  s'applique à tout le bassin d'un coup, sans attendre la propagation.
+
+function setSurfSrcMode(mode) {
+    simSurf.srcMode = mode;
+    _surfAppliquerSrcMode();
+    _syncSurfSrcUI();
+}
+
+function _surfAppliquerSrcMode() {
+    var s = simSurf;
+    if (s.srcMode === 'frequences') {
+        // Seul df change : la phase de S₂ reste continue à l'instant présent
+        s.phi2 = _surfAvancePhase2(s.simTime) - 2 * Math.PI * s.dfReg * s.simTime;
+        s.df = s.dfReg;
+    } else {
+        s.df = 0;
+        s.phi2 = (s.srcMode === 'dephasees') ? s.dphi * Math.PI : 0;
+    }
+    _scheduleSurfRebuild();
+}
+
+// Curseur en multiples de π, aimanté sur 0, π et 2π
+function onSliderDphiSurf(v) {
+    var x = parseFloat(v), rond = Math.round(x);
+    simSurf.dphi = (Math.abs(x - rond) < SURF_PHASE_SNAP) ? rond : x;
+    _surfAppliquerSrcMode();
+    _syncSurfSrcUI();
+}
+
+function onSliderDfSurf(v) {
+    simSurf.dfReg = parseFloat(v);
+    _surfAppliquerSrcMode();
+    _syncSurfSrcUI();
+}
+
+function _surfTxtDphi(x) {
+    if (x === 0) return '0';
+    return (x === 1 ? '' : x.toFixed(x === 2 ? 0 : 2).replace('.', ',') + ' ') + 'π';
+}
+
+function _syncSurfSrcUI() {
+    var s = simSurf;
+    document.getElementById('sel-src-surf').value = s.srcMode;
+    document.getElementById('row-dphi-surf').style.display = (s.srcMode === 'dephasees') ? '' : 'none';
+    document.getElementById('row-df-surf').style.display = (s.srcMode === 'frequences') ? '' : 'none';
+    document.getElementById('sl-dphi-surf').value = s.dphi;
+    document.getElementById('sl-df-surf').value = s.dfReg;
+    document.getElementById('lbl-dphi-surf').textContent = _surfTxtDphi(s.dphi);
+    document.getElementById('lbl-df-surf').textContent = s.dfReg.toFixed(2).replace('.', ',');
+    _syncSurfInterfBtn();
+}
+
 // ── Zones d'interférences (bouton 4 états) ────────────────────────────
 
 var SURF_INTERF_MODES = ['none', 'constructive', 'destructive', 'both'];
@@ -2492,8 +2593,11 @@ function toggleSurfInterfMode() {
 function _syncSurfInterfBtn() {
     var btn = document.getElementById('btn-interf-surf');
     if (!btn) return;
-    btn.innerHTML = 'Afficher les zones d\'interférences :<br>' + SURF_INTERF_LABELS[simSurf.interfMode];
-    btn.classList.toggle('active', simSurf.interfMode !== 'none');
+    var mobiles = simSurf.srcMode === 'frequences';   // zones sans position fixe
+    btn.disabled = mobiles;
+    btn.title = mobiles ? 'Sources de fréquences différentes : les zones d\'interférences n\'ont pas de position fixe' : '';
+    btn.innerHTML = 'Afficher les zones d\'interférences :<br>' + SURF_INTERF_LABELS[mobiles ? 'none' : simSurf.interfMode];
+    btn.classList.toggle('active', !mobiles && simSurf.interfMode !== 'none');
 }
 
 // ── Distances depuis les sources (bouton 3 états) ─────────────────────
@@ -2529,6 +2633,8 @@ function _syncSurfDistBtn() {
 // L'état Pause / Reprendre n'est pas touché : une RAZ en pause reste en pause.
 function razSurfaces() {
     simSurf.simTime = 0;
+    simSurf.phi2 = 0;          // fréquences différentes : sources en phase à t = 0
+    _surfAppliquerSrcMode();
     // Sans cela, le dt de la première frame après la RAZ vaudrait le temps
     // écoulé depuis la dernière, et l'onde repartirait déjà en avance.
     _surfLastFrameT = null;
@@ -2557,6 +2663,10 @@ function resetSurfaces() {
     simSurf.simTime = 0;
     simSurf.lambda  = 4;
     simSurf.b       = 8;
+    simSurf.srcMode = 'phase';
+    simSurf.dphi    = SURF_PHASE_DEFAULT;
+    simSurf.dfReg   = SURF_DF_DEFAULT;
+    _surfAppliquerSrcMode();
     simSurf.viewCm  = SURF_VIEW_DEFAULT_CM;
     simSurf.ptData  = [];
     simSurf.graphMode = 'single';
@@ -2600,7 +2710,7 @@ function resetSurfaces() {
     simSurf.showGraph = false;
     syncSurfGraphUI();
 
-    _syncSurfInterfBtn();
+    _syncSurfSrcUI();
     _syncSurfDistBtn();
 
     // Remet le cadrage au défaut, met à jour slider + libellé, recalcule pxPerCm et la géométrie,
@@ -2619,7 +2729,7 @@ function initSurfaces() {
     // Le slider part de la position correspondant à la vue par défaut (pas de sa borne gauche,
     // qui est le dézoom maximal) et le libellé affiche le facteur ×1 correspondant.
     _surfSetViewCm(SURF_VIEW_DEFAULT_CM, true);
-    _syncSurfInterfBtn();
+    _syncSurfSrcUI();
     _syncSurfDistBtn();
     syncSurfGraphUI();
 }

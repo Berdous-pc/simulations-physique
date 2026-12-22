@@ -157,6 +157,7 @@ function syncModeBlancheUI() {
     annulerChampsTextureBlancheEnAttente();
   }
   syncBoutonDecompose();
+  syncBoutonMarche();
   syncGraphModeBlanche();
 }
 
@@ -236,7 +237,7 @@ function syncValeursExpUI() {
 // ─────────────────────────────────────────────────────────────────────
 function setView(view) {
   setSceneView(view);
-  document.querySelectorAll('.btn-view').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  document.querySelectorAll('#view-buttons .btn-view').forEach(b => b.classList.toggle('active', b.dataset.view === view));
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -273,6 +274,7 @@ function updateReadouts() {
   document.getElementById('ro-theta-rad').textContent = formatFr(theta, 4);
   document.getElementById('ro-theta-deg').textContent = formatFr(theta * 180 / Math.PI, 2);
   document.getElementById('ro-largeur').textContent = formatFr(2 * x1 * 100, 2);
+  updateReadoutMarche();
   document.getElementById('lambda-swatch').style.background = longueurOndeVersCss(sim.lambda);
 }
 
@@ -478,6 +480,7 @@ function loop() {
   // resizeGraphCanvas). Redessiner 60×/s sans raison coûtait un tracé complet de la courbe
   // (jusqu'à 6000×6 points en lumière blanche) pour rien la plupart du temps.
   dessinerLienFigure();
+  dessinerMarche();
   requestAnimationFrame(loop);
 }
 
@@ -493,6 +496,7 @@ function init() {
   initSurfaces();
   initPrincipe();
   initGraphInteractions();
+  initMarche();
   initLegendeBlanche();
   appliquerBorneD();
   renderBeamModeLabel();

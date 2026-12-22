@@ -133,6 +133,12 @@
         <div id="decompose-buttons">
           <button class="btn-view" id="btn-decompose" onclick="toggleDecompose()">Décomposer la figure d'interférence</button>
         </div>
+        <!-- Vue Écran + monochromatique uniquement (même place que Décomposer, jamais les deux
+             ensemble), cf. marche.js → syncBoutonMarche -->
+        <div id="marche-buttons">
+          <button class="btn-view" id="btn-marche" onclick="toggleMarche()">Afficher la différence de marche</button>
+        </div>
+        <canvas id="marche-overlay"></canvas>
         <!-- Vue Dessus uniquement, cf. scene.js → syncBoutonEchelleAngle -->
         <div id="echelle-angle-buttons">
           <button class="btn-view" id="btn-echelle-angle" onclick="toggleEchelleAngle()">Adapter l'échelle à l'angle de diffraction</button>
@@ -472,6 +478,26 @@
             Source 2
           </label>
         </div>
+        <!-- Relation entre les deux sources ; chaque curseur n'apparaît que dans son mode
+             (cf. surfaces.js → setSurfSrcMode) -->
+        <div class="param-row">
+          <label for="sel-src-surf">Sources</label>
+          <select id="sel-src-surf" onchange="setSurfSrcMode(this.value)">
+            <option value="phase">En phase</option>
+            <option value="dephasees">Déphasées</option>
+            <option value="frequences">De fréquences différentes</option>
+          </select>
+        </div>
+        <div class="param-row" id="row-dphi-surf" style="display:none;">
+          <label>Déphasage Δφ <span><span id="lbl-dphi-surf">π</span> rad</span></label>
+          <input type="range" id="sl-dphi-surf" min="0" max="2" step="0.01" value="1"
+                 oninput="onSliderDphiSurf(this.value)">
+        </div>
+        <div class="param-row" id="row-df-surf" style="display:none;">
+          <label>Écart de fréquence Δf <span><span id="lbl-df-surf">0,20</span> Hz</span></label>
+          <input type="range" id="sl-df-surf" min="0" max="0.5" step="0.01" value="0.2"
+                 oninput="onSliderDfSurf(this.value)">
+        </div>
         <div class="param-row">
           <label>Longueur d'onde λ <span><span id="lbl-lambda-surf">4,0</span> cm</span></label>
           <input type="range" id="sl-lambda-surf" min="1" max="10" step="0.1" value="4"
@@ -588,6 +614,16 @@
     <div class="panel-section" id="section-valeurs">
       <div class="section-title" data-repliable>Valeurs</div>
       <div class="readouts" id="readouts-exp">
+        <!-- Point M de la vue Écran, affiché avec l'option (cf. marche.js) -->
+        <div class="readout full-width" id="readout-marche" style="display:none;">
+          <div class="ro-label">Abscisse x de M</div>
+          <div class="ro-value"><span id="ro-marche-x">0,0</span> <span class="ro-unit">mm</span></div>
+          <div class="ro-label ro-label-next">Différence de marche en M<br>δ = |S₁M − S₂M| ≈ b·|x| / D :</div>
+          <div class="ro-value"><span id="ro-marche-delta">0</span> <span class="ro-unit">nm</span></div>
+          <div class="ro-label ro-label-next">Comparaison à λ</div>
+          <div class="ro-value">δ / λ = <span id="ro-marche-ratio">0,00</span></div>
+          <div class="ro-conclusion" id="ro-marche-nature">δ ≈ k·λ → interférence constructive</div>
+        </div>
         <div class="readout full-width">
           <div class="ro-label">Interfrange<br>i = λ·D / b :</div>
           <div class="ro-value"><span id="ro-interfrange">0,00</span> <span class="ro-unit">mm</span></div>
@@ -620,12 +656,13 @@
   </div><!-- fin #panel -->
 </main>
 
-<!-- Ordre de chargement : Three.js (vendé) → sim (état/physique) → scene (3D) → graph (2D) → surfaces (2D) → principe (1D) → ui (contrôles) -->
+<!-- Ordre de chargement : Three.js (vendé) → sim (état/physique) → scene (3D) → graph (2D) → marche (δ en vue Écran) → surfaces (2D) → principe (1D) → ui (contrôles) -->
 <script src="../libs/three.min.js"></script>
 <script src="../libs/OrbitControls.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/graph.js"></script>
+<script src="js/marche.js"></script>
 <script src="js/surfaces.js"></script>
 <script src="js/principe.js"></script>
 <script src="js/temporel.js"></script>

@@ -12,6 +12,7 @@ interferences/
     ├── sim.js       ← état + physique de l'onglet "Ondes lumineuses"
     ├── scene.js     ← scène 3D (Three.js)
     ├── graph.js     ← graphe I(x) de l'onglet "Ondes lumineuses"
+    ├── marche.js    ← point M et différence de marche en vue Écran ("Ondes lumineuses")
     ├── surfaces.js  ← onglet "Ondes de surface" (état, rendu et graphes propres)
     ├── principe.js  ← onglet "Interférences en 1D" (état, physique et rendu propres — mode 1D)
     ├── temporel.js  ← onglet "Interférences en 1D", représentation Temporelle (graphes y(t) figés)
@@ -370,6 +371,26 @@ figure », mode Lumière blanche) est inchangé.
 
 ---
 
+### `js/marche.js` — Différence de marche (onglet « Ondes lumineuses »)
+
+Bouton « Afficher la différence de marche », visible seulement en **vue Écran et en
+monochromatique**. Il occupe la place du bouton « Décomposer » (lumière blanche) : jamais les
+deux ensemble. `syncBoutonMarche()` coupe l'option dès qu'une condition cesse d'être remplie.
+
+- **Point M** : cliquer ou glisser sur la figure (écouteurs posés sur le canvas de la scène).
+  Il s'aimante sur les franges brillantes et sombres (`frangeLaPlusProche`), Alt l'évite.
+- **Calque `#marche-overlay`** (canvas 2D, `pointer-events: none`), redessiné à chaque frame par
+  `dessinerMarche()` : M et l'axe x orienté sur la figure (O au centre, positif vers
+  la droite comme le graphe), et l'encart schématique (S₁, S₂, écran et son axe x, trajets, δ).
+  L'encart est une vue de dessus (lumière vers la droite), la vue Écran regarde dans le sens
+  de la lumière : la droite de l'une est le BAS de l'autre, donc x pointe vers le bas dans l'encart.
+- **Encart hors échelle, forcément** : b ≈ 0,2 mm pour D ≈ 3 m. Le segment δ est celui du dessin
+  (arc de centre M passant par la source la plus proche), pas δ/λ : ne pas y lire une valeur.
+- **Valeurs** : x, δ, δ/λ et la conclusion ne sont que dans la section Valeurs, repliable.
+  δ = b·sin θ avec sin θ exact, comme `facteurInterference` ; l'étiquette donne la formule du
+  programme, b·|x| / D.
+- **Graphe I(x)** : `dessinerMarcheSurGraphe()` y repère M.
+
 ### `js/surfaces.js` — Onglet « Ondes de surface »
 
 **Chargé après `graph.js`, avant `ui.js`.** Adapté de `diffraction/js/surfaces.js` (même principe
@@ -413,13 +434,28 @@ source au **temps retardé** `t − r/c`, pas à l'instant présent : une onde d
 coupure continue de se propager (elle n'est pas effacée d'un coup), et une source rallumée ne
 fait pas réapparaître tout le bassin — seul un nouveau front part de l'instant de rallumage.
 
+#### Relation entre les sources (liste « Sources », `setSurfSrcMode`)
+
+`srcMode` vaut `'phase'`, `'dephasees'` (curseur Δφ, `dphi` en multiples de π) ou `'frequences'`
+(curseur Δf, `dfReg` en Hz). Chaque curseur n'est visible que dans son mode.
+
+- S₂ est en avance de `phi2 + 2π·df·t` sur S₁ (`_surfAvancePhase2`) : une simple rotation de
+  `(P₂, Q₂)` au rendu. λ et le curseur λ restent ceux de S₁ ; à fréquence différente, S₂ a son
+  propre nombre d'onde (`_surfK2`), donc son sinus et son cosinus sont recalculés dans le cache.
+- Passer à `'frequences'` ou changer Δf garde la phase de S₂ continue ; une RAZ remet les deux
+  sources en phase à t = 0.
+- **Zones d'interférences** : r₂ − r₁ = (n + φ/2π)·λ (constructif), n + ½ pour le destructif
+  (`_surfAddInterfFamille`). Bouton grisé en mode `'frequences'` : pas de position fixe.
+- Distances en « × λ » : toujours rapportées à la longueur d'onde de S₁.
+- Comme pour λ, un changement s'applique à tout le bassin d'un coup, sans propagation.
+
 #### État (`simSurf`)
 
 | Groupe | Champs |
 |---|---|
 | Animation | `paused`, `simTime`, `speedFactor` (`SURF_SPEED_STEPS` = ×0,10 / 0,25 / 0,50 / 1,00) |
 | Paramètres | `lambda` (cm, 1–10), `b` (écartement des sources, cm, 1–30) |
-| Sources | `s1Enabled`/`s2Enabled`, `s1Toggles`/`s2Toggles` (cf. ci-dessus) |
+| Sources | `s1Enabled`/`s2Enabled`, `s1Toggles`/`s2Toggles`, `srcMode`, `dphi`, `dfReg`, `df`, `phi2` (cf. ci-dessus) |
 | Géométrie | `canvasW/H`, `pxPerCm`, `viewCm` (largeur visible en cm, `SURF_VIEW_MIN_CM` 20 → `SURF_VIEW_MAX_CM` 160, défaut 80 ; slider **géométrique** à `SURF_ZOOM_STEPS` = 240 crans, cf. §Zoom), `originX/Y`, `s1`, `s2` |
 | Point de mesure M | `point {x, y, cmX, cmY}` + `dragging` — position **physique en cm**, donc invariante au zoom |
 | Axes de coupe | `cut` (vertical, graphe Amplitude(y)) et `cutH` (horizontal, graphe Amplitude(x)), tous deux draggables |
@@ -1219,13 +1255,19 @@ index.html
   │                             resizeGraphCanvas, toggleGraphPin, toggleGraphLien,
   │                             syncGraphLienDisponibilite, syncGraphPixelParfait
   │
+  └── js/marche.js    dépend de : sim.js, scene.js (canvasEl, fracXVueEcran), graph.js ;
+  │                               PRIN_COL_CONSTR/DESTR (js/principe.js), lues à l'exécution
+  │                   expose : initMarche, toggleMarche, annulerMarche, syncBoutonMarche,
+  │                             updateReadoutMarche, dessinerMarche, dessinerMarcheSurGraphe
+  │
   └── js/surfaces.js  dépend de : rien d'autre (état `simSurf` autonome ; chargé après scene.js/
   │                               graph.js par simple convention d'ordre, pas par dépendance)
   │                   expose : simSurf, SURF_GRAPH_TABS, initSurfaces, resizeSurfaces,
   │                             tickSurfaces, drawSurfaces, surfInvalidate, drawSurfGraph, resizeSurfGraphCanvas,
   │                             togglePauseSurfaces, onSliderSpeedSurf, onSliderZoomSurf,
   │                             onSliderTiltSurf, onSliderLambdaSurf, onSliderBSurf,
-  │                             setSurfViewMode, toggleSurfSource, toggleSurfInterfMode,
+  │                             setSurfViewMode, setSurfSrcMode, onSliderDphiSurf,
+  │                             onSliderDfSurf, toggleSurfSource, toggleSurfInterfMode,
   │                             toggleSurfDistMode, toggleGraphSurf,
   │                             toggleSurfDualGraph, resetSurfaces
   │

@@ -538,6 +538,9 @@ function drawIntensityGraph() {
       dessinerInfoMultiCourbes(gc, layout, xHover);
     }
   } else {
+    // ── Point M de la vue Écran (différence de marche) ──
+    dessinerMarcheSurGraphe(gc, layout);
+
     // ── Points épinglés (persistants) ──
     for (const p of graphPins) dessinerMarqueurPoint(gc, layout, p.x, p.I, '#b04020');
 

@@ -77,6 +77,7 @@ function reglerPrincipeAide(r) {
 // ── Ondes de surface ──
 // r : { lambda (cm), b (cm), interf: 'none' | 'constructive' |
 //       'destructive' | 'both', dist: 'none' | 'cm' | 'lambda', graphe }
+// (les sources reviennent « En phase » avec resetSurfaces)
 function reglerSurfacesAide(r) {
   resetSurfaces();   // λ, b, cadrage, vue, options, sources
   if (!simSurf.paused) togglePauseSurfaces();   // à l'arrêt à t = 0 : le prof lance l'animation
@@ -90,7 +91,7 @@ function reglerSurfacesAide(r) {
 
 // ── Ondes lumineuses ──
 // r : { source: 'mono' | 'blanche', lambda (nm), a (µm), b (mm), d, D (m),
-//       faisceau, vue, graphe, longueurs }
+//       faisceau, vue, graphe, longueurs, marche (vue Écran, mono) }
 function reglerLumineusesAide(r) {
   resetSim();   // valeurs par défaut, vue 3D, options éteintes
   curseurAide('sl-d', r.d);   // d d'abord : il fixe la borne de D
@@ -103,6 +104,7 @@ function reglerLumineusesAide(r) {
   if (!!sim.showLengths !== !!r.longueurs) toggleLengths();
   if (!!sim.showGraphIntensite !== !!r.graphe) toggleGraphIntensite();
   setView(r.vue || '3d');
+  if (r.marche) toggleMarche();   // M au centre : resetSim a coupé l'option
 }
 
 const REGLAGES_AIDE = { principe: reglerPrincipeAide, surfaces: reglerSurfacesAide, lumineuses: reglerLumineusesAide };
@@ -192,6 +194,20 @@ const NOTIONS_AIDE = [
     reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Animation à l\'arrêt, prête à être lancée.', 'Sections Paramètres et Options dépliées, zones d\'interférences non tracées.'],
     motsCles: 'cuve a ondes deux sources synchrones figure d interferences franges hyperboles'
   }),
+  // Mêmes λ et b. Sources en phase au départ : figure stable. Paramètres
+  // dépliée pour la liste « Sources » ; ses curseurs apparaissent avec leur
+  // mode, déjà réglés sur π et sur 0,2 Hz (la figure défile d'une frange
+  // toutes les 5 s). Options dépliée pour les zones d'interférences.
+  notionAide({
+    id: 'observation-surface', onglet: 'surfaces', niveaux: ['terminale'],
+    titre: 'Conditions d\'observation des interférences',
+    r: { lambda: 3, b: 9 },
+    sections: ['Paramètres', 'Options'],
+    resume: 'Deux sources en phase au départ, à déphaser ou à désaccorder.',
+    parametres: ['Liste Sources : en phase, déphasées ou de fréquences différentes.', 'Déphasage Δφ ou écart de fréquence Δf : le curseur apparaît sous la liste.'],
+    reglages: ['Longueur d\'onde de 3 cm, sources écartées de 9 cm.', 'Sources en phase au départ.', 'Animation à l\'arrêt, prête à être lancée.', 'Sections Paramètres et Options dépliées, zones d\'interférences non tracées.'],
+    motsCles: 'synchrones phase dephasage opposition frequence differentes coherentes conditions observation stable battement'
+  }),
   // Mêmes λ et b. Distances au point M en longueurs d'onde : δ se lit
   // directement en multiples de λ. Zones d'interférences non tracées :
   // elles donneraient la réponse aux élèves ; Options reste dépliée pour
@@ -223,6 +239,21 @@ const NOTIONS_AIDE = [
     parametres: ['Écartement des fentes b.', 'Options d\'affichage du faisceau.'],
     reglages: ['Laser de 633 nm, fentes de 50 µm écartées de 0,20 mm.', 'Écran à D = 3,0 m, la plus grande distance du banc.', 'Vue 3D, faisceau visible.', 'Sections Paramètres expérimentaux et Options dépliées.'],
     motsCles: 'fentes d young franges brillantes sombres interferences lumiere laser'
+  }),
+  // a = 20 µm, le minimum : tache centrale de 19 cm, 19 franges à parcourir
+  // avec M (7 avec les 50 µm des autres notions), i = 9,5 mm inchangé.
+  // Vue Écran, M au centre de la figure (δ = 0). Le schéma
+  // des trajets suit M, qui s'aimante sur les franges. Valeurs dépliée,
+  // comme en 1D : δ, δ/λ et la conclusion.
+  notionAide({
+    id: 'difference-marche-lumiere', onglet: 'lumineuses', niveaux: ['terminale'],
+    titre: 'Interférences constructives et destructives : différence de marche',
+    r: { d: 0.15, D: 3, a: 20, b: 0.20, lambda: 633, vue: 'screen', marche: true },
+    sections: ['Paramètres expérimentaux', 'Valeurs'],
+    resume: 'Point M sur la figure, trajets S₁M et S₂M sur un schéma.',
+    parametres: ['Position du point M, en le faisant glisser : il s\'aimante sur les franges.', 'Longueur d\'onde λ.'],
+    reglages: ['Laser de 633 nm, fentes de 20 µm écartées de 0,20 mm, écran à D = 3,0 m.', 'Tache centrale de diffraction large de 19 cm : 19 franges brillantes.', 'Vue Écran, point M au centre de la figure.', 'Schéma des trajets affiché, échelle non respectée.', 'Sections Paramètres expérimentaux et Valeurs dépliées.'],
+    motsCles: 'difference de marche chemin optique delta trajet S1M S2M constructive destructive frange brillante sombre'
   }),
   // D = 3 m, le maximum du banc : i = 9,5 mm, franges les plus larges ;
   // le prof réduit D pour montrer l'effet. Valeurs
@@ -352,6 +383,8 @@ const RUBRIQUES_AIDE = [
     motsCles: 'source 1 source 2 allumer eteindre longueur d onde ecartement defaut',
     html: `
       <p><strong>Allumer ou éteindre une source</strong> : cocher ou décocher Source 1 ou Source 2.</p>
+      <p><strong>Déphaser les sources</strong> : choisir Déphasées dans la liste Sources, puis régler Δφ avec le curseur qui apparaît.</p>
+      <p><strong>Désaccorder les sources</strong> : choisir « De fréquences différentes », puis régler Δf. La longueur d'onde λ reste celle de la source 1.</p>
       <p><strong>Changer la longueur d'onde</strong> : déplacer le curseur λ.</p>
       <p><strong>Écarter les sources</strong> : déplacer le curseur b.</p>
       <p><strong>Tout remettre à zéro</strong> : cliquer sur Par défaut.</p>`
@@ -362,6 +395,7 @@ const RUBRIQUES_AIDE = [
     html: `
       <p><strong>Afficher les distances au point M</strong> : cliquer sur « Distance depuis les sources ». Chaque clic passe à l'état suivant : non, en centimètres, en longueurs d'onde.</p>
       <p><strong>Tracer les zones d'interférences</strong> : cliquer sur le bouton du même nom. Chaque clic passe à l'état suivant : non, constructives, destructives, les deux.</p>
+      <p><strong>Si le bouton des zones est grisé</strong> : les sources ont des fréquences différentes. Les zones n'ont plus de position fixe.</p>
       <p><strong>Afficher le graphe</strong> : cliquer sur Afficher graphe. Il apparaît sous le bassin.</p>`
   },
   {
@@ -414,6 +448,7 @@ const RUBRIQUES_AIDE = [
     motsCles: 'interfrange angle theta largeur enveloppe valeurs lecture',
     html: `
       <p><strong>Lire les valeurs</strong> : déplier la section Valeurs. Elle donne l'interfrange i, l'angle de diffraction θ et la largeur de la tache centrale de diffraction.</p>
+      <p><strong>Au point M</strong> : x, δ et δ/λ s'ajoutent quand la différence de marche est affichée.</p>
       <p><strong>En lumière blanche</strong> : chaque couleur a sa ligne.</p>`
   },
   {
@@ -424,7 +459,9 @@ const RUBRIQUES_AIDE = [
       <p><strong>Zoomer</strong> : utiliser la molette.</p>
       <p><strong>Changer de point de vue</strong> : cliquer sur Vue 3D, Dessus, Profil ou Écran, en haut de la scène.</p>
       <p><strong>Voir l'angle de diffraction</strong> : en vue Dessus, cliquer sur « Adapter l'échelle à l'angle de diffraction ».</p>
-      <p><strong>Séparer les couleurs</strong> : en lumière blanche et en vue Écran, cliquer sur « Décomposer la figure d'interférence ». Chaque couleur se décale avec sa propre figure.</p>`
+      <p><strong>Séparer les couleurs</strong> : en lumière blanche et en vue Écran, cliquer sur « Décomposer la figure d'interférence ». Chaque couleur se décale avec sa propre figure.</p>
+      <p><strong>Afficher la différence de marche</strong> : en monochromatique et en vue Écran, cliquer sur le bouton du même nom. Un point M et un schéma des deux trajets apparaissent.</p>
+      <p><strong>Déplacer le point M</strong> : le faire glisser sur la figure. Près d'une frange, il s'y cale. Garder la touche Alt enfoncée pour l'éviter.</p>`
   },
   {
     id: 'graphe-lum', titre: 'Graphe Intensité', onglets: ['lumineuses'],

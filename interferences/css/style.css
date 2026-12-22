@@ -425,6 +425,19 @@ main {
 }
 #decompose-buttons.visible { display: flex; }
 
+/* Bouton « Afficher la différence de marche » (même place, vue Écran + monochromatique) et
+   calque de M et de son schéma, jamais interactif (cf. marche.js) */
+#marche-buttons {
+  position: absolute;
+  top: calc(clamp(6px, 1vw, 12px) + 42px);
+  right: clamp(6px, 1vw, 12px);
+  z-index: 10;
+  display: none;
+  padding-right: 5px;
+}
+#marche-buttons.visible { display: flex; }
+#marche-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+
 /* Bouton "Adapter l'échelle à l'angle de diffraction" (overlay sous #view-buttons, vue
    Dessus uniquement, cf. scene.js → syncBoutonEchelleAngle) */
 #echelle-angle-buttons {
@@ -645,12 +658,12 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 input[type=range] { width: 100%; accent-color: #4a7aaa; cursor: pointer; }
 input[type=range]:disabled { accent-color: #b0aca4; cursor: not-allowed; }
 /* Sélecteur de forme (repris de .diss-select de dissolution/) */
-#sl-mask-shape {
+#sl-mask-shape, #sel-src-surf {
   width: 100%; padding: 7px 8px; border: 1px solid #c8c0b4; border-radius: 5px;
   background: #fff; color: #2c3e50; font-family: inherit;
   font-size: clamp(12px, 1.25vw, 15px); cursor: pointer;
 }
-#sl-mask-shape:focus { outline: none; border-color: #2a6aaa; }
+#sl-mask-shape:focus, #sel-src-surf:focus { outline: none; border-color: #2a6aaa; }
 
 /* Sélecteur Source lumineuse — bascule à 2 options de même poids visuel (mono/blanche),
    PAS un on/off (repris de .diss-unit-toggle de dissolution/) : contrairement à
@@ -743,6 +756,7 @@ input[type=range]:disabled { accent-color: #b0aca4; cursor: not-allowed; }
   font-family: inherit; transition: transform 0.1s, background 0.15s; letter-spacing: 0.3px;
 }
 .btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 .btn-toggle-one {
   background: #ece8e0; color: #5a6a78; border: 1px solid #c8c0b4;
