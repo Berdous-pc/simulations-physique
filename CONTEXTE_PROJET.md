@@ -829,7 +829,7 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 
 ## 10. Menu d'aide et notions à explorer
 
-Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/` et `derivee/`. Les autres gardent l'ancien bandeau jusqu'à leur migration.
+Référence pour **migrer une page existante** et pour **toute nouvelle page**. Décisions prises avec l'auteur en décembre 2026 sur la branche `menu-aide`. Pages migrées, dans l'ordre : `circuits-continu/`, `ondes/`, `diffraction/`, `interferences/`, `lentille/`, `refraction/`, `kepler/`, `champ_uniforme/`, `equilibre/`, `cinetique/`, `radioactivite/`, `condensateur/`, `titrage/`, `reaction/`, `dissolution/`, `atome/` (ces trois dernières sans notion), `electrochimie/`, `cinematique/`, `derivee/` et `courant/` (sans notion). Les autres gardent l'ancien bandeau jusqu'à leur migration.
 
 ### Pourquoi
 

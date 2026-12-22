@@ -6,17 +6,27 @@
 courant/
 ├── index.html
 ├── ARCHITECTURE.md         ← ce fichier
+├── aide-captures.js        ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/            ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css
 └── js/
     ├── sim.js              ← état global + physique (chargé en premier)
     ├── fil.js              ← rendu canvas
     ├── ui.js               ← contrôles + boucle d'animation
+    ├── aide-contenu.js     ← mode d'emploi illustré (fenêtre commune `../aide/`)
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
 Page **sans onglets**, donc sans deep-linking : une seule vue, un seul canvas,
 pas de graphe ni de splitter.
+
+---
+
+## Menu d'aide (`js/aide-contenu.js`)
+
+Règles : `CONTEXTE_PROJET.md` §10. Cinq rubriques, **aucune notion** : un clic ou un
+curseur suffit à préparer chaque situation. L'aide met la simulation en pause.
 
 ---
 
@@ -34,7 +44,7 @@ Deux contresens sont visés explicitement :
    10⁹. La simulation exagère énormément la dérive, sinon rien ne serait
    visible ; l'électron suivi à la trace (bouton « Suivre un électron ») rétablit
    la proportion perçue en montrant l'énorme zigzag et le faible déplacement net,
-   et le bandeau Informations l'énonce.
+   et l'aide l'énonce.
 2. **« Plus de tension, plus de vitesse, indéfiniment. »** Les chocs sur les ions
    du réseau bornent la vitesse de dérive : c'est le modèle de Drude, et c'est
    de là que vient la loi d'Ohm.
@@ -184,7 +194,7 @@ exactement plutôt que de laisser transparaître le bruit résiduel.
 
 Structure HTML pure : la grille `<main>`, le `<canvas id="scene-canvas">`, la
 légende en overlay, le panneau droit (Contrôles / Circuit / Mesures /
-Options) et le bandeau Informations. Scripts dans l'ordre imposé.
+Options) et la barre du bas « Accueil / ? Aide ». Scripts dans l'ordre imposé.
 
 ### `css/style.css`
 
@@ -197,7 +207,7 @@ Options) et le bandeau Informations. Scripts dans l'ordre imposé.
 | Panneau droit `#panel` | Fond `#e8e4de`, scrollable |
 | Boutons | `.btn-green`, `.btn-pause`, `.btn-play`, `.btn-raz`, `.btn-toggle-one` |
 | Afficheurs `.readout` | Dans la section repliable « Mesures » (pliée par défaut) ; la tension U reste toujours affichée sur le schéma |
-| Hint bas `.panel-hint` | Collé en bas hors scroll, `border-left: none` |
+| Barre du bas `.panel-pied` | « Accueil / ? Aide », style commun `../aide/aide.css` |
 | Fenêtre étroite / portrait | `@media (max-width: 720px), (max-aspect-ratio: 3/4)` : légende masquée |
 | Animations réduites | `@media (prefers-reduced-motion: reduce)` |
 

@@ -31,7 +31,6 @@ var _EL_IDS = [
   'sl-U', 'sl-gene', 'sl-speed',
   'lbl-U', 'lbl-gene', 'lbl-speed',
   'ro-U', 'ro-I', 'ro-v',
-  'panel-hint',
   'btn-mat-cond', 'btn-mat-iso', 'row-gene', 'sec-options', 'sep-options',
   'btn-mat-semi', 'row-temp', 'sl-temp', 'lbl-temp', 'row-free', 'ro-n'
 ];
@@ -329,12 +328,6 @@ function toggleArrows() {
   sim.showArrows = !sim.showArrows;
   _updateArrowsBtn();
   sim.needsRedraw = true;
-}
-
-// ── Bandeau d'informations ──
-function toggleHint() {
-  var hint = _el['panel-hint'];
-  if (hint) hint.classList.toggle('collapsed');
 }
 
 // ══════════════════════════════════════════════════════════════════════

@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/courant/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation du courant électrique — déplacement d'ensemble des électrons libres dans un fil conducteur</h1>
@@ -154,36 +155,22 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Informations ────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle" onclick="toggleHint()" title="Afficher les informations">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Circuit ouvert, les électrons s'agitent en tous sens : leur
-        <strong>vitesse moyenne est nulle</strong>, pas de courant. Le générateur
-        superpose à cette agitation un lent <strong>déplacement d'ensemble</strong> :
-        c'est le courant. Le fil reste toujours <strong>neutre</strong> : chaque
-        atome qui libère un électron devient un ion +, et tout électron qui sort
-        est remplacé aussitôt par un autre qui entre à l'autre bout.
-        <br><strong>Échelles non respectées</strong> : dans un fil réel l'agitation
-        atteint 10⁵ m/s et la dérive 0,1 mm/s. Elle est ici très exagérée, sinon
-        elle serait invisible.
-        <br><strong>Raccourcis</strong> : Espace = pause, G = interrupteur,
-        E = suivre un électron, F = flèches, R = réinitialiser.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
 
 </main>
 
-<!-- Ordre de chargement : sim (état + physique) → fil (rendu) → ui (boucle) -->
+<!-- Ordre de chargement : sim (état + physique) → fil (rendu) → ui (boucle) → aide -->
 <script src="js/sim.js"></script>
 <script src="js/fil.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
