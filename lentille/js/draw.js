@@ -33,6 +33,7 @@ const FS_REF_W = 1200, FS_REF_H = 700;
 const FS_MIN   = 0.55, FS_MAX   = 1.25;
 
 function uiScale() {
+  if (sim.fsFixe) return sim.fsFixe;   // imposée pendant un export (export/export.js)
   const k = Math.min(sim.W / FS_REF_W, sim.H / FS_REF_H);
   return Math.max(FS_MIN, Math.min(FS_MAX, k));
 }
@@ -72,7 +73,7 @@ const LABEL_FONT = 'monospace';
    La priorité est un simple ordre de service — plus petit = servi en
    premier, donc plus de chances d'obtenir sa position idéale.
 ════════════════════════════════════════════════════ */
-const HALO_COLOR   = '#fdf8f0';   // couleur du fond du canvas
+let HALO_COLOR   = '#fdf8f0';   // couleur du fond du canvas
 const LABEL_PAD    = 2;           // marge de sécurité entre deux boîtes, en px de référence
 const LEADER_RADII = [34, 52, 72, 96];
 const LEADER_DIRS  = [
@@ -434,13 +435,13 @@ function drawFocalPoints() {
 ════════════════════════════════════════════════════ */
 const AXIS_SAME_CM = 1e-6;
 
-function pushAxisPointLabels(imageShown) {
+function pushAxisPointLabels(imageShown, foyers = true) {
   const { f, h, h2, OA, OA2, axisY, infini, lensType } = sim;
   const fEff = lensType === 'div' ? -f : f;
 
   // rank : ordre de lecture d'une étiquette fusionnée (le foyer en tête).
   // up : côté de l'axe préféré, opposé à la flèche dont le point est le pied.
-  const pts = [
+  const pts = !foyers ? [] : [
     { rank: 0, cm: -fEff, text: 'F',   color: '#1a1a1a' },
     { rank: 1, cm:  fEff, text: "F'",  color: '#1a1a1a' },
   ];

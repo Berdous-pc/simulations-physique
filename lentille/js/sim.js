@@ -57,6 +57,7 @@ const sim = {
   scale: 0,       // px/cm effectif = baseScale × zoom
   axisY: 0,
   W: 0, H: 0,
+  fsFixe: 0,       // échelle des textes et des traits imposée pendant un export
 
   // ── Cadres Objet / Image (mis à jour par updateFrameMetrics()) ──
   frameW: 0, frameH: 0, barH: 0, frameMargin: 0,

@@ -67,6 +67,7 @@ const sim = {
 
   // ── Géométrie canvas (mise à jour par resize()) ──
   W: 0, H: 0,
+  fsFixe: 0,       // échelle des textes et des traits imposée pendant un export
   axisY: 0,        // ordonnée px de l'axe optique
 
   // ── Cadrage : conversion cm → px ──

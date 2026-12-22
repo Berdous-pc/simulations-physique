@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/lunette/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../export/export.css" />
   <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
@@ -225,6 +226,14 @@
         </div>
       </div>
 
+      <div class="sep"></div>
+
+      <!-- Export du schéma : fenêtre commune (export/export.js), options dans js/export-schema.js -->
+      <div class="panel-section">
+        <button class="btn btn-toggle-one" id="btn-exporter" type="button" onclick="ExportSchema.ouvrir()"
+                title="Pour un cours ou un exercice : image ou PDF, en choisissant ce qui est tracé">Exporter le schéma…</button>
+      </div>
+
    </div><!-- fin #panel-body -->
 
     <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
@@ -245,6 +254,8 @@
 <script src="js/ui.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>
+<script src="../export/export.js"></script>
+<script src="js/export-schema.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"

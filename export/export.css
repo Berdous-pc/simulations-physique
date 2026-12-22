@@ -1,0 +1,91 @@
+/* ════════════════════════════════════════════════════
+   Simulation pédagogique — Physique-Chimie Lycée
+   Auteur  : Mathieu Berdous
+   Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+
+   Fenêtre « Exporter le schéma » (export/export.js), commune aux pages.
+════════════════════════════════════════════════════ */
+.exp-fond {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(44, 62, 80, 0.45);
+}
+.exp-fond[hidden] { display: none; }
+.exp-boite {
+  display: flex; flex-direction: column; gap: 12px;
+  width: min(1100px, 96vw); height: min(760px, 95vh); height: min(760px, 95dvh);
+  padding: 16px 18px;
+  background: #fdf8f0;
+  border: 1px solid #b0a898; border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+  color: #2c3e50;
+}
+.exp-titre { font-size: 17px; font-weight: 700; }
+.exp-corps { flex: 1 1 auto; min-height: 0; display: flex; gap: 14px; }
+.exp-apercu {
+  flex: 1 1 auto; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px;
+  background: #e8e4de;
+  border: 1px solid #c8c0b4; border-radius: 6px;
+  overflow: hidden;
+}
+.exp-apercu canvas {
+  max-width: 100%; max-height: 100%;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+}
+.exp-options {
+  flex: 0 0 268px;
+  display: flex; flex-direction: column; gap: 6px;
+  overflow-y: auto;
+  padding-right: 4px;
+  font-size: 14px;
+}
+.exp-groupe {
+  margin-top: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #7a8a96;
+}
+.exp-groupe:first-child { margin-top: 0; }
+.exp-options label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.exp-options input { flex: 0 0 auto; margin: 0; accent-color: #2a6aaa; cursor: pointer; }
+.exp-options label:has(input:disabled) { opacity: 0.45; cursor: default; }
+.exp-choix {
+  flex: 0 0 auto;
+  display: flex;
+  border: 1px solid #c8c0b4; border-radius: 6px;
+  overflow: hidden;
+}
+.exp-choix button {
+  flex: 1 1 auto;
+  padding: 7px 3px;
+  white-space: nowrap;
+  border: none;
+  background: #dedad2; color: #5a6a78;
+  font: 700 12.5px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.exp-choix button.actif { background: #2a6aaa; color: #fff; }
+.exp-message {
+  padding: 6px 10px;
+  background: #fde8c8; color: #7a3a10;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.exp-message[hidden] { display: none; }
+.exp-boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+.exp-boutons button {
+  padding: 8px 16px;
+  border: 1px solid #2a6aaa; border-radius: 6px;
+  background: #2a6aaa; color: #fff;
+  font: 700 14px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.exp-boutons button:hover { background: #1f5a95; }
+.exp-boutons button.exp-fermer { margin-left: auto; background: #ece8e0; color: #5a6a78; border-color: #c8c0b4; }
+.exp-boutons button.exp-fermer:hover { background: #dedad2; }
+.exp-fond button:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .exp-corps { flex-direction: column; }
+  .exp-options { flex: 0 0 auto; max-height: 45%; }
+}
