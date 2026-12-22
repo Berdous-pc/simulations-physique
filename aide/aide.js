@@ -293,19 +293,49 @@ const Aide = (function () {
     if (!sansFocus) { /* focus laissé sur l'index : les flèches continuent d'y naviguer */ }
   }
 
+  // Images déjà demandées (adresse → <img>), réutilisées d'une rubrique à
+  // l'autre. Chargées dès l'ouverture de l'aide : la mise en page dépend de
+  // leur largeur, il faut la connaître avant d'afficher la rubrique.
+  const imagesPretes = new Map();
+  function chargerImage(image) {
+    const adresse = image.replace('{onglet}', onglet);
+    let img = imagesPretes.get(adresse);
+    if (!img) {
+      img = el('img', 'aide-image');
+      img.alt = '';                       // le texte dit tout ce que montre l'image
+      img.decoding = 'sync';              // peinte en même temps que son texte
+      img.addEventListener('error', () => imagesPretes.delete(adresse));
+      img.srcset = adresse + ' 2x';       // double définition, affichée à sa taille réelle
+      imagesPretes.set(adresse, img);
+    }
+    return img;
+  }
+  function prechargerImages() {
+    for (const e of entrees) if (e.rubrique) [].concat(e.rubrique.image || []).forEach(chargerImage);
+  }
+
   // Rubrique illustrée : capture fléchée (aide/captures.py) et son texte.
   // Les lignes <p data-fleche="n"> portent le numéro de leur flèche. Une
   // image étroite se met à gauche du texte, une large au-dessus.
   function illustration(image, texte) {
     const bloc = el('div', 'aide-illustree');
-    const img = el('img', 'aide-image');
-    img.alt = '';                         // le texte dit tout ce que montre l'image
-    img.addEventListener('load', () => bloc.classList.toggle('large', img.naturalWidth > 420));
-    // Image absente : le texte reste seul, sans numéros
-    img.addEventListener('error', () => { img.remove(); bloc.classList.add('sans-image'); });
-    img.srcset = image.replace('{onglet}', onglet) + ' 2x';         // double définition, affichée à sa taille réelle
+    const img = chargerImage(image);
     bloc.appendChild(img);
     bloc.appendChild(texte);
+    const placer = () => {
+      bloc.classList.remove('en-attente');
+      bloc.classList.toggle('large', img.naturalWidth > 420);
+    };
+    if (img.complete && img.naturalWidth) placer();
+    else {
+      // Pas encore chargée : rien n'est montré tant que la mise en page n'est
+      // pas connue (une seconde au plus, si la connexion est lente)
+      bloc.classList.add('en-attente');
+      img.addEventListener('load', placer, { once: true });
+      // Image absente : le texte reste seul, sans numéros
+      img.addEventListener('error', () => { img.remove(); bloc.classList.remove('en-attente'); bloc.classList.add('sans-image'); }, { once: true });
+      setTimeout(() => bloc.classList.remove('en-attente'), 1000);
+    }
     return bloc;
   }
 
@@ -426,6 +456,7 @@ const Aide = (function () {
     champ.value = '';
     mots = [];
     dessinerSommaire();
+    prechargerImages();
     const voulu = [id, selection].find(x => x && entrees.some(e => e.id === x));
     afficher(voulu || entrees[0].id, true);
     champ.focus({ preventScroll: true });
