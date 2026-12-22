@@ -335,7 +335,7 @@ function setLensType(type) {
   if (headerTitle) headerTitle.textContent =
     type === 'conv' ? 'Lentille mince convergente' : 'Lentille mince divergente';
   const sign = type === 'conv' ? '+' : '−';
-  document.getElementById('lbl-f').textContent = sign + sim.f.toFixed(1) + ' cm';
+  document.getElementById('lbl-f').textContent = sign + sim.f.toFixed(1).replace('.', ',') + ' cm';
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -343,7 +343,7 @@ function setLensType(type) {
 function onSliderF(val) {
   sim.f = parseFloat(val);
   const sign = sim.lensType === 'conv' ? '+' : '−';
-  document.getElementById('lbl-f').textContent = sign + sim.f.toFixed(1) + ' cm';
+  document.getElementById('lbl-f').textContent = sign + sim.f.toFixed(1).replace('.', ',') + ' cm';
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -362,8 +362,8 @@ function onSliderAB(rawVal) {
   }
   lastABRaw = raw;
   sim.h = raw / 2;
-  const sign = sim.h > 0 ? '+' : '';
-  document.getElementById('lbl-h').textContent = sign + sim.h.toFixed(1) + ' cm';
+  const sign = sim.h > 0 ? '+' : '−';
+  document.getElementById('lbl-h').textContent = sign + Math.abs(sim.h).toFixed(1).replace('.', ',') + ' cm';
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -603,7 +603,7 @@ function toggleInfini() {
 /* Les valeurs collent aux étiquettes : « ×1 » doit vraiment valoir 1, sinon
    le simple fait de toucher le curseur ralentit l'animation. */
 const SPEED_VALS   = [0.1, 0.25, 0.5, 0.75, 1.0];
-const SPEED_LABELS = ['×0.1', '×0.25', '×0.5', '×0.75', '×1'];
+const SPEED_LABELS = ['×0,1', '×0,25', '×0,5', '×0,75', '×1'];
 
 (function () {
   let isDragging = false;
@@ -620,6 +620,9 @@ const SPEED_LABELS = ['×0.1', '×0.25', '×0.5', '×0.75', '×1'];
       requestAnimationFrame(animLoop);
     }
   }
+
+  // Utilisé par l'aide pour repartir à la vitesse ×1 (js/aide-contenu.js)
+  window.reglerVitesse = setSpeedIdx;
 
   function updateThumb(pct) {
     const track = document.getElementById('speed-track');
@@ -733,8 +736,3 @@ document.addEventListener('DOMContentLoaded', () => {
   if (thumb) thumb.style.left = '100%';
 });
 setTimeout(() => { document.getElementById('drag-hint').classList.add('hidden'); }, 5000);
-
-function toggleHint() {
-  var hint = document.getElementById('panel-hint');
-  if (hint) hint.classList.toggle('collapsed');
-}

@@ -1,0 +1,268 @@
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════════════
+//  Simulation pédagogique — Physique-Chimie Lycée
+//  Auteur  : Mathieu Berdous
+//  Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+// ═══════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════
+//  aide-contenu.js — Contenu de la fenêtre d'aide (aide/aide.js)
+//
+//  - NOTIONS : « Explorer une notion », destinée d'abord aux profs, dans
+//    l'ordre des programmes de Seconde puis de Première. Chaque notion
+//    repart de zéro, puis choisit les valeurs qui la rendent la plus
+//    visible en classe. Sont dépliées les sections des paramètres à faire
+//    varier, et Valeurs quand la valeur lue fait partie de la démonstration.
+//  - RUBRIQUES : le mode d'emploi, pour tous, une rubrique par section du
+//    panneau, plus la scène. Écrit « But : phrases courtes ».
+// ═══════════════════════════════════════════════════════════════════════
+
+// Pose la valeur d'un curseur comme si l'utilisateur l'avait réglée
+function curseurAide(id, v) {
+  const c = document.getElementById(id);
+  c.value = v;
+  c.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+// Remet la page dans son état de départ, puis applique les réglages r :
+// f, AB, OA, OE (cm), rayons, ecranAuto, infini, conjugaison, cadresReplies,
+// mode, demiVue (demi-largeur de scène à garder visible, en cm).
+// Les cadres Objet et Image sont repliés quand la notion ne s'en sert pas.
+// Le cadre Objet couvre la scène au-delà de −28 cm environ, à partir de 13 cm
+// au-dessus de l'axe : un objet haut se place plus près.
+function reglerLentilleAide(r) {
+  // Départ propre : animations arrêtées, bascules ramenées à NON
+  if (sim.infiniAnim)  toggleInfiniAnim();
+  if (sim.infini)      toggleInfini();
+  if (sim.multiPoints) toggleMultiPoints();
+  setMode('instant');
+  setLensType('conv');
+  reglerVitesse(SPEED_VALS.length - 1);
+  curseurAide('sl-alpha', 0);
+  if (sim.hideObject) document.getElementById('chk-hide-object').click();
+  sim.objCollapsed = sim.imgCollapsed = !!r.cadresReplies;
+  document.getElementById('drag-hint').classList.add('hidden');
+
+  sim.lensX = sim.W / 2;   // la lentille a pu être déplacée
+  sim.OA = r.OA ?? sim.OA_DEFAULT;
+  sim.OE = r.OE ?? sim.OE_DEFAULT;
+  sim.autoScreen = !!r.ecranAuto;
+  // Sur un petit écran, la vue recule juste assez pour contenir la scène
+  sim.zoom = 1;
+  setZoom(Math.min(1, sim.W / 2 / ((r.demiVue ?? 0) * sim.baseScale || 1)));
+  applyScale();
+
+  curseurAide('sl-f', r.f);
+  curseurAide('sl-h', 2 * r.AB);   // le curseur compte en demi-centimètres
+  curseurAide('sl-nrays', r.rayons ?? 3);
+  if (r.infini) toggleInfini();
+  if (sim.conjugaison !== !!r.conjugaison) toggleConjugaison();
+  if (r.mode === 'anim') setMode('anim');   // en pause, à t = 0
+  compute();
+  updateTableHeight();
+  draw();
+}
+
+const NOTIONS_AIDE = [
+  {
+    id: 'foyers', titre: 'Foyers et distance focale',
+    niveaux: ['seconde'],
+    motsCles: 'foyer image objet F distance focale rayons paralleles infini plan focal convergente vergence',
+    resume: 'Des rayons parallèles traversent la lentille et se croisent au foyer image.',
+    parametres: ['Distance focale f\'', 'Angle α des rayons incidents'],
+    reglages: [
+      'Objet à l\'infini, rayons parallèles à l\'axe optique',
+      'Distance focale de 20 cm',
+      '7 rayons',
+      'Cadres Objet et Image sur écran repliés'
+    ],
+    sections: ['Paramètres optiques', 'Objet à l\'infini'],
+    // f' = 20 cm : F et F' bien séparés de O, le faisceau reste dans la vue.
+    // 7 rayons : la convergence en un seul point se voit mieux qu'avec 3.
+    illustrer() { reglerLentilleAide({ f: 20, AB: 10, OE: 40, cadresReplies: true, rayons: 7, infini: true, demiVue: 45 }); }
+  },
+  {
+    id: 'construction', titre: 'Construction de l\'image réelle d\'un objet',
+    niveaux: ['seconde'],
+    motsCles: 'construire tracer trois rayons particuliers centre optique image reelle propagation schema',
+    resume: 'Les trois rayons particuliers avancent depuis l\'objet jusqu\'à l\'image.',
+    parametres: ['Position de l\'écran, à faire glisser jusqu\'à l\'image', 'Position de l\'objet', 'Taille de l\'objet AB'],
+    reglages: [
+      'Mode Propagation, à l\'arrêt, prêt à être lancé',
+      'Objet de 12 cm, placé à 25 cm de la lentille',
+      'Distance focale de 10 cm',
+      'Écran éloigné de l\'image, qui y apparaît floue'
+    ],
+    sections: ['Paramètres optiques'],
+    // OA = −25, f' = 10 : OA' = 16,7 cm et A'B' = −8 cm. Les trois rayons sont
+    // bien écartés, l'image se distingue de F', et l'objet n'est pas caché par
+    // le cadre Objet. Écran à 30 cm, loin derrière l'image et devant le cadre
+    // Image : le prof l'amène lui-même là où l'image devient nette.
+    illustrer() { reglerLentilleAide({ f: 10, AB: 12, OA: -25, OE: 30, mode: 'anim', demiVue: 45 }); }
+  },
+  {
+    id: 'grandissement', titre: 'Grandissement',
+    niveaux: ['seconde', 'premiere'],
+    motsCles: 'gamma taille image agrandie reduite thales rapport',
+    resume: 'L\'image est deux fois plus grande que l\'objet, et renversée.',
+    parametres: ['Position de l\'objet, à faire glisser sur l\'axe', 'Taille de l\'objet AB'],
+    reglages: [
+      'Grandissement de −2 : objet à 18 cm de la lentille, image à 36 cm',
+      'Objet de 10 cm, distance focale de 12 cm',
+      'Écran placé automatiquement sur l\'image',
+      'Valeurs affichées'
+    ],
+    sections: ['Paramètres optiques', 'Valeurs'],
+    // γ = −2 (choix de l'auteur) : OA = −1,5 f' et OA' = 3 f'. Avec f' = 12,
+    // toutes les longueurs sont entières : −18, 36, 10 et −20 cm.
+    illustrer() { reglerLentilleAide({ f: 12, AB: 10, OA: -18, ecranAuto: true, demiVue: 45 }); }
+  },
+  {
+    id: 'construction-virtuelle', titre: 'Construction de l\'image virtuelle d\'un objet',
+    niveaux: ['premiere'],
+    motsCles: 'construire tracer rayons prolongement pointille image virtuelle droite agrandie loupe foyer propagation nature caracteristiques',
+    resume: 'Les rayons ressortent de la lentille sans se croiser, et leurs prolongements donnent l\'image.',
+    parametres: ['Position de l\'objet, à faire glisser entre F et O', 'Taille de l\'objet AB', 'Position de l\'écran'],
+    reglages: [
+      'Mode Propagation, à l\'arrêt, prêt à être lancé',
+      'Objet de 7 cm, placé à 9 cm de la lentille, entre F et O',
+      'Distance focale de 15 cm',
+      'Cadres Objet et Image sur écran affichés'
+    ],
+    sections: ['Paramètres optiques'],
+    // f' = 15, OA = −9 : OA' = −22,5 cm et A'B' = 17,5 cm. A', F, A et O sont
+    // bien espacés, et l'image, agrandie 2,5 fois, reste à droite du cadre Objet.
+    illustrer() { reglerLentilleAide({ f: 15, AB: 7, OA: -9, OE: 30, mode: 'anim', demiVue: 45 }); }
+  },
+  {
+    id: 'conjugaison', titre: 'Relation de conjugaison',
+    niveaux: ['premiere'],
+    motsCles: 'conjugaison descartes formule calcul inverse position image algebrique',
+    resume: 'Le calcul de la position de l\'image, détaillé ligne par ligne à côté du schéma.',
+    parametres: ['Position de l\'objet, à faire glisser sur l\'axe', 'Distance focale f\''],
+    reglages: [
+      'Relation de conjugaison affichée',
+      'Objet à 40 cm de la lentille, distance focale de 8 cm',
+      'Cadres Objet et Image sur écran repliés'
+    ],
+    sections: ['Paramètres optiques'],
+    // 0,125 − 0,025 = 0,100 : les trois inverses sont exacts à trois
+    // décimales, et OA' = 10 cm. AB = 20 cm pour que l'image, quatre fois
+    // plus petite, reste bien visible. Le cadre Objet cacherait le haut de l'objet.
+    illustrer() { reglerLentilleAide({ f: 8, AB: 20, OA: -40, OE: 40, cadresReplies: true, conjugaison: true, demiVue: 45 }); }
+  },
+  {
+    id: 'infini', titre: 'Image d\'un objet à l\'infini',
+    niveaux: ['premiere'],
+    motsCles: 'infini foyer image F\' eloigner objet lointain animation conjugaison estimer distance focale',
+    resume: 'L\'objet s\'éloigne, et le calcul suit la position de l\'image en direct.',
+    parametres: ['Éloignement de l\'objet, avec le bouton Animation'],
+    reglages: [
+      'Animation vers l\'infini à l\'arrêt, prête à être lancée',
+      'Objet à 25 cm de la lentille, distance focale de 15 cm',
+      'Relation de conjugaison et valeurs affichées',
+      'Cadres Objet et Image sur écran repliés'
+    ],
+    sections: ['Objet à l\'infini', 'Valeurs'],
+    // f' = 15, OA = −25 : l'image part de 37,5 cm et finit à 15 cm, soit un
+    // long trajet visible. −25 cm est aussi la position que reprend l'objet
+    // quand on arrête l'animation (OA_DEFAULT) : elle se relance à l'identique.
+    illustrer() { reglerLentilleAide({ f: 15, AB: 10, OA: -25, OE: 45, cadresReplies: true, conjugaison: true, demiVue: 50 }); }
+  }
+];
+
+const RUBRIQUES_AIDE = [
+  {
+    id: 'scene', titre: 'Schéma',
+    motsCles: 'glisser deplacer objet lentille ecran zoom molette pincer echelle foyer aimant',
+    html: `
+      <p><strong>Déplacer un élément</strong> : faire glisser l'objet, la lentille ou l'écran le long de l'axe optique. L'image est recalculée en direct.</p>
+      <p><strong>Placer l'objet au foyer</strong> : approcher l'objet du point F. Il s'y accroche tout seul.</p>
+      <p><strong>Changer d'échelle</strong> : tourner la molette. Sur un écran tactile, pincer avec deux doigts. La barre d'échelle, en bas à gauche, indique les longueurs.</p>
+      <p><strong>Revenir à l'échelle de départ</strong> : double-cliquer dans une zone vide du schéma.</p>`
+  },
+  {
+    id: 'cadres', titre: 'Cadres Objet et Image',
+    motsCles: 'cadre objet image sur ecran auto flou net replier lettre P',
+    html: `
+      <p><strong>Voir ce que reçoit l'écran</strong> : regarder le cadre Image sur écran. L'image est nette quand l'écran est bien placé. Elle devient floue quand il s'en éloigne.</p>
+      <p><strong>Placer l'écran sur l'image</strong> : cliquer sur Auto, sous le cadre. L'écran suit alors l'image. Il se libère dès qu'il est déplacé à la main.</p>
+      <p><strong>Replier un cadre</strong> : cliquer sur le bouton − du cadre. Un second clic le rouvre.</p>`
+  },
+  {
+    id: 'mode', titre: 'Mode d\'affichage',
+    motsCles: 'instantane propagation lancer pause raz rembobiner vitesse animation',
+    html: `
+      <p><strong>Afficher tous les rayons</strong> : choisir Instantané. Le tracé complet apparaît d'un coup.</p>
+      <p><strong>Faire avancer les rayons</strong> : choisir Propagation, puis cliquer sur Lancer. Pause arrête les rayons où ils sont. RAZ les ramène au départ.</p>
+      <p><strong>Revenir en arrière</strong> : maintenir le bouton ⏪ enfoncé.</p>
+      <p><strong>Ralentir la propagation</strong> : régler le curseur Vitesse.</p>`
+  },
+  {
+    id: 'lentille', titre: 'Choix de la lentille',
+    motsCles: 'convergente divergente type',
+    html: `
+      <p><strong>Changer de lentille</strong> : choisir Convergente ou Divergente. La position de l'objet et la distance focale sont conservées. Pour une lentille divergente, la distance focale f' devient négative.</p>`
+  },
+  {
+    id: 'parametres', titre: 'Paramètres optiques',
+    motsCles: 'distance focale taille objet AB nombre de rayons curseur renverser',
+    html: `
+      <p><strong>Régler la distance focale</strong> : utiliser le curseur Distance focale f'. Les points F et F' se déplacent sur l'axe.</p>
+      <p><strong>Régler la taille de l'objet</strong> : utiliser le curseur Taille objet. Une valeur négative place l'objet sous l'axe.</p>
+      <p><strong>Ajouter des rayons</strong> : utiliser le curseur Nombre de rayons. Les trois premiers sont les rayons particuliers.</p>`
+  },
+  {
+    id: 'objet-infini', titre: 'Objet à l\'infini',
+    motsCles: 'infini angle alpha animation pause arreter rayons paralleles',
+    html: `
+      <p><strong>Placer l'objet à l'infini</strong> : cliquer sur Objet à l'infini. Les rayons arrivent parallèles entre eux. Un second clic ramène l'objet à 25 cm de la lentille.</p>
+      <p><strong>Incliner les rayons</strong> : régler le curseur Angle α. Il est actif quand l'objet est à l'infini.</p>
+      <p><strong>Éloigner l'objet peu à peu</strong> : cliquer sur Animation. L'objet recule jusqu'à l'infini en une dizaine de secondes. Pause fige le mouvement. Arrêter ramène l'objet à 25 cm de la lentille. Ce bouton est disponible en mode Instantané.</p>`
+  },
+  {
+    id: 'options', titre: 'Options',
+    motsCles: 'points sources conjugaison calcul masquer objet tableau',
+    html: `
+      <p><strong>Tracer les rayons de plusieurs points</strong> : cliquer sur Points sources sur tout l'objet. Passer la souris sur un rayon met en valeur ceux qui partent du même point.</p>
+      <p><strong>Afficher le calcul</strong> : cliquer sur Relation de conjugaison. Le calcul apparaît en bas à gauche du schéma. Il suit les réglages en direct.</p>
+      <p><strong>Cacher l'objet</strong> : cocher Masquer l'objet AB. Les rayons restent tracés.</p>`
+  },
+  {
+    id: 'valeurs', titre: 'Valeurs',
+    motsCles: 'valeurs OA OA\' grandissement taille image nature reelle virtuelle',
+    html: `
+      <p><strong>Lire les grandeurs</strong> : déplier la section Valeurs. Elle donne les positions de l'objet et de l'image, le grandissement et la taille de l'image. Les longueurs sont algébriques.</p>
+      <p><strong>Connaître la nature de l'image</strong> : lire la dernière case. Pour laisser chercher les élèves, garder la section repliée.</p>`
+  },
+  {
+    id: 'legende', titre: 'Légende des rayons',
+    motsCles: 'couleur orange bleu vert pointille prolongement virtuel',
+    html: `
+      <p><strong>Identifier un rayon</strong> : déplier la section Légende des rayons. Chaque rayon particulier a sa couleur. Les pointillés représentent les prolongements virtuels.</p>`
+  }
+];
+
+// Deux animations possibles : la propagation des rayons et l'éloignement de
+// l'objet. L'aide n'arrête, puis ne relance, que celles qui avançaient.
+const pauseAide = {
+  propagation: false, infini: false,
+  avance() {
+    return { propagation: sim.mode === 'anim' && !sim.animPaused,
+             infini: sim.infiniAnim && !sim.infiniAnimPaused };
+  },
+  enPause() { const a = this.avance(); return !a.propagation && !a.infini; },
+  basculer() {
+    if (!this.enPause()) Object.assign(this, this.avance());   // on retient quoi relancer
+    if (this.propagation) togglePausePlay();
+    if (this.infini)      toggleInfiniPlay();
+  }
+};
+
+Aide.init({
+  titre: 'Lentilles minces',
+  pause: { enPause: () => pauseAide.enPause(), basculer: () => pauseAide.basculer() },
+  notions: NOTIONS_AIDE,
+  rubriques: RUBRIQUES_AIDE
+});

@@ -565,12 +565,18 @@ function traceArrow(x, yA, yB, halfW, depth) {
   ctx.stroke();
 }
 
+/* ── B confondu avec A sur l'axe (moins d'un pixel d'écart) ──
+   Ni flèche ni nom B dans ce cas : la pointe et l'étiquette, de taille fixe,
+   feraient croire à un objet ou à une image étendus. */
+function surAxe(yB) { return Math.abs(yB - sim.axisY) < 1; }
+
 /* ── Objet AB (flèche terracotta, draggable) ── */
 function drawObject() {
   const { OA, h, axisY } = sim;
   const x  = cmToX(OA);
   const yA = axisY;
   const yB = cmToY(h);
+  if (surAxe(yB)) return;
 
   ctx.save();
   ctx.strokeStyle = '#c05020'; ctx.lineWidth = fs(3);
@@ -604,7 +610,7 @@ function drawImage(alphaVal) {
   ctx.globalAlpha = alphaVal;
   ctx.strokeStyle = col; ctx.lineWidth = fs(3);
   ctx.setLineDash(dash.map(d => fs(d)));
-  traceArrow(x, yA, yB, fs(7), fs(12));
+  if (!surAxe(yB)) traceArrow(x, yA, yB, fs(7), fs(12));
   ctx.setLineDash([]);
 
   if (infini) {
@@ -617,6 +623,7 @@ function drawImage(alphaVal) {
   }
 
   ctx.restore();
+  if (surAxe(yB)) return;
 
   // A' est sur l'axe : pushAxisPointLabels() s'en charge, et le fusionne
   // avec F' lorsque l'objet est à l'infini.
@@ -652,6 +659,8 @@ function drawScreen() {
       { dx: 0,       dy: 0, align: 'center', baseline: 'bottom' },
       { dx: -fs(10), dy: 0, align: 'right',  baseline: 'bottom' },
       { dx:  fs(10), dy: 0, align: 'left',   baseline: 'bottom' },
+      // Sommet de l'écran caché par le cadre Image : étiquette au pied
+      { dx: 0, dy: 2 * lensHpx + fs(12), align: 'center', baseline: 'top' },
     ],
     priority: 50,
   });

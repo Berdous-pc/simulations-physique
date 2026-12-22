@@ -187,9 +187,14 @@ function compute() {
 /* ═══════════════════════════════════════════════════
    PANNEAU DROIT — affichage des résultats
 ════════════════════════════════════════════════════ */
+// Nombre signé à la française : virgule décimale et vrai signe moins
+function fmtSigne(val, decimals) {
+  return (val >= 0 ? '+' : '−') + Math.abs(val).toFixed(decimals).replace('.', ',');
+}
+
 function fmt(val, unit = 'cm', decimals = 1) {
   if (!isFinite(val) || Math.abs(val) > FAR_CM) return (val >= 0 ? '+' : '−') + '∞';
-  return (val >= 0 ? '+' : '') + val.toFixed(decimals) + ' ' + unit;
+  return fmtSigne(val, decimals) + ' ' + unit;
 }
 
 function updatePanel() {
@@ -199,7 +204,7 @@ function updatePanel() {
   document.getElementById('res-OA').textContent  = infini ? '−∞' : fmt(OA);
   document.getElementById('res-OA2').textContent = fmt(OA2);
   document.getElementById('res-gamma').textContent =
-    (infini || quasiInfini) ? '—' : (isFinite(gamma) ? (gamma >= 0 ? '+' : '') + gamma.toFixed(2) : '∞');
+    (infini || quasiInfini) ? '—' : (isFinite(gamma) ? fmtSigne(gamma, 2) : '∞');
   document.getElementById('res-h2').textContent  =
     (quasiInfini || !isFinite(h2)) ? '∞' : fmt(h2);
 
