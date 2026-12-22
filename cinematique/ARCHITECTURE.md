@@ -26,16 +26,19 @@ n'est pas une image du mouvement, elle en est le relevé.
 cinematique/
 ├── index.html
 ├── ARCHITECTURE.md
+├── aide-captures.js  ← description des images fléchées de l'aide (non chargé par la page)
+├── images/aide/      ← ces images, fabriquées par `../aide/captures.py`
 ├── css/style.css
 └── js/
     ├── sim.js    ← état, modèle des voitures, cadrage, utilitaires (1er)
     ├── graph.js  ← graphe, chronomètre, tangentes, réticule
     ├── piste.js  ← piste vue du dessus et voitures
-    └── ui.js     ← panneau, animation, boucle (dernier)
+    ├── ui.js     ← panneau, animation, boucle
+    └── aide-contenu.js ← notion et mode d'emploi (fenêtre commune `../aide/`, dernier)
 ```
 
 Ordre de chargement critique (scope global) : `sim.js` → `graph.js` →
-`piste.js` → `ui.js`. `piste.js` lit `geoPiste`, posé par `drawGraph()` :
+`piste.js` → `ui.js` → `../aide/aide.js` → `aide-contenu.js`. `piste.js` lit `geoPiste`, posé par `drawGraph()` :
 la piste est donc tracée **après** le graphe à chaque image.
 
 Page **sans onglets** : pas de deep-linking `#hash`.
@@ -144,6 +147,8 @@ donne `x(t) = 2t + 9`.
 
 - Cartes des voitures construites par `construitVoitures()` ; saisies
   texte (virgule acceptée) bornées par `onSaisie()`.
+- `voituresRetirees` : une voiture retirée puis remise retrouve ses réglages
+  (la dernière retirée revient d'abord) ; vidée par « Réinitialiser ».
 - **Toute modification** (conditions initiales, longueur de piste, ajout ou
   retrait de voiture) appelle `apresModif()` : la course revient à `t = 0`
   et se met en pause. La course affichée est toujours celle des valeurs du
@@ -154,3 +159,14 @@ donne `x(t) = 2t + 9`.
   rembobinage à maintenir appuyé.
 - Boucle `requestAnimationFrame` permanente, redessin seulement si
   `needsDraw`.
+
+---
+
+## 7. Menu d'aide (`js/aide-contenu.js`)
+
+Règles : `CONTEXTE_PROJET.md` §10. Une seule notion et quatre rubriques.
+
+- Notion : trois voitures (uniforme, accélérée, ralentie), graphe `x(t)` seul,
+  valeurs choisies par l'utilisateur. La voiture 3 plafonne à 42,6 m et la course
+  s'achève à 42 m : garder la piste à 40 m.
+- Pause : `togglePlay()` à l'ouverture de l'aide, si la course est lancée.

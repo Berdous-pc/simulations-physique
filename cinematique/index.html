@@ -15,6 +15,7 @@
   <link rel="canonical" href="https://berdouspc.com/cinematique/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../aide/aide.css" />
 </head>
 <body>
 <h1 class="sr-only">Simulation de cinématique en une dimension — position, vitesse et accélération de voitures en mouvement rectiligne</h1>
@@ -132,23 +133,10 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- ── Bandeau Informations ─────────────────── -->
-    <div class="panel-hint collapsed" id="panel-hint">
-      <div class="panel-hint-header">
-        <a class="panel-hint-menu-btn" href="../" title="Retour au menu principal">☰ Menu</a>
-        <span class="panel-hint-title">Informations</span>
-        <button class="panel-hint-toggle"
-                onclick="toggleHint()"
-                title="Afficher les instructions">▲</button>
-      </div>
-      <div class="panel-hint-body">
-        Chaque voiture roule à <strong>accélération constante</strong> a<sub>x</sub>,
-        depuis x<sub>0</sub> avec la vitesse v<sub>x0</sub> ; la position est celle de
-        son centre, l'origine O est la ligne de départ.<br>
-        <strong>Graphes</strong> : afficher un, plusieurs ou aucun graphe.<br>
-        <strong>Tangente</strong> : suit le point courant pendant la course ;
-        clic sur une courbe pour la figer et lire sa pente, ✕ pour la retirer.
-      </div>
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js) -->
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Explorer une notion, mode d'emploi">? Aide</button>
     </div>
 
   </div><!-- fin #panel -->
@@ -156,12 +144,14 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → graph → piste → ui
+     Ordre de chargement : sim → graph → piste → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/piste.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>

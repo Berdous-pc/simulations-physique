@@ -105,10 +105,14 @@ function onSaisie(i, champ, txt) {
   majEquations();
 }
 
+// Voitures retirées, la dernière en fin de liste : une voiture remise
+// retrouve ses réglages d'avant suppression (choix de l'utilisateur)
+var voituresRetirees = [];
+
 function ajouteVoiture() {
   var n = sim.voitures.length;
   if (n >= NB_VOITURES_MAX) return;
-  var v = clone(VOITURES_DEFAUT[n]);
+  var v = voituresRetirees.pop() || clone(VOITURES_DEFAUT[n]);
   v.x0 = Math.min(v.x0, sim.L);
   sim.voitures.push(v);
   construitVoitures();
@@ -117,7 +121,7 @@ function ajouteVoiture() {
 
 function supprimeVoiture(i) {
   if (sim.voitures.length <= 1) return;
-  sim.voitures.splice(i, 1);
+  voituresRetirees.push(sim.voitures.splice(i, 1)[0]);
   construitVoitures();
   apresModif();
 }
@@ -299,6 +303,7 @@ function initRewind() {
 
 function razTout() {
   chargeDefaut();
+  voituresRetirees = [];
   _el('sl-longueur').value = sim.L;
   _el('num-longueur').value = sim.L;
   construitVoitures();
@@ -310,11 +315,6 @@ function razTout() {
   _el('sl-speed').value = 2;
   onSpeed(2);
   apresModif();
-}
-
-function toggleHint() {
-  var hint = _el('panel-hint');
-  if (hint) hint.classList.toggle('collapsed');
 }
 
 // ══════════════════════════════════════════════════════════════════════
