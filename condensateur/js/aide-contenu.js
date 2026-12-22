@@ -100,6 +100,7 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="2"><strong>Changer la tension du générateur</strong> : déplacer le curseur E.</p>
       <p data-fleche="3"><strong>Changer la capacité</strong> : déplacer le curseur C. La taille des armatures change sur le schéma.</p>
       <p data-fleche="4"><strong>Changer les résistances</strong> : R₁ sert pendant la charge, R₂ pendant la décharge.</p>
+      <p><strong>Lire les valeurs sur le schéma</strong> : C, R₁ et R₂ s'affichent à côté de leur composant.</p>
       <p><strong>Remise à zéro automatique</strong> : retourner le générateur ou changer la capacité décharge le condensateur et efface les courbes.</p>`
   },
   {

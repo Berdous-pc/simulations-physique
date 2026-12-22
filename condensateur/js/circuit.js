@@ -41,7 +41,7 @@ let resizePending = false;
 //    — toutes les constantes de ce fichier sont des longueurs de la maquette,
 //      directement lisibles, sans facteur d'échelle disséminé.
 // ═══════════════════════════════════════════════════════════════════════
-const VW = 1200, VH = 700;
+const VW = 1200, VH = 720;
 
 let view = { k: 1, ox: 0, oy: 0 };
 
@@ -83,6 +83,29 @@ const FS_I     = 26;   // étiquette des flèches de courant
 
 function fsLabel() { return FS_LABEL * textScale(); }
 function fsI()     { return FS_I     * textScale(); }
+
+// ─────────────────────────────────────────────────────────────────────
+//  Étiquettes « R₁ = 10 kΩ », « C = 300 µF ».
+//
+//  Valeur compacte, lisible de loin en projection : le préfixe garde le
+//  nombre entre 1 et 1000, 3 chiffres significatifs au plus, sans zéros
+//  inutiles (10 kΩ et non 10,0 kΩ). Police de la page et non monospace :
+//  à taille égale, l'étiquette est nettement moins large.
+// ─────────────────────────────────────────────────────────────────────
+const PREFIXES = [[1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n']];
+
+function fmtCompact(value, unit) {
+  // 0,9995 et non 1 : 999,9 s'arrondit à 1000, donc au préfixe suivant
+  const [f, p] = PREFIXES.find(([f]) => value >= f * 0.9995) || PREFIXES[PREFIXES.length - 1];
+  const n = Number((value / f).toPrecision(3));
+  return String(n).replace('.', ',') + '\u00a0' + p + unit;
+}
+
+// Hauteur d'une majuscule. Les étiquettes sont calées sur elle et non sur le
+// cadre de la police, dont les blancs varient d'une police à l'autre.
+function capH() { return 0.72 * fsLabel(); }
+
+function fontValue() { return `bold ${fsLabel()}px "Segoe UI", Arial, sans-serif`; }
 
 // ── Dimensions fixes des composants (unités virtuelles) ──
 const RES_W = 90, RES_H = 34;
@@ -138,12 +161,15 @@ function resize() {
 //    |              |
 //    D ────R2────── C_
 //
-//  Les marges n'ont plus à héberger d'étiquettes : les labels des
-//  composants sont posés du côté **intérieur** de leur branche, dans
-//  l'espace libre au centre du circuit (cf. drawGenerator / drawResistor).
+//  Hauteurs calculées au plus juste, texte grossi au maximum (46) :
+//    — marge de 74 en haut et en bas : demi-résistance (17), puis R₁ = … ou
+//      R₂ = …, posées à l'extérieur du circuit ;
+//    — 286 entre la branche du milieu et celle du bas : demi-armature à
+//      500 µF (206), puis C = …, puis demi-résistance R₂.
+//  Diminuer VH ou ces écarts ferait couper ou se chevaucher les étiquettes.
 // ─────────────────────────────────────────────────────────────────────
 function buildPoints() {
-  const mx = VW * 0.13, my = VH * 0.10;
+  const mx = VW * 0.13, my = 74;
   const x0 = mx, x1 = VW - mx;
   const y0 = my, y2 = VH - my;
   const y1 = (y0 + y2) / 2;
@@ -164,6 +190,7 @@ const COL = {
   charge:        '#2a6aaa',
   discharge:     '#b04020',
   inactive:      '#b0a898',
+  labelInactive: '#756d60',   // texte d'une branche inactive
   bg:            '#fdf8f0',
   fillCharge:    '#e9f1f9',
   fillDischarge: '#faece6',
@@ -280,10 +307,9 @@ function drawGenerator(genX, genY, genR, active) {
   ctx.restore();
 }
 
-// `inside` : sens vers l'intérieur du circuit (+1 = label sous le composant).
-function drawResistor(cx, cy, label, active, discharge, inside) {
+// `side` : côté de l'étiquette (−1 = au-dessus du composant, +1 = en dessous).
+function drawResistor(cx, cy, label, active, discharge, side) {
   const col = branchColor(active, discharge);
-  const fs  = fsLabel();
 
   ctx.save();
   ctx.fillStyle   = branchFill(active, discharge);
@@ -294,16 +320,14 @@ function drawResistor(cx, cy, label, active, discharge, inside) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle    = col;
-  ctx.font         = `bold ${fs}px monospace`;
+  // Branche inactive : texte plus foncé que le trait, la valeur doit rester
+  // lisible au fond de la classe pour comparer R₁ et R₂.
+  ctx.fillStyle    = col === COL.inactive ? COL.labelInactive : col;
+  ctx.font         = fontValue();
   ctx.textAlign    = 'center';
-  if (inside > 0) {
-    ctx.textBaseline = 'top';
-    ctx.fillText(label, cx, cy + RES_H / 2 + 10);
-  } else {
-    ctx.textBaseline = 'bottom';
-    ctx.fillText(label, cx, cy - RES_H / 2 - 10);
-  }
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(label, cx, side > 0 ? cy + RES_H / 2 + 10 + capH()
+                                   : cy - RES_H / 2 - 13);
   ctx.restore();
 }
 
@@ -468,15 +492,22 @@ function drawCapacitor(cx, cy, active) {
   drawPlateElectrons(nOnPlateLeft,  true);
   drawPlateElectrons(nOnPlateRight, false);
 
-  // Étiquettes au-dessus du condensateur : − | C | + sur une même ligne.
+  // Étiquette « C = … » sous les armatures : elle suit leur hauteur.
+  ctx.save();
+  ctx.font         = fontValue();
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle    = COL.neutral;
+  ctx.fillText('C = ' + fmtCompact(sim.C, 'F'), cx, cy + bh/2 + 13 + capH());
+  ctx.restore();
+
+  // Signes au-dessus des armatures.
   const fs     = fsLabel();
   const labelY = cy - bh/2 - 12;
   ctx.save();
   ctx.font         = `bold ${fs}px monospace`;
   ctx.textAlign    = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillStyle    = COL.neutral;
-  ctx.fillText('C', cx, labelY);
   // Aucun seuil de coupure : l'opacité descend jusqu'à zéro avec la charge
   // des armatures, donc les symboles s'éteignent pile quand la décharge se
   // termine. Le seuil de 5 % qu'il y avait là les faisait disparaître dès
@@ -888,9 +919,9 @@ function drawScene(dt_scene) {
   }
 
   // ── Composants (par-dessus les fils) ──
-  drawResistor(r1X,  A.y,  'R₁', chg, false, +1);
+  drawResistor(r1X,  A.y,  'R₁ = ' + fmtCompact(sim.R1, 'Ω'), chg, false, -1);
   drawGenerator(genX, A.y, genR, chg);
-  drawResistor(r2X,  C_.y, 'R₂', dis, true, -1);
+  drawResistor(r2X,  C_.y, 'R₂ = ' + fmtCompact(sim.R2, 'Ω'), dis, true, +1);
   drawCapacitor(capX, capY, chg || dis);
   drawSwitch(armLen);
 

@@ -28,7 +28,7 @@ var CAPTURES_AIDE = [
   { id: 'schema', largeur: 620, haut: 640, cadre: '#circuit-canvas', marge: 0,
     async preparer() { curseurAide('sl-speed', 4); setPhase('charge'); await jusque(3); togglePause(); },
     attente: 300,
-    fleches: [[1, point(122, 300), 'gauche', 50], [2, point(702, 95), 'haut', 50], [3, point(750, 336), 'bas', 50], [4, point(430, 400), 'gauche', 60], [4, point(570, 400), 'droite', 60]] },
+    fleches: [[1, point(122, 300), 'gauche', 50], [2, point(702, 95), 'haut', 50], [3, point(750, 312), 'haut', 50], [4, point(430, 400), 'gauche', 60], [4, point(570, 400), 'droite', 60]] },
   { id: 'graphes', largeur: 640, cadre: '#left-col', marge: 0,
     async preparer() {
       reglerAide({ E: 5, C: 200, R1: 5000, R2: 10000, graphe: true, g1: 'Uc', g2: 'i', fenetre: 25 });

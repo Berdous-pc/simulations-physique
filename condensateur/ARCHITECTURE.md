@@ -110,7 +110,7 @@ Objet central qui contient tout l'état de la simulation :
 
 #### Repère virtuel
 
-Le schéma est dessiné **dans un repère fixe `VW × VH` = 1200 × 700**, ramené au
+Le schéma est dessiné **dans un repère fixe `VW × VH` = 1200 × 720**, ramené au
 canvas par une homothétie unique appliquée en tête de `drawScene()`
 (`translate(view.ox, view.oy)` puis `scale(view.k, view.k)`, avec
 `k = min(W/VW, H/VH)` et centrage type letterbox).
@@ -136,10 +136,10 @@ d'électrons sur le fil ne saute plus au redimensionnement.
 - `strokeW(v)` — épaisseur de trait bornée à ~1,1 px réel après homothétie, sinon
   les contours disparaissent sur les petites fenêtres
 - `pt` — les 6 nœuds du circuit (`A`…`F`), en unités virtuelles, donc constants
-- `buildPoints()` — pose les nœuds sur les marges `0,13·VW` / `0,10·VH`. Ces
-  marges n'ont plus à héberger d'étiquettes : les labels des composants sont posés
-  **du côté intérieur** de leur branche (`E` et `R₁` sous la branche du haut, `R₂`
-  au-dessus de celle du bas), là où l'espace est libre
+- `buildPoints()` — pose les nœuds sur les marges `0,13·VW` / `74`. Les
+  marges du haut et du bas hébergent `R₁ = …` et `R₂ = …`, posées à l'extérieur du
+  circuit ; `E` reste sous la branche du haut. Hauteurs calculées au plus juste pour
+  le texte grossi au maximum et des armatures à 500 µF : ne pas les diminuer
 - `getCircuitGeometry()` — **source unique** de toute la géométrie dérivée
   (positions des composants, bornes des résistances `r1`/`r2`, armatures,
   contacts de l'interrupteur). `drawScene()` la consomme au lieu de recalculer
@@ -154,9 +154,14 @@ d'électrons sur le fil ne saute plus au redimensionnement.
 | `drawWire(x1,y1,x2,y2,active,discharge)` | Segment de fil |
 | `drawCurrentArrow(x1,y1,x2,y2)` | Flèche rouge de courant + label "I" |
 | `drawGenerator(cx,cy,r,active)` | Générateur (cercle + bornes +/− + label `E`) |
-| `drawResistor(cx,cy,label,active,discharge,inside)` | Résistance ; `inside` = ±1, sens vers l'intérieur du circuit où poser le label |
-| `drawCapacitor(cx,cy,active)` | Condensateur (armatures + ions + signes) |
+| `drawResistor(cx,cy,label,active,discharge,side)` | Résistance ; `side` = côté du label, −1 au-dessus, +1 en dessous |
+| `drawCapacitor(cx,cy,active)` | Condensateur (armatures + ions + signes + étiquette `C = …`) |
 | `drawSwitch(armLen)` | Interrupteur K (bras mobile) |
+
+**Valeurs sur le schéma.** Les étiquettes `R₁ = 10 kΩ`, `R₂ = …` et `C = 300 µF`
+suivent les curseurs. `fmtCompact(value, unit)` choisit le préfixe et garde 3 chiffres
+significatifs au plus, sans zéros inutiles. L'étiquette de C est sous les armatures
+et suit leur hauteur.
 
 **Extinction synchronisée.** Trois éléments doivent disparaître à la fin d'une phase,
 et tous trois sont accrochés au même critère que l'arrêt des électrons et le gel du
