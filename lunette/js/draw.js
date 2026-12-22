@@ -234,7 +234,7 @@ function cornerPlacements(gapX, gapY, prefX = 1, prefY = -1) {
    le centre du canvas.
 ───────────────────────────────────────────────────── */
 function resize() {
-  const area = document.getElementById('canvas-area');
+  const area = document.getElementById('canvas-wrap');
   const W = area.clientWidth;
   const H = area.clientHeight;
   cv.width  = W * devicePixelRatio;
@@ -298,21 +298,26 @@ function draw() {
   const rays = computeRays();
   sim._lastRays = rays;
 
-  if (sim.rayMode === 'instant') {
-    drawRaysInstant(rays);
+  const construction = sim.rayMode === 'construction';
+  if (construction) {
+    drawConstruction(rays);   // construction.js : rayons, image, droite (B₁O₂) et α'
   } else {
-    drawRaysAnim(rays, sim.animT);
-  }
+    if (sim.rayMode === 'instant') {
+      drawRaysInstant(rays);
+    } else {
+      drawRaysAnim(rays, sim.animT);
+    }
 
-  drawIntermediateImage();
-  drawFinalImage();
-  drawDirectionLine();
-  drawOutputAngle();
+    drawIntermediateImage();
+    drawFinalImage();
+    drawDirectionLine();
+    drawOutputAngle();
+  }
 
   drawLens(sim.x1, 'L₁', true);
   drawLens(sim.x2, 'L₂', false);
   drawAlphaArrows();
-  drawOutputArrows();
+  if (!construction) drawOutputArrows();
 
   if (sim.oeilActif && sim.systemMode === 'lunette') {
     drawEye();
@@ -653,6 +658,7 @@ function drawAlphaArrows() {
 
   if (alpha !== 0) {
     if (sim.rayMode === 'anim' && sim.animT < (sim._fracL1 ?? 1.0)) return;
+    if (sim.rayMode === 'construction' && sim.consT < 1) return;
     const arcR      = fs(30);
     const angleAxis = Math.PI;
     const angleRay  = Math.PI + alphaRad;
@@ -774,7 +780,7 @@ function drawIntermediateImage() {
   const arrowDir = h1 >= 0 ? 1 : -1;
 
   ctx.save();
-  ctx.strokeStyle = col; ctx.lineWidth = fs(2); ctx.setLineDash(dash.map(fs));
+  ctx.strokeStyle = col; ctx.lineWidth = fs(4); ctx.setLineDash(dash.map(fs));
   ctx.beginPath(); ctx.moveTo(x, yA); ctx.lineTo(x, yB); ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(x - fs(7), yB + arrowDir * fs(12));
@@ -883,7 +889,7 @@ function drawOutputAngle() {
   const alphaSortieRad = Math.atan(alphaSortie);
 
   if (Math.abs(alphaSortieRad) > 0.005) {
-    const arcR   = fs(32);
+    const arcR   = fs(sim.rayMode === 'construction' ? 64 : 32);
     const aStart = 0;
     const aEnd   = alphaSortieRad;
 

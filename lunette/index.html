@@ -26,6 +26,12 @@
 
   <!-- Zone canvas -->
   <div id="canvas-area">
+    <!-- Bandeau du mode Construction : texte de l'étape en cours -->
+    <div id="cons-bandeau" style="display:none;" aria-live="polite">
+      <span id="cons-num"></span><span id="cons-texte"></span>
+    </div>
+
+    <div id="canvas-wrap">
     <canvas id="cv"></canvas>
 
     <!-- Bouton superposé au canvas : remet le cadrage nominal (zoom 1,
@@ -35,6 +41,7 @@
             type="button" title="Revenir au cadrage nominal">Défaut</button>
 
     <div id="drag-hint">Faites glisser les lentilles sur l'axe optique — molette pour changer l'échelle, glisser le fond pour se déplacer</div>
+    </div><!-- /canvas-wrap -->
   </div>
 
   <!-- Panneau droit -->
@@ -57,17 +64,28 @@
       <!-- Mode d'affichage des rayons -->
       <div class="panel-section">
         <div class="section-title">Mode d'affichage</div>
-        <div class="mode-tabs">
+        <div class="mode-tabs mode-tabs-3">
           <button class="mode-tab active" id="btn-instant" onclick="setRayMode('instant')">Instantané</button>
           <button class="mode-tab" id="btn-anim" onclick="setRayMode('anim')">Propagation</button>
+          <button class="mode-tab" id="btn-construction" onclick="setRayMode('construction')">Construction</button>
         </div>
 
         <!-- Contrôles animation (masqués en mode instantané) -->
         <div class="param-row param-row-speed" id="row-speed" style="display:none;">
-          <div class="mode-row">
+          <div class="mode-row" id="cmd-propagation">
             <button id="speed-rewind" class="mode-btn" type="button" title="Maintenir pour rembobiner">⏪</button>
             <button id="btn-pause-play" class="mode-btn" onclick="togglePausePlay()">▶ Lancer</button>
             <button id="btn-reset-anim" class="mode-btn" onclick="resetAnim()">↺ RAZ</button>
+          </div>
+          <div id="cmd-construction" style="display:none;">
+            <div class="mode-row">
+              <button id="cons-prec" class="mode-btn" type="button" onclick="consEtapePrecedente()" title="Revenir à l'étape précédente">◀ Étape</button>
+              <button id="cons-suiv" class="mode-btn" type="button" onclick="consEtapeSuivante()" title="Tracer l'étape suivante">Étape ▶</button>
+            </div>
+            <div class="mode-row">
+              <button id="cons-lecture" class="mode-btn" type="button" onclick="consBasculerLecture()" title="Enchaîner toutes les étapes">▶ Lecture</button>
+              <button class="mode-btn" type="button" onclick="consRaz()">↺ RAZ</button>
+            </div>
           </div>
           <div class="param-label">
             <span>Vitesse</span><span id="lbl-speed">×1</span>
@@ -220,6 +238,8 @@
         En mode <strong>Lunette</strong>, réglez les distances focales f'₁ et f'₂ de l'objectif et de
         l'oculaire pour former une lunette afocale. Ajustez l'angle α de l'objet à l'infini et activez
         l'<em>œil</em> pour visualiser l'image finale observée.<br>
+        L'affichage <strong>Construction</strong> trace les rayons de la lunette étape par étape, dans l'ordre
+        du tracé sur papier.<br>
         Changez d'échelle avec la molette de la souris, faites glisser le fond pour vous déplacer le
         long de l'axe, et revenez au cadrage nominal avec <em>Défaut</em>.
       </div>
@@ -233,6 +253,7 @@
 ════════════════════════════════════════════════════ -->
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
+<script src="js/construction.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/sections-repliables.js"></script>
 

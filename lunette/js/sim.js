@@ -82,7 +82,8 @@ const sim = {
   lensRadiusCm: 0,
 
   // ── Mode d'affichage des rayons ──
-  rayMode: 'instant',  // 'instant' | 'anim'
+  rayMode: 'instant',  // 'instant' | 'anim' | 'construction'
+  consT: 0,            // avancement du mode Construction, en étapes (construction.js)
 
   // ── Animation ──
   animT: 0,
