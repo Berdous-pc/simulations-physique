@@ -106,14 +106,14 @@ const NOTIONS_AIDE = [
     resume: 'Un générateur est branché en opposition avec la pile zinc – cuivre.',
     parametres: ['Tension du générateur'],
     reglages: [
-      'Générateur réglé à 0,50 V',
+      'Générateur réglé à 0 V',
       'Borne + du générateur reliée au cuivre',
       'Sens du courant et électrons affichés',
       'Interrupteur K ouvert'
     ],
-    note: 'Fermer K, puis augmenter peu à peu la tension.',
+    note: 'Le but est d\'augmenter progressivement la tension du générateur, une fois K fermé.',
     sections: [], panneauEnHaut: true,
-    illustrer() { reglerPileAide({ experience: 'recharge', iU: 10, courant: true }); }
+    illustrer() { reglerPileAide({ experience: 'recharge', iU: 0, courant: true }); }
   },
   {
     id: 'electrolyse', idEn: 'electrolysis', onglets: ['pile-electrolyse'],

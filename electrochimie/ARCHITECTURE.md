@@ -42,7 +42,7 @@ Oxydoréduction (la page s'ouvre déjà prête), cinq notions et sept rubriques 
 - Tension à vide : montage libre à deux béchers, car choisir une autre pile dans la liste
   des montages remplace le voltmètre par la résistance.
 - Usure : 22 Ω et vitesse ×2, pile usée en 21 s environ (2 min avec les réglages d'ouverture).
-- Passage forcé d'un courant : générateur à 0,50 V au départ, pour voir le courant s'annuler
+- Passage forcé d'un courant : générateur à 0 V au départ, pour voir le courant s'annuler
   puis changer de sens quand la tension augmente.
 - Pause : `togglePause()` à l'ouverture de l'aide, si la simulation n'y était pas déjà.
 
