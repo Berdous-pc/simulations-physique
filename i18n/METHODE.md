@@ -8,7 +8,7 @@ Un seul code pour toutes les langues. **Le texte français sert de clé** : `tra
 
 ```
 i18n/
-├── i18n.js       ← trad(), I18n.decimal(), bouton de langue ; premier script de la page
+├── i18n.js       ← trad(), I18n.decimal(), menu de langue ; premier script de la page
 ├── en.js         ← anglais des textes communs (barre du bas, aide, sections repliables)
 ├── accueil-en.js ← anglais de l'accueil, lu par generer.py seulement
 ├── apercus.py    ← aperçus anglais des cartes de l'accueil (assets/previews/en/)
@@ -43,13 +43,22 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 ## Traduire une nouvelle page
 
 1. L'ajouter à `pages.json`, avec une **adresse en anglais** (`lentille` → `converging-lens`). Elle ne doit plus changer ensuite.
-2. Dans son `index.html` : `../i18n/i18n.js` en premier script, bouton `.panel-pied-langue` à droite de « ? Aide » (il montre la langue affichée, le clic mène à l'autre), balises `hreflang`. Les adresses vont aussi dans `sitemap.xml`. `generer.py` signale ce qui manque.
+2. Dans son `index.html` : `../i18n/i18n.js` en premier script, bouton `.panel-pied-langue` à droite de « ? Aide » (copier celui de `refraction/` ; `i18n.js` en fait un menu déroulant), balises `hreflang`. Les adresses vont aussi dans `sitemap.xml`. `generer.py` signale ce qui manque.
 3. Remplacer `js/sections-repliables.js` par celui de `refraction/`.
 4. Passer les textes et nombres des scripts par `trad` et `I18n.decimal`, y compris ceux dessinés sur les canvas.
 5. Créer `<page>/i18n/en.js` (du JSON strict entre `I18n.ajouter(` et `)`, lignes `//` permises), traduire, générer, faire les images.
 6. `python i18n/controler.py <page> --images <dossier>`, puis regarder les deux langues, modes test compris : un texte plus long peut déborder d'un bouton ou d'un canvas.
 
 Une image chargée par un script avec un chemin relatif serait cherchée dans `en/<adresse>/` : vérifier ce point sur les pages concernées (`derivee/`).
+
+## Ajouter une langue
+
+1. `i18n.js`, tableau `LANGUES` : nom, texte « Choisir la langue », drapeau. Le menu déroulant liste les langues annoncées par les balises `hreflang` de la page, dans leur ordre.
+2. `generer.py` : `RETOUR` et `DRAPEAUX`.
+3. `pages.json` : l'adresse des pages dans cette langue. `generer.py` signale les balises `hreflang` et les lignes de `sitemap.xml` à ajouter.
+4. Dictionnaires `i18n/<langue>.js`, `i18n/accueil-<langue>.js` et `<page>/i18n/<langue>.js`.
+
+Le bouton est un simple lien vers l'autre langue tant que le script n'a pas agi : il reste utilisable sans JavaScript.
 
 ## Accueil
 
