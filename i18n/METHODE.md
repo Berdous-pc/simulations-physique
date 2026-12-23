@@ -13,6 +13,7 @@ i18n/
 ├── accueil-en.js ← anglais de l'accueil, lu par generer.py seulement
 ├── apercus.py    ← aperçus anglais des cartes de l'accueil (assets/previews/en/)
 ├── pages.json    ← pages traduites et leur adresse dans chaque langue
+├── controler.py  ← ouvre une page dans les deux langues : erreurs, notions, français restant
 └── generer.py    ← fabrique <langue>/<adresse>/index.html et liste ce qui manque
 <page>/i18n/en.js ← anglais des textes de la page
 en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'aide
@@ -23,6 +24,7 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 1. `python i18n/generer.py <page>` (Python d'Anaconda). Rien d'autre si aucun texte n'a changé.
 2. Traduire dans `<page>/i18n/en.js` les textes signalés « sans traduction », relancer. Avant de retirer une traduction signalée « inutile », chercher le texte dans la page : dans `ondes/`, `diffraction/` et `radioactivite/`, des textes rangés dans des constantes sont signalés à tort. De même, « à passer par trad() » relève parfois un commentaire ou un identifiant (DEL, ECS, HO⁻).
 3. Si une zone montrée dans l'aide a changé d'aspect : `python aide/captures.py <page> --langue en`.
+4. `python i18n/controler.py <page>` : aucune erreur, aucun texte français.
 
 ## Écrire du code traduisible
 
@@ -45,7 +47,7 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 3. Remplacer `js/sections-repliables.js` par celui de `refraction/`.
 4. Passer les textes et nombres des scripts par `trad` et `I18n.decimal`, y compris ceux dessinés sur les canvas.
 5. Créer `<page>/i18n/en.js` (du JSON strict entre `I18n.ajouter(` et `)`, lignes `//` permises), traduire, générer, faire les images.
-6. Regarder les deux langues : un texte plus long peut déborder d'un bouton ou d'un canvas.
+6. `python i18n/controler.py <page> --images <dossier>`, puis regarder les deux langues, modes test compris : un texte plus long peut déborder d'un bouton ou d'un canvas.
 
 Une image chargée par un script avec un chemin relatif serait cherchée dans `en/<adresse>/` : vérifier ce point sur les pages concernées (`derivee/`).
 
@@ -54,6 +56,32 @@ Une image chargée par un script avec un chemin relatif serait cherchée dans `e
 `python i18n/generer.py accueil` fabrique `en/index.html` à partir de `index.html`. Il ne garde que les cartes des pages de `pages.json`, retire les niveaux et les filtres qui ne servent plus. Traduire une page ajoute donc ses cartes : écrire leurs textes dans `accueil-en.js` et, si leur aperçu contient des mots ou des nombres, ajouter une ligne à `apercus.py`. Relancer aussi après toute modification de l'accueil français.
 
 `export/export.js` est commun à `lentille/` et `lunette/` : il traduit si `trad` existe, et reste en français sinon.
+
+## Vocabulaire
+
+À reprendre tel quel sur une nouvelle page. En cas de doute : chercher le mot français dans les `*/i18n/en.js`.
+
+| Français | Anglais |
+|---|---|
+| Contrôles, Paramètres, Options | Controls, Settings, Options |
+| Affichage, Valeurs, Mesures | Display, Values, Measurements |
+| Légende | Key (jamais *Legend*) |
+| Lancer, Pause, Reprendre, Lecture | Start, Pause, Resume, Play |
+| RAZ, Réinitialiser | Reset |
+| Annuler | Cancel (une fenêtre), Undo (une action) |
+| Vitesse d'animation, Instantané | Animation speed, Instant |
+| Graphe, Schéma, Réticule libre | Graph, Diagram, Free crosshair |
+| Balise, Chronomètre | Marker, Stopwatch |
+| Épingler | Pin |
+| Illustrer (notion), Détails | Demonstrate, Details |
+| Mode Test, Valider, Réessayer, Sortir | Test mode, Check, Try again, Leave |
+| point(s) d'un test | mark(s) |
+| célérité, retard, opposition de phase | wave speed, time delay, antiphase |
+| réactif, avancement, réactif limitant | reactant, extent, limiting reactant |
+| solution titrante, solution titrée | titrant, analyte |
+| générateur, pile, lampe | power supply, cell ou battery, bulb |
+| HO⁻ | OH⁻ |
+| montage | selon le sens : set-up, apparatus, realistic (vue des circuits) |
 
 ## Choix de rédaction en anglais
 

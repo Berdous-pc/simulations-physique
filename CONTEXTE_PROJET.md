@@ -829,7 +829,12 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 6. Ajouter le script GoatCounter juste avant `</body>` (voir §7 « Suivi d'audience »)
 7. **Ajouter l'URL du dossier dans `sitemap.xml`** (voir §7 « Référencement (SEO) ») — étape la plus souvent oubliée
 8. Barre du bas « Accueil / ? Aide » et `js/aide-contenu.js` : mode d'emploi et notions à explorer (voir §10)
-9. Après toute modification de l'accueil : `python i18n/generer.py accueil`, qui refait l'accueil anglais
+9. **Traduire la page en anglais** : suivre « Traduire une nouvelle page » dans `i18n/METHODE.md` (adresse, `trad`, dictionnaire, images d'aide, contrôle)
+10. Après toute modification de l'accueil : `python i18n/generer.py accueil`, qui refait l'accueil anglais
+
+### Modifier une page existante
+
+Suivre « Après une modification d'une page traduite » dans `i18n/METHODE.md` : sans `python i18n/generer.py <page>`, la page anglaise reste à l'ancienne version.
 
 ---
 
