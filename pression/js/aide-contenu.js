@@ -78,7 +78,7 @@ const NOTIONS_AIDE = [
   {
     // 300 → 450 K à 0,6 L : P passe de 100 à 150 kPa, dans les axes de départ.
     // 4 s à l'écran
-    id: 'isochore', onglets: ['transformations'],
+    id: 'isochore', idEn: 'isochoric', onglets: ['transformations'],
     titre: 'Transformation isochore', niveaux: ['cpge'], famille: 'Les transformations',
     motsCles: 'evolution volume constant piston tenu chauffage source thermostat premier principe energie interne capacite thermique',
     resume: 'Le gaz est prêt à être chauffé de 300 K à 450 K, piston tenu.',
@@ -97,7 +97,7 @@ const NOTIONS_AIDE = [
   {
     // Même chauffage que l'isochore, pour comparer les bilans : V passe de 0,6 à
     // 0,9 L, dans les axes de départ. 5 s à l'écran
-    id: 'monobare', onglets: ['transformations'],
+    id: 'monobare', idEn: 'constant-external-pressure', onglets: ['transformations'],
     titre: 'Transformation monobare', niveaux: ['cpge'], famille: 'Les transformations',
     motsCles: 'evolution isobare pression constante piston libre chauffage source thermostat premier principe enthalpie capacite thermique',
     resume: 'Le gaz est prêt à être chauffé de 300 K à 450 K, piston libre.',
@@ -116,7 +116,7 @@ const NOTIONS_AIDE = [
   {
     // 100 → 300 kPa, réversible : V passe de 0,6 à 0,2 L. Les deux courbes de
     // référence sont bien séparées à l'arrivée. 16 s à l'écran, 14 s en 1 pas (monotherme, T non définie)
-    id: 'isotherme', onglets: ['transformations'],
+    id: 'isotherme', idEn: 'isothermal', onglets: ['transformations'],
     titre: 'Transformation isotherme', niveaux: ['cpge'], famille: 'Les transformations',
     motsCles: 'travail forces de pression aire decoupage reversible irreversible monotherme quasi statique compression clapeyron thermostat mariotte',
     resume: 'Le gaz est prêt à être comprimé au contact d\'une source à 300 K.',
@@ -136,7 +136,7 @@ const NOTIONS_AIDE = [
   {
     // Même compression que l'isotherme, pour comparer les pentes : V passe de
     // 0,6 à 0,27 L et T de 300 à 411 K. 10 s à l'écran, 13 s en 1 pas (0,31 L, 471 K)
-    id: 'adiabatique', onglets: ['transformations'],
+    id: 'adiabatique', idEn: 'adiabatic', onglets: ['transformations'],
     titre: 'Transformation adiabatique, loi de Laplace', niveaux: ['cpge'], famille: 'Les transformations',
     motsCles: 'reversible irreversible isentropique quasi statique compression clapeyron pente coefficient gamma isolant',
     resume: 'Le gaz est prêt à être comprimé derrière une paroi isolante.',
@@ -158,7 +158,7 @@ const NOTIONS_AIDE = [
     // et le front a le temps de descendre et de remonter au ralenti. Course
     // plus longue (15 cm visés) : le front ne se raidit pas à temps. Sans
     // graphe, le cylindre et les profils ont toute la place. 18 s à l'écran
-    id: 'front', onglets: ['transformations'],
+    id: 'transformation-brutale', idEn: 'sudden-process', onglets: ['transformations'],
     titre: 'Transformation brutale : gaz hors d\'équilibre', niveaux: ['cpge'], famille: 'Équilibre et irréversibilité',
     motsCles: 'front onde pression temperature non uniforme non definie equilibre verin ralenti profil quasi statique irreversible',
     resume: 'Le vérin comprime le gaz plus vite que le son ne le traverse, et la scène passe au ralenti.',
@@ -178,7 +178,7 @@ const NOTIONS_AIDE = [
     // 100 → 250 kPa : en 1 pas, retour à 0,89 L et 355 K au lieu de 0,75 L et
     // 300 K ; en 10 pas, 0,76 L. À 300 kPa, le retour brutal frôle le haut du
     // cylindre (0,95 L). 27 s à l'écran
-    id: 'irreversibilite-mecanique', onglets: ['transformations'],
+    id: 'irreversibilite-mecanique', idEn: 'mechanical-irreversibility', onglets: ['transformations'],
     titre: 'Irréversibilité mécanique : aller-retour adiabatique', niveaux: ['cpge'], famille: 'Équilibre et irréversibilité',
     motsCles: 'deuxieme principe entropie creee compression detente brutale nombre de pas cause irreversible reversible',
     resume: 'Le gaz est comprimé puis détendu jusqu\'à la pression de départ, sans échange de chaleur.',
@@ -197,7 +197,7 @@ const NOTIONS_AIDE = [
   {
     // Piston tenu : ni travail ni oscillation, seule la chaleur compte. S créée
     // de 36 mJ/K en 1 pas, 4 en 10, 0 en pas infinitésimaux (21 s à l'écran)
-    id: 'irreversibilite-thermique', onglets: ['transformations'],
+    id: 'irreversibilite-thermique', idEn: 'thermal-irreversibility', onglets: ['transformations'],
     titre: 'Irréversibilité thermique : transfert avec une source', niveaux: ['cpge'], famille: 'Équilibre et irréversibilité',
     motsCles: 'deuxieme principe entropie echangee creee thermostat ecart de temperature quasi statique irreversible paroi peu conductrice cause',
     resume: 'La source chauffe le gaz d\'un coup ou progressivement, et le bilan d\'entropie se trace en direct.',
@@ -217,7 +217,7 @@ const NOTIONS_AIDE = [
     // Gaz monoatomique : à sources égales, ses adiabatiques laissent des
     // isothermes plus longues, le cycle est nettement plus large qu'en
     // diatomique. 300 et 450 K : rendement 1/3. 29 s à l'écran
-    id: 'carnot', onglets: ['transformations'],
+    id: 'cycle-carnot', idEn: 'carnot-cycle', onglets: ['transformations'],
     titre: 'Cycle de Carnot', niveaux: ['cpge'], famille: 'Les cycles des machines thermiques',
     motsCles: 'machine thermique ditherme moteur rendement theoreme de carnot isotherme adiabatique reversible source chaude froide',
     resume: 'Un moteur ditherme réversible, sur les diagrammes de Clapeyron et entropique.',
@@ -236,7 +236,7 @@ const NOTIONS_AIDE = [
   {
     // Même gaz, mêmes sources et même pression maximale que Carnot, pour
     // comparer. Volumes de 0,3 à 0,75 L : cycle bien ouvert. 26 s à l'écran
-    id: 'stirling', onglets: ['transformations'],
+    id: 'cycle-stirling', idEn: 'stirling-cycle', onglets: ['transformations'],
     titre: 'Cycle de Stirling', niveaux: ['cpge'], famille: 'Les cycles des machines thermiques',
     motsCles: 'machine thermique ditherme moteur rendement isotherme isochore regenerateur source chaude froide',
     resume: 'Un moteur ditherme à deux isothermes et deux isochores, avec les mêmes sources que le cycle de Carnot.',
@@ -421,6 +421,7 @@ Aide.init({
     enPause: () => ongletPrincipal === 'pression' ? sim.paused : tf.paused,
     basculer: () => ongletPrincipal === 'pression' ? togglePause() : tfBasculerPause()
   },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

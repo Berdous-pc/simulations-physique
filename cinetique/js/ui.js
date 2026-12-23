@@ -257,4 +257,5 @@ function init() {
 }
 
 // ── Démarrage au chargement de la page ────────────────────────────────
-window.addEventListener('load', init);
+// Pas l'événement load : il attendrait le script de statistiques
+window.addEventListener('DOMContentLoaded', init);

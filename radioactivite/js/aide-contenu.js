@@ -81,7 +81,7 @@ const NOTIONS_AIDE = [
   // ── Discret ─────────────────────────────────────────────────────────
 
   {
-    id: 'aleatoire', titre: 'Caractère aléatoire de la désintégration',
+    id: 'caractere-aleatoire', idEn: 'randomness', titre: 'Caractère aléatoire de la désintégration',
     onglets: ['discret'], niveaux: ['terminale'],
     motsCles: 'aleatoire hasard desintegration des fluctuations moyenne population imprevisible',
     resume: 'Dix simulations identiques sont tracées avec leur moyenne.',
@@ -97,7 +97,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerDiscretAide({ n0: 30, nSim: 10, series: [2], indiv: true }); }
   },
   {
-    id: 'probabilite', titre: 'Probabilité de désintégration',
+    id: 'probabilite-desintegration', idEn: 'decay-probability', titre: 'Probabilité de désintégration',
     onglets: ['discret'], niveaux: ['terminale'],
     motsCles: 'probabilite desintegration constante radioactive des comparer series unite de temps',
     resume: 'Trois séries partent du même nombre de dés, avec des probabilités différentes.',
@@ -118,7 +118,7 @@ const NOTIONS_AIDE = [
   // ── Continu ─────────────────────────────────────────────────────────
 
   {
-    id: 'loi', titre: 'Loi de décroissance et temps de demi-vie',
+    id: 'loi-decroissance', idEn: 'decay-law', titre: 'Loi de décroissance et temps de demi-vie',
     onglets: ['continu'], niveaux: ['terminale'],
     motsCles: 'loi decroissance radioactive exponentielle temps de demi-vie periode iode 131 medical courbe',
     resume: 'La courbe N(t) d\'un échantillon d\'iode 131 se trace pendant que l\'échantillon se désintègre.',
@@ -133,7 +133,7 @@ const NOTIONS_AIDE = [
     illustrer() { razContinuAide(); reglerNoyauAide('I131', 5); }
   },
   {
-    id: 'constante', titre: 'Constante radioactive',
+    id: 'constante-radioactive', idEn: 'decay-constant', titre: 'Constante radioactive',
     onglets: ['continu'], niveaux: ['terminale'],
     motsCles: 'constante radioactive lambda comparer courbes vitesse decroissance temps de demi-vie',
     resume: 'Deux courbes de même N₀ et de constantes radioactives différentes se comparent sur le même graphe.',
@@ -154,7 +154,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'activite', titre: 'Activité d\'un échantillon',
+    id: 'activite', idEn: 'activity', titre: 'Activité d\'un échantillon',
     onglets: ['continu'], niveaux: ['terminale'],
     motsCles: 'activite becquerel tangente derivee pente desintegrations par seconde A(t) lambda N',
     resume: 'La tangente à la courbe N(t) suit la souris et affiche sa pente.',
@@ -173,7 +173,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'datation', titre: 'Datation au carbone 14',
+    id: 'datation-carbone-14', idEn: 'carbon-14-dating', titre: 'Datation au carbone 14',
     onglets: ['continu'], niveaux: ['terminale'],
     motsCles: 'datation carbone 14 age archeologie dater evenement courbe reticule',
     resume: 'La courbe de décroissance du carbone 14 sert à lire un âge.',
@@ -354,6 +354,7 @@ Aide.init({
   titre: onglet => ({ discret: trad('Lancers de dés'), continu: trad('Décroissance radioactive') })[onglet],
   onglet: () => state.modePrincipal,
   pause: { enPause: () => !state.animPlaying, basculer: () => pauseContinu() },
+  ouvrirOnglet: o => setModePrincipal(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

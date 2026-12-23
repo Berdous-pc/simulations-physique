@@ -68,7 +68,7 @@ function reglerLentilleAide(r) {
 
 const NOTIONS_AIDE = [
   {
-    id: 'foyers', titre: 'Foyers et distance focale',
+    id: 'foyers', idEn: 'focal-points', titre: 'Foyers et distance focale',
     niveaux: ['seconde'],
     motsCles: 'foyer image objet F distance focale rayons paralleles infini plan focal convergente vergence',
     resume: 'Des rayons parallèles traversent la lentille et se croisent au foyer image.',
@@ -85,7 +85,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLentilleAide({ f: 20, AB: 10, OE: 40, cadresReplies: true, rayons: 7, infini: true, demiVue: 45 }); }
   },
   {
-    id: 'construction', titre: 'Construction de l\'image réelle d\'un objet',
+    id: 'image-reelle', idEn: 'real-image', titre: 'Construction de l\'image réelle d\'un objet',
     niveaux: ['seconde'],
     motsCles: 'construire tracer etapes trois rayons particuliers centre optique image reelle schema',
     resume: 'L\'image se construit étape par étape, avec les trois rayons particuliers.',
@@ -103,7 +103,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLentilleAide({ f: 10, AB: 12, OA: -25, OE: 30, mode: 'construction', demiVue: 45 }); }
   },
   {
-    id: 'grandissement', titre: 'Grandissement',
+    id: 'grandissement', idEn: 'magnification', titre: 'Grandissement',
     niveaux: ['seconde', 'premiere'],
     motsCles: 'gamma taille image agrandie reduite thales rapport',
     resume: 'L\'image est deux fois plus grande que l\'objet, et renversée.',
@@ -120,7 +120,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLentilleAide({ f: 12, AB: 10, OA: -18, ecranAuto: true, demiVue: 45 }); }
   },
   {
-    id: 'construction-virtuelle', titre: 'Construction de l\'image virtuelle d\'un objet',
+    id: 'image-virtuelle', idEn: 'virtual-image', titre: 'Construction de l\'image virtuelle d\'un objet',
     niveaux: ['premiere'],
     motsCles: 'construire tracer etapes rayons prolongement pointille image virtuelle droite agrandie loupe foyer propagation nature caracteristiques',
     resume: 'Les rayons ressortent de la lentille sans se croiser, et leurs prolongements donnent l\'image.',
@@ -137,7 +137,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLentilleAide({ f: 15, AB: 7, OA: -9, OE: 30, mode: 'construction', demiVue: 45 }); }
   },
   {
-    id: 'conjugaison', titre: 'Relation de conjugaison',
+    id: 'relation-conjugaison', idEn: 'thin-lens-equation', titre: 'Relation de conjugaison',
     niveaux: ['premiere'],
     motsCles: 'conjugaison descartes formule calcul inverse position image algebrique',
     resume: 'Le calcul de la position de l\'image, détaillé ligne par ligne à côté du schéma.',
@@ -154,7 +154,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLentilleAide({ f: 8, AB: 20, OA: -40, OE: 40, cadresReplies: true, conjugaison: true, demiVue: 45 }); }
   },
   {
-    id: 'infini', titre: 'Image d\'un objet à l\'infini',
+    id: 'objet-infini', idEn: 'object-at-infinity', titre: 'Image d\'un objet à l\'infini',
     niveaux: ['premiere'],
     motsCles: 'infini foyer image F\' eloigner objet lointain animation conjugaison estimer distance focale',
     resume: 'L\'objet s\'éloigne, et le calcul suit la position de l\'image en direct.',

@@ -18,7 +18,7 @@ const NOTIONS_AIDE = [
   {
     // Valeurs choisies par l'utilisateur. La voiture 3 passe tout juste la
     // ligne : elle s'arrêterait à 42,6 m et la course s'achève à 42 m
-    id: 'mouvements',
+    id: 'mouvements-rectilignes', idEn: 'straight-line-motion',
     titre: 'Mouvements rectilignes uniforme et uniformément accéléré', niveaux: ['terminale'],
     motsCles: 'position vitesse acceleration equation horaire courbe droite parabole ralenti freinage trois voitures',
     resume: 'Trois voitures sont prêtes au départ : une uniforme, une accélérée, une ralentie.',

@@ -82,7 +82,7 @@ const NOTIONS_AIDE = [
   // ── Champ de pesanteur ──────────────────────────────────────────────
 
   {
-    id: 'cinematique', titre: 'Vecteurs cinématiques',
+    id: 'vecteurs-cinematiques', idEn: 'motion-vectors', titre: 'Vecteurs cinématiques',
     onglets: ['champ-pesanteur'], niveaux: ['terminale'],
     motsCles: 'vecteur position vitesse acceleration OM v a coordonnees tangent chronophotographie projectile',
     resume: 'Les vecteurs position, vitesse et accélération accompagnent le ballon et restent visibles en chaque point.',
@@ -98,7 +98,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerPesanteurAide({ alpha: 60, pos: true, vit: true, acc: true, coordonnees: true }); }
   },
   {
-    id: 'newton', titre: 'Deuxième loi de Newton',
+    id: 'deuxieme-loi-newton', idEn: 'newtons-second-law', titre: 'Deuxième loi de Newton',
     onglets: ['champ-pesanteur'], niveaux: ['terminale'],
     motsCles: 'deuxieme loi newton somme des forces acceleration masse frottements vent poids PFD',
     resume: 'Le vecteur accélération et la somme des forces sont affichés en chaque point de la trajectoire.',
@@ -113,7 +113,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerPesanteurAide({ acc: true, somme: true }); }
   },
   {
-    id: 'horaires', titre: 'Équations horaires du mouvement',
+    id: 'equations-horaires-pesanteur', idEn: 'equations-of-motion-gravity', titre: 'Équations horaires du mouvement',
     onglets: ['champ-pesanteur'], niveaux: ['terminale'],
     motsCles: 'equations horaires vx vy x y projection composantes coordonnees graphe temps uniforme',
     resume: 'Deux graphes suivent les coordonnées de la vitesse au cours du temps.',
@@ -128,7 +128,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerPesanteurAide({ vit: true, vecteurs: 'vecteur-composantes', graphes: ['vx(t)', 'vy(t)'] }); }
   },
   {
-    id: 'energie', titre: 'Conservation de l\'énergie mécanique',
+    id: 'conservation-energie', idEn: 'energy-conservation', titre: 'Conservation de l\'énergie mécanique',
     onglets: ['champ-pesanteur'], niveaux: ['terminale'],
     motsCles: 'energie cinetique potentielle pesanteur mecanique conservation dissipation frottements Ec Epp Em',
     resume: 'Un graphe suit les énergies cinétique, potentielle de pesanteur et mécanique du ballon.',
@@ -146,7 +146,7 @@ const NOTIONS_AIDE = [
   // ── Champ électrique ────────────────────────────────────────────────
 
   {
-    id: 'particule', titre: 'Mouvement d\'une particule chargée dans un champ électrique uniforme',
+    id: 'particule-chargee', idEn: 'charged-particle', titre: 'Mouvement d\'une particule chargée dans un champ électrique uniforme',
     onglets: ['champ-electrique'], niveaux: ['terminale'],
     motsCles: 'particule chargee electron proton force electrique champ condensateur plan deviation acceleration signe charge',
     resume: 'Une particule traverse un condensateur plan, avec le champ, la force et l\'accélération affichés.',
@@ -163,7 +163,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerElectriqueAide({ L: 0.15, champ: true, force: true, acc: true }); }
   },
   {
-    id: 'horaires-e', titre: 'Équations horaires du mouvement',
+    id: 'equations-horaires-electrique', idEn: 'equations-of-motion-electric', titre: 'Équations horaires du mouvement',
     onglets: ['champ-electrique'], niveaux: ['terminale'],
     motsCles: 'equations horaires vx vy x y composantes coordonnees graphe temps uniforme condensateur',
     resume: 'Deux graphes suivent les coordonnées de la vitesse de la particule au cours du temps.',
@@ -179,7 +179,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerElectriqueAide({ L: 0.15, vit: true, vecteurs: 'vecteur-composantes', graphes: ['vx(t)', 'vy(t)'] }); }
   },
   {
-    id: 'accelerateur', titre: 'Principe de l\'accélérateur linéaire de particules chargées',
+    id: 'accelerateur-lineaire', idEn: 'linear-accelerator', titre: 'Principe de l\'accélérateur linéaire de particules chargées',
     onglets: ['champ-electrique'], niveaux: ['terminale'],
     motsCles: 'accelerateur lineaire particules armatures perpendiculaires energie cinetique theoreme tension electron',
     resume: 'Un électron traverse deux armatures percées, et deux graphes suivent sa vitesse et son énergie cinétique.',
@@ -336,6 +336,7 @@ Aide.init({
   titre: onglet => ({ 'champ-pesanteur': trad('Champ de pesanteur'), 'champ-electrique': trad('Champ électrique') })[onglet],
   onglet: () => activeTab,
   pause: { enPause: () => ANIM_AIDE[activeTab].arret(), basculer: () => ANIM_AIDE[activeTab].basculer() },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

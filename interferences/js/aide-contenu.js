@@ -118,7 +118,7 @@ const NOTES_AIDE = {
 // résumé, paramètres pour lesquels elle a été pensée, mise en place)
 function notionAide(d) {
   return {
-    id: d.id, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
+    id: d.id, idEn: d.idEn, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
     motsCles: d.motsCles, onglets: [d.onglet], sections: d.sections || [], reglages: d.reglages,
     note: NOTES_AIDE[d.onglet],
     illustrer() { REGLAGES_AIDE[d.onglet](d.r); }
@@ -140,7 +140,7 @@ const NOTIONS_AIDE = [
   // repère. Paramètres dépliée : le sélecteur passe à « Les deux » en un
   // clic pour relier les zones à la courbe de surpression.
   notionAide({
-    id: 'visualiser', onglet: 'principe', niveaux: ['terminale'],
+    id: 'ondes-sonores', idEn: 'sound-waves', onglet: 'principe', niveaux: ['terminale'],
     titre: 'Visualiser les interférences de deux ondes sonores',
     r: { repr: 'particules', lambda: 1.00, amplitude: 1, xM: 2.00 },
     sections: ['Paramètres'],
@@ -153,7 +153,7 @@ const NOTIONS_AIDE = [
   // phase. Le curseur Δt s'aimante sur les multiples de T/2. Flèches T et
   // Δt, comparaison Δt / T découpée en périodes.
   notionAide({
-    id: 'decalage-temporel', onglet: 'principe', niveaux: ['terminale'],
+    id: 'decalage-temporel', idEn: 'time-delay', onglet: 'principe', niveaux: ['terminale'],
     titre: 'Interférences et décalage temporel Δt',
     r: { vue: 'temporelle', T: 2, dt: 0, tempo: { showT: true, showDt: true, showCmp: true } },
     sections: ['Valeurs'],
@@ -170,7 +170,7 @@ const NOTIONS_AIDE = [
   // marche. Valeurs dépliée (δ/λ et conclusion) ; Graphes temporels
   // dépliée, graphes fermés (renfort).
   notionAide({
-    id: 'difference-marche', onglet: 'principe', niveaux: ['terminale'],
+    id: 'difference-marche-son', idEn: 'path-difference-sound', onglet: 'principe', niveaux: ['terminale'],
     titre: 'Interférences constructives et destructives : différence de marche',
     r: { lambda: 1.00, xM: 2.00, options: { showCotes: true, showDelta: true } },
     sections: ['Paramètres', 'Graphes temporels', 'Valeurs'],
@@ -185,7 +185,7 @@ const NOTIONS_AIDE = [
   // espacées pour le cadrage de 80 cm. Zones non tracées : Options dépliée
   // pour les afficher ensuite.
   notionAide({
-    id: 'figure-surface', onglet: 'surfaces', niveaux: ['terminale'],
+    id: 'ondes-surface', idEn: 'ripple-tank', onglet: 'surfaces', niveaux: ['terminale'],
     titre: 'Interférences de deux ondes à la surface de l\'eau',
     r: { lambda: 3, b: 9 },
     sections: ['Paramètres', 'Options'],
@@ -199,7 +199,7 @@ const NOTIONS_AIDE = [
   // mode, déjà réglés sur π et sur 1 Hz (la figure défile d'une frange
   // par seconde). Options dépliée pour les zones d'interférences.
   notionAide({
-    id: 'observation-surface', onglet: 'surfaces', niveaux: ['terminale'],
+    id: 'conditions-observation', idEn: 'stable-pattern', onglet: 'surfaces', niveaux: ['terminale'],
     titre: 'Conditions d\'observation des interférences',
     r: { lambda: 3, b: 9 },
     sections: ['Paramètres', 'Options'],
@@ -214,7 +214,7 @@ const NOTIONS_AIDE = [
   // les afficher ensuite. Valeurs dépliée ; Options dépliée pour le graphe Hauteur(t)
   // en M (renfort, éteint).
   notionAide({
-    id: 'condition-surface', onglet: 'surfaces', niveaux: ['terminale'],
+    id: 'difference-marche-surface', idEn: 'path-difference-water', onglet: 'surfaces', niveaux: ['terminale'],
     titre: 'Interférences constructives et destructives : différence de marche',
     r: { lambda: 3, b: 9, dist: 'lambda' },
     sections: ['Options', 'Valeurs'],
@@ -231,7 +231,7 @@ const NOTIONS_AIDE = [
   // de franges dans la tache centrale de diffraction (7,6 cm). Options
   // dépliée pour changer l'allure du faisceau ou afficher les longueurs.
   notionAide({
-    id: 'fentes-young', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'fentes-young', idEn: 'youngs-double-slit', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Interférences lumineuses : fentes et trous d\'Young',
     r: { d: 0.15, D: 3, a: 50, b: 0.20, lambda: 633, faisceau: 'visible', vue: '3d' },
     sections: ['Paramètres expérimentaux', 'Options'],
@@ -245,7 +245,7 @@ const NOTIONS_AIDE = [
   // de 9,5 cm et 15 franges de 6,3 mm, deux échelles bien séparées. Il reste
   // de la marge dans les deux sens sur a et sur b.
   notionAide({
-    id: 'distinguer', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'diffraction-ou-interferences', idEn: 'diffraction-or-interference', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Distinguer diffraction et interférences',
     r: { d: 0.15, D: 3, a: 40, b: 0.30, lambda: 633, vue: 'screen', graphe: true },
     sections: ['Paramètres expérimentaux'],
@@ -260,7 +260,7 @@ const NOTIONS_AIDE = [
   // des trajets suit M, qui s'aimante sur les franges. Valeurs dépliée,
   // comme en 1D : δ, δ/λ et la conclusion.
   notionAide({
-    id: 'difference-marche-lumiere', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'difference-marche-lumiere', idEn: 'path-difference-light', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Interférences constructives et destructives : différence de marche',
     r: { d: 0.15, D: 3, a: 20, b: 0.20, lambda: 633, vue: 'screen', marche: true },
     sections: ['Paramètres expérimentaux', 'Valeurs'],
@@ -274,7 +274,7 @@ const NOTIONS_AIDE = [
   // dépliée (i = λD/b) ; Options dépliée pour le graphe I(x) (renfort,
   // éteint).
   notionAide({
-    id: 'interfrange', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'interfrange', idEn: 'fringe-spacing', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Interfrange i = λD / b',
     r: { d: 0.15, D: 3, a: 50, b: 0.20, lambda: 633, vue: 'screen' },
     sections: ['Paramètres expérimentaux', 'Options', 'Valeurs'],
@@ -287,7 +287,7 @@ const NOTIONS_AIDE = [
   // violet à 9,9 mm pour le rouge, franges irisées dès la deuxième. Bouton
   // Décomposer prêt au-dessus de l'écran ; graphe éteint, Options dépliée.
   notionAide({
-    id: 'lumiere-blanche', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'lumiere-blanche', idEn: 'white-light', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Interférences en lumière blanche',
     r: { d: 0.15, D: 3, a: 50, b: 0.20, source: 'blanche', vue: 'screen' },
     sections: ['Options'],
@@ -573,6 +573,7 @@ Aide.init({
       if (ongletAide() === 'principe') togglePausePrincipe(); else togglePauseSurfaces();
     }
   },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

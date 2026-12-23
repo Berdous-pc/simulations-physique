@@ -88,7 +88,7 @@ function reglerTitrageAide(r) {
 const NOTIONS_AIDE = [
   // ── Onglet Principe ──
   {
-    id: 'proportions', onglets: ['principe'],
+    id: 'equivalence', idEn: 'equivalence', onglets: ['principe'],
     titre: 'Équivalence et proportions stœchiométriques', niveaux: ['premiere'],
     motsCles: 'equivalence stoechiometrie coefficients reactif limitant quantite de matiere avancement',
     resume: 'Il faut deux A pour consommer un B.',
@@ -106,7 +106,7 @@ const NOTIONS_AIDE = [
     // Diiode / thiosulfate : la réaction où les molécules se voient le mieux
     // dans la burette (violet sur violet avec le permanganate).
     // Produits masqués : ils surchargent le bécher et cachent les réactifs
-    id: 'reactif-limitant', onglets: ['titrage'],
+    id: 'reactif-limitant', idEn: 'limiting-reactant', onglets: ['titrage'],
     titre: 'Changement de réactif limitant au cours d\'un titrage', niveaux: ['premiere'],
     motsCles: 'molecules ions especes chimiques burette becher microscopique equivalence diiode thiosulfate exces',
     resume: 'Les espèces chimiques sont représentées dans la burette et dans le bécher.',
@@ -123,7 +123,7 @@ const NOTIONS_AIDE = [
   },
   {
     // Fer(II) : le bécher devient rose à l'équivalence, sans indicateur
-    id: 'colorimetrique', onglets: ['titrage'],
+    id: 'suivi-colorimetrique', idEn: 'colorimetric-titration', onglets: ['titrage'],
     titre: 'Titrage avec suivi colorimétrique', niveaux: ['premiere'],
     motsCles: 'equivalence changement de couleur quantites de matiere permanganate fer reactif limitant oxydoreduction',
     resume: 'Les ions fer(II) sont titrés par le permanganate de potassium.',
@@ -139,7 +139,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerTitrageAide({ type: 'colorimetrique', rxn: 1, titrante: [2, -2], titree: [5, -2], n: true }); }
   },
   {
-    id: 'phmetrique', onglets: ['titrage'],
+    id: 'suivi-ph-metrique', idEn: 'ph-titration', onglets: ['titrage'],
     titre: 'Titrage avec suivi pH-métrique', niveaux: ['terminale'],
     motsCles: 'ph acide base equivalence tangentes derivee saut de ph demi-equivalence pka courbe',
     resume: 'L\'acide éthanoïque est titré par la soude.',
@@ -155,7 +155,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerTitrageAide({ type: 'phmetrique', rxn: 1, titrante: [1, -2], titree: [6, -3], pas: 0.5 }); }
   },
   {
-    id: 'indicateur', onglets: ['titrage'],
+    id: 'indicateur-colore', idEn: 'choosing-indicator', onglets: ['titrage'],
     titre: 'Choix d\'un indicateur coloré', niveaux: ['terminale'],
     motsCles: 'indicateur colore zone de virage phenolphtaleine bbt helianthine ph equivalence teinte',
     resume: 'La couleur du bécher et la courbe de pH sont visibles en même temps.',
@@ -173,7 +173,7 @@ const NOTIONS_AIDE = [
   {
     // 250 mL d'eau : dilution négligeable, les deux portions sont presque droites.
     // Espèces cachées au départ ; spectateurs déjà cochés, car ils expliquent la pente
-    id: 'conductimetrique', onglets: ['titrage'],
+    id: 'suivi-conductimetrique', idEn: 'conductivity-titration', onglets: ['titrage'],
     titre: 'Titrage avec suivi conductimétrique', niveaux: ['terminale'],
     motsCles: 'conductivite ions spectateurs pente droites equivalence conductivite ionique molaire precipitation dilution eau distillee',
     resume: 'L\'acide chlorhydrique est titré par la soude.',
@@ -353,6 +353,7 @@ Aide.init({
   onglet: () => state.onglet,
   // Seul le vidage automatique avance sans l'utilisateur
   pause: { enPause: () => !_vidageAutoInterval, basculer: () => toggleVidageAuto() },
+  ouvrirOnglet: o => setOnglet(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

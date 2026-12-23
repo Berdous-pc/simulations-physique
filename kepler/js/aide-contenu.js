@@ -61,7 +61,7 @@ function reglerLoi3Aide(r) {
 
 const NOTIONS_AIDE = [
   {
-    id: 'vecteurs', titre: 'Vecteurs vitesse et accélération dans un mouvement circulaire',
+    id: 'vecteurs-mouvement-circulaire', idEn: 'circular-motion-vectors', titre: 'Vecteurs vitesse et accélération dans un mouvement circulaire',
     onglets: ['deuxieme-loi'], niveaux: ['terminale'],
     motsCles: 'vecteur vitesse acceleration circulaire uniforme centripete champ de gravitation orbite cercle norme',
     resume: 'Une planète décrit un cercle, avec ses vecteurs vitesse et accélération.',
@@ -78,7 +78,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLoi2Aide({ e: 0, vitesse: true, accel: true }); }
   },
   {
-    id: 'verification', titre: 'Vérifier la troisième loi de Kepler à l\'aide du graphe',
+    id: 'verification-troisieme-loi', idEn: 'checking-third-law', titre: 'Vérifier la troisième loi de Kepler à l\'aide du graphe',
     onglets: ['troisieme-loi'], niveaux: ['terminale'],
     motsCles: 'troisieme loi periode demi grand axe graphe T2 a3 proportionnelle droite modelisation lineaire constante',
     resume: 'Chaque planète est placée sur un graphe, selon sa période et son demi-grand axe.',
@@ -96,7 +96,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLoi3Aide({ systeme: 0, preset: 1, graphe: true }); }
   },
   {
-    id: 'geostationnaire', titre: 'Satellite géostationnaire',
+    id: 'satellite-geostationnaire', idEn: 'geostationary-satellite', titre: 'Satellite géostationnaire',
     onglets: ['troisieme-loi'], niveaux: ['terminale'],
     motsCles: 'geostationnaire satellite terre periode orbite altitude 24 h rotation jour sideral',
     resume: 'La position d\'un satellite est repérée par rapport à la Terre, parmi d\'autres satellites.',
@@ -243,6 +243,7 @@ Aide.init({
                       'troisieme-loi': trad('Troisième loi de Kepler') })[onglet],
   onglet: () => activeTab,
   pause: { enPause: () => ANIM_AIDE[activeTab].etat().paused, basculer: () => ANIM_AIDE[activeTab].basculer() },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

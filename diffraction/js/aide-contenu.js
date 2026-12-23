@@ -72,7 +72,7 @@ function reglerSurfacesAide(r) {
 function notionAide(d) {
   const lum = d.onglet === 'lumineuses';
   return {
-    id: d.id, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
+    id: d.id, idEn: d.idEn, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
     motsCles: d.motsCles, onglets: [d.onglet], sections: d.sections || [], reglages: d.reglages,
     note: lum ? 'Les réglages en cours sont remplacés.' : 'L\'onde repart de zéro avec ces réglages.',
     illustrer() { if (lum) reglerLumineusesAide(d.r); else reglerSurfacesAide(d.r); }
@@ -91,7 +91,7 @@ const NOTIONS_AIDE = [
   // de 4,7 cm. Options dépliée pour changer l'allure du faisceau ou
   // afficher les longueurs.
   notionAide({
-    id: 'diffraction-lumiere', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'diffraction-lumiere', idEn: 'single-slit', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Diffraction de la lumière par une fente',
     r: { d: 0.15, D: 3, a: 80, lambda: 633, faisceau: 'visible', vue: '3d' },
     sections: ['Paramètres expérimentaux', 'Options'],
@@ -105,7 +105,7 @@ const NOTIONS_AIDE = [
   // conviennent aux cinq formes : tache et premiers anneaux ou lobes tiennent
   // sur l'écran. Le fil donne la figure de la fente de même largeur.
   notionAide({
-    id: 'formes-ouverture', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'formes-ouverture', idEn: 'aperture-shapes', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Diffraction par différentes ouvertures',
     r: { d: 0.15, D: 3, a: 50, lambda: 633, forme: 'cercle', vue: 'screen' },
     sections: ['Paramètres expérimentaux'],
@@ -117,7 +117,7 @@ const NOTIONS_AIDE = [
   // Vue Écran, a = 50 µm et D = 3 m : tache de 7,6 cm à 633 nm, plusieurs
   // taches secondaires de chaque côté ; elle passe à 4,8 cm à 400 nm.
   notionAide({
-    id: 'influence-lambda', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'longueur-onde-et-ouverture', idEn: 'wavelength-and-aperture', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Influence de la longueur d\'onde et de la taille de l\'ouverture',
     r: { d: 0.15, D: 3, a: 50, lambda: 633, vue: 'screen' },
     sections: ['Paramètres expérimentaux'],
@@ -133,7 +133,7 @@ const NOTIONS_AIDE = [
   // (et non 3 m) : D est ici un paramètre, à augmenter ou diminuer ;
   // d = 0,15 m permet d'aller jusqu'à 3 m.
   notionAide({
-    id: 'ecart-angulaire', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'ecart-angulaire', idEn: 'diffraction-angle', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Écart angulaire : θ = λ / a et θ = L / 2D',
     r: { d: 0.15, D: 2, a: 80, lambda: 633, faisceau: 'visible', vue: 'top', echelle: true, angle: true, longueurs: true },
     sections: ['Paramètres expérimentaux', 'Valeurs'],
@@ -147,7 +147,7 @@ const NOTIONS_AIDE = [
   // Décomposer est prêt au-dessus de l'écran. Graphe éteint, Options
   // dépliée pour l'afficher ensuite.
   notionAide({
-    id: 'lumiere-blanche', onglet: 'lumineuses', niveaux: ['terminale'],
+    id: 'lumiere-blanche', idEn: 'white-light', onglet: 'lumineuses', niveaux: ['terminale'],
     titre: 'Diffraction en lumière blanche',
     r: { d: 0.15, D: 3, a: 50, source: 'blanche', vue: 'screen' },
     sections: ['Options'],
@@ -160,7 +160,7 @@ const NOTIONS_AIDE = [
   // ── Ondes de surface ──
   // λ = a = 4 cm : l'onde ressort presque circulaire de l'ouverture.
   notionAide({
-    id: 'diffraction-surface', onglet: 'surfaces', niveaux: ['terminale'],
+    id: 'conditions-diffraction-surface', idEn: 'water-wave-diffraction', onglet: 'surfaces', niveaux: ['terminale'],
     titre: 'Conditions d\'observation de la diffraction à la surface de l\'eau',
     r: { lambda: 4, a: 4 },
     sections: ['Paramètres', 'Options'],
@@ -171,7 +171,7 @@ const NOTIONS_AIDE = [
   }),
   // λ = 3 cm, a = 6 cm : sin θ = 0,5, θ = 30°, bien lisible sur le bassin.
   notionAide({
-    id: 'ecart-angulaire-surface', onglet: 'surfaces', niveaux: ['terminale'],
+    id: 'ecart-angulaire-surface', idEn: 'diffraction-angle-water', onglet: 'surfaces', niveaux: ['terminale'],
     titre: 'Écart angulaire et rapport λ / a',
     r: { lambda: 3, a: 6, angle: true },
     sections: ['Paramètres', 'Options', 'Valeurs'],
@@ -347,6 +347,7 @@ Aide.init({
     enPause: () => ongletAide() === 'lumineuses' || simSurf.paused,
     basculer: () => togglePauseSurfaces()
   },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

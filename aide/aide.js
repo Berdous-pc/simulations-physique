@@ -14,7 +14,8 @@
 //      titre: 'Circuits électriques',
 //      pause: { enPause: () => …, basculer: () => … },   // facultatif
 //      onglet: () => 'corde',                            // facultatif
-//      notions:   [{ id, titre, niveaux: ['seconde'…], resume,
+//      ouvrirOnglet: o => setMainTab(o),   // avec onglet(), si des notions en portent
+//      notions:   [{ id, idEn, titre, niveaux: ['seconde'…], resume,
 //                    parametres: [texte…], reglages: [texte…], note,
 //                    sections: [titre de section…], illustrer(),
 //                    panneauEnHaut: true,   // facultatif : ne pas défiler
@@ -33,6 +34,11 @@
 //  onglets n'apparaît que dans ces onglets (sans liste : dans tous). Le
 //  titre peut être une fonction de l'onglet. La pause (pause.enPause,
 //  pause.basculer) vise la simulation de l'onglet affiché.
+//
+//  Lien direct vers une notion : ?notion=<id>, ou ?topic=<idEn> sur la page
+//  anglaise (les deux noms sont compris partout). La page s'ouvre avec la
+//  notion déjà réglée. Ces liens sont partagés par les profs : NE JAMAIS
+//  CHANGER un id ni un idEn déjà en ligne.
 //
 //  Fiche d'une notion (destinée d'abord aux profs) : titre de la notion
 //  dans les mots du programme, badge(s) de niveau, paramètre(s) pour
@@ -382,7 +388,7 @@ const Aide = (function () {
         if (famille) contenu.appendChild(el('h3', 'aide-h3-famille', famille));
         grille = contenu.appendChild(el('div', 'aide-cartes'));
       }
-      // La carte n'est pas cliquable elle-même : seuls ses deux boutons agissent
+      // La carte n'est pas cliquable elle-même : seuls ses boutons agissent
       const c = el('div', 'aide-carte');
       c.appendChild(el('span', 'aide-carte-titre', n.titre));
       if ((n.niveaux || []).length) c.appendChild(badges(n));
@@ -398,6 +404,7 @@ const Aide = (function () {
       det.addEventListener('click', () => afficher('notion-' + n.id));
       actions.appendChild(ill);
       actions.appendChild(det);
+      actions.appendChild(boutonLien(n));
       c.appendChild(actions);
       grille.appendChild(c);
     }
@@ -426,15 +433,107 @@ const Aide = (function () {
     const b = el('button', 'aide-illustrer', T('▶ Illustrer dans la simulation'));
     b.type = 'button';
     b.addEventListener('click', () => illustrer(n));
-    contenu.appendChild(b);
+    const actions = el('div', 'aide-actions');
+    actions.append(b, boutonLien(n));
+    contenu.appendChild(actions);
     if (n.note) contenu.appendChild(el('p', 'aide-note', n.note));
   }
 
   // Met la simulation en place, ferme l'aide, déplie les sections utiles
   function illustrer(n) {
+    const parLien = notionDuLien();      // lu avant : la page peut réécrire son adresse
     fermerAide();
     try { n.illustrer(); } catch (err) { console.error('Aide : notion « ' + n.titre + ' »', err); }
     deplierSections(n.sections || [], true, n.panneauEnHaut);
+    // Page ouverte par un lien : l'adresse suit la notion affichée
+    if (parLien) history.replaceState(null, '', adresseNotion(n));
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
+  //  Liens vers une notion (?notion=…, ?topic=… en anglais)
+  // ═════════════════════════════════════════════════════════════════════
+  const LANGUE = typeof I18n !== 'undefined' ? I18n.langue : 'fr';
+
+  // Notion nommée dans la partie ?… d'une adresse (celle de la page par défaut)
+  function notionDuLien(recherche = location.search) {
+    const p = new URLSearchParams(recherche);
+    const nom = p.get('notion') || p.get('topic');
+    return nom && (cfg.notions || []).find(n => n.id === nom || n.idEn === nom);
+  }
+
+  // Écrit la notion dans l'adresse u ; l'onglet demandé n'a plus lieu d'être
+  function ecrireNotion(u, n, langue) {
+    for (const k of ['notion', 'topic', 'tab']) u.searchParams.delete(k);
+    if (langue === 'en' && n.idEn) u.searchParams.set('topic', n.idEn);
+    else u.searchParams.set('notion', n.id);
+    u.hash = '';
+  }
+  function adresseNotion(n) {
+    const u = new URL(location.href);
+    ecrireNotion(u, n, LANGUE);
+    return u.href;
+  }
+
+  // Bouton de langue (i18n/i18n.js) : même notion sur l'autre page
+  function traduireLien(u, langue) {
+    const n = cfg && notionDuLien(u.search);
+    if (n) ecrireNotion(u, n, langue);
+  }
+
+  function boutonLien(n) {
+    const u = new URL(location.href);
+    u.search = '';
+    ecrireNotion(u, n, LANGUE);
+    if (u.protocol !== 'file:') u.pathname = u.pathname.replace(/index\.html$/, '');
+    const lien = u.href;
+    const b = el('button', 'aide-lien', T('Copier le lien'));
+    b.type = 'button';
+    b.title = T('Copier l\'adresse qui ouvre la page avec cette notion déjà réglée');
+    // Copie refusée par le navigateur : l'adresse s'affiche, prête à copier
+    const repli = () => {
+      const c = el('input', 'aide-lien-adresse');
+      c.readOnly = true;
+      c.value = lien;
+      c.setAttribute('aria-label', T('Lien de la notion'));
+      b.replaceWith(c);
+      c.focus();
+      c.select();
+    };
+    b.addEventListener('click', () => {
+      if (!navigator.clipboard || !window.isSecureContext) { repli(); return; }
+      navigator.clipboard.writeText(lien).then(() => {
+        b.textContent = T('✓ Lien copié');
+        setTimeout(() => { b.textContent = T('Copier le lien'); }, 2000);
+      }, repli);
+    });
+    return b;
+  }
+
+  // Page ouverte par un lien : la notion est réglée une fois la page prête
+  // (après son init(), et deux images pour que les tailles soient connues).
+  // D'ici là elle est masquée : classe notion-attendue, posée dans son <head>.
+  function suivreLien() {
+    const n = notionDuLien(typeof I18n !== 'undefined' ? I18n.recherche : location.search);
+    const montrer = () => document.documentElement.classList.remove('notion-attendue');
+    if (!n) { montrer(); return false; }
+    const deuxImages = f => requestAnimationFrame(() => requestAnimationFrame(f));
+    const regler = () => deuxImages(() => {
+      const o = n.onglets && n.onglets[0];
+      if (!o || cfg.onglet() === o) { finir(); return; }
+      cfg.ouvrirOnglet(o);
+      deuxImages(finir);
+    });
+    const finir = () => {
+      illustrer(n);
+      // Remise dans l'adresse, que la page a pu réécrire selon son onglet :
+      // un rechargement ou le bouton de langue gardent la notion
+      history.replaceState(null, '', adresseNotion(n));
+      deuxImages(montrer);      // une fois la scène redessinée
+    };
+    if (document.readyState !== 'loading') regler();
+    else window.addEventListener('DOMContentLoaded', regler);
+    return true;
   }
 
 
@@ -639,7 +738,7 @@ const Aide = (function () {
     // entrées préparées à l'ouverture, pour l'onglet affiché à ce moment-là
     construire();
     installerIsolement();
-    inviter();
+    if (!suivreLien()) inviter();
   }
 
   return {
@@ -648,6 +747,7 @@ const Aide = (function () {
     fermer: fermerAide,
     estOuverte: () => ouvert,
     deplierSections,
+    traduireLien,
     normaliser
   };
 })();

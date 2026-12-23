@@ -110,6 +110,28 @@
 }
 @keyframes aide-invitation { from { opacity: 0; transform: translateY(8px); } }
 
+/* ── Page ouverte par un lien vers une notion ────── */
+/* Masquée jusqu'au réglage, pour ne pas montrer la page de base. Secours : si
+   un script manque, elle s'affiche d'elle-même au bout de 5 s. Le rond
+   n'apparaît que si l'attente se remarque. */
+.notion-attendue main { visibility: hidden; animation: notion-secours 0s 5s forwards; }
+.notion-attendue body::after {
+  content: '';
+  position: fixed;
+  left: 50%; top: 50%;
+  width: 34px; height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 3px solid #c8d4dc;
+  border-top-color: #2a6aaa;
+  border-radius: 50%;
+  opacity: 0;
+  animation: notion-tour 0.9s linear infinite, notion-rond 0s 0.4s forwards, notion-fin 0s 5s forwards;
+}
+@keyframes notion-secours { to { visibility: visible; } }
+@keyframes notion-tour { to { transform: rotate(360deg); } }
+@keyframes notion-rond { to { opacity: 1; } }
+@keyframes notion-fin { to { opacity: 0; } }
+
 /* ── Fond assombri et fenêtre ────────────────────── */
 .aide-fond {
   position: fixed;
@@ -341,8 +363,9 @@
 .aide-carte-titre { font-size: clamp(14px, 1.25vw, 18px); font-weight: 700; color: #2a6aaa; }
 .aide-carte-texte { font-size: clamp(12px, 1.05vw, 15px); color: #5a6a78; line-height: 1.4; }
 /* Boutons de la carte, alignés en bas d'une carte à l'autre */
-.aide-carte-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+.aide-carte-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 6px; }
 .aide-carte-illustrer, .aide-carte-details {
+  white-space: nowrap;
   font-family: inherit;
   font-size: clamp(12px, 1.05vw, 14px);
   font-weight: 700;
@@ -405,6 +428,31 @@
   cursor: pointer;
   transition: transform 0.1s;
 }
+.aide-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.aide-lien, .aide-lien-adresse {
+  font-family: inherit;
+  font-size: clamp(13px, 1.2vw, 16px);
+  color: #2a6aaa;
+  background: #e4eef8;
+  border: 1px solid #a8c4e0;
+  border-radius: 6px;
+  padding: 10px 16px;
+}
+.aide-lien { font-weight: 700; cursor: pointer; }
+.aide-lien:hover { background: #d0e2f4; }
+.aide-lien-adresse { flex: 1 1 260px; min-width: 0; }
+/* Sur une carte : discret, seul sur sa ligne sous les deux boutons */
+.aide-carte-actions .aide-lien {
+  flex: 1 0 100%;
+  padding: 2px 0;
+  font-size: clamp(12px, 1.05vw, 14px);
+  text-align: left;
+  background: none;
+  border: none;
+}
+.aide-carte-actions .aide-lien:hover { text-decoration: underline; }
+.aide-carte-actions .aide-lien-adresse { flex: 1 0 100%; padding: 4px 8px; font-size: 12px; }
+.aide-lien:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 2px; }
 .aide-illustrer:hover { background: #237a45; }
 .aide-illustrer:active { transform: scale(0.97); }
 .aide-note { font-size: 0.85em; color: #7a8a96; margin-top: 0.8em; }

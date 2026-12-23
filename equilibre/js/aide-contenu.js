@@ -48,7 +48,7 @@ function reglerAide(r) {
 
 const NOTIONS_AIDE = [
   {
-    id: 'totale', titre: 'Transformation totale et transformation non totale',
+    id: 'transformation-totale', idEn: 'complete-reaction', titre: 'Transformation totale et transformation non totale',
     niveaux: ['terminale'],
     motsCles: 'transformation totale non totale limitee avancement final maximal taux reactif limitant etat final',
     resume: 'Deux simulations partent des mêmes quantités de réactifs. Seule la probabilité de la réaction inverse change.',
@@ -70,7 +70,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'equilibre', titre: 'Équilibre dynamique et quotient de réaction',
+    id: 'equilibre-dynamique', idEn: 'dynamic-equilibrium', titre: 'Équilibre dynamique et quotient de réaction',
     niveaux: ['terminale'],
     motsCles: 'equilibre dynamique quotient de reaction Qr constante d\'equilibre K chocs efficaces vitesses opposees',
     resume: 'Deux simulations partent des mêmes quantités, avec deux constantes d\'équilibre différentes. La frise suit le quotient de réaction.',
@@ -92,7 +92,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'critere', titre: 'Critère d\'évolution spontanée',
+    id: 'critere-evolution', idEn: 'reaction-direction', titre: 'Critère d\'évolution spontanée',
     niveaux: ['terminale'],
     motsCles: 'critere sens evolution spontanee quotient de reaction Qr initial K direct inverse composition initiale',
     resume: 'Deux simulations de même constante d\'équilibre partent de part et d\'autre de K.',
@@ -114,7 +114,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'exces', titre: 'Rendement et excès d\'un réactif',
+    id: 'rendement-exces-reactif', idEn: 'yield-excess-reactant', titre: 'Rendement et excès d\'un réactif',
     niveaux: ['terminale'],
     motsCles: 'rendement synthese exces reactif optimisation deplacement equilibre produit',
     resume: 'Deux simulations partent de la même quantité de A. La quantité de B change de l\'une à l\'autre.',

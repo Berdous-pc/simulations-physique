@@ -43,7 +43,7 @@ function reglerAffichageAide(voulu) {
 function notionAide(d) {
   const p = PREREGLAGES[d.circuit];
   return {
-    id: d.id, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
+    id: d.id, idEn: d.idEn, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
     motsCles: d.motsCles, sections: d.sections || [],
     reglages: [trad('Charge le circuit « {a} ».', { a: p.titre })].concat(d.reglages || []),
     note: 'Le circuit en cours est remplacé. Ctrl+Z permet de le retrouver.',
@@ -65,7 +65,7 @@ const NOTIONS_AIDE = [
   // ampèremètres lisent 75,0 mA partout, alors que les lampes diffèrent.
   // K1 ouvert au départ : le prof présente le montage, puis ferme le circuit.
   notionAide({
-    id: 'intensite-serie', titre: 'Intensité dans un circuit en série', niveaux: ['seconde'],
+    id: 'intensite-serie', idEn: 'series-current', titre: 'Intensité dans un circuit en série', niveaux: ['seconde'],
     circuit: 'intensite-serie', affichage: { sens: true },
     resume: 'Deux lampes en série, un interrupteur et trois ampèremètres.',
     parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
@@ -75,7 +75,7 @@ const NOTIONS_AIDE = [
   // Lampes de 0,1 A et 0,3 A : 100 mA + 300 mA = 400 mA, valeurs rondes.
   // K1 ouvert au départ, dans la branche principale.
   notionAide({
-    id: 'loi-noeuds', titre: 'Loi des nœuds', niveaux: ['seconde'],
+    id: 'loi-noeuds', idEn: 'kirchhoffs-current-law', titre: 'Loi des nœuds', niveaux: ['seconde'],
     circuit: 'mesure-intensite', affichage: { sens: true },
     resume: 'Deux lampes en dérivation, un ampèremètre par branche, un interrupteur dans la branche principale.',
     parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
@@ -87,7 +87,7 @@ const NOTIONS_AIDE = [
   // voltmètres donnent les valeurs, les flèches seulement les noms (pas de
   // valeur affichée deux fois).
   notionAide({
-    id: 'loi-mailles', titre: 'Loi des mailles', niveaux: ['seconde'],
+    id: 'loi-mailles', idEn: 'kirchhoffs-voltage-law', titre: 'Loi des mailles', niveaux: ['seconde'],
     circuit: 'mesure-tension', affichage: { tensions: true, tensionsValeur: false },
     resume: 'Deux lampes en série, un interrupteur, points A, B, C, D nommés, deux voltmètres.',
     parametres: ['Caractéristiques des lampes L1 et L2, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
@@ -97,7 +97,7 @@ const NOTIONS_AIDE = [
   // Deux lampes différentes en dérivation, un voltmètre sur chacune.
   // Points A à F nommés ; K1 ouvert au départ, dans la branche principale.
   notionAide({
-    id: 'tensions-derivation', titre: 'Tensions en dérivation', niveaux: ['seconde'],
+    id: 'tensions-derivation', idEn: 'parallel-voltages', titre: 'Tensions en dérivation', niveaux: ['seconde'],
     circuit: 'tensions-derivation', affichage: { noms: false, tensions: true, tensionsValeur: false },
     resume: 'Deux lampes en dérivation, un voltmètre sur chacune, un interrupteur dans la branche principale, points A à F nommés.',
     parametres: ['Caractéristiques des deux lampes, dans leur bulle.', 'Tension du générateur, dans sa bulle.'],
@@ -107,7 +107,7 @@ const NOTIONS_AIDE = [
   // R = 100 Ω : I = U / 100, des valeurs qui se lisent de tête
   // (6 V → 60,0 mA). K1 ouvert au départ.
   notionAide({
-    id: 'loi-ohm', titre: 'Loi d\'Ohm', niveaux: ['seconde'],
+    id: 'loi-ohm', idEn: 'ohms-law', titre: 'Loi d\'Ohm', niveaux: ['seconde'],
     circuit: 'loi-ohm', affichage: { noms: false },
     resume: 'Une résistance de 100 Ω, un interrupteur, un ampèremètre et un voltmètre.',
     parametres: ['Tension du générateur, dans sa bulle.', 'Valeur de la résistance, dans sa bulle.'],
@@ -118,7 +118,7 @@ const NOTIONS_AIDE = [
   // branche allumée, l'autre éteinte, d'un seul coup d'œil.
   // K1 ouvert au départ, dans la branche principale.
   notionAide({
-    id: 'diode', titre: 'Diode : sens passant et sens bloquant', niveaux: ['seconde'],
+    id: 'diode', idEn: 'diode', titre: 'Diode : sens passant et sens bloquant', niveaux: ['seconde'],
     circuit: 'diode-deux-sens', affichage: { sens: true },
     resume: 'Deux branches avec une lampe et une diode, une diode dans chaque sens, un interrupteur dans la branche principale.',
     parametres: ['Sens d\'une diode, avec ⇄ Inverser dans sa bulle.'],

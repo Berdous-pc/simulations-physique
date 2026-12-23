@@ -249,8 +249,9 @@ function chargerPrereglage(cle, garderHistorique) {
   if (!r.ok) { console.error(cle, r.erreurs); return false; }
   installerCircuit(centrer(r.circuit, GRILLE.x, GRILLE.y), garderHistorique, cle === 'vide' ? '' : p.titre);
   document.getElementById('sel-prereglage').value = cle;
-  // circuit vide : adresse sans # (celle de la page nue)
-  history.replaceState(null, '', cle === 'vide' ? location.pathname + location.search : '#p=' + cle);
+  // circuit vide : adresse sans # (celle de la page nue). Le ?notion= d'un
+  // lien (aide.js) s'en va : le circuit choisi ensuite le remplace.
+  history.replaceState(null, '', location.pathname + (cle === 'vide' ? '' : '#p=' + cle));
   return true;
 }
 
@@ -353,7 +354,7 @@ function importerTexte(texte) {
   choisirVue(c.vue || 'schema');
   installerCircuit(c, true, c.titre);
   document.getElementById('sel-prereglage').value = '';
-  history.replaceState(null, '', '#c=' + encodeURI(ecrireCircuit(circuitAExporter(), true)));
+  history.replaceState(null, '', location.pathname + '#c=' + encodeURI(ecrireCircuit(circuitAExporter(), true)));
   return [];
 }
 
@@ -414,7 +415,7 @@ function copierTexte(texte, bouton) {
 function copierSignature(bouton) { copierTexte(texteDuCircuit(), bouton); }
 
 function copierLien(bouton) {
-  const lien = window.location.href.split('#')[0] + '#c=' + encodeURI(ecrireCircuit(circuitAExporter(), true));
+  const lien = window.location.href.split(/[?#]/)[0] + '#c=' + encodeURI(ecrireCircuit(circuitAExporter(), true));
   copierTexte(lien, bouton);
 }
 

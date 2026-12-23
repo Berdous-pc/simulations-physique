@@ -61,7 +61,7 @@ function reglerLunetteAide(r) {
 
 const NOTIONS_AIDE = [
   {
-    id: 'reglage', titre: 'Réglage d\'une lunette afocale',
+    id: 'reglage-lunette', idEn: 'setting-up', titre: 'Réglage d\'une lunette afocale',
     niveaux: ['terminale'],
     motsCles: 'afocal regler foyers confondus F\'1 F2 distance oculaire objectif rayons paralleles image a l\'infini',
     resume: 'L\'oculaire est mal placé : les rayons ressortent de la lunette sans être parallèles.',
@@ -79,7 +79,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLunetteAide({ f1: 50, f2: 20, alpha: 10, distance: 95, marges: [25, 45] }); }
   },
   {
-    id: 'construction', titre: 'Construction du faisceau émergent d\'une lunette afocale',
+    id: 'faisceau-emergent', idEn: 'ray-diagram', titre: 'Construction du faisceau émergent d\'une lunette afocale',
     niveaux: ['terminale'],
     motsCles: 'construire tracer etapes schema faisceau emergent rayons image intermediaire objectif oculaire point objet infini',
     resume: 'Le faisceau issu d\'un point à l\'infini se construit étape par étape à travers les deux lentilles.',
@@ -97,7 +97,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLunetteAide({ f1: 50, f2: 20, alpha: 10, lunette: true, legende: true, mode: 'construction', marges: [25, 40] }); }
   },
   {
-    id: 'grossissement', titre: 'Grossissement d\'une lunette afocale',
+    id: 'grossissement', idEn: 'angular-magnification', titre: 'Grossissement d\'une lunette afocale',
     niveaux: ['terminale'],
     motsCles: 'grossissement G rapport angles alpha diametre apparent focales demonstration expression petits angles',
     resume: 'Les angles α et α\' et l\'image intermédiaire sont visibles sur le schéma complet.',
@@ -115,7 +115,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLunetteAide({ f1: 60, f2: 20, alpha: 5, lunette: true, marges: [25, 45] }); }
   },
   {
-    id: 'oeil', titre: 'Observation à l\'œil à travers une lunette afocale',
+    id: 'observation-oeil', idEn: 'looking-through', titre: 'Observation à l\'œil à travers une lunette afocale',
     niveaux: ['terminale'],
     motsCles: 'oeil retine cristallin accommoder observation image finale infini',
     resume: 'L\'œil placé derrière l\'oculaire reçoit les rayons, qui se croisent sur la rétine.',

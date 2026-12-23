@@ -41,7 +41,7 @@ const NOTIONS_AIDE = [
     // Non symétrique : sur une parabole, le taux symétrique vaut exactement
     // le nombre dérivé, la valeur affichée ne bougerait pas. M à 1 s : N reste
     // visible, à gauche de l'encadré
-    id: 'nombre-derive',
+    id: 'nombre-derive', idEn: 'rate-of-change',
     titre: 'Du taux de variation au nombre dérivé', niveaux: ['terminale'],
     motsCles: 'limite secante tangente pente coefficient directeur delta t influence pas de temps',
     resume: 'La sécante s\'approche de la tangente quand l\'écart Δt diminue.',
@@ -57,7 +57,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerDeriveeAide({ t0: 1, dt: 1, taux: 'avant' }); }
   },
   {
-    id: 'vitesse',
+    id: 'vitesse-derivee-position', idEn: 'velocity-from-position',
     titre: 'La vitesse, dérivée de la position', niveaux: ['terminale'],
     motsCles: 'chronophotographie fusee decollage releves position vitesse instantanee point mobile',
     resume: 'Une fusée décolle et sa position est relevée toutes les secondes.',

@@ -56,7 +56,7 @@ function reglerDessusAide(r) {
 
 const NOTIONS_AIDE = [
   {
-    id: 'passage', titre: 'Passage d\'un émetteur devant un récepteur',
+    id: 'passage-emetteur', idEn: 'passing-source', titre: 'Passage d\'un émetteur devant un récepteur',
     niveaux: ['terminale'], onglets: ['vue-de-dessus'],
     motsCles: 'decalage doppler observation qualitative ambulance sirene approche eloignement aigu grave frequence recue',
     resume: 'L\'émetteur se rapproche du récepteur, passe tout près de lui, puis s\'en éloigne.',
@@ -76,7 +76,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerDessusAide({ vE: 150, fE: 500, ralenti: 4, calibre: 2, scopeE: true, scopeR: true, E: [0.6, 0], R: [6, 0.8] }); }
   },
   {
-    id: 'vitesse', titre: 'Détermination d\'une vitesse par effet Doppler',
+    id: 'mesure-vitesse', idEn: 'finding-speed', titre: 'Détermination d\'une vitesse par effet Doppler',
     niveaux: ['terminale'], onglets: ['vue-de-dessus'],
     motsCles: 'decalage doppler mesure vitesse emetteur oscilloscope periode frequence radar exploiter expression velocimetrie',
     resume: 'Le signal émis et le signal reçu se mesurent sur les oscilloscopes. La vitesse de l\'émetteur est masquée.',
@@ -96,7 +96,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerDessusAide({ vE: 60, fE: 500, ralenti: 4, calibre: 3, scopeE: true, scopeR: true, E: [0.6, 0], R: [11, 0] }); }
   },
   {
-    id: 'mach', titre: 'Mur du son et cône de Mach',
+    id: 'cone-de-mach', idEn: 'mach-cone', titre: 'Mur du son et cône de Mach',
     niveaux: ['terminale'], onglets: ['vue-de-dessus'],
     motsCles: 'supersonique mach 1 bang onde de choc avion vitesse superieure celerite',
     resume: 'L\'émetteur va exactement à la vitesse du son et passe au large du récepteur.',
@@ -300,6 +300,7 @@ Aide.init({
       else demarrerLecture(simD.cible);   // reprend vers l'étape visée
     }
   },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

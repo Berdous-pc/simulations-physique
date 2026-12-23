@@ -70,7 +70,8 @@ function init() {
   else if (_tab === 'discret') setModePrincipal('discret');
 }
 
-window.addEventListener('load', init);
+// Pas l'événement load : il attendrait le script de statistiques
+window.addEventListener('DOMContentLoaded', init);
 window.addEventListener('resize', () => {
   resizeCanvases();
   drawDice(); drawGraphLibre(); drawGraphAuto(); drawGraphContinu(); drawRecipient();

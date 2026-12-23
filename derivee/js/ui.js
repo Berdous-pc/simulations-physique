@@ -680,4 +680,5 @@ function init() {
   requestAnimationFrame(loop);
 }
 
-window.addEventListener('load', init);
+// Pas l'événement load : il attendrait le script de statistiques
+window.addEventListener('DOMContentLoaded', init);

@@ -62,7 +62,7 @@ const NOTIONS_AIDE = [
   // ── Onglet Snell-Descartes ──────────────────────────────────────────
 
   {
-    id: 'mesure', titre: 'Tester les lois de Snell-Descartes et déterminer un indice',
+    id: 'lois-snell-descartes', idEn: 'snells-law', titre: 'Tester les lois de Snell-Descartes et déterminer un indice',
     onglets: ['snell-descartes'], niveaux: ['seconde'],
     motsCles: 'demi disque rapporteur plexiglas mesure tp experience serie sinus indice optique milieu determiner reflexion refraction incidence',
     resume: 'Le montage du TP : un demi-disque de plexiglas sur un rapporteur, angles à lire.',
@@ -78,7 +78,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerSnellAide({ mode: 'disque', i: 40, valeurs: false }); }
   },
   {
-    id: 'reflexion-totale', titre: 'Réflexion totale et angle limite',
+    id: 'reflexion-totale', idEn: 'total-internal-reflection', titre: 'Réflexion totale et angle limite',
     onglets: ['snell-descartes'], niveaux: ['seconde'],
     motsCles: 'reflexion totale angle limite critique fibre optique verre air',
     resume: 'Un rayon passe du verre à l\'air, juste avant la disparition du rayon réfracté.',
@@ -98,7 +98,7 @@ const NOTIONS_AIDE = [
   // ── Onglet Prisme ───────────────────────────────────────────────────
 
   {
-    id: 'dispersion', titre: 'Dispersion de la lumière blanche par un prisme',
+    id: 'dispersion-prisme', idEn: 'prism-dispersion', titre: 'Dispersion de la lumière blanche par un prisme',
     onglets: ['prisme'], niveaux: ['seconde'],
     motsCles: 'dispersion spectre continu couleurs arc en ciel decomposition monochromatique longueur d onde lambda deviation indice laser rouge violet',
     resume: 'Un rayon d\'une seule couleur traverse le prisme, avant de passer à la lumière blanche.',
@@ -223,6 +223,7 @@ const RUBRIQUES_AIDE = [
 Aide.init({
   titre: onglet => ({ 'snell-descartes': trad('Lois de Snell-Descartes'), prisme: trad('Dispersion par un prisme') })[onglet],
   onglet: () => activeTab,
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

@@ -138,7 +138,7 @@ function reglerOngletAide(onglet, r) {
 // résumé, paramètres pour lesquels elle a été pensée, mise en place)
 function notionAide(d) {
   return {
-    id: d.id, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
+    id: d.id, idEn: d.idEn, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
     motsCles: d.motsCles, onglets: [d.onglet], sections: d.sections || [], reglages: d.reglages,
     note: 'L\'onde en cours est effacée et le milieu revient à ses réglages de départ.',
     illustrer() { reglerOngletAide(d.onglet, d.r); }
@@ -172,7 +172,7 @@ const NOTIONS_AIDE = [
   // repéré : il bouge puis revient à sa place.
   // Son : un paquet de particules sélectionné au milieu du tube.
   notionAide({
-    id: 'transport-matiere', onglet: 'son', niveaux: ['seconde', 'premiere'],
+    id: 'propagation-son', idEn: 'energy-not-matter-sound', onglet: 'son', niveaux: ['seconde', 'premiere'],
     titre: TITRES_NOTIONS.propagation,
     r: { mode: 'impulse', vitesse: 2, selection: 0.5 },
     resume: 'Une impulsion, un groupe de particules suivi au milieu du tube.',
@@ -182,7 +182,7 @@ const NOTIONS_AIDE = [
   }),
   // Corde en points matériels, balise au milieu pour en suivre un.
   notionAide({
-    id: 'propagation-corde', onglet: 'corde', niveaux: ['premiere'],
+    id: 'propagation-corde', idEn: 'energy-not-matter-string', onglet: 'corde', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.propagation,
     r: { mode: 'impulse', vitesse: 2, aspect: 'discret', amplitude: 4, balises: { 1: 2.5 } },
     resume: 'Une impulsion, corde dessinée en points, un point suivi par une balise.',
@@ -192,7 +192,7 @@ const NOTIONS_AIDE = [
   }),
   // Vue en coupe : la balise flotte et monte ou descend sur place.
   notionAide({
-    id: 'propagation-vagues', onglet: 'vagues', niveaux: ['premiere'],
+    id: 'propagation-vagues', idEn: 'energy-not-matter-water', onglet: 'vagues', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.propagation,
     r: { mode: 'impulse', vitesse: 2, amplitude: 3, coupe: true, balises: { 1: 0.3 } },
     resume: 'Une impulsion, vue en coupe, une balise qui flotte à la surface.',
@@ -206,7 +206,7 @@ const NOTIONS_AIDE = [
   // d'onde dans le tube de 40 cm. Coloriage selon la pression et graphe
   // ΔP(x) sous le tube, qui montrent les mêmes zones de deux façons.
   notionAide({
-    id: 'compressions', onglet: 'son', niveaux: ['seconde', 'premiere'],
+    id: 'compressions-dilatations', idEn: 'compressions-rarefactions', onglet: 'son', niveaux: ['seconde', 'premiere'],
     titre: 'Onde sonore : compressions et dilatations',
     r: { mode: 'sinus', frequence: 0.95, pression: true, graphe: 'dpx' },
     resume: 'Source sinusoïdale prête, tube colorié selon la pression, graphe ΔP(x).',
@@ -219,7 +219,7 @@ const NOTIONS_AIDE = [
   // Une impulsion, chronomètre lancé avec la source ; la section du milieu
   // est dépliée pour le changer entre deux mesures.
   notionAide({
-    id: 'celerite-son', onglet: 'son', niveaux: ['seconde', 'premiere'],
+    id: 'celerite-son', idEn: 'wave-speed-sound', onglet: 'son', niveaux: ['seconde', 'premiere'],
     titre: TITRES_NOTIONS.celerite,
     r: { mode: 'impulse', lier: true },
     sections: ['Propriétés du milieu'],
@@ -230,7 +230,7 @@ const NOTIONS_AIDE = [
   }),
   // 5 m à 2 m/s : 2,5 s, lisible à ×1.
   notionAide({
-    id: 'celerite-corde', onglet: 'corde', niveaux: ['premiere'],
+    id: 'celerite-corde', idEn: 'wave-speed-string', onglet: 'corde', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.celerite,
     r: { mode: 'impulse', lier: true },
     sections: ['Propriétés de la corde'],
@@ -240,7 +240,7 @@ const NOTIONS_AIDE = [
     motsCles: 'celerite vitesse propagation tension masse lineique milieu chronometre onde progressive'
   }),
   notionAide({
-    id: 'profondeur', onglet: 'vagues', niveaux: ['premiere'],
+    id: 'celerite-vagues', idEn: 'wave-speed-water', onglet: 'vagues', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.celerite,
     r: { mode: 'impulse', lier: true },
     sections: ['Propriétés du milieu'],
@@ -254,7 +254,7 @@ const NOTIONS_AIDE = [
   // 0,50 Hz : T = 2,0 s tombe sur les graduations du graphe ΔP(t). Une seule
   // balise, près de la source ; ni λ ni graphe spatial, hors programme de 2de.
   notionAide({
-    id: 'periode-frequence-son', onglet: 'son', niveaux: ['seconde'],
+    id: 'periode-frequence-son', idEn: 'period-frequency-sound', onglet: 'son', niveaux: ['seconde'],
     titre: 'Période et fréquence d\'un signal sonore',
     r: { mode: 'sinus', frequence: 0.5, balises: { 1: 10 }, graphe: 'dpt' },
     resume: 'Un signal sonore périodique capté par une balise, graphe ΔP(t).',
@@ -268,7 +268,7 @@ const NOTIONS_AIDE = [
   // passages sur le même axe des temps.
   // Son : 20 cm d'écart à 12,4 cm/s, soit 1,6 s.
   notionAide({
-    id: 'retard-son', onglet: 'son', niveaux: ['premiere'],
+    id: 'retard-son', idEn: 'time-delay-sound', onglet: 'son', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.retard,
     r: { mode: 'impulse', vitesse: 2, balises: { 1: 10, 2: 30 }, graphe: 'dpt' },
     resume: 'Une impulsion, deux balises, graphe ΔP(t) des deux points.',
@@ -278,7 +278,7 @@ const NOTIONS_AIDE = [
   }),
   // Corde : 2 m d'écart à 2 m/s, soit 1 s.
   notionAide({
-    id: 'retard', onglet: 'corde', niveaux: ['premiere'],
+    id: 'retard-corde', idEn: 'time-delay-string', onglet: 'corde', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.retard,
     r: { mode: 'impulse', vitesse: 2, balises: { 1: 1, 2: 3 }, graphe: 'dpt' },
     resume: 'Une impulsion, deux balises, graphe y(t) des deux points.',
@@ -288,7 +288,7 @@ const NOTIONS_AIDE = [
   }),
   // Vagues : 20 cm d'écart à 17 cm/s, soit 1,2 s.
   notionAide({
-    id: 'retard-vagues', onglet: 'vagues', niveaux: ['premiere'],
+    id: 'retard-vagues', idEn: 'time-delay-water', onglet: 'vagues', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.retard,
     r: { mode: 'impulse', vitesse: 2, balises: { 1: 0.1, 2: 0.3 }, graphe: 'dpt' },
     resume: 'Une impulsion, deux balises, graphe y(t) des deux points.',
@@ -301,7 +301,7 @@ const NOTIONS_AIDE = [
   // Le motif périodique n'existe que sur la corde. 1 Hz : λ = 2 m, deux
   // motifs et demi sur la corde et un motif par seconde sur y(t).
   notionAide({
-    id: 'periodique-sinusoidale', onglet: 'corde', niveaux: ['premiere'],
+    id: 'periodique-sinusoidale', idEn: 'periodic-and-sine-waves', onglet: 'corde', niveaux: ['premiere'],
     titre: 'Onde périodique et onde sinusoïdale',
     r: { mode: 'periodic', frequence: 1, amplitude: 3, balises: { 1: 1 }, graphe: 'dpt' },
     resume: 'Onde périodique non sinusoïdale, une balise, graphe y(t).',
@@ -315,7 +315,7 @@ const NOTIONS_AIDE = [
   // et des valeurs dépliées : λ dépend de la source et du milieu.
   // Son à 0,80 Hz : T = 1,25 s, λ ≈ 15,5 cm.
   notionAide({
-    id: 'periodes-son', onglet: 'son', niveaux: ['premiere'],
+    id: 'double-periodicite-son', idEn: 'period-wavelength-sound', onglet: 'son', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.periodes,
     r: { mode: 'sinus', frequence: 0.8, balises: { 1: 10 }, graphe: 'both', lambda: true },
     sections: ['Propriétés du milieu', 'Propriétés de l\'onde'],
@@ -326,7 +326,7 @@ const NOTIONS_AIDE = [
   }),
   // Corde à 1,5 Hz : λ ≈ 1,33 m, près de 4 longueurs d'onde sur 5 m.
   notionAide({
-    id: 'double-periodicite', onglet: 'corde', niveaux: ['premiere'],
+    id: 'double-periodicite-corde', idEn: 'period-wavelength-string', onglet: 'corde', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.periodes,
     r: { mode: 'sinus', frequence: 1.5, balises: { 1: 1 }, graphe: 'both', lambda: true },
     sections: ['Propriétés de la corde', 'Propriétés de l\'onde'],
@@ -337,7 +337,7 @@ const NOTIONS_AIDE = [
   }),
   // Vagues à 1,5 Hz : λ ≈ 11,4 cm, 9 longueurs d'onde sur la largeur.
   notionAide({
-    id: 'lambda-frequence', onglet: 'vagues', niveaux: ['premiere'],
+    id: 'double-periodicite-vagues', idEn: 'period-wavelength-water', onglet: 'vagues', niveaux: ['premiere'],
     titre: TITRES_NOTIONS.periodes,
     r: { mode: 'sinus', frequence: 1.5, balises: { 1: 0.2 }, graphe: 'both', lambda: true },
     sections: ['Propriétés du milieu', 'Propriétés de l\'onde'],
@@ -352,7 +352,7 @@ const NOTIONS_AIDE = [
   // la flèche λ pour juger l'écart et le graphe temporel des deux points.
   // Son à 1 Hz : λ ≈ 12,4 cm, il reste de la place pour glisser la balise 2.
   notionAide({
-    id: 'phase-son', onglet: 'son', niveaux: ['premiere', 'terminale'],
+    id: 'phase-son', idEn: 'phase-sound', onglet: 'son', niveaux: ['premiere', 'terminale'],
     titre: TITRES_NOTIONS.phase,
     r: { mode: 'sinus', frequence: 1, balisesLambda: { 1: 1, 2: 2 }, graphe: 'dpt', lambda: true },
     resume: 'Onde sinusoïdale, deux balises distantes de λ, graphe ΔP(t).',
@@ -362,7 +362,7 @@ const NOTIONS_AIDE = [
   }),
   // Corde à 1 Hz : λ = 2 m tout rond (c = 2 m/s).
   notionAide({
-    id: 'phase', onglet: 'corde', niveaux: ['premiere', 'terminale'],
+    id: 'phase-corde', idEn: 'phase-string', onglet: 'corde', niveaux: ['premiere', 'terminale'],
     titre: TITRES_NOTIONS.phase,
     r: { mode: 'sinus', frequence: 1, balises: { 1: 1, 2: 3 }, graphe: 'dpt', lambda: true },
     resume: 'Onde sinusoïdale de λ = 2 m, deux balises distantes de λ, graphe y(t).',
@@ -372,7 +372,7 @@ const NOTIONS_AIDE = [
   }),
   // Vagues : balises à 2λ et 3λ de la source, à côté de la flèche λ.
   notionAide({
-    id: 'phase-vagues', onglet: 'vagues', niveaux: ['premiere', 'terminale'],
+    id: 'phase-vagues', idEn: 'phase-water', onglet: 'vagues', niveaux: ['premiere', 'terminale'],
     titre: TITRES_NOTIONS.phase,
     r: { mode: 'sinus', frequence: 1.5, balisesLambda: { 1: 2, 2: 3 }, graphe: 'dpt', lambda: true },
     resume: 'Ondes circulaires, deux balises distantes de λ, graphe y(t).',
@@ -385,7 +385,7 @@ const NOTIONS_AIDE = [
   // Graphe spatial : l'enveloppe se lit d'un coup d'œil. Son : à une
   // dimension, seule l'absorption existe.
   notionAide({
-    id: 'attenuation-son', onglet: 'son', niveaux: ['terminale'],
+    id: 'attenuation-son', idEn: 'damping-sound', onglet: 'son', niveaux: ['terminale'],
     titre: 'Atténuation par absorption',
     r: { mode: 'sinus', frequence: 0.95, attenuation: 0.4, pression: true, graphe: 'dpx' },
     sections: ['Propriétés du milieu'],
@@ -397,7 +397,7 @@ const NOTIONS_AIDE = [
   // Vagues : atténuation géométrique au départ, l'absorption s'ajoute ou la
   // remplace depuis la même section.
   notionAide({
-    id: 'attenuation-vagues', onglet: 'vagues', niveaux: ['terminale'],
+    id: 'attenuation-vagues', idEn: 'damping-water', onglet: 'vagues', niveaux: ['terminale'],
     titre: 'Atténuation géométrique et atténuation par absorption',
     r: { mode: 'sinus', frequence: 1.5, amplitude: 3, geometrique: true, graphe: 'dpx' },
     sections: ['Propriétés du milieu'],
@@ -598,6 +598,7 @@ Aide.init({
       else togglePauseVagues();
     }
   },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

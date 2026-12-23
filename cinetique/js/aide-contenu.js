@@ -47,7 +47,7 @@ function reglerAide(r) {
 
 const NOTIONS_AIDE = [
   {
-    id: 'temperature', titre: 'Facteur cinétique : température',
+    id: 'temperature', idEn: 'temperature', titre: 'Facteur cinétique : température',
     niveaux: ['terminale'],
     motsCles: 'facteur cinetique temperature chocs efficaces frequence energie activation vitesse agitation',
     resume: 'Deux simulations partent des mêmes quantités, à deux températures différentes.',
@@ -65,7 +65,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'concentration', titre: 'Facteur cinétique : concentration des réactifs',
+    id: 'concentration', idEn: 'concentration', titre: 'Facteur cinétique : concentration des réactifs',
     niveaux: ['terminale'],
     motsCles: 'facteur cinetique concentration reactifs quantite exces chocs frequence vitesse',
     resume: 'Deux simulations ont la même température et la même quantité de A. La quantité de B change de l\'une à l\'autre.',
@@ -84,7 +84,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'catalyseur', titre: 'Catalyseur',
+    id: 'catalyseur', idEn: 'catalyst', titre: 'Catalyseur',
     niveaux: ['terminale'],
     motsCles: 'catalyseur catalyse rayon action energie activation regenere vitesse',
     resume: 'Deux simulations identiques, l\'une sans catalyseur, l\'autre avec.',
@@ -102,7 +102,7 @@ const NOTIONS_AIDE = [
     }
   },
   {
-    id: 'demi-reaction', titre: 'Temps de demi-réaction',
+    id: 'temps-demi-reaction', idEn: 'reaction-half-life', titre: 'Temps de demi-réaction',
     niveaux: ['terminale'],
     motsCles: 'temps de demi reaction t1/2 moitie reactif limitant graphe suivi temporel',
     resume: 'Le graphe suit la quantité de A au cours du temps. Ses valeurs se lisent au survol de la courbe.',

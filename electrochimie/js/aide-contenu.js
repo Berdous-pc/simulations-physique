@@ -53,7 +53,7 @@ const NOTIONS_AIDE = [
   {
     // Montage libre : changer de demi-pile garde le voltmètre, alors que
     // choisir une autre pile dans la liste remet la résistance
-    id: 'tension-a-vide', onglets: ['pile-electrolyse'],
+    id: 'tension-a-vide', idEn: 'open-circuit-voltage', onglets: ['pile-electrolyse'],
     titre: 'Tension à vide et polarité des électrodes', niveaux: ['terminale'],
     motsCles: 'pile daniell voltmetre pole positif negatif demi-pile couple force electromotrice',
     resume: 'Un voltmètre est branché entre deux demi-piles au choix.',
@@ -68,7 +68,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerPileAide({ experience: 'libre', demiPiles: ['Zn', 'Cu'], dipole: 'voltmetre' }); }
   },
   {
-    id: 'fonctionnement', onglets: ['pile-electrolyse'],
+    id: 'fonctionnement-pile', idEn: 'galvanic-cell', onglets: ['pile-electrolyse'],
     titre: 'Fonctionnement d\'une pile et rôle du pont salin', niveaux: ['terminale'],
     motsCles: 'daniell electrons courant circuit exterieur anode cathode oxydation reduction migration ions transfert spontane loupe',
     resume: 'Le sens du courant, les électrons et la migration des ions sont affichés.',
@@ -85,7 +85,7 @@ const NOTIONS_AIDE = [
   },
   {
     // 22 Ω et ×2 : pile usée en 21 s environ, contre 2 min avec les réglages d'ouverture
-    id: 'usure', onglets: ['pile-electrolyse'],
+    id: 'usure-pile', idEn: 'cell-discharge', onglets: ['pile-electrolyse'],
     titre: 'Usure et capacité électrique d\'une pile', niveaux: ['terminale'],
     motsCles: 'quantite d\'electricite charge duree intensite reactif limitant epuisement daniell faraday',
     resume: 'La pile débite jusqu\'à l\'épuisement d\'un réactif.',
@@ -100,7 +100,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerPileAide({ experience: 'daniell', dipole: 'resistance', iR: 1, vitesse: 3, zone: 'droite' }); }
   },
   {
-    id: 'passage-force', onglets: ['pile-electrolyse'],
+    id: 'passage-force-courant', idEn: 'forced-reaction', onglets: ['pile-electrolyse'],
     titre: 'Passage forcé d\'un courant', niveaux: ['terminale'],
     motsCles: 'generateur electrolyse recharge sens d\'evolution forcer inversion tension seuil accumulateur daniell',
     resume: 'Un générateur est branché en opposition avec la pile zinc – cuivre.',
@@ -116,7 +116,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerPileAide({ experience: 'recharge', iU: 10, courant: true }); }
   },
   {
-    id: 'electrolyse', onglets: ['pile-electrolyse'],
+    id: 'electrolyse', idEn: 'electrolysis', onglets: ['pile-electrolyse'],
     titre: 'Électrolyse : durée, intensité et quantités de produits', niveaux: ['terminale'],
     motsCles: 'electrolyseur eau dihydrogene dioxygene volume gaz quantite d\'electricite faraday',
     resume: 'Les volumes de gaz dégagés s\'affichent près des électrodes.',
@@ -254,6 +254,7 @@ Aide.init({
   titre: o => ({ 'oxydoreduction': trad('Oxydoréduction'), 'pile-electrolyse': trad('Pile et électrolyse') })[o],
   onglet: () => sim.onglet,
   pause: { enPause: () => sim.paused, basculer: () => togglePause() },
+  ouvrirOnglet: o => setMainTab(o),
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE
 });

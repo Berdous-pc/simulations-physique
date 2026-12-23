@@ -21,6 +21,9 @@ const I18n = (function () {
 
   const langue = (document.documentElement.lang || 'fr').slice(0, 2);
   const textes = new Map();
+  // Adresse demandée, lue avant que la page ne la réécrive selon son onglet
+  // (lien vers une notion, aide/aide.js)
+  const recherche = location.search;
 
   // Même clé quels que soient les retours à la ligne et l'indentation
   function cle(s) { return String(s).replace(/\s+/g, ' ').trim(); }
@@ -39,7 +42,7 @@ const I18n = (function () {
   // Séparateur décimal d'un nombre déjà mis en forme : « 1.50 » → « 1,50 »
   function decimal(s) { return langue === 'fr' ? String(s).replace('.', ',') : String(s); }
 
-  // Bouton de langue : garder l'onglet ouvert (#hash ou ?tab=)
+  // Bouton de langue : garder l'onglet ouvert (#hash ou ?tab=) et la notion (?notion=)
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('.panel-pied-langue');
     if (!a) return;
@@ -47,13 +50,15 @@ const I18n = (function () {
     if (u.protocol === 'file:' && u.pathname.endsWith('/')) u.pathname += 'index.html';   // double-clic, sans serveur
     u.search = location.search;
     u.hash = location.hash;
+    // Lien vers une notion : son nom dans l'autre langue (aide/aide.js)
+    if (typeof Aide !== 'undefined') Aide.traduireLien(u, a.hreflang);
     a.href = u.href;
   }, true);
 
   // x.toFixed(2).replace('.', I18n.virgule) : même chose, au milieu d'une expression
   const virgule = langue === 'fr' ? ',' : '.';
 
-  return { langue, ajouter, trad, decimal, virgule };
+  return { langue, recherche, ajouter, trad, decimal, virgule };
 })();
 
 const trad = I18n.trad;

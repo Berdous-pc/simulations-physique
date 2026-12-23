@@ -193,6 +193,14 @@ def controler_source(page, langues):
     scripts = re.findall(r'<script src="([^"]*)"', s)
     if page != ACCUEIL and (not scripts or scripts[0] != '../i18n/i18n.js'): r.append('../i18n/i18n.js doit être le premier script')
     if 'panel-pied-langue' not in s: r.append('bouton de langue absent')
+    if page != ACCUEIL:      # liens vers les notions : un nom par langue, sans doublon dans la page
+        aide = lire(page, 'js', 'aide-contenu.js')
+        noms = []
+        for id_, en in re.findall(r"\bid: '([\w-]+)'(?:, idEn: '([\w-]+)')?", aide[aide.find('NOTIONS_AIDE = ['):].split('RUBRIQUES_AIDE = [')[0] if 'NOTIONS_AIDE = [' in aide else ''):
+            if not en: r.append('notion sans idEn : ' + id_)
+            noms += {id_, en}
+        if noms and "classList.add('notion-attendue')" not in s: r.append('à ajouter dans <head> : script notion-attendue (voir refraction/index.html)')
+        r += ['deux notions de même nom : ' + x for x in sorted(set(noms)) if noms.count(x) > 1]
     urls = {l: url_page(page, l, a) for l, a in [('fr', ''), *langues.items()]}
     urls['x-default'] = urls.get('en', urls['fr'])
     for l, u in urls.items():

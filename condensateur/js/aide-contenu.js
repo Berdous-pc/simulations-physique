@@ -53,7 +53,7 @@ const NOTIONS_AIDE = [
     // courbe. Tracé figé au bout de 7 s, puis de 28 s ; la
     // fenêtre de 40 s montre les deux phases sans défiler. Valeurs
     // instantanées repliées : elles affichent τ, à lire sur la courbe.
-    id: 'temps-caracteristique', titre: 'Temps caractéristique d\'un circuit RC',
+    id: 'temps-caracteristique', idEn: 'time-constant', titre: 'Temps caractéristique d\'un circuit RC',
     niveaux: ['terminale'],
     motsCles: 'tau constante de temps charge decharge regime transitoire stationnaire permanent resistance capacite exponentielle equation differentielle',
     resume: 'La décharge est quatre fois plus lente que la charge.',
