@@ -380,7 +380,8 @@ const Aide = (function () {
   function dessinerApercu() {
     contenu.appendChild(el('h2', 'aide-h2', T('Explorer une notion')));
     contenu.appendChild(el('p', 'aide-intro',
-      T('Chaque notion règle la simulation en un clic pour l\'illustrer en classe.')));
+      T('Chaque notion règle la simulation en un clic pour l\'illustrer en classe.')
+      + ' ' + T('Pour partager une notion, copier le lien : il ouvre directement la page avec les bons réglages.')));
     let grille = null, famille = null;      // une grille par famille de notions
     for (const n of notionsVues) {
       if (!grille || n.famille !== famille) {

@@ -23,6 +23,7 @@ I18n.ajouter({
   "1 résultat": "1 result",
   "Aucune rubrique ne contient « {mots} ».": "No help topic contains “{mots}”.",
   "Chaque notion règle la simulation en un clic pour l'illustrer en classe.": "Each concept sets up the simulation in one click, ready to demonstrate in class.",
+  "Pour partager une notion, copier le lien : il ouvre directement la page avec les bons réglages.": "To share a concept, copy the link: it opens the page with the right settings.",
   "▶ Illustrer": "▶ Demonstrate",
   "Régler la simulation pour cette notion": "Set up the simulation for this concept",
   "Détails": "Details",
