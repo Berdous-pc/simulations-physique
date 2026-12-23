@@ -79,7 +79,7 @@ const NOTIONS_AIDE = [
     illustrer() { reglerLunetteAide({ f1: 50, f2: 20, alpha: 10, distance: 95, marges: [25, 45] }); }
   },
   {
-    id: 'faisceau-emergent', idEn: 'ray-diagram', titre: 'Construction du faisceau émergent d\'une lunette afocale',
+    id: 'construction', idEn: 'ray-diagram', titre: 'Construction du faisceau émergent d\'une lunette afocale',
     niveaux: ['terminale'],
     motsCles: 'construire tracer etapes schema faisceau emergent rayons image intermediaire objectif oculaire point objet infini',
     resume: 'Le faisceau issu d\'un point à l\'infini se construit étape par étape à travers les deux lentilles.',
