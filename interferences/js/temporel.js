@@ -75,11 +75,11 @@ function _tempLayout(ctx) {
 
     var y = padTop;
     s.rows = [];
-    s.rows.push({ y0: y + unitH * 0.5, half: unitH * 0.5, maxU: 1, titre: 'Onde 1 — y₁(t)' });
+    s.rows.push({ y0: y + unitH * 0.5, half: unitH * 0.5, maxU: 1, titre: trad('Onde 1 — y₁(t)') });
     y += unitH + s.gap12;
-    s.rows.push({ y0: y + unitH * 0.5, half: unitH * 0.5, maxU: 1, titre: 'Onde 2 — y₂(t)' });
+    s.rows.push({ y0: y + unitH * 0.5, half: unitH * 0.5, maxU: 1, titre: trad('Onde 2 — y₂(t)') });
     y += unitH + gap23;
-    s.rows.push({ y0: y + unitH, half: unitH, maxU: 2, titre: 'Superposition — y₁(t) + y₂(t)' });
+    s.rows.push({ y0: y + unitH, half: unitH, maxU: 2, titre: trad('Superposition — y₁(t) + y₂(t)') });
     y += unitH * 2;
     s.axeLabelY = y + fs * 0.30;
 }
@@ -439,10 +439,10 @@ function _tempNature() {
     var ecartEntier = Math.abs(ratio - Math.round(ratio));
     var ecartDemi   = Math.abs((ratio + 0.5) - Math.round(ratio + 0.5));
     if (ecartEntier < PRIN_TOL_RATIO)
-        return { ratio: ratio, couleur: PRIN_COL_CONSTR, texte: 'Δt ≈ k·T → interférence constructive' };
+        return { ratio: ratio, couleur: PRIN_COL_CONSTR, texte: trad('Δt ≈ k·T → interférence constructive') };
     if (ecartDemi < PRIN_TOL_RATIO)
-        return { ratio: ratio, couleur: PRIN_COL_DESTR, texte: 'Δt ≈ (k + ½)·T → interférence destructive' };
-    return { ratio: ratio, couleur: '#5a6a78', texte: 'Cas intermédiaire' };
+        return { ratio: ratio, couleur: PRIN_COL_DESTR, texte: trad('Δt ≈ (k + ½)·T → interférence destructive') };
+    return { ratio: ratio, couleur: '#5a6a78', texte: trad('Cas intermédiaire') };
 }
 
 // ── Dessin complet ────────────────────────────────────────────────────

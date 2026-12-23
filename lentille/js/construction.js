@@ -23,7 +23,7 @@
    Mode réservé à l'objet à distance finie, avec trois rayons issus de B et
    sans écran : ces réglages sont imposés à l'entrée, et rendus à la sortie.
 ════════════════════════════════════════════════════ */
-const CONS_ACCUEIL = 'Appuyer sur « Étape ▶ » pour commencer la construction.';
+const CONS_ACCUEIL = trad('Appuyer sur « Étape ▶ » pour commencer la construction.');
 const CONS_PAUSE   = 1.5;   // s, temps de lecture entre deux étapes (bouton Lecture)
 const CONS_EPS     = 1e-6;
 
@@ -37,25 +37,26 @@ function consCas() {
 function consEtapes() {
   const cas = consCas();
   const etapes = [
-    { duree: 1.6, texte: "Tracer le rayon issu de B passant par O : il n'est pas dévié." },
-    { duree: 2.0, texte: "Tracer le rayon issu de B parallèle à l'axe optique : "
-        + (cas === 'divergente' ? "il ressort en semblant provenir de F'." : "il ressort en passant par F'.") },
+    { duree: 1.6, texte: trad("Tracer le rayon issu de B passant par O : il n'est pas dévié.") },
+    { duree: 2.0, texte: cas === 'divergente'
+        ? trad("Tracer le rayon issu de B parallèle à l'axe optique : il ressort en semblant provenir de F'.")
+        : trad("Tracer le rayon issu de B parallèle à l'axe optique : il ressort en passant par F'.") },
   ];
   if (cas === 'infini') {
-    etapes.push({ duree: 0.3, texte: "Comparer les rayons émergents : ils sont parallèles et ne se coupent pas. L'image est à l'infini." });
+    etapes.push({ duree: 0.3, texte: trad("Comparer les rayons émergents : ils sont parallèles et ne se coupent pas. L'image est à l'infini.") });
     return etapes;
   }
   etapes.push(
     { duree: 2.0, texte: cas === 'reelle'
-        ? "Tracer le rayon issu de B passant par F : il ressort parallèle à l'axe optique."
-        : "Tracer le rayon issu de B dont le prolongement passe par F : il ressort parallèle à l'axe optique." },
+        ? trad("Tracer le rayon issu de B passant par F : il ressort parallèle à l'axe optique.")
+        : trad("Tracer le rayon issu de B dont le prolongement passe par F : il ressort parallèle à l'axe optique.") },
     { duree: cas === 'reelle' ? 0.5 : 1.8, texte: {
-        reelle:     "Placer B' à l'intersection des trois rayons.",
-        loupe:      "Les rayons ressortent sans se croiser : les prolonger en pointillés et placer B' à l'intersection.",
-        divergente: "Placer B' à l'intersection du rayon passant par O et des prolongements en pointillés.",
-      }[cas] + (consImageHorsCadre() ? " B' est hors du cadre : dézoomer avec la molette." : '') },
-    { duree: 1.0, texte: "Tracer l'image A'B', perpendiculaire à l'axe optique." },
-    { duree: 0.3, texte: "Caractériser l'image A'B' : " + consNature() + '.' },
+        reelle:     trad("Placer B' à l'intersection des trois rayons."),
+        loupe:      trad("Les rayons ressortent sans se croiser : les prolonger en pointillés et placer B' à l'intersection."),
+        divergente: trad("Placer B' à l'intersection du rayon passant par O et des prolongements en pointillés."),
+      }[cas] + (consImageHorsCadre() ? ' ' + trad("B' est hors du cadre : dézoomer avec la molette.") : '') },
+    { duree: 1.0, texte: trad("Tracer l'image A'B', perpendiculaire à l'axe optique.") },
+    { duree: 0.3, texte: trad("Caractériser l'image A'B' : {nature}.", { nature: consNature() }) },
   );
   return etapes;
 }
@@ -69,7 +70,7 @@ function consImageHorsCadre() {
 function consNature() {
   const nature = document.getElementById('res-nature').textContent
     .toLowerCase().replace('même taille', 'de même taille');
-  const g = (sim.gamma >= 0 ? '+' : '−') + Math.abs(sim.gamma).toFixed(2).replace('.', ',');
+  const g = (sim.gamma >= 0 ? '+' : '−') + Math.abs(sim.gamma).toFixed(2).replace('.', I18n.virgule);
   return `${nature} (γ = ${g})`;
 }
 
@@ -249,7 +250,7 @@ function consMajPanneau() {
   document.getElementById('cons-prec').disabled = t <= 0;
   document.getElementById('cons-suiv').disabled = t >= etapes.length;
   const btn = document.getElementById('cons-lecture');
-  btn.textContent = consEnCours ? '⏸ Pause' : '▶ Lecture';
+  btn.textContent = consEnCours ? trad('⏸ Pause') : trad('▶ Lecture');
   btn.classList.toggle('active', consEnCours);
 }
 
@@ -259,7 +260,7 @@ function consMajPanneau() {
 let consMemoire = null;   // réglages à rendre en quittant le mode
 
 function consVerrouiller(oui) {
-  const titre = oui ? 'Indisponible en mode Construction' : '';
+  const titre = oui ? trad('Indisponible en mode Construction') : '';
   for (const id of ['btn-infini', 'btn-multipoints', 'chk-hide-object', 'sl-nrays']) {
     const el = document.getElementById(id);
     el.disabled = oui; el.title = titre;

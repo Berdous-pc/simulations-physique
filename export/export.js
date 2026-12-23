@@ -25,6 +25,9 @@
    changent rien à l'affichage de la page.
 ════════════════════════════════════════════════════ */
 const ExportSchema = (() => {
+  // Traduction (i18n/i18n.js), si la page en a une
+  const T = typeof trad === 'function' ? trad : s => s;
+
   // Pixels de l'image par pixel du schéma, réduits pour les schémas très larges
   const ECHELLE = 3, LARGEUR_MAX = 3600;
 
@@ -44,7 +47,7 @@ const ExportSchema = (() => {
     const boite = creer('div', 'exp-boite');
     boite.setAttribute('role', 'dialog');
     boite.setAttribute('aria-modal', 'true');
-    boite.setAttribute('aria-label', 'Exporter le schéma');
+    boite.setAttribute('aria-label', T('Exporter le schéma'));
     const corps = creer('div', 'exp-corps');
     apercu = creer('div', 'exp-apercu');
     const liste = creer('div', 'exp-options');
@@ -84,13 +87,13 @@ const ExportSchema = (() => {
       boutons.append(b);
       return b;
     };
-    bouton('Copier l\'image', copier);
-    bouton('Enregistrer l\'image (.png)', enregistrerPNG);
-    bouton('Enregistrer en PDF', enregistrerPDF);
-    bouton('Fermer', fermer, 'exp-fermer').title = 'Échap';
+    bouton(T('Copier l\'image'), copier);
+    bouton(T('Enregistrer l\'image (.png)'), enregistrerPNG);
+    bouton(T('Enregistrer en PDF'), enregistrerPDF);
+    bouton(T('Fermer'), fermer, 'exp-fermer').title = T('Échap');
 
     corps.append(apercu, liste);
-    boite.append(creer('div', 'exp-titre', 'Exporter le schéma'), corps, message, boutons);
+    boite.append(creer('div', 'exp-titre', T('Exporter le schéma')), corps, message, boutons);
     fond.append(boite);
     document.body.append(fond);
 
@@ -162,14 +165,14 @@ const ExportSchema = (() => {
 
   function copier(bouton) {
     const echec = () => {
-      confirmer(bouton, 'Copie refusée');
-      dire('Le navigateur n\'a pas permis la copie : enregistrer l\'image, puis l\'insérer dans le document.');
+      confirmer(bouton, T('Copie refusée'));
+      dire(T('Le navigateur n\'a pas permis la copie : enregistrer l\'image, puis l\'insérer dans le document.'));
     };
     if (!navigator.clipboard || !window.ClipboardItem || !window.isSecureContext) { echec(); return; }
     // Promesse passée directement à ClipboardItem : Safari exige que
     // l'écriture parte pendant le clic
     navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPNG(image) })])
-      .then(() => confirmer(bouton, '✓ Copiée'), echec);
+      .then(() => confirmer(bouton, T('✓ Copiée')), echec);
   }
 
   function telecharger(blob, nom) {
@@ -197,8 +200,8 @@ const ExportSchema = (() => {
     }
     fabriquer(cv).then(b => telecharger(b, nom));
   }
-  function enregistrerPNG() { enregistrer('png', 'image/png', 'Image PNG', blobPNG); }
-  function enregistrerPDF() { enregistrer('pdf', 'application/pdf', 'Document PDF', pdf); }
+  function enregistrerPNG() { enregistrer('png', 'image/png', T('Image PNG'), blobPNG); }
+  function enregistrerPDF() { enregistrer('pdf', 'application/pdf', T('Document PDF'), pdf); }
 
   // Titre du document PDF en UTF-16BE (hexadécimal, avec BOM) : accents compris
   function titreUTF16(s) {

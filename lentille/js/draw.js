@@ -653,7 +653,7 @@ function drawScreen() {
   // drawViewfinders() peint ensuite : l'étiquette passe par le gestionnaire,
   // qui la déplace au lieu de la laisser disparaître.
   pushLabel({
-    text: 'Écran', x, y: axisY - lensHpx - fs(6),
+    text: trad('Écran'), x, y: axisY - lensHpx - fs(6),
     color: '#7a4010', fontPx: fs(15), family: '"Segoe UI", Arial, sans-serif',
     placements: [
       { dx: 0,       dy: 0, align: 'center', baseline: 'bottom' },
@@ -700,7 +700,7 @@ function drawScaleBar() {
   const y  = axisY + Math.floor((H - fs(12) - axisY) / gridPx + 1e-9) * gridPx;
   const tickH = fs(6);
 
-  const label = String(stepCm).replace('.', ',') + ' cm';
+  const label = String(stepCm).replace('.', I18n.virgule) + ' cm';
 
   ctx.save();
   ctx.strokeStyle = '#7a6a52';
@@ -732,7 +732,7 @@ function drawScaleBar() {
   if (Math.abs(sim.zoom - 1) > 0.02) {
     ctx.fillStyle = 'rgba(122,106,82,0.65)';
     ctx.font = `${fs(11).toFixed(1)}px "Segoe UI", Arial, sans-serif`;
-    ctx.fillText('×' + sim.zoom.toFixed(2).replace('.', ','), x0, y + tickH + fs(12));
+    ctx.fillText('×' + sim.zoom.toFixed(2).replace('.', I18n.virgule), x0, y + tickH + fs(12));
   }
   ctx.restore();
 
@@ -1041,7 +1041,7 @@ function drawViewfinders() {
   }
 
   // ══ CADRE OBJET ══
-  drawBar(leftX, frameY, frameW, 'Objet');
+  drawBar(leftX, frameY, frameW, trad('Objet'));
   if (!sim.objCollapsed) {
     drawInner(leftX, frameY, frameW, frameH);
     const ix = leftX + 1, iy = frameY + barH;
@@ -1052,7 +1052,7 @@ function drawViewfinders() {
   }
 
   // ══ CADRE IMAGE ══
-  drawBar(rightX, frameY, frameW, 'Image sur écran');
+  drawBar(rightX, frameY, frameW, trad('Image sur écran'));
   if (!sim.imgCollapsed) {
     drawInner(rightX, frameY, frameW, frameH);
     const ix = rightX + 1, iy = frameY + barH;
@@ -1095,14 +1095,14 @@ function drawViewfinders() {
         ctx.beginPath(); ctx.arc(cx, cy, rCore, 0, Math.PI * 2); ctx.fill();
       }
       if (OA2 <= 0) {
-        drawNoImageMsg(rightX, frameY, frameW, frameH, "Pas d'image réelle");
+        drawNoImageMsg(rightX, frameY, frameW, frameH, trad("Pas d'image réelle"));
       }
     } else if (!isReal && !isVirtual) {
       drawBlurSpot(ix, iy, iw, ih, 1.0);
-      drawNoImageMsg(rightX, frameY, frameW, frameH, "Image à l'infini");
+      drawNoImageMsg(rightX, frameY, frameW, frameH, trad("Image à l'infini"));
     } else if (isVirtual) {
       drawBlurSpot(ix, iy, iw, ih, 1.0);
-      drawNoImageMsg(rightX, frameY, frameW, frameH, "Pas d'image réelle");
+      drawNoImageMsg(rightX, frameY, frameW, frameH, trad("Pas d'image réelle"));
     } else {
       const distCm    = Math.abs(OE - OA2);
       const blurSeuil = Math.max(3, Math.abs(f) * 0.4);
@@ -1141,13 +1141,13 @@ function layoutCanvasButtons(leftX, rightX, frameY) {
   const collapseY = frameY + (barH - bs) / 2;
 
   for (const [id, fx, collapsed, nom] of
-       [['btn-obj-collapse', leftX,  sim.objCollapsed, 'Objet'],
-        ['btn-img-collapse', rightX, sim.imgCollapsed, 'Image']]) {
+       [['btn-obj-collapse', leftX,  sim.objCollapsed, trad('Objet')],
+        ['btn-img-collapse', rightX, sim.imgCollapsed, trad('Image')]]) {
     const el = document.getElementById(id);
     if (!el) continue;
     place(el, fx + frameW - bs - fs(5), collapseY, bs, bs, fs(14));
     el.textContent = collapsed ? '+' : '−';
-    el.title = (collapsed ? 'Déplier' : 'Replier') + ' le cadre ' + nom;
+    el.title = collapsed ? trad('Déplier le cadre {nom}', { nom }) : trad('Replier le cadre {nom}', { nom });
     el.setAttribute('aria-expanded', String(!collapsed));
   }
 

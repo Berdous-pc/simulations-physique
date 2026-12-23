@@ -109,9 +109,9 @@ function reglerLumineusesAide(r) {
 
 const REGLAGES_AIDE = { principe: reglerPrincipeAide, surfaces: reglerSurfacesAide, lumineuses: reglerLumineusesAide };
 const NOTES_AIDE = {
-  principe: 'L\'animation repart de zéro, sources aux deux bouts de l\'axe.',
-  surfaces: 'L\'onde repart de zéro avec ces réglages.',
-  lumineuses: 'Les réglages en cours sont remplacés.'
+  principe: trad('L\'animation repart de zéro, sources aux deux bouts de l\'axe.'),
+  surfaces: trad('L\'onde repart de zéro avec ces réglages.'),
+  lumineuses: trad('Les réglages en cours sont remplacés.')
 };
 
 // Notion : réglages de l'onglet et ce que la fiche annonce (niveaux,
@@ -558,7 +558,7 @@ const RUBRIQUES_AIDE = [
 
 
 Aide.init({
-  titre: onglet => ({ principe: 'Interférences en 1D', surfaces: 'Interférences des ondes de surface', lumineuses: 'Interférences lumineuses' })[onglet],
+  titre: onglet => ({ principe: trad('Interférences en 1D'), surfaces: trad('Interférences des ondes de surface'), lumineuses: trad('Interférences lumineuses') })[onglet],
   onglet: ongletAide,
   // Animés : le 1D en représentation spatiale et le bassin ; la scène
   // lumineuse et la représentation temporelle sont fixes

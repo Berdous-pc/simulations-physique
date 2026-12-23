@@ -9,11 +9,6 @@ I18n.ajouter({
   // Sections repliables
   "Masquer les commandes de cette section": "Hide the controls in this section",
   "Afficher les commandes de cette section": "Show the controls in this section",
-  // Niveaux : l'âge des élèves, compris dans tous les pays
-  "Seconde": "Age 15–16",
-  "Première": "Age 16–17",
-  "Terminale": "Age 17–18",
-  "CPGE": "Undergraduate",
   // Fenêtre d'aide
   "Aide": "Help",
   "Fermer l'aide (Échap)": "Close help (Esc)",
@@ -38,5 +33,18 @@ I18n.ajouter({
   "▶ Illustrer dans la simulation": "▶ Demonstrate in the simulation",
   "Des difficultés avec le paramétrage de la simulation ?": "Having trouble setting up the simulation?",
   "Allez voir la nouvelle rubrique d'aide.": "Take a look at the help section.",
-  "Fermer ce message": "Close this message"
+  "Fermer ce message": "Close this message",
+  "Mode d'emploi de la page et notions à explorer": "How to use this page, and concepts to explore",
+  // Fenêtre « Exporter le schéma »
+  "Exporter le schéma": "Export diagram",
+  "Copier l'image": "Copy image",
+  "Enregistrer l'image (.png)": "Save image (.png)",
+  "Enregistrer en PDF": "Save as PDF",
+  "Fermer": "Close",
+  "Échap": "Esc",
+  "Copie refusée": "Copy blocked",
+  "Le navigateur n'a pas permis la copie : enregistrer l'image, puis l'insérer dans le document.": "Your browser blocked the copy: save the image, then insert it into your document.",
+  "✓ Copiée": "✓ Copied",
+  "Image PNG": "PNG image",
+  "Document PDF": "PDF document"
 });

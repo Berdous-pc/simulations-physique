@@ -829,6 +829,7 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 6. Ajouter le script GoatCounter juste avant `</body>` (voir §7 « Suivi d'audience »)
 7. **Ajouter l'URL du dossier dans `sitemap.xml`** (voir §7 « Référencement (SEO) ») — étape la plus souvent oubliée
 8. Barre du bas « Accueil / ? Aide » et `js/aide-contenu.js` : mode d'emploi et notions à explorer (voir §10)
+9. Après toute modification de l'accueil : `python i18n/generer.py accueil`, qui refait l'accueil anglais
 
 ---
 

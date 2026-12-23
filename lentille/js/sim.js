@@ -191,7 +191,7 @@ function compute() {
 ════════════════════════════════════════════════════ */
 // Nombre signé à la française : virgule décimale et vrai signe moins
 function fmtSigne(val, decimals) {
-  return (val >= 0 ? '+' : '−') + Math.abs(val).toFixed(decimals).replace('.', ',');
+  return (val >= 0 ? '+' : '−') + Math.abs(val).toFixed(decimals).replace('.', I18n.virgule);
 }
 
 function fmt(val, unit = 'cm', decimals = 1) {
@@ -214,22 +214,22 @@ function updatePanel() {
   let nature = '', cls = '';
   if (infini) {
     // Lentille divergente : F' est avant la lentille, l'image y est virtuelle.
-    nature = OA2 > 0 ? 'Réelle, au foyer image' : 'Virtuelle, au foyer image';
+    nature = OA2 > 0 ? trad('Réelle, au foyer image') : trad('Virtuelle, au foyer image');
     cls    = OA2 > 0 ? 'reel' : 'virt';
   } else if (!isFinite(OA2) || quasiInfini) {
-    nature = 'À l\'infini'; cls = '';
+    nature = trad('À l\'infini'); cls = '';
   } else if (reel) {
-    nature = 'Réelle';
-    if (Math.abs(gamma) > 1.01)      nature += ', agrandie';
-    else if (Math.abs(gamma) < 0.99) nature += ', réduite';
-    else                              nature += ', même taille';
-    nature += ', renversée'; cls = 'reel';
+    nature = trad('Réelle');
+    if (Math.abs(gamma) > 1.01)      nature += trad(', agrandie');
+    else if (Math.abs(gamma) < 0.99) nature += trad(', réduite');
+    else                              nature += trad(', même taille');
+    nature += trad(', renversée'); cls = 'reel';
   } else {
-    nature = 'Virtuelle';
-    if (Math.abs(gamma) > 1.01)      nature += ', agrandie';
-    else if (Math.abs(gamma) < 0.99) nature += ', réduite';
-    else                              nature += ', même taille';
-    nature += ', droite'; cls = 'virt';
+    nature = trad('Virtuelle');
+    if (Math.abs(gamma) > 1.01)      nature += trad(', agrandie');
+    else if (Math.abs(gamma) < 0.99) nature += trad(', réduite');
+    else                              nature += trad(', même taille');
+    nature += trad(', droite'); cls = 'virt';
   }
   const el = document.getElementById('res-nature');
   el.textContent = nature;
@@ -312,24 +312,24 @@ function updateConjugaison() {
 
   function fmtInvVal(val) {
     if (!isFinite(val)) return val >= 0 ? '+∞' : '−∞';
-    if (Math.abs(val) < 1e-12) return (0).toFixed(dec).replace('.', ',');
-    return ((val >= 0 ? '+' : '−') + Math.abs(val).toFixed(dec)).replace('.', ',');
+    if (Math.abs(val) < 1e-12) return (0).toFixed(dec).replace('.', I18n.virgule);
+    return ((val >= 0 ? '+' : '−') + Math.abs(val).toFixed(dec)).replace('.', I18n.virgule);
   }
 
   // Valeur brute d'une longueur : pas de « + » devant les positifs.
   function fmtLen(val) {
     if (!isFinite(val) || Math.abs(val) > FAR_CM) return val >= 0 ? '∞' : '−∞';
-    return val.toFixed(1).replace('.', ',').replace('-', '−');
+    return val.toFixed(1).replace('.', I18n.virgule).replace('-', '−');
   }
   // Longueur signée, pour le résultat final.
   function fmtLenSigned(val) {
     if (!isFinite(val) || Math.abs(val) > FAR_CM) return val >= 0 ? '+∞' : '−∞';
-    return ((val >= 0 ? '+' : '') + val.toFixed(1)).replace('.', ',').replace('-', '−');
+    return ((val >= 0 ? '+' : '') + val.toFixed(1)).replace('.', I18n.virgule).replace('-', '−');
   }
   // Inverse en valeur absolue : le signe est porté par l'opérateur (+ / −).
   function fmtInvAbs(val) {
     if (!isFinite(val)) return '∞';
-    return Math.abs(val).toFixed(dec).replace('.', ',');
+    return Math.abs(val).toFixed(dec).replace('.', I18n.virgule);
   }
 
   const cOA  = s => `<span class="col-OA">${s}</span>`;

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de interferences/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wave Interference Simulation — Double Slit, Ripple Tank and Sound Waves</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive wave interference simulation: Young's double-slit experiment in 3D with fringe spacing and intensity graph, two-source ripple tank, and sound waves in 1D.">
+  <link rel="canonical" href="https://berdouspc.com/en/wave-interference/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/interferences/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/wave-interference/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/wave-interference/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../interferences/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Wave interference simulation — Young's double-slit experiment in 3D, two-source ripple tank and sound waves</h1>
+
+<main>
+  <div id="left-col">
+    <div id="principe-area" style="display:none;">
+      <div id="prin-scene-area">
+        <canvas id="principe-canvas" tabindex="0"
+                aria-label="Two loudspeakers facing each other and a microphone, all movable along an axis"></canvas>
+        <div class="prin-graph-win" id="prin-win-y1" style="display:none;">
+          <div class="prin-graph-head">
+            <span class="prin-graph-title">y₁(M) = f(t)</span>
+            <button class="prin-graph-close" onclick="togglePrinGraph('y1')" title="Close graph">✕</button>
+          </div>
+          <canvas class="prin-graph-canvas"></canvas>
+        </div>
+
+        <div class="prin-graph-win" id="prin-win-y2" style="display:none;">
+          <div class="prin-graph-head">
+            <span class="prin-graph-title">y₂(M) = f(t)</span>
+            <button class="prin-graph-close" onclick="togglePrinGraph('y2')" title="Close graph">✕</button>
+          </div>
+          <canvas class="prin-graph-canvas"></canvas>
+        </div>
+
+        <div class="prin-graph-win" id="prin-win-som" style="display:none;">
+          <div class="prin-graph-head">
+            <span class="prin-graph-title">y₁(M)+y₂(M) = f(t)</span>
+            <div class="prin-graph-legend">
+              <label class="lg-y1"><input type="checkbox" onchange="setPrinGraphOverlay('y1', this.checked)">y₁</label>
+              <label class="lg-y2"><input type="checkbox" onchange="setPrinGraphOverlay('y2', this.checked)">y₂</label>
+            </div>
+            <button class="prin-graph-close" onclick="togglePrinGraph('som')" title="Close graph">✕</button>
+          </div>
+          <canvas class="prin-graph-canvas"></canvas>
+        </div>
+      </div>
+      <div id="prin-temp-area" style="display:none;">
+        <canvas id="temporel-canvas"
+                aria-label="Graphs of y₁, y₂ and their sum against time"></canvas>
+      </div>
+      <div id="prin-2d-placeholder" class="tab-placeholder" style="display:none;">
+        <span class="tab-placeholder-icon">📐</span>
+        <p>Coming soon</p>
+      </div>
+    </div>
+    <div id="surfaces-area" style="display:none;">
+      <div id="surf-scene-area">
+        <canvas id="surf-canvas"></canvas>
+        <div id="surf-view-buttons">
+          <button class="btn-view active" id="btn-surf-view-top" data-view="top" onclick="setSurfViewMode('top')">Top view</button>
+          <button class="btn-view" id="btn-surf-view-plongeante" data-view="plongeante" onclick="setSurfViewMode('plongeante')">Tilted view</button>
+        </div>
+        <div id="surf-tilt-slider">
+          <input type="range" id="sl-tilt-surf" min="10" max="75" step="1" value="45"
+                 oninput="onSliderTiltSurf(this.value)">
+          <span><span id="lbl-tilt-surf">45</span>°</span>
+        </div>
+      </div>
+      <div id="surf-splitter"></div>
+      <div id="surf-graph-area">
+        <div id="surf-graph-ctrl"></div>
+        <div id="surf-graph-wrap">
+          <canvas id="surf-graph-canvas"></canvas>
+        </div>
+        <div id="surf-graph-dual-sep"></div>
+      </div>
+
+    </div>
+    <div id="lumineuses-area">
+      <div id="scene-area">
+        <canvas id="scene-canvas"></canvas>
+        <div id="view-buttons">
+          <button class="btn-view active" data-view="3d"     onclick="setView('3d')">3D view</button>
+          <button class="btn-view"        data-view="top"    onclick="setView('top')">Top</button>
+          <button class="btn-view"        data-view="side"   onclick="setView('side')">Side</button>
+          <button class="btn-view"        data-view="screen" onclick="setView('screen')">Screen</button>
+        </div>
+        <div id="decompose-buttons">
+          <button class="btn-view" id="btn-decompose" onclick="toggleDecompose()">Separate the colours of the pattern</button>
+        </div>
+        <div id="marche-buttons">
+          <button class="btn-view" id="btn-marche" onclick="toggleMarche()">Show path difference</button>
+        </div>
+        <canvas id="marche-overlay"></canvas>
+        <div id="echelle-angle-buttons">
+          <button class="btn-view" id="btn-echelle-angle" onclick="toggleEchelleAngle()">Stretch to show the diffraction angle</button>
+        </div>
+      </div>
+      <div id="left-splitter"></div>
+      <div id="graph-area">
+        <div id="graph-time-control">
+          <div id="graph-btns-left">
+            <span class="graph-title">I(x) — Light intensity on the screen</span>
+          </div>
+          <div id="graph-btns-right">
+            <button id="btn-graph-pin" onclick="toggleGraphPin()" title="Pin a point">Pin 📍</button>
+            <button id="btn-graph-lien" onclick="toggleGraphLien()" disabled
+                    title="Links the maxima/minima on the graph to those in the pattern (Screen view only)">Link to pattern</button>
+          </div>
+        </div>
+        <div class="graph-wrap">
+          <canvas id="graph-intensity"></canvas>
+          <div id="graph-legend-blanche" class="graph-legend-blanche">
+            <label><input type="checkbox" data-couleur="Violet" checked><span class="legend-swatch" data-couleur="Violet"></span>Violet</label>
+            <label><input type="checkbox" data-couleur="Bleu" checked><span class="legend-swatch" data-couleur="Bleu"></span>Blue</label>
+            <label><input type="checkbox" data-couleur="Vert" checked><span class="legend-swatch" data-couleur="Vert"></span>Green</label>
+            <label><input type="checkbox" data-couleur="Jaune" checked><span class="legend-swatch" data-couleur="Jaune"></span>Yellow</label>
+            <label><input type="checkbox" data-couleur="Orange" checked><span class="legend-swatch" data-couleur="Orange"></span>Orange</label>
+            <label><input type="checkbox" data-couleur="Rouge" checked><span class="legend-swatch" data-couleur="Rouge"></span>Red</label>
+          </div>
+        </div>
+      </div>
+      <canvas id="graph-lien-overlay"></canvas>
+
+    </div>
+    <script>
+      (function () {
+        var hash = (location.hash || '').replace('#', '');
+        var tab = hash || new URLSearchParams(location.search).get('tab');
+        if (tab === 'principe' || tab === 'surfaces') {
+          document.getElementById('lumineuses-area').style.display = 'none';
+          document.getElementById(tab + '-area').style.display = '';
+        }
+      })();
+    </script>
+
+  </div>
+  <div id="panel">
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab" id="tab-principe"
+              onclick="setMainTab('principe')">
+        1D interference
+      </button>
+      <button class="panel-main-tab" id="tab-surfaces"
+              onclick="setMainTab('surfaces')">
+        Water waves
+      </button>
+      <button class="panel-main-tab active" id="tab-lumineuses"
+              onclick="setMainTab('lumineuses')">
+        Light waves
+      </button>
+    </div>
+
+   <div id="panel-body">
+    <div class="panel-main-section" id="section-principe" style="display:none;">
+      <div class="panel-section">
+        <div class="section-title">View</div>
+        <div class="seg-toggle">
+          <button class="seg-btn active" id="btn-vue-spat-prin"
+                  onclick="setPrinVue('spatiale')">In space</button>
+          <button class="seg-btn" id="btn-vue-temp-prin"
+                  onclick="setPrinVue('temporelle')">In time</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div id="prin-1d-blocks">
+
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-row">
+            <button class="btn btn-play" id="btn-playpause-prin" onclick="togglePausePrincipe()">▶ Start</button>
+            <button class="btn btn-raz" onclick="resetPrincipe()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-after-btn">
+            <label>
+              Speed
+              <span>×<span id="lbl-speed-prin">1.00</span></span>
+            </label>
+            <input type="range" id="sl-speed-prin"
+                   min="0" max="3" step="1" value="3"
+                   oninput="onSliderSpeedPrin(this.value)">
+            <div class="speed-ticks">
+              <span>×0.10</span>
+              <span>×0.25</span>
+              <span>×0.50</span>
+              <span>×1.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Settings</div>
+          <div class="param-row">
+            <label>View</label>
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="btn-repr-signal-prin"
+                      onclick="setPrinRepresentation('signal')">Signal</button>
+              <button class="seg-btn" id="btn-repr-part-prin"
+                      onclick="setPrinRepresentation('particules')">Particles</button>
+              <button class="seg-btn" id="btn-repr-deux-prin"
+                      onclick="setPrinRepresentation('lesdeux')">Both</button>
+            </div>
+          </div>
+          <div class="param-row">
+            <label>Wavelength λ <span><span id="lbl-lambda-prin">0.60</span> m</span></label>
+            <input type="range" id="sl-lambda-prin" min="0.20" max="1.50" step="0.01" value="0.60"
+                   oninput="onSliderLambdaPrin(this.value)">
+          </div>
+          <div class="param-row">
+            <label>Amplitude of S₁ <span><span id="lbl-a1-prin">0.80</span></span></label>
+            <input type="range" id="sl-a1-prin" min="0" max="1" step="0.05" value="0.80"
+                   oninput="onSliderA1Prin(this.value)">
+          </div>
+          <div class="param-row">
+            <label>Amplitude of S₂ <span><span id="lbl-a2-prin">0.80</span></span></label>
+            <input type="range" id="sl-a2-prin" min="0" max="1" step="0.05" value="0.80"
+                   oninput="onSliderA2Prin(this.value)">
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Time graphs</div>
+          <div class="btn-row btn-row-tight">
+            <button class="btn btn-toggle-one" id="btn-graph-y1-prin" onclick="togglePrinGraph('y1')">y₁(M)</button>
+            <button class="btn btn-toggle-one" id="btn-graph-y2-prin" onclick="togglePrinGraph('y2')">y₂(M)</button>
+            <button class="btn btn-toggle-one" id="btn-graph-som-prin" onclick="togglePrinGraph('som')">y₁(M)+y₂(M)</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+          <div class="btn-stack">
+            <button class="btn btn-toggle-one" id="btn-env-prin" onclick="togglePrinEnvOuSel()">Show envelope</button>
+            <button class="btn btn-toggle-one" id="btn-reperes-prin" onclick="togglePrinReperes()">Mark interference points</button>
+            <button class="btn btn-toggle-one" id="btn-cotes-prin" onclick="togglePrinCotes()">Show S₁M and S₂M</button>
+            <button class="btn btn-toggle-one" id="btn-delta-prin" onclick="togglePrinDelta()">Show path difference</button>
+            <button class="btn btn-toggle-one" id="btn-hide-beyond-mic-prin" onclick="togglePrinHideBeyondMic()">Hide the wave beyond the microphone</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section" id="section-valeurs-prin">
+          <div class="section-title" data-repliable>Values</div>
+          <div class="readouts" id="readouts-prin">
+            <div class="readout full-width">
+              <div class="ro-label">S₁M</div>
+              <div class="ro-value"><span id="ro-prin-s1m">1.70</span> <span class="ro-unit">m</span></div>
+              <div class="ro-label ro-label-next">S₂M</div>
+              <div class="ro-value"><span id="ro-prin-s2m">1.70</span> <span class="ro-unit">m</span></div>
+            </div>
+            <div class="readout full-width">
+              <div class="ro-label">Path difference<br>δ = |S₁M − S₂M|:</div>
+              <div class="ro-value ro-value-detail" id="ro-prin-delta-detail">
+                <span class="rvd-lhs">δ</span><span class="rvd-eq">= |1,70 − 1,70|</span>
+                <span class="rvd-lhs"></span><span class="rvd-eq">= 0,00 m</span>
+              </div>
+            </div>
+            <div class="readout full-width">
+              <div class="ro-label">Compared with λ</div>
+              <div class="ro-value">δ / λ = <span id="ro-prin-ratio">0.00</span></div>
+              <div class="ro-conclusion" id="ro-prin-nature">δ ≈ k·λ → constructive interference</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div id="prin-temp-blocks" style="display:none;">
+
+        <div class="panel-section">
+          <div class="section-title">Time delay</div>
+          <div class="param-row">
+            <label>Delay Δt <span><span id="lbl-dt-temp">0.00</span> ms</span></label>
+            <input type="range" id="sl-dt-temp" min="0" max="8" step="0.01" value="0"
+                   oninput="onSliderDtTemp(this.value)">
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Settings</div>
+          <div class="param-row">
+            <label>Period T <span><span id="lbl-T-temp">2.00</span> ms</span></label>
+            <input type="range" id="sl-T-temp" min="0.5" max="5" step="0.05" value="2"
+                   oninput="onSliderTTemp(this.value)">
+          </div>
+          <div class="param-row">
+            <label>Amplitude of y₁ <span><span id="lbl-a1-temp">0.80</span></span></label>
+            <input type="range" id="sl-a1-temp" min="0" max="1" step="0.05" value="0.80"
+                   oninput="onSliderA1Temp(this.value)">
+          </div>
+          <div class="param-row">
+            <label>Amplitude of y₂ <span><span id="lbl-a2-temp">0.80</span></span></label>
+            <input type="range" id="sl-a2-temp" min="0" max="1" step="0.05" value="0.80"
+                   oninput="onSliderA2Temp(this.value)">
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+          <div class="btn-stack">
+            <button class="btn btn-toggle-one" id="btn-T-temp" onclick="toggleTempOption('showT', 'btn-T-temp')">Show period T</button>
+            <button class="btn btn-toggle-one" id="btn-dt-temp" onclick="toggleTempOption('showDt', 'btn-dt-temp')">Show delay Δt</button>
+            <label class="sub-check disabled" id="lbl-cmp-temp">
+              <input type="checkbox" id="chk-cmp-temp" disabled
+                     onchange="setTempComparaison(this.checked)">
+              Compare Δt with T
+            </label>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Values</div>
+          <div class="readouts">
+            <div class="readout full-width">
+              <div class="ro-label">Time delay Δt</div>
+              <div class="ro-value"><span id="ro-temp-dt">0.00</span> <span class="ro-unit">ms</span></div>
+              <div class="ro-label ro-label-next">Period T</div>
+              <div class="ro-value"><span id="ro-temp-T">2.00</span> <span class="ro-unit">ms</span></div>
+            </div>
+            <div class="readout full-width">
+              <div class="ro-label">Compared with T</div>
+              <div class="ro-value">Δt / T = <span id="ro-temp-ratio">0.00</span></div>
+              <div class="ro-conclusion" id="ro-temp-nature">Δt ≈ k·T → constructive interference</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-main-section" id="section-surfaces" style="display:none;">
+
+      <div class="panel-section">
+        <div class="section-title">Animation</div>
+        <div class="btn-row">
+          <button class="btn btn-pause" id="btn-playpause-surf" onclick="togglePauseSurfaces()">⏸ Pause</button>
+          <button class="btn btn-raz" onclick="razSurfaces()">↺ Reset</button>
+        </div>
+        <div class="param-row param-row-after-btn">
+          <label>
+            Speed
+            <span class="param-value">×<span id="lbl-speed-surf">1.00</span></span>
+          </label>
+          <input type="range" id="sl-speed-surf"
+                 min="0" max="3" step="1" value="3"
+                 oninput="onSliderSpeedSurf(this.value)">
+          <div class="speed-ticks">
+            <span>×0.10</span>
+            <span>×0.25</span>
+            <span>×0.50</span>
+            <span>×1.00</span>
+          </div>
+        </div>
+        <div class="param-row">
+          <label>Zoom <span>×<span id="lbl-zoom-surf">1.0</span></span></label>
+          <input type="range" id="sl-zoom-surf" min="0" max="240" step="1" value="120"
+                 oninput="onSliderZoomSurf(this.value)">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Settings</div>
+        <div class="surf-src-toggles">
+          <label class="surf-src-toggle surf-src-1">
+            <input type="checkbox" id="chk-surf-s1" checked onchange="toggleSurfSource(1, this.checked)">
+            Source 1
+          </label>
+          <label class="surf-src-toggle surf-src-2">
+            <input type="checkbox" id="chk-surf-s2" checked onchange="toggleSurfSource(2, this.checked)">
+            Source 2
+          </label>
+        </div>
+        <div class="param-row">
+          <label for="sel-src-surf">Sources</label>
+          <select id="sel-src-surf" onchange="setSurfSrcMode(this.value)">
+            <option value="phase">In phase</option>
+            <option value="dephasees">Out of phase</option>
+            <option value="frequences">Different frequencies</option>
+          </select>
+        </div>
+        <div class="param-row" id="row-dphi-surf" style="display:none;">
+          <label>Phase difference Δφ <span><span id="lbl-dphi-surf">π</span> rad</span></label>
+          <input type="range" id="sl-dphi-surf" min="0" max="2" step="0.01" value="1"
+                 oninput="onSliderDphiSurf(this.value)">
+        </div>
+        <div class="param-row" id="row-df-surf" style="display:none;">
+          <label>Frequency difference Δf <span><span id="lbl-df-surf">1.00</span> Hz</span></label>
+          <input type="range" id="sl-df-surf" min="0" max="3" step="0.05" value="1"
+                 oninput="onSliderDfSurf(this.value)">
+        </div>
+        <div class="param-row">
+          <label>Wavelength λ <span><span id="lbl-lambda-surf">4.0</span> cm</span></label>
+          <input type="range" id="sl-lambda-surf" min="1" max="10" step="0.1" value="4"
+                 oninput="onSliderLambdaSurf(this.value)">
+        </div>
+        <div class="param-row">
+          <label>Source separation b <span><span id="lbl-b-surf">8.0</span> cm</span></label>
+          <input type="range" id="sl-b-surf" min="1" max="30" step="0.1" value="8"
+                 oninput="onSliderBSurf(this.value)">
+        </div>
+        <button class="btn btn-reset" onclick="resetSurfaces()">Defaults</button>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Options</div>
+        <div class="btn-stack">
+          <button class="btn btn-toggle-one" id="btn-dist-surf" onclick="toggleSurfDistMode()">Distance from sources:<br>Off</button>
+          <button class="btn btn-toggle-one" id="btn-interf-surf" onclick="toggleSurfInterfMode()">Show interference regions:<br>Off</button>
+          <button class="btn btn-toggle-one" id="btn-graph-surf" onclick="toggleGraphSurf()">Show graph</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Values</div>
+        <div class="readouts" id="readouts-surf">
+          <div class="readout full-width">
+            <div class="ro-label">S₁M</div>
+            <div class="ro-value"><span id="ro-surf-s1m">0.00</span> <span class="ro-unit" id="ro-surf-unit1">cm</span></div>
+            <div class="ro-label ro-label-next">S₂M</div>
+            <div class="ro-value"><span id="ro-surf-s2m">0.00</span> <span class="ro-unit" id="ro-surf-unit2">cm</span></div>
+          </div>
+          <div class="readout full-width">
+            <div class="ro-label" id="ro-surf-delta-label">Path difference<br>δ = |S₁M − S₂M|:</div>
+            <div class="ro-value ro-value-detail" id="ro-surf-delta-detail">
+              <span class="rvd-lhs">δ</span><span class="rvd-eq">= |0,00 − 0,00|</span>
+              <span class="rvd-lhs"></span><span class="rvd-eq">= 0,00 cm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="panel-main-section" id="section-lumineuses">
+    <div class="panel-section">
+      <div class="section-title" data-repliable>Experimental settings</div>
+      <div class="param-row">
+        <label>Light source</label>
+        <div class="light-source-toggle">
+          <button class="light-source-btn active" id="btn-light-mono" onclick="setLightSource('mono')">Monochromatic</button>
+          <button class="light-source-btn" id="btn-light-blanche" onclick="setLightSource('blanche')">White light</button>
+        </div>
+      </div>
+      <div class="param-row" id="row-lambda">
+        <label><span><span id="lambda-swatch"></span>Wavelength λ</span> <span><span id="lbl-lambda">633</span> nm</span></label>
+        <input type="range" id="sl-lambda" min="400" max="700" step="1" value="633"
+               oninput="updateParam('lambda', this.value)">
+      </div>
+      <div class="param-row" id="row-mask-shape">
+        <label>Shape of the apertures</label>
+        <select id="sl-mask-shape" onchange="updateMaskShape(this.value)">
+          <option value="fente">Double slit (vertical)</option>
+          <option value="cercle">Double pinhole</option>
+        </select>
+      </div>
+      <div class="param-row">
+        <label><span id="lbl-a-titre">Width of each slit a</span> <span><span id="lbl-a">100</span> µm</span></label>
+        <input type="range" id="sl-a" min="20" max="500" step="1" value="100"
+               oninput="updateParam('a', this.value)">
+      </div>
+      <div class="param-row">
+        <label>Centre-to-centre separation b <span><span id="lbl-b">0.50</span> mm</span></label>
+        <input type="range" id="sl-b" min="0.10" max="1.00" step="0.01" value="0.50"
+               oninput="updateParam('b', this.value)">
+      </div>
+      <div class="param-row">
+        <label>Slit–screen distance D <span><span id="lbl-D">1.0</span> m</span></label>
+        <input type="range" id="sl-D" min="0.5" max="3" step="0.1" value="1.0"
+               oninput="updateParam('D', this.value)">
+      </div>
+      <div class="param-row">
+        <label>Laser–slit distance d <span><span id="lbl-d">0.50</span> m</span></label>
+        <input type="range" id="sl-d" min="0.15" max="2.5" step="0.01" value="0.50"
+               oninput="updateParam('d', this.value)">
+      </div>
+      <button class="btn btn-reset" onclick="resetSim()">Defaults</button>
+    </div>
+
+    <div class="sep"></div>
+    <div class="panel-section">
+      <div class="section-title" data-repliable>Options</div>
+      <div class="btn-stack">
+        <button class="btn btn-toggle-one" id="btn-beam-mode" onclick="cycleBeamMode()">Light beam:<br>Hidden</button>
+        <button class="btn btn-toggle-one" id="btn-rays" onclick="toggleRays()">Draw the diffraction angle</button>
+        <button class="btn btn-toggle-one" id="btn-lengths" onclick="toggleLengths()">Show lengths</button>
+        <button class="btn btn-toggle-one" id="btn-graph-intensite" onclick="toggleGraphIntensite()">Intensity graph</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="panel-section" id="section-valeurs">
+      <div class="section-title" data-repliable>Values</div>
+      <div class="readouts" id="readouts-exp">
+        <div class="readout full-width" id="readout-marche" style="display:none;">
+          <div class="ro-label">Position x of M</div>
+          <div class="ro-value"><span id="ro-marche-x">0.0</span> <span class="ro-unit">mm</span></div>
+          <div class="ro-label ro-label-next">Path difference at M<br>δ = |S₁M − S₂M| ≈ b·|x| / D:</div>
+          <div class="ro-value"><span id="ro-marche-delta">0</span> <span class="ro-unit">nm</span></div>
+          <div class="ro-label ro-label-next">Compared with λ</div>
+          <div class="ro-value">δ / λ = <span id="ro-marche-ratio">0.00</span></div>
+          <div class="ro-conclusion" id="ro-marche-nature">δ ≈ k·λ → constructive interference</div>
+        </div>
+        <div class="readout full-width">
+          <div class="ro-label">Fringe spacing<br>i = λ·D / b:</div>
+          <div class="ro-value"><span id="ro-interfrange">0.00</span> <span class="ro-unit">mm</span></div>
+        </div>
+        <div class="readout full-width">
+          <div class="ro-label" id="ro-theta-label">Angle of the diffraction envelope<br>sin θ ≈ θ = λ / a:</div>
+          <div class="ro-value ro-value-split">
+            <span><span id="ro-theta-rad">0.0000</span> <span class="ro-unit">rad</span></span>
+            <span><span id="ro-theta-deg">0.00</span> <span class="ro-unit">°</span></span>
+          </div>
+        </div>
+        <div class="readout full-width">
+          <div class="ro-label">Width of the central envelope</div>
+          <div class="ro-value"><span id="ro-largeur">0.0</span> <span class="ro-unit">cm</span></div>
+        </div>
+      </div>
+      <div class="readouts" id="readouts-exp-blanche" style="display:none;"></div>
+    </div>
+
+    </div>
+
+   </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this tab, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../interferences/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../interferences/i18n/en.js"></script>
+<script src="../../libs/three.min.js"></script>
+<script src="../../libs/OrbitControls.js"></script>
+<script src="../../interferences/js/sim.js"></script>
+<script src="../../interferences/js/scene.js"></script>
+<script src="../../interferences/js/graph.js"></script>
+<script src="../../interferences/js/marche.js"></script>
+<script src="../../interferences/js/surfaces.js"></script>
+<script src="../../interferences/js/principe.js"></script>
+<script src="../../interferences/js/temporel.js"></script>
+<script src="../../interferences/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../interferences/js/aide-contenu.js"></script>
+<script src="../../interferences/js/sections-repliables.js"></script>
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

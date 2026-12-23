@@ -164,6 +164,7 @@ function syncModeBlancheUI() {
 function setLightSource(source) {
   if (sim.lightSource === source) return;
   sim.lightSource = source;
+  invaliderCourbe(); // avant tout tracé : syncBoutonMarche() peut redessiner le graphe
   renderLightSourceLabel();
   syncModeBlancheUI();
   syncValeursExpUI();
@@ -179,13 +180,13 @@ function setLightSource(source) {
 // ─────────────────────────────────────────────────────────────────────
 const BEAM_MODES = ['off', 'laserOnly', 'visible'];
 const BEAM_MODE_LABELS = {
-  off: 'Non visible',
-  laserOnly: 'Laser uniquement',
-  visible: 'Visible'
+  off: trad('Non visible'),
+  laserOnly: trad('Laser uniquement'),
+  visible: trad('Visible')
 };
 function renderBeamModeLabel() {
   const btn = document.getElementById('btn-beam-mode');
-  btn.innerHTML = 'Faisceau lumineux :<br>' + BEAM_MODE_LABELS[sim.beamMode];
+  btn.innerHTML = trad('Faisceau lumineux :') + '<br>' + BEAM_MODE_LABELS[sim.beamMode];
   btn.classList.toggle('active', sim.beamMode !== 'off');
 }
 function cycleBeamMode() {
@@ -258,8 +259,8 @@ function toggleEchelleAngle() {
 //  Met à jour les encarts de valeurs instantanées.
 // ─────────────────────────────────────────────────────────────────────
 const THETA_LABEL_FORMULE = {
-  fente:  'Angle de l\'enveloppe de diffraction<br>sin θ ≈ θ = λ / a :',
-  cercle: 'Angle de l\'enveloppe de diffraction<br>sin θ ≈ θ = 1,22 · λ / 2a :'
+  fente:  trad('Angle de l\'enveloppe de diffraction<br>sin θ ≈ θ = λ / a :'),
+  cercle: trad('Angle de l\'enveloppe de diffraction<br>sin θ ≈ θ = 1,22 · λ / 2a :')
 };
 function updateReadouts() {
   if (sim.lightSource === 'blanche') {
@@ -293,7 +294,7 @@ function updateReadoutsBlanche() {
     const theta = thetaPremierMinimum(c.lambda, sim.a);
     const x1 = xPremierMinimum(c.lambda, sim.a, sim.D);
     const css = longueurOndeVersCss(c.lambda);
-    const nom = `<span class="swatch-blanche" style="background:${css}"></span>${c.nom} (${formatFr(c.lambda, 0)} nm)`;
+    const nom = `<span class="swatch-blanche" style="background:${css}"></span>${c.libelle} (${formatFr(c.lambda, 0)} nm)`;
     rowsInterfrange += `<div class="ro-row">
       <span class="ro-row-nom">${nom}</span>
       <span class="ro-row-value">${formatFr(i_mm, 2)} <span class="ro-unit">mm</span></span>
@@ -312,15 +313,15 @@ function updateReadoutsBlanche() {
   }
   cont.innerHTML = `
     <div class="readout full-width">
-      <div class="ro-label">Interfrange<br>i = λ·D / b :</div>
+      <div class="ro-label">${trad('Interfrange')}<br>i = λ·D / b :</div>
       ${rowsInterfrange}
     </div>
     <div class="readout full-width">
-      <div class="ro-label">Angle de l'enveloppe de diffraction<br>sin θ ≈ θ = λ / a :</div>
+      <div class="ro-label">${THETA_LABEL_FORMULE.fente}</div>
       ${rowsTheta}
     </div>
     <div class="readout full-width">
-      <div class="ro-label">Largeur de l'enveloppe centrale</div>
+      <div class="ro-label">${trad('Largeur de l\'enveloppe centrale')}</div>
       ${rowsLargeur}
     </div>`;
 }

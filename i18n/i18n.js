@@ -50,7 +50,10 @@ const I18n = (function () {
     a.href = u.href;
   }, true);
 
-  return { langue, ajouter, trad, decimal };
+  // x.toFixed(2).replace('.', I18n.virgule) : même chose, au milieu d'une expression
+  const virgule = langue === 'fr' ? ',' : '.';
+
+  return { langue, ajouter, trad, decimal, virgule };
 })();
 
 const trad = I18n.trad;

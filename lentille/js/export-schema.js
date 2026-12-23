@@ -77,27 +77,27 @@ function expRendre(o) {
 }
 
 ExportSchema.init({
-  nom:   () => 'lentille-' + (sim.lensType === 'div' ? 'divergente' : 'convergente'),
-  titre: () => 'Lentille mince ' + (sim.lensType === 'div' ? 'divergente' : 'convergente'),
+  nom:   () => sim.lensType === 'div' ? trad('lentille-divergente') : trad('lentille-convergente'),
+  titre: () => sim.lensType === 'div' ? trad('Lentille mince divergente') : trad('Lentille mince convergente'),
   groupes: [
-    { titre: 'Fond', choix: 'fond', valeurs: [['blanc', 'Blanc'], ['carreaux', 'Carreaux']] },
-    { titre: 'Rayons', choix: 'rayons', valeurs: [['aucun', 'Aucun'], ['lentille', 'Avant la lentille'], ['complets', 'Complets']] },
-    { titre: 'Rayons tracés', cases: [
-      ['rCentre',       'Passant par O'],
-      ['rParallele',    'Parallèle à l\'axe optique'],
-      ['rFoyer',        'Passant par F'],
-      ['prolongements', 'Prolongements en pointillés', 'Pour une image virtuelle, avec les rayons complets'],
+    { titre: trad('Fond'), choix: 'fond', valeurs: [['blanc', trad('Blanc')], ['carreaux', trad('Carreaux')]] },
+    { titre: trad('Rayons'), choix: 'rayons', valeurs: [['aucun', trad('Aucun')], ['lentille', trad('Avant la lentille')], ['complets', trad('Complets')]] },
+    { titre: trad('Rayons tracés'), cases: [
+      ['rCentre',       trad('Passant par O')],
+      ['rParallele',    trad('Parallèle à l\'axe optique')],
+      ['rFoyer',        trad('Passant par F')],
+      ['prolongements', trad('Prolongements en pointillés'), trad('Pour une image virtuelle, avec les rayons complets')],
     ] },
-    { titre: 'Afficher', cases: [
-      ['objet',   'Objet AB'],
-      ['image',   'Image A\'B\'', 'Cochée avec les rayons complets, décochée sinon ; modifiable ensuite'],
-      ['foyers',  'Foyers F et F\''],
-      ['noms',    'Noms des points'],
-      ['ecran',   'Écran'],
-      ['echelle', 'Échelle'],
+    { titre: trad('Afficher'), cases: [
+      ['objet',   trad('Objet AB')],
+      ['image',   trad('Image A\'B\''), trad('Cochée avec les rayons complets, décochée sinon ; modifiable ensuite')],
+      ['foyers',  trad('Foyers F et F\'')],
+      ['noms',    trad('Noms des points')],
+      ['ecran',   trad('Écran')],
+      ['echelle', trad('Échelle')],
     ] },
-    { titre: 'Cadrage', choix: 'cadrage', valeurs: [['schema', 'Au plus près'], ['page', 'Comme la page']] },
-    { titre: 'Impression', cases: [['nb', 'Noir et blanc']] },
+    { titre: trad('Cadrage'), choix: 'cadrage', valeurs: [['schema', trad('Au plus près')], ['page', trad('Comme la page')]] },
+    { titre: trad('Impression'), cases: [['nb', trad('Noir et blanc')]] },
   ],
   defauts: () => ({
     fond: 'blanc', rayons: 'complets', rCentre: true, rParallele: true, rFoyer: true, prolongements: true,
@@ -115,10 +115,10 @@ ExportSchema.init({
   },
   message: o => {
     if (!o.image) return '';
-    if (!expImageFinie()) return 'L\'image est à l\'infini : elle n\'apparaît pas sur le schéma.';
+    if (!expImageFinie()) return trad('L\'image est à l\'infini : elle n\'apparaît pas sur le schéma.');
     const x = cmToX(sim.OA2), y = cmToY(sim.h2), c = expCadre(o);
     return x < c.x0 || x > c.x1 || y < c.y0 || y > c.y1
-      ? 'L\'image A\'B\' sort du cadre : fermer cette fenêtre, dézoomer avec la molette, puis exporter.' : '';
+      ? trad('L\'image A\'B\' sort du cadre : fermer cette fenêtre, dézoomer avec la molette, puis exporter.') : '';
   },
   rendre: expRendre,
 });

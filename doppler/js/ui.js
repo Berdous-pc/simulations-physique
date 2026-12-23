@@ -96,7 +96,7 @@ function arreterLecture() {
 
 function _majBoutonLecture() {
   var b = document.getElementById('btn-lecture');
-  b.textContent = simD.lecture ? '⏸ Pause' : '▶ Lecture';
+  b.textContent = simD.lecture ? '⏸ Pause' : trad('▶ Lecture');
   b.classList.toggle('btn-pause', simD.lecture);
   b.classList.toggle('btn-play', !simD.lecture);
 }
@@ -186,8 +186,8 @@ function _majTextesSens() {
   };
   poser('dp-signe', rapproche ? '−' : '+');
   poser('dp-comp',  rapproche ? '>' : '<');
-  poser('dp-verbe', rapproche ? 'avance' : 'recule');
-  poser('dp-intro', rapproche ? 'se rapproche' : 's\'éloigne');
+  poser('dp-verbe', rapproche ? trad('avance') : trad('recule'));
+  poser('dp-intro', rapproche ? trad('se rapproche') : trad('s\'éloigne'));
 }
 
 // ══════════════════════════════════════════════════════════════════════

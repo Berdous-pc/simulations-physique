@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive physics simulations for the classroom: refraction and Snell's law, prism dispersion, converging lens ray diagrams, the Doppler effect and wave interference. No sign-up, nothing to install.">
+  <link rel="canonical" href="https://berdouspc.com/en/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <title>Interactive Physics Simulations — Free, in Your Browser</title>
+  <style>
+    /* ══════════════════════════════════════════════════
+       Page d'accueil — Simulations Physique-Chimie Lycée
+       Auteur  : Mathieu Berdous
+       Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+    ══════════════════════════════════════════════════ */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #e8e4de;
+      color: #2c3e50;
+      /* dvh : suit la hauteur réellement visible (barres dynamiques du navigateur) ;
+         vh reste le repli pour les navigateurs sans support dvh. */
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(16px, 3vw, 40px) clamp(12px, 4vw, 60px);
+    }
+
+    /* ── Bouton de langue ──────────────────────────── */
+    .page-langue {
+      align-self: flex-end;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c3e50;
+      text-decoration: none;
+      background: #f4f1ec;
+      border: 1.5px solid #c8c0b4;
+      border-radius: 6px;
+    }
+    .page-langue:hover { background: #fff; }
+    .page-langue svg {
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+    }
+
+    /* ── En-tête ───────────────────────────────────── */
+    .page-header {
+      text-align: center;
+      margin-bottom: clamp(20px, 3vw, 36px);
+    }
+
+    .page-header h1 {
+      font-size: clamp(22px, 3.5vw, 40px);
+      font-weight: 700;
+      color: #2c3e50;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+    }
+
+    /* ── Layout principal : panel gauche + grille ──── */
+    .page-body {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(14px, 2vw, 28px);
+    }
+
+    /* ── Panel de filtres ──────────────────────────── */
+    #filter-panel {
+      flex-shrink: 0;
+      width: clamp(160px, 18vw, 220px);
+      background: #fdf8f0;
+      border: 1.5px solid #c8c0b4;
+      border-radius: 10px;
+      padding: clamp(12px, 1.5vw, 18px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: clamp(12px, 2vw, 24px);
+    }
+
+    .filter-group-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: clamp(10px, 0.9vw, 12px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7a8a96;
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #d8d0c8;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: clamp(12px, 1.1vw, 14px);
+      color: #2c3e50;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .filter-label:hover { color: #2a6aaa; }
+
+    .filter-label input[type="checkbox"] {
+      accent-color: #2a6aaa;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Pastille colorée dans le label discipline */
+    .filter-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-physique { background: #b04020; }
+    .dot-chimie   { background: #2a6aaa; }
+    .dot-maths    { background: #7a5aa8; }
+
+    /* Pastille niveau */
+    .filter-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 7px;
+    }
+    .filter-badge.level-terminale { background: #d8e8f8; color: #1a4a7a; }
+    .filter-badge.level-premiere  { background: #d8f0e4; color: #1a5a30; }
+    .filter-badge.level-seconde   { background: #eee8d8; color: #5a4a18; }
+    .filter-badge.level-cpge      { background: #f4dde8; color: #7a1a4a; }
+
+    /* Bouton réinitialiser */
+    #btn-reset-filters {
+      width: 100%;
+      padding: 7px 6px;
+      background: #dedad2;
+      color: #5a6a78;
+      font-size: clamp(12px, 1vw, 13px);
+      font-weight: 700;
+      font-family: inherit;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    #btn-reset-filters:hover  { background: #ccc8c0; }
+    #btn-reset-filters:active { transform: scale(0.97); }
+
+    /* Message "aucun résultat" */
+    #no-results {
+      display: none;
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 32px 0;
+      font-size: clamp(13px, 1.2vw, 15px);
+      color: #7a8a96;
+    }
+
+    /* ── Grille de cartes ──────────────────────────── */
+    main {
+      flex: 1;
+      min-width: 0; /* empêche le débordement flex */
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(clamp(190px, 20vw, 290px), 1fr));
+      gap: clamp(10px, 1.5vw, 20px);
+      align-content: start;
+    }
+
+    /* ── Carte individuelle ────────────────────────── */
+    .card {
+      background: #fdf8f0;
+      border: 1.5px solid #c8c0b4;
+      border-radius: 10px;
+      padding: clamp(14px, 1.8vw, 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.13);
+      border-color: #a0b0bc;
+    }
+
+    .card:active {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 9px rgba(0,0,0,0.10);
+    }
+
+    /* Carte masquée par le filtre */
+    .card.hidden {
+      display: none;
+    }
+
+    /* Physique : fond terracotta */
+    .card.theme-physique { background: #fdf4ee; border-color: #d4a882; }
+    .card.theme-physique:hover { border-color: #b07850; }
+
+    /* Chimie : fond bleu */
+    .card.theme-chimie { background: #f2f7fd; border-color: #b8cce4; }
+    .card.theme-chimie:hover { border-color: #8aaace; }
+
+    /* Maths : fond violet pastel */
+    .card.theme-maths { background: #f7f3fd; border-color: #c8b8e2; }
+    .card.theme-maths:hover { border-color: #a68cca; }
+
+    /* ── Contenu carte ─────────────────────────────── */
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      row-gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    /* Le thème occupe toute la ligne : les badges de niveau passent
+       systématiquement à la ligne suivante, même s'il reste de la place. */
+    .card-theme {
+      flex: 0 0 100%;
+      font-size: clamp(10px, 0.95vw, 12px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .theme-physique { color: #b04020; }
+    .theme-chimie   { color: #2a6aaa; }
+    .theme-maths    { color: #7a5aa8; }
+
+    .card-level {
+      font-size: clamp(10px, 0.9vw, 12px);
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .level-terminale { background: #d8e8f8; color: #1a4a7a; }
+    .level-premiere  { background: #d8f0e4; color: #1a5a30; }
+    .level-seconde   { background: #eee8d8; color: #5a4a18; }
+    .level-cpge      { background: #f4dde8; color: #7a1a4a; }
+
+    .card-title {
+      font-size: clamp(14px, 1.5vw, 18px);
+      font-weight: 700;
+      color: #2c3e50;
+      line-height: 1.25;
+    }
+
+    .card-desc {
+      font-size: clamp(12px, 1.1vw, 14px);
+      color: #7a8a96;
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    /* ── Image de prévisualisation ─────────────────── */
+    .card-preview {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #e8e4de;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 6px;
+      image-rendering: auto;
+    }
+
+    /* Placeholder quand pas d'image */
+    .card-preview.placeholder {
+      border: 1.5px dashed #c8c0b4;
+    }
+
+    .card-preview.placeholder::after {
+      content: 'Aperçu à venir';
+      font-size: clamp(10px, 0.9vw, 12px);
+      color: #b0b8c0;
+      font-style: italic;
+    }
+
+    /* ── Pied de page ──────────────────────────────── */
+    .page-footer {
+      text-align: center;
+      margin-top: clamp(14px, 2vw, 20px);
+      padding-top: 16px;
+      border-top: 1px solid #c8c0b4;
+      font-size: clamp(11px, 1vw, 13px);
+      color: #a0b0b8;
+      flex-shrink: 0;
+    }
+
+    /* ── Lien "À propos / Contact" dans le footer ──── */
+    #btn-about {
+      background: none;
+      border: none;
+      font: inherit;
+      font-size: clamp(11px, 1vw, 13px);
+      font-weight: 700;
+      color: #a0b0b8;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 0;
+    }
+    #btn-about:hover { color: #7a8a96; }
+
+    /* ── Modale À propos / Contact ──────────────────── */
+    #about-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 62, 80, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 4vw, 24px);
+    }
+
+    #about-overlay.open { display: flex; }
+
+    #about-section {
+      position: relative;
+      max-width: 640px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #fdf8f0;
+      border: 1.5px solid #c8c0b4;
+      border-radius: 10px;
+      padding: clamp(18px, 2.5vw, 30px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(18px, 3vw, 36px);
+      align-items: stretch;
+      box-shadow: 0 10px 32px rgba(0,0,0,0.25);
+    }
+
+    #about-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 22px;
+      line-height: 1;
+      color: #a0b0b8;
+      cursor: pointer;
+      padding: 4px;
+    }
+    #about-close:hover { color: #2c3e50; }
+
+    #about-section .about-text {
+      flex: 2 1 320px;
+      min-width: 240px;
+    }
+
+    #about-section .about-contact {
+      flex: 1 1 220px;
+      min-width: 200px;
+      border-left: 1px solid #d8d0c8;
+      padding-left: clamp(16px, 2.5vw, 28px);
+    }
+
+    @media (max-width: 640px) {
+      #about-section .about-contact {
+        border-left: none;
+        border-top: 1px solid #d8d0c8;
+        padding-left: 0;
+        padding-top: 16px;
+      }
+    }
+
+    #about-section h2 {
+      font-size: clamp(15px, 1.4vw, 18px);
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    #about-section p {
+      font-size: clamp(12px, 1.1vw, 14px);
+      color: #5a6a78;
+      line-height: 1.6;
+    }
+
+    #about-section .about-text-secondary {
+      margin-top: 12px;
+    }
+
+    .btn-contact {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 9px 18px;
+      background: #2a6aaa;
+      color: #fff;
+      font-size: clamp(12px, 1.05vw, 14px);
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 7px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-contact:hover  { background: #1f5486; }
+    .btn-contact:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+  
+  <a class="page-langue panel-pied-langue" href="../" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+
+  
+  <header class="page-header">
+    <h1>Interactive Physics Simulations</h1>
+  </header>
+
+  <div class="page-body">
+
+    
+    <aside id="filter-panel">
+
+      
+      <div class="filter-group">
+        <div class="filter-group-title">
+          Topic
+        </div>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="ondes">
+          Waves
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="optique">
+          Optics
+        </label>
+      </div>
+
+      <button id="btn-reset-filters">Show all</button>
+
+    </aside>
+
+    
+    <main>
+      <div class="cards-grid">
+
+        <div id="no-results">No simulation matches the selected filters.</div>
+
+        
+<a class="card theme-physique"
+           href="wave-interference/#principe"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Sound wave interference in 1D</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/interferences-1d.jpg" alt="Preview: sound wave interference in 1D" width="677" height="476" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Two sound waves in phase travel towards each other: see each wave on its own, then their sum. Use the path difference to tell where interference is constructive or destructive.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="wave-interference/#lumineuses"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Young's double slit</div>
+          <div class="card-preview">
+            <img src="../assets/previews/interferences-lumiere.jpg" alt="Preview: Young's double slit" width="800" height="566" loading="lazy">
+          </div>
+          <div class="card-desc">
+            The double-slit experiment in 3D, with slits or pinholes. See how slit separation, wavelength and screen distance change the interference pattern.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="wave-interference/#surfaces"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Ripple tank: two-source interference</div>
+          <div class="card-preview">
+            <img src="../assets/previews/interferences-vagues.jpg" alt="Preview: two-source interference in a ripple tank" width="800" height="684" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Two sources in phase make waves in a ripple tank. Measure the distances S₁M and S₂M, and link the path difference to the constructive and destructive fringes.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="doppler-effect/#demonstration"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Doppler effect: how it works</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/doppler-principe.jpg" alt="Preview: how the Doppler effect works" width="800" height="450" loading="lazy">
+          </div>
+          <div class="card-desc">
+            An animated derivation of the Doppler formula for a source moving towards or away from a fixed receiver. Build up the received wavelength and period step by step, next to a source at rest.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="doppler-effect/#vue-de-dessus"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Doppler effect</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/doppler-effet.jpg" alt="Preview: Doppler effect" width="800" height="450" loading="lazy">
+          </div>
+          <div class="card-desc">
+            The Doppler effect with sound, for a moving emitter, a moving receiver or both. Compare the emitted and received signals, measure the received frequency, then go supersonic to see the Mach cone.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="converging-lens/"
+           data-discipline="physique"
+           data-theme="optique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Optics</span>
+          </div>
+          <div class="card-title">Converging lens</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/lentille.jpg" alt="Preview: converging lens" width="719" height="386" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Ray diagrams for a thin lens: move the object and see where the image forms.
+          </div>
+</a>
+
+<a class="card theme-physique"
+           href="refraction/#snell-descartes"
+           data-discipline="physique"
+           data-theme="optique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Optics</span>
+          </div>
+          <div class="card-title">Refraction of light</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/refraction-snell.jpg" alt="Preview: refraction of light" width="800" height="539" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A laser beam meets the boundary between two media, or a semicircular block on a protractor. Explore Snell's law, reflection and total internal reflection.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="refraction/#prisme"
+           data-discipline="physique"
+           data-theme="optique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Optics</span>
+          </div>
+          <div class="card-title">Dispersion through a prism</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/refraction-prisme.jpg" alt="Preview: dispersion through a prism" width="800" height="539" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A prism splits white light into a spectrum. Change the material, the apex angle and the angle of incidence, and watch the spectrum on the screen.
+          </div>
+        </a>
+
+</div>
+    </main>
+
+  </div>
+
+  
+  <div id="about-overlay">
+    <section id="about-section">
+      <button id="about-close" aria-label="Close">×</button>
+      <div class="about-text">
+        <h2>About</h2>
+        <p>
+          This site is a collection of interactive physics simulations for secondary schools. They are meant as tools for teachers, to illustrate the ideas studied in class. The site was first written in French, and more simulations will be translated over time.
+        </p>
+        <p class="about-text-secondary">
+          The simulations work best in Chrome and Firefox. Internet Explorer is not supported.
+        </p>
+        <p class="about-text-secondary">
+          I teach physics and chemistry at the Lycée Joliot-Curie, a secondary school in Nanterre, France. I build this site on my own in my spare time, with the help of AI (Claude).
+        </p>
+        <p class="about-text-secondary">
+          Comments, bug reports and ideas for new simulations or features are all welcome.
+        </p>
+      </div>
+      <div class="about-contact">
+        <h2>Contact</h2>
+        <p>
+          Found a bug, or have a comment or suggestion? Feel free to email me at:<br>
+          berdous-pc@hotmail.com
+        </p>
+        <a class="btn-contact" href="mailto:berdous-pc@hotmail.com?subject=Simulations%20Physique-Chimie%20-%20Contact">
+          Send a message
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <footer class="page-footer">
+    Mathieu Berdous · CC BY-NC 4.0 · Physics simulations ·
+    <button id="btn-about">About · Contact</button>
+  </footer>
+
+  <script>
+  // ═══════════════════════════════════════════════════
+  //  Page d'accueil — filtres
+  //  Auteur  : Mathieu Berdous
+  //  Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+  // ═══════════════════════════════════════════════════
+
+  (function () {
+    const cardsGrid    = document.querySelector('.cards-grid');
+    const btnReset     = document.getElementById('btn-reset-filters');
+
+    // ── Tri alphabétique (thème, puis titre) ─────────
+    // Permet d'ajouter une nouvelle carte ou un nouveau filtre de thème
+    // n'importe où dans le HTML : l'ordre visuel se recalcule tout seul.
+    const collator = new Intl.Collator('fr', { sensitivity: 'base' });
+
+    (function sortThemeCheckboxes() {
+      const themeLabels = Array.from(document.querySelectorAll('#filter-panel .filter-label'))
+        .filter(label => label.querySelector('input[data-filter="theme"]'));
+      if (themeLabels.length === 0) return;
+      const parent = themeLabels[0].parentNode;
+      themeLabels
+        .sort((a, b) => collator.compare(a.textContent.trim(), b.textContent.trim()))
+        .forEach(label => parent.appendChild(label));
+    })();
+
+    (function sortCards() {
+      Array.from(cardsGrid.querySelectorAll('.card'))
+        .sort((a, b) => {
+          const themeA = a.querySelector('.card-theme').textContent.trim();
+          const themeB = b.querySelector('.card-theme').textContent.trim();
+          const themeCmp = collator.compare(themeA, themeB);
+          if (themeCmp !== 0) return themeCmp;
+          const titleA = a.querySelector('.card-title').textContent.trim();
+          const titleB = b.querySelector('.card-title').textContent.trim();
+          return collator.compare(titleA, titleB);
+        })
+        .forEach(card => cardsGrid.appendChild(card));
+    })();
+
+    const checkboxes   = document.querySelectorAll('#filter-panel input[type="checkbox"]');
+    const cards        = document.querySelectorAll('.cards-grid .card');
+    const noResults    = document.getElementById('no-results');
+
+    // ── Lecture de l'état courant des filtres ────────
+    function getActiveValues(filterName) {
+      return Array.from(checkboxes)
+        .filter(cb => cb.dataset.filter === filterName && cb.checked)
+        .map(cb => cb.dataset.value);
+    }
+
+    // ── Application des filtres ──────────────────────
+    // Logique : cocher une case RESTREINT l'affichage.
+    // Une catégorie sans aucune case cochée n'impose aucune contrainte.
+    // Sinon : OU au sein d'une catégorie, ET entre catégories.
+    // Rien de coché => toutes les simulations sont affichées.
+    function applyFilters() {
+      const activeLevels      = getActiveValues('level');
+      const activeDisciplines = getActiveValues('discipline');
+      const activeThemes      = getActiveValues('theme');
+
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const cardLevels     = (card.dataset.levels || '').split(' ');   // ex: ["premiere","terminale"]
+        const cardDiscipline = card.dataset.discipline;           // ex: "physique"
+        const cardTheme      = card.dataset.theme;                // ex: "optique"
+
+        // Catégorie niveau : aucune case cochée => pas de filtre,
+        // sinon au moins un niveau de la carte doit être coché
+        const levelOk = activeLevels.length === 0
+                     || cardLevels.some(l => activeLevels.includes(l));
+
+        // Catégorie discipline : idem
+        const disciplineOk = activeDisciplines.length === 0
+                          || activeDisciplines.includes(cardDiscipline);
+
+        // Catégorie thème : idem
+        const themeOk = activeThemes.length === 0
+                     || activeThemes.includes(cardTheme);
+
+        const visible = levelOk && disciplineOk && themeOk;
+        card.classList.toggle('hidden', !visible);
+        if (visible) visibleCount++;
+      });
+
+      noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    // ── Événements ──────────────────────────────────
+    checkboxes.forEach(cb => cb.addEventListener('change', applyFilters));
+
+    btnReset.addEventListener('click', function () {
+      checkboxes.forEach(cb => { cb.checked = false; });
+      applyFilters();
+    });
+
+    // État initial
+    applyFilters();
+  })();
+  </script>
+
+  <script>
+  // ═══════════════════════════════════════════════════
+  //  Modale À propos / Contact
+  // ═══════════════════════════════════════════════════
+  (function () {
+    const overlay  = document.getElementById('about-overlay');
+    const btnOpen  = document.getElementById('btn-about');
+    const btnClose = document.getElementById('about-close');
+
+    function openModal()  { overlay.classList.add('open'); }
+    function closeModal() { overlay.classList.remove('open'); }
+
+    btnOpen.addEventListener('click', openModal);
+    btnClose.addEventListener('click', closeModal);
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModal();
+    });
+  })();
+  </script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

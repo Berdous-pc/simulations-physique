@@ -45,8 +45,8 @@ const B_MIN = 100, B_MAX = 1000;
 // représentation 3D de la diapo étant de toute façon schématique, cf. largeurFenteVisuelle dans
 // scene.js, pas à l'échelle réelle).
 const MASK_SHAPES = {
-  fente:  { label: "Fentes d'Young (verticales)", aLabel: "Largeur de chaque fente a" },
-  cercle: { label: "Trous d'Young",                aLabel: "Rayon de chaque trou a" }
+  fente:  { label: trad("Fentes d'Young (verticales)"), aLabel: trad("Largeur de chaque fente a") },
+  cercle: { label: trad("Trous d'Young"),                aLabel: trad("Rayon de chaque trou a") }
 };
 
 // ── Bornes du réglage de distance laser-fente d (m) et longueur totale du banc ──
@@ -588,12 +588,12 @@ function longueurOndeVersCss(nm) {
 //  graphe correspond exactement à une composante visible dans la figure sur l'écran.
 // ═══════════════════════════════════════════════════════════════════════
 const BLANCHE_COULEURS = [
-  { nom: 'Violet', lambda: 420 },
-  { nom: 'Bleu',   lambda: 460 },
-  { nom: 'Vert',   lambda: 520 },
-  { nom: 'Jaune',  lambda: 580 },
-  { nom: 'Orange', lambda: 610 },
-  { nom: 'Rouge',  lambda: 660 }
+  { nom: 'Violet', libelle: trad('Violet'), lambda: 420 },
+  { nom: 'Bleu',   libelle: trad('Bleu'),   lambda: 460 },
+  { nom: 'Vert',   libelle: trad('Vert'),   lambda: 520 },
+  { nom: 'Jaune',  libelle: trad('Jaune'),  lambda: 580 },
+  { nom: 'Orange', libelle: trad('Orange'), lambda: 610 },
+  { nom: 'Rouge',  libelle: trad('Rouge'),  lambda: 660 }
 ];
 for (const c of BLANCHE_COULEURS) sim.blancheVisibles[c.nom] = true;
 

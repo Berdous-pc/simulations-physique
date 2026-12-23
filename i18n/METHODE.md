@@ -10,6 +10,8 @@ Un seul code pour toutes les langues. **Le texte français sert de clé** : `tra
 i18n/
 ├── i18n.js       ← trad(), I18n.decimal(), bouton de langue ; premier script de la page
 ├── en.js         ← anglais des textes communs (barre du bas, aide, sections repliables)
+├── accueil-en.js ← anglais de l'accueil, lu par generer.py seulement
+├── apercus.py    ← aperçus anglais des cartes de l'accueil (assets/previews/en/)
 ├── pages.json    ← pages traduites et leur adresse dans chaque langue
 └── generer.py    ← fabrique <langue>/<adresse>/index.html et liste ce qui manque
 <page>/i18n/en.js ← anglais des textes de la page
@@ -27,7 +29,9 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 - Tout texte affiché par un script passe par `trad('…')`, avec une chaîne écrite en toutes lettres : `generer.py` ne voit pas `trad(variable)`.
 - Pas de phrase en morceaux : `trad('Indice n ({l} nm)', { l: 589 })`, jamais `'Indice n (' + l + ' nm)'`.
 - Tout nombre affiché passe par `I18n.decimal(x.toFixed(2))`, jamais par `.replace('.', ',')`. Une saisie accepte la virgule et le point.
-- Aucune logique ne doit dépendre d'un texte affiché.
+- Dans le HTML, une phrase coupée par des balises (`<i>`, `<sub>`…) reçoit l'attribut `data-trad` sur son élément : elle est alors traduite d'un bloc, balises comprises.
+- Au milieu d'une expression : `x.toFixed(2).replace('.', I18n.virgule)`.
+- Aucune logique ne doit dépendre d'un texte affiché. Un identifiant (`nom: 'Rouge'`) reste en français, le texte affiché va dans un autre champ (`libelle: trad('Rouge')`).
 - Le HTML et `js/aide-contenu.js` s'écrivent en français normal, sans `trad` : `generer.py` et `aide.js` s'en chargent. Seul un `titre` donné par une fonction a besoin de `trad`.
 
 ## Traduire une nouvelle page
@@ -41,10 +45,16 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 
 Une image chargée par un script avec un chemin relatif serait cherchée dans `en/<adresse>/` : vérifier ce point sur les pages concernées (`derivee/`).
 
+## Accueil
+
+`python i18n/generer.py accueil` fabrique `en/index.html` à partir de `index.html`. Il ne garde que les cartes des pages de `pages.json`, retire les niveaux et les filtres qui ne servent plus. Traduire une page ajoute donc ses cartes : écrire leurs textes dans `accueil-en.js` et, si leur aperçu contient des mots ou des nombres, ajouter une ligne à `apercus.py`. Relancer aussi après toute modification de l'accueil français.
+
+`export/export.js` est commun à `lentille/` et `lunette/` : il traduit si `trad` existe, et reste en français sinon.
+
 ## Choix de rédaction en anglais
 
 - Titre et description : les mots que cherche un anglophone (« Snell's law simulation »), pas une traduction mot à mot.
 - Orthographe britannique ; les mots-clés de l'aide contiennent aussi les variantes américaines (*colour color*).
-- Niveaux : l'âge des élèves (« Age 15–16 »), compris partout.
+- Pas de badge de niveau (Seconde, Première…) : `aide.js` les retire, choix de l'auteur. Ne pas les remplacer par des âges.
 - `x-default` désigne la page anglaise.
-- Le bouton « Home » mène à l'accueil français tant que l'accueil n'est pas traduit (`chemin()` dans `generer.py`).
+- Pas de traduction littérale : écrire ce qu'écrirait un professeur anglophone (« fringe spacing », « ripple tank »).

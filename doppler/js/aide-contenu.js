@@ -19,7 +19,7 @@
 //    une phrase seulement si elle apprend quelque chose.
 // ═══════════════════════════════════════════════════════════════════════
 
-const TITRES_AIDE = { 'demonstration': 'Principe de l\'effet Doppler', 'vue-de-dessus': 'Effet Doppler' };
+const TITRES_AIDE = { 'demonstration': trad('Principe de l\'effet Doppler'), 'vue-de-dessus': trad('Effet Doppler') };
 
 // Pose la valeur d'un curseur comme si l'utilisateur l'avait réglée
 function curseurAide(id, v) {

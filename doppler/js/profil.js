@@ -426,12 +426,12 @@ function dessinerProfil() {
   if (!libre) dessinerBande(y0T, yHautT, yFondT, trT);
   dessinerBande(y0, yHaut, yFond, trM);
 
-  if (!libre) texteIndices(ctx, 'Émetteur immobile (témoin)', 0.6 * f, yLblT, f * 0.85, COL_GRIS, 'left', true);
+  if (!libre) texteIndices(ctx, trad('Émetteur immobile (témoin)'), 0.6 * f, yLblT, f * 0.85, COL_GRIS, 'left', true);
   // Toujours à gauche ; quand l'émetteur part de la gauche, la police est réduite
   // pour que l'étiquette s'arrête avant sa position de départ (la barre empilée
   // et sa ligne de rappel se construisent à sa droite). Elle passe à 1,9 f
   // au-dessus des crêtes : pas de conflit vertical avec le flotteur.
-  var txtM = 'Émetteur mobile', fM = f * 0.85;
+  var txtM = trad('Émetteur mobile'), fM = f * 0.85;
   if (simD.sens > 0) {
     ctx.font = 'bold ' + fM + 'px ' + POLICE;
     var placeM = X(xE0) - 0.9 * f;
@@ -479,7 +479,7 @@ function dessinerProfil() {
     ctx.beginPath();
     ctx.moveTo(X(xF), yLblT - 0.5 * f); ctx.lineTo(X(xF), yFond);
     ctx.stroke();
-    texteIndices(ctx, 'front', X(xF) + 0.4 * f, yLblT, f * 0.85, COL_ONDE, 'left', true);
+    texteIndices(ctx, trad('front'), X(xF) + 0.4 * f, yLblT, f * 0.85, COL_ONDE, 'left', true);
     // Vecteur célérité du front, dans l'intervalle entre les deux bandes, à la
     // même échelle (non proportionnelle) que v_E. Masqué s'il sort de la scène.
     var lc = (0.8 + 2.4 * V_ONDE / VE_MAX) * f, yC = yB1 + 0.38 * f;
@@ -490,7 +490,7 @@ function dessinerProfil() {
   }
   // Début du motif 2 (bande mobile) : étiquette au-dessus du gros point
   if (!libre && xC2 !== null && xC2 <= SCENE_L + 0.01 && t > TE + 1e-9) {
-    texteIndices(ctx, 'motif 2', X(xC2) - 0.3 * f, yHaut - 0.55 * f, f * 0.8, COL_MOTIF2, 'right', true, true);
+    texteIndices(ctx, trad('motif 2'), X(xC2) - 0.3 * f, yHaut - 0.55 * f, f * 0.8, COL_MOTIF2, 'right', true, true);
   }
 
   // ── Cotes ───────────────────────────────────────────────────────────
@@ -563,8 +563,8 @@ function dessinerProfil() {
       // Étiquettes des deux positions de l'émetteur, écrites vers l'extérieur de la cote
       var gauche = vEs > 0 ? 'right' : 'left', droite = vEs > 0 ? 'left' : 'right';
       var ecartE = (vEs > 0 ? -1 : 1) * 0.45 * f;
-      texteIndices(ctx, 'E à t = 0', X(xE0) + ecartE, yVe, f * 0.8, COL_GRIS, gauche, false);
-      if (fige) texteIndices(ctx, 'E à t = T_{E}', X(xFinE) - ecartE, yVe, f * 0.8, COL_GRIS, droite, false);
+      texteIndices(ctx, trad('E à t = 0'), X(xE0) + ecartE, yVe, f * 0.8, COL_GRIS, gauche, false);
+      if (fige) texteIndices(ctx, trad('E à t = T_{E}'), X(xFinE) - ecartE, yVe, f * 0.8, COL_GRIS, droite, false);
       ctx.restore();
     }
   }
@@ -634,7 +634,7 @@ function dessinerProfil() {
   var yAx = hs + 5.6 * f;               // axe du temps
   var fF = f * 0.85;
   ctx.font = 'bold ' + fF + 'px ' + POLICE;
-  var xs0 = 0.8 * f + 1.5 * f + ctx.measureText('Réceptions').width + 1.2 * f;
+  var xs0 = 0.8 * f + 1.5 * f + ctx.measureText(trad('Réceptions')).width + 1.2 * f;
   var xs1 = w - 3.6 * f;
   var TX = function (tt) { return xs0 + (tt / tFin) * (xs1 - xs0); };
   _geo = { hs: hs, xs0: xs0, xs1: xs1, tFin: tFin };
@@ -651,16 +651,16 @@ function dessinerProfil() {
   // Colonne de gauche : pastilles E et R, comme dans la scène
   _pastille(ctx, 0.8 * f + 0.55 * f, yLE, 0.55 * f, COL_EMET, 'E', 1);
   _pastille(ctx, 0.8 * f + 0.55 * f, yLR, 0.55 * f, COL_RECEP, 'R', 1);
-  texteIndices(ctx, 'Émissions', 0.8 * f + 1.5 * f, yLE, fF, COL_EMET, 'left', true);
-  texteIndices(ctx, 'Réceptions', 0.8 * f + 1.5 * f, yLR, fF, COL_RECEP, 'left', true);
+  texteIndices(ctx, trad('Émissions'), 0.8 * f + 1.5 * f, yLE, fF, COL_EMET, 'left', true);
+  texteIndices(ctx, trad('Réceptions'), 0.8 * f + 1.5 * f, yLR, fF, COL_RECEP, 'left', true);
 
   // Légende des événements, aux couleurs des motifs de la scène ; en mode Libre,
   // elle s'efface quand la durée T_E arrive à sa hauteur
   if (!libre || TX(t) < xs1 - 14 * f) {
   var xLeg = xs1, yLeg = hs + 0.85 * f, fLeg = f * 0.75;
   ctx.font = fLeg + 'px ' + POLICE;
-  var lLeg = ctx.measureText('débuts de motif').width;
-  texteIndices(ctx, 'débuts de motif', xLeg - lLeg, yLeg, fLeg, COL_GRIS, 'left', false);
+  var lLeg = ctx.measureText(trad('débuts de motif')).width;
+  texteIndices(ctx, trad('débuts de motif'), xLeg - lLeg, yLeg, fLeg, COL_GRIS, 'left', false);
   ctx.fillStyle = COL_MOTIF2;
   ctx.beginPath(); ctx.arc(xLeg - lLeg - 0.6 * f, yLeg, 0.3 * f, 0, 2 * Math.PI); ctx.fill();
   ctx.fillStyle = COL_ONDE;

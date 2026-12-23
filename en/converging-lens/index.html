@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de lentille/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ray Diagram Simulator — Converging and Diverging Lenses</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive ray diagram simulator for converging and diverging lenses: drag the object, lens and screen, build the image step by step, check the thin lens equation.">
+  <link rel="canonical" href="https://berdouspc.com/en/converging-lens/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/lentille/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/converging-lens/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/converging-lens/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../lentille/css/style.css" />
+  <link rel="stylesheet" href="../../export/export.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Ray diagram simulator — image formation by a thin converging or diverging lens</h1>
+<main>
+  <div id="canvas-area">
+    <div id="cons-bandeau" style="display:none;" aria-live="polite">
+      <span id="cons-num"></span><span id="cons-texte"></span>
+    </div>
+
+    <div id="canvas-wrap">
+    <canvas id="cv"></canvas>
+    <div id="drag-hint">Drag the object, lens or screen along the optical axis — scroll to change the scale</div>
+    <button class="canvas-btn canvas-btn-collapse" id="btn-obj-collapse"
+            type="button" aria-expanded="true">−</button>
+    <button class="canvas-btn canvas-btn-collapse" id="btn-img-collapse"
+            type="button" aria-expanded="true">−</button>
+    <button class="canvas-btn canvas-btn-auto" id="btn-auto-screen"
+            type="button" aria-pressed="false"
+            title="Automatically place the screen at the image">Auto</button>
+    <table id="conjugaison-table">
+      <tbody>
+        <tr>
+          <td class="cj-label">Thin lens equation<br><span class="cj-unit">(Lengths in cm)</span></td>
+          <td class="td-verif val-num"><div class="cj-calc" id="cj-calc">—</div></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div id="panel">
+   <div id="panel-body">
+
+      <div class="panel-title">Thin lenses</div>
+      <div class="panel-section">
+        <div class="section-title">Display mode</div>
+        <div class="mode-tabs mode-tabs-3">
+          <button class="mode-tab active" id="btn-instant" onclick="setMode('instant')">Instant</button>
+          <button class="mode-tab" id="btn-anim" onclick="setMode('anim')">Propagation</button>
+          <button class="mode-tab" id="btn-construction" onclick="setMode('construction')">Step by step</button>
+        </div>
+        <div class="param-row param-row-speed" id="row-speed">
+          <div class="mode-row" id="cmd-propagation">
+            <button id="speed-rewind" class="mode-btn" type="button" title="Hold to rewind">⏪</button>
+            <button id="btn-pause-play" class="mode-btn" onclick="togglePausePlay()">▶ Start</button>
+            <button id="btn-reset-anim" class="mode-btn" onclick="resetAnim()">↺ Reset</button>
+          </div>
+          <div id="cmd-construction" style="display:none;">
+            <div class="mode-row">
+              <button id="cons-prec" class="mode-btn" type="button" onclick="consEtapePrecedente()" title="Back to the previous step">◀ Step</button>
+              <button id="cons-suiv" class="mode-btn" type="button" onclick="consEtapeSuivante()" title="Draw the next step">Step ▶</button>
+            </div>
+            <div class="mode-row">
+              <button id="cons-lecture" class="mode-btn" type="button" onclick="consBasculerLecture()" title="Play all the steps">▶ Play</button>
+              <button class="mode-btn" type="button" onclick="consRaz()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="param-label">
+            <span>Speed</span><span id="lbl-speed">×1</span>
+          </div>
+          <div id="speed-wrap">
+            <div id="speed-track">
+              <div id="speed-fill"></div>
+              <div id="speed-thumb"></div>
+            </div>
+            <div class="speed-ticks-lbl">
+              <span>×0.1</span>
+              <span>×0.25</span>
+              <span>×0.5</span>
+              <span>×0.75</span>
+              <span>×1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title">Lens type</div>
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="btn-conv" onclick="setLensType('conv')">Converging</button>
+          <button class="mode-tab" id="btn-div" onclick="setLensType('div')">Diverging</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Optical settings</div>
+        <div class="param-row">
+          <div class="param-label">
+            Focal length f'
+            <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-f" aria-label="Focal length f' in centimetres" title="From 1 to 200 cm, to one decimal place"> cm</span>
+          </div>
+          <input type="range" id="sl-f" min="1" max="200" step="0.5" value="10"
+                 oninput="onSliderF(this.value)">
+        </div>
+        <div class="param-row" id="row-h">
+          <div class="param-label">
+            Object height <span class="overline">AB</span>
+            <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-h" aria-label="Object height AB in centimetres" title="From −50 to +50 cm, to one decimal place"> cm</span>
+          </div>
+          <input type="range" id="sl-h" min="-100" max="100" step="2" value="30"
+                 oninput="onSliderAB(this.value)">
+        </div>
+        <div class="param-row">
+          <div class="param-label">
+            Number of rays
+            <span id="lbl-nrays">3</span>
+          </div>
+          <input type="range" id="sl-nrays" min="3" max="10" step="1" value="3"
+                 oninput="onSliderNRays(this.value)">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Object at infinity</div>
+        <div class="btn-stack">
+          <button id="btn-infini" class="btn btn-toggle-one" onclick="toggleInfini()">Object at infinity: OFF</button>
+
+          <div class="mode-row" id="row-infini-anim">
+            <button class="mode-btn" id="btn-infini-anim" onclick="toggleInfiniAnim()">▶ Animate</button>
+            <button class="mode-btn" id="btn-infini-play" onclick="toggleInfiniPlay()" disabled>⏸ Pause</button>
+          </div>
+
+          <div class="param-row disabled" id="row-alpha">
+            <div class="param-label">
+              Angle α (incident rays)
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-alpha" aria-label="Angle α in degrees" title="From 0 to 45°, to one decimal place; type − or + first to choose the direction of tilt"> °</span>
+            </div>
+            <input type="range" id="sl-alpha" min="-45" max="45" step="5" value="0"
+                   oninput="onSliderAlpha(this.value)" disabled>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Options</div>
+        <div class="btn-stack">
+          <button id="btn-multipoints" class="btn btn-toggle-one" onclick="toggleMultiPoints()">Rays from the whole object: OFF</button>
+          <button id="btn-conjugaison" class="btn btn-toggle-one" onclick="toggleConjugaison()">Thin lens equation: OFF</button>
+          <label class="option-check">
+            <input type="checkbox" id="chk-hide-object" autocomplete="off" onchange="setHideObject(this.checked)">
+            Hide object AB
+          </label>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Values</div>
+        <div class="results-grid" id="results-grid">
+          <div class="readout">
+            <div class="ro-label"><span class="overline">OA</span> (object)</div>
+            <div class="ro-value" id="res-OA">—</div>
+          </div>
+          <div class="readout">
+            <div class="ro-label"><span class="overline">OA'</span> (image)</div>
+            <div class="ro-value" id="res-OA2">—</div>
+          </div>
+          <div class="readout">
+            <div class="ro-label">Magnification <span class="overline">γ</span></div>
+            <div class="ro-value" id="res-gamma">—</div>
+          </div>
+          <div class="readout">
+            <div class="ro-label">Image height <span class="overline">A'B'</span></div>
+            <div class="ro-value" id="res-h2">—</div>
+          </div>
+          <div class="readout wide">
+            <div class="ro-label">Type of image</div>
+            <div class="ro-value" id="res-nature">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Ray key</div>
+        <div class="legend">
+          <div id="legend-main">
+            <div class="legend-row">
+              <div class="legend-swatch sw-parallele"></div>
+              Ray parallel to the optical axis
+            </div>
+            <div class="legend-row">
+              <div class="legend-swatch sw-centre"></div>
+              Ray through the optical centre O
+            </div>
+            <div class="legend-row">
+              <div class="legend-swatch sw-foyer"></div>
+              Ray through the focal point F
+            </div>
+          </div>
+          <div class="legend-row" id="legend-infini" style="display:none;">
+            <div class="legend-swatch sw-infini"></div>
+            Parallel incident rays (object at infinity)
+          </div>
+          <div class="legend-row legend-row-muted">
+            <div class="legend-swatch sw-virtuel"></div>
+            Virtual ray
+          </div>
+          <div class="legend-row legend-row-muted">
+            <div class="legend-swatch sw-supp"></div>
+            Extra rays
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <button class="btn btn-toggle-one" id="btn-exporter" type="button" onclick="ExportSchema.ouvrir()"
+                title="For a lesson or worksheet: image or PDF, with a choice of what is drawn">Export diagram…</button>
+      </div>
+
+   </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this page, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../lentille/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../lentille/i18n/en.js"></script>
+<script src="../../lentille/js/sim.js"></script>
+<script src="../../lentille/js/draw.js"></script>
+<script src="../../lentille/js/construction.js"></script>
+<script src="../../saisie/saisie.js"></script>
+<script src="../../lentille/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../lentille/js/aide-contenu.js"></script>
+<script src="../../export/export.js"></script>
+<script src="../../lentille/js/export-schema.js"></script>
+<script src="../../lentille/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

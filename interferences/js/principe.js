@@ -197,7 +197,7 @@ var simPrin = {
     repr : 'signal',
 
     // ── Contrôle de l'animation ─────────────────────────────────────
-    // Départ EN PAUSE à t = 0 : le bouton affiche "▶ Lancer" et les trois
+    // Départ EN PAUSE à t = 0 : le bouton affiche trad("▶ Lancer") et les trois
     // lignes sont plates tant qu'on ne l'a pas pressé (cf. _prinSyncPlayBtn).
     paused      : true,
     simTime     : 0,
@@ -536,9 +536,9 @@ function _prinLayout(ctx) {
     s.pxPerM = s.plotW / PRIN_VIEW_WIDTH_M;
 
     s.rows = [
-        { y0: padTop + s.unitH * 0.5,             half: s.unitH * 0.5, maxU: 1, titre: 'S₁ seule — y₁' },
-        { y0: padTop + s.unitH * 1.5 + gap,       half: s.unitH * 0.5, maxU: 1, titre: 'S₂ seule — y₂' },
-        { y0: padTop + s.unitH * 3.0 + gap * 2,   half: s.unitH * 1.0, maxU: 2, titre: 'Superposition — y₁ + y₂' }
+        { y0: padTop + s.unitH * 0.5,             half: s.unitH * 0.5, maxU: 1, titre: trad('S₁ seule — y₁') },
+        { y0: padTop + s.unitH * 1.5 + gap,       half: s.unitH * 0.5, maxU: 1, titre: trad('S₂ seule — y₂') },
+        { y0: padTop + s.unitH * 3.0 + gap * 2,   half: s.unitH * 1.0, maxU: 2, titre: trad('Superposition — y₁ + y₂') }
     ];
 
     // Valeurs chiffrées collées au bas de la bande, puis le couloir de cotes.
@@ -913,10 +913,10 @@ function _prinDrawReperesLegende(ctx) {
     // cette précision, l'élève lit « constructif » sur des particules
     // immobiles et en conclut le contraire de ce qu'il faut.
     var lignes = (s.repr === 'signal')
-        ? [ { txt : 'interférences constructives', col : PRIN_COL_CONSTR },
-            { txt : 'interférences destructives',  col : PRIN_COL_DESTR  } ]
-        : [ { txt : 'constructives — le gaz se comprime', col : PRIN_COL_CONSTR },
-            { txt : 'destructives — densité constante',   col : PRIN_COL_DESTR  } ];
+        ? [ { txt : trad('interférences constructives'), col : PRIN_COL_CONSTR },
+            { txt : trad('interférences destructives'),  col : PRIN_COL_DESTR  } ]
+        : [ { txt : trad('constructives — le gaz se comprime'), col : PRIN_COL_CONSTR },
+            { txt : trad('destructives — densité constante'),   col : PRIN_COL_DESTR  } ];
 
     ctx.save();
     // Largeur disponible : la moitié droite de la bande — la pastille de
@@ -1300,14 +1300,14 @@ function _prinNature() {
     var ecartDemi   = Math.abs((ratio + 0.5) - Math.round(ratio + 0.5));
     if (ecartEntier < PRIN_TOL_RATIO) {
         return { d1: d1, d2: d2, delta: delta, ratio: ratio, couleur: PRIN_COL_CONSTR,
-                 court: 'constructive', texte: 'δ ≈ k·λ → interférence constructive' };
+                 court: trad('constructive'), texte: trad('δ ≈ k·λ → interférence constructive') };
     }
     if (ecartDemi < PRIN_TOL_RATIO) {
         return { d1: d1, d2: d2, delta: delta, ratio: ratio, couleur: PRIN_COL_DESTR,
-                 court: 'destructive', texte: 'δ ≈ (k + ½)·λ → interférence destructive' };
+                 court: trad('destructive'), texte: trad('δ ≈ (k + ½)·λ → interférence destructive') };
     }
     return { d1: d1, d2: d2, delta: delta, ratio: ratio, couleur: '#5a6a78',
-             court: 'intermédiaire', texte: 'Cas intermédiaire' };
+             court: trad('intermédiaire'), texte: trad('Cas intermédiaire') };
 }
 
 // ── Badge « δ = |S₁M − S₂M| = … · constructive » posé sous le micro ───
@@ -3455,7 +3455,7 @@ function _prinSyncReprUI() {
     var btn = document.getElementById('btn-env-prin');
     if (btn) {
         var gaz = (mode !== 'signal');
-        btn.textContent = gaz ? 'Sélectionner des particules' : "Afficher l'enveloppe";
+        btn.textContent = gaz ? trad('Sélectionner des particules') : trad("Afficher l'enveloppe");
         btn.classList.toggle('active', gaz ? simPrin.selMode : simPrin.showEnv);
     }
 }
@@ -3467,10 +3467,10 @@ function _prinSyncPlayBtn() {
     var btn = document.getElementById('btn-playpause-prin');
     if (!btn) return;
     if (!simPrin.paused) {
-        btn.textContent = '⏸ Pause';
+        btn.textContent = trad('⏸ Pause');
         btn.className = 'btn btn-pause';
     } else {
-        btn.textContent = (simPrin.simTime <= 0) ? '▶ Lancer' : '▶ Reprendre';
+        btn.textContent = (simPrin.simTime <= 0) ? trad('▶ Lancer') : trad('▶ Reprendre');
         btn.className = 'btn btn-play';
     }
 }

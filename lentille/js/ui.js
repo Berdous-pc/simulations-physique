@@ -47,7 +47,7 @@ function animLoop(ts) {
     sim.animRunning = false;
     sim.animPaused  = true;
     const btn = document.getElementById('btn-pause-play');
-    if (btn) { btn.textContent = '▶ Lancer'; btn.classList.remove('active'); }
+    if (btn) { btn.textContent = trad('▶ Lancer'); btn.classList.remove('active'); }
     draw();
   }
 }
@@ -341,7 +341,7 @@ function setMode(mode) {
   } else {
     sim.animPaused = true;
     const btn = document.getElementById('btn-pause-play');
-    if (btn) { btn.textContent = '▶ Lancer'; btn.classList.remove('active'); }
+    if (btn) { btn.textContent = trad('▶ Lancer'); btn.classList.remove('active'); }
     startAnim();
   }
 }
@@ -354,7 +354,7 @@ function setLensType(type) {
   // peut ne pas exister, on protège pour ne pas interrompre la fonction.
   const headerTitle = document.getElementById('header-title');
   if (headerTitle) headerTitle.textContent =
-    type === 'conv' ? 'Lentille mince convergente' : 'Lentille mince divergente';
+    type === 'conv' ? trad('Lentille mince convergente') : trad('Lentille mince divergente');
   Saisie.maj();
   compute();
   sim.mode === 'instant' ? draw() : restartAnim();
@@ -404,10 +404,10 @@ function togglePausePlay() {
   sim.animPaused = !sim.animPaused;
   const btn = document.getElementById('btn-pause-play');
   if (sim.animPaused) {
-    btn.textContent = '▶ Lancer'; btn.classList.remove('active');
+    btn.textContent = trad('▶ Lancer'); btn.classList.remove('active');
     sim.animRunning = false;
   } else {
-    btn.textContent = '⏸ Pause'; btn.classList.add('active');
+    btn.textContent = trad('⏸ Pause'); btn.classList.add('active');
     // L'animation terminée reste à animT = 1 : sans remise à zéro, Play
     // n'aurait plus aucun effet une fois la propagation arrivée au bout.
     if (sim.animT >= 1.0) sim.animT = 0;
@@ -439,7 +439,7 @@ function setHideObject(hidden) {
 function toggleMultiPoints() {
   sim.multiPoints = !sim.multiPoints;
   const btn = document.getElementById('btn-multipoints');
-  btn.textContent = 'Points sources sur tout l\'objet : ' + (sim.multiPoints ? 'OUI' : 'NON');
+  btn.textContent = sim.multiPoints ? trad('Points sources sur tout l\'objet : OUI') : trad('Points sources sur tout l\'objet : NON');
   if (sim.multiPoints) btn.classList.add('active'); else btn.classList.remove('active');
   sim.mode === 'instant' ? draw() : restartAnim();
 }
@@ -447,7 +447,7 @@ function toggleMultiPoints() {
 function toggleConjugaison() {
   sim.conjugaison = !sim.conjugaison;
   const btn = document.getElementById('btn-conjugaison');
-  btn.textContent = 'Relation de conjugaison : ' + (sim.conjugaison ? 'OUI' : 'NON');
+  btn.textContent = sim.conjugaison ? trad('Relation de conjugaison : OUI') : trad('Relation de conjugaison : NON');
   if (sim.conjugaison) btn.classList.add('active'); else btn.classList.remove('active');
   const tbl = document.getElementById('conjugaison-table');
   if (sim.conjugaison) {
@@ -472,12 +472,12 @@ function infiniAnimSetControls(animRunning) {
   document.getElementById('btn-div').disabled  = disabled;
 
   const btnAnim = document.getElementById('btn-infini-anim');
-  btnAnim.textContent = animRunning ? '⏹ Arrêter' : '▶ Animation';
+  btnAnim.textContent = animRunning ? trad('⏹ Arrêter') : trad('▶ Animation');
   if (animRunning) btnAnim.classList.add('active'); else btnAnim.classList.remove('active');
 
   const btnPlay = document.getElementById('btn-infini-play');
   btnPlay.disabled    = !animRunning;
-  btnPlay.textContent = '⏸ Pause';
+  btnPlay.textContent = trad('⏸ Pause');
   btnPlay.classList.remove('active');
 }
 
@@ -493,7 +493,7 @@ function animerVersInfini() {
   const T_TOTAL   = T_HOLD + T_MOVE;
 
   const OA_START = sim.OA;
-  btnInfini.textContent = 'Objet à l\'infini : OUI';
+  btnInfini.textContent = trad('Objet à l\'infini : OUI');
   btnInfini.classList.add('active');
   btnInfini.disabled    = true;
   rowH.classList.add('disabled');
@@ -532,7 +532,7 @@ function animerVersInfini() {
       slAlpha.value = 0;
       Saisie.maj();
 
-      btnInfini.textContent = 'Objet à l\'infini : OUI';
+      btnInfini.textContent = trad('Objet à l\'infini : OUI');
       btnInfini.classList.add('active');
       btnInfini.disabled    = false;
       rowAlpha.classList.remove('disabled');
@@ -557,7 +557,7 @@ function toggleInfiniAnim() {
     sim.OA               = sim.OA_DEFAULT;
 
     const btnInfini = document.getElementById('btn-infini');
-    btnInfini.textContent = 'Objet à l\'infini : NON';
+    btnInfini.textContent = trad('Objet à l\'infini : NON');
     btnInfini.classList.remove('active');
     btnInfini.disabled    = false;
     document.getElementById('row-h').classList.remove('disabled');
@@ -580,7 +580,7 @@ function toggleInfiniPlay() {
   if (!sim.infiniAnim) return;
   sim.infiniAnimPaused = !sim.infiniAnimPaused;
   const btn = document.getElementById('btn-infini-play');
-  btn.textContent = sim.infiniAnimPaused ? '▶ Reprendre' : '⏸ Pause';
+  btn.textContent = sim.infiniAnimPaused ? trad('▶ Reprendre') : trad('⏸ Pause');
   if (sim.infiniAnimPaused) btn.classList.add('active'); else btn.classList.remove('active');
 }
 
@@ -592,7 +592,7 @@ function toggleInfini() {
 
   if (!sim.infini) {
     sim.infini = true;
-    btn.textContent = 'Objet à l\'infini : OUI';
+    btn.textContent = trad('Objet à l\'infini : OUI');
     btn.classList.add('active');
     rowH.classList.add('disabled');
     document.getElementById('sl-h').disabled = false;
@@ -600,7 +600,7 @@ function toggleInfini() {
     slAlpha.disabled = false;
   } else {
     sim.infini = false;
-    btn.textContent = 'Objet à l\'infini : NON';
+    btn.textContent = trad('Objet à l\'infini : NON');
     btn.classList.remove('active');
     rowH.classList.remove('disabled');
     document.getElementById('sl-h').disabled = false;
@@ -620,7 +620,7 @@ function toggleInfini() {
 /* Les valeurs collent aux étiquettes : « ×1 » doit vraiment valoir 1, sinon
    le simple fait de toucher le curseur ralentit l'animation. */
 const SPEED_VALS   = [0.1, 0.25, 0.5, 0.75, 1.0];
-const SPEED_LABELS = ['×0,1', '×0,25', '×0,5', '×0,75', '×1'];
+const SPEED_LABELS = SPEED_VALS.map(v => '×' + I18n.decimal(v));
 
 (function () {
   let isDragging = false;
@@ -760,7 +760,7 @@ Saisie.lier({
 });
 Saisie.lier({
   champ: 'num-alpha', curseur: 'sl-alpha', min: -45, max: 45,
-  lire: () => String(Math.abs(sim.alpha)).replace('.', ','),
+  lire: () => String(Math.abs(sim.alpha)).replace('.', I18n.virgule),
   regler: (v, txt) => {
     // Sans signe écrit, le sens d'inclinaison ne change pas
     const a = /^[+−–-]/.test(txt) ? v : (sim.alpha > 0 ? -v : v);

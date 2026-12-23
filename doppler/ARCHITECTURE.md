@@ -15,6 +15,7 @@ doppler/
 ├── ARCHITECTURE.md         ← ce fichier
 ├── css/
 │   └── style.css           dérivé de refraction/ (panneau canonique)
+├── i18n/en.js              textes anglais ; `en/doppler-effect/` est fabriquée par `../i18n/generer.py`
 ├── aide-captures.js        images fléchées de l'aide (outil local, aide/captures.py)
 ├── images/aide/            images produites par cet outil
 └── js/
@@ -23,10 +24,10 @@ doppler/
     ├── dessus.js    onglet Effet Doppler : état simV, modèle, rendu, oscilloscopes, interactions
     ├── ui.js        onglets, lecture / étapes, curseurs, démonstration écrite, resize
     ├── aide-contenu.js  notions et mode d'emploi, une aide par onglet (fenêtre commune aide/aide.js)
-    └── sections-repliables.js  copie de titrage/ (chargé en dernier)
+    └── sections-repliables.js  copie de refraction/ (chargé en dernier)
 ```
 
-Scope global, pas de modules ES. Ordre de chargement : `sim → profil → dessus → ui → aide → aide-contenu`.
+Scope global, pas de modules ES. Ordre de chargement : `../i18n/i18n.js → sim → profil → dessus → ui → aide → aide-contenu → sections-repliables`.
 Deep-linking : `#demonstration` (Principe) / `#vue-de-dessus` (Effet Doppler) ;
 les identifiants internes gardent les anciens noms d'onglet.
 

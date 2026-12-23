@@ -285,7 +285,7 @@ function vdBasculerLecture() { if (simV.lecture) vdArreter(); else vdDemarrer();
 function _vdMajBoutonLecture() {
   var b = document.getElementById('vd-btn-lecture');
   if (!b) return;
-  b.textContent = simV.lecture ? '⏸ Pause' : '▶ Lecture';
+  b.textContent = simV.lecture ? '⏸ Pause' : trad('▶ Lecture');
   b.classList.toggle('btn-pause', simV.lecture);
   b.classList.toggle('btn-play', !simV.lecture);
 }
@@ -552,7 +552,7 @@ function vdBasculerFige() {
   var b = document.getElementById('vd-btn-figer');
   if (b) {
     b.classList.toggle('actif', simV.fige);
-    b.textContent = simV.fige ? 'Libérer les écrans' : 'Figer les écrans';
+    b.textContent = simV.fige ? trad('Libérer les écrans') : trad('Figer les écrans');
   }
   dessinerDessus();
 }

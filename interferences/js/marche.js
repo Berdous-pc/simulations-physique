@@ -82,14 +82,14 @@ function updateReadoutMarche() {
   const delta = Math.abs(differenceDeMarche(marcheX));
   const ratio = delta / (sim.lambda * 1e-9);
   const ecartEntier = Math.abs(ratio - Math.round(ratio));
-  let texte = 'Cas intermédiaire', couleur = '#5a6a78';
+  let texte = trad('Cas intermédiaire'), couleur = '#5a6a78';
   if (ecartEntier < MARCHE_TOL_RATIO) {
-    texte = 'δ ≈ k·λ → interférence constructive'; couleur = PRIN_COL_CONSTR;
+    texte = trad('δ ≈ k·λ → interférence constructive'); couleur = PRIN_COL_CONSTR;
   } else if (0.5 - ecartEntier < MARCHE_TOL_RATIO) {
-    texte = 'δ ≈ (k + ½)·λ → interférence destructive'; couleur = PRIN_COL_DESTR;
+    texte = trad('δ ≈ (k + ½)·λ → interférence destructive'); couleur = PRIN_COL_DESTR;
   }
   document.getElementById('ro-marche-x').textContent = formatFr(Math.abs(marcheX) < 5e-5 ? 0 : marcheX * 1000, 1).replace('-', '−');
-  document.getElementById('ro-marche-delta').textContent = Math.round(delta * 1e9).toLocaleString('fr-FR');
+  document.getElementById('ro-marche-delta').textContent = Math.round(delta * 1e9).toLocaleString(I18n.langue);
   document.getElementById('ro-marche-ratio').textContent = formatFr(ratio, 2);
   const nature = document.getElementById('ro-marche-nature');
   nature.textContent = texte;
@@ -231,7 +231,7 @@ function dessinerEncartMarche(gc, W, H) {
   gc.lineWidth = 1;
   gc.beginPath(); gc.rect(x0, y0, w, h); gc.fill(); gc.stroke();
   gc.clip();
-  marcheTexte(gc, 'Schéma, échelle non respectée', x0 + fs * 0.7, y0 + fs * 1.1, '#9fb0bd', (fs * 0.85) + 'px ' + MARCHE_POLICE, 'left');
+  marcheTexte(gc, trad('Schéma, échelle non respectée'), x0 + fs * 0.7, y0 + fs * 1.1, '#9fb0bd', (fs * 0.85) + 'px ' + MARCHE_POLICE, 'left');
 
   const yc = y0 + h / 2 + fs * 0.6;
   const xF = x0 + fs * 3.4, xE = x0 + w - fs * 5.2;     // plan des ouvertures, écran

@@ -12,6 +12,9 @@
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulations interactives de physique-chimie pour le lycée (2de, 1re, Terminale) et la CPGE : titrage, réactions chimiques, dissolution, mécanique, ondes, diffraction, interférences, optique, lois de Kepler, thermodynamique du gaz parfait.">
   <link rel="canonical" href="https://berdouspc.com/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <title>Simulations Physique-Chimie — Lycée</title>
   <style>
@@ -34,6 +37,29 @@
       display: flex;
       flex-direction: column;
       padding: clamp(16px, 3vw, 40px) clamp(12px, 4vw, 60px);
+    }
+
+    /* ── Bouton de langue ──────────────────────────── */
+    .page-langue {
+      align-self: flex-end;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c3e50;
+      text-decoration: none;
+      background: #f4f1ec;
+      border: 1.5px solid #c8c0b4;
+      border-radius: 6px;
+    }
+    .page-langue:hover { background: #fff; }
+    .page-langue svg {
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
     }
 
     /* ── En-tête ───────────────────────────────────── */
@@ -430,6 +456,9 @@
   </style>
 </head>
 <body>
+
+  <!-- Langue affichée ; le clic mène à l'autre (i18n/METHODE.md) -->
+  <a class="page-langue panel-pied-langue" href="en/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
 
   <!-- ── En-tête ───────────────────────────────────── -->
   <header class="page-header">

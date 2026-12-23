@@ -216,7 +216,7 @@ function dopXRepere(n, t) {
 
 // Nombre à la française (virgule décimale) : pour tout nombre affiché à l'élève
 function fmtFR(v, decimales) {
-  return v.toFixed(decimales).replace('.', ',').replace('-', '−');
+  return v.toFixed(decimales).replace('.', I18n.virgule).replace('-', '−');
 }
 
 function borner(v, a, b) { return v < a ? a : (v > b ? b : v); }

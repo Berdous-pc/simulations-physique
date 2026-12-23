@@ -13,6 +13,9 @@
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulation interactive (Terminale) : effet Doppler, démonstration animée de la formule du décalage en fréquence pour un émetteur qui se rapproche ou s'éloigne d'un récepteur fixe, longueur d'onde et période reçues ; vue de dessus d'une onde sonore avec émetteur et récepteur mobiles, crêtes circulaires, écrans d'oscilloscope et cône de Mach.">
   <link rel="canonical" href="https://berdouspc.com/doppler/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/doppler/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/doppler-effect/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/doppler-effect/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="../aide/aide.css" />
@@ -35,31 +38,31 @@
 
       <!-- Démonstration écrite : chaque ligne s'allume quand son étape est atteinte -->
       <div id="demo-bloc" style="display:none;">
-        <div class="demo-intro">
+        <div class="demo-intro" data-trad>
           Un émetteur E <span class="dp-intro">se rapproche</span> à la vitesse <i>v</i><sub>E</sub>
           d'un récepteur fixe R. L'onde se propage à la célérité <i>c</i>.
           En haut, le même émetteur immobile sert de témoin.
         </div>
         <div class="demo-ligne" id="demo-l1">
           <span class="demo-num">1</span>
-          <span>À <i>t</i> = 0, E se met à osciller : le front de l'onde part. Pendant une période <i>T</i><sub>E</sub>, il parcourt
+          <span data-trad>À <i>t</i> = 0, E se met à osciller : le front de l'onde part. Pendant une période <i>T</i><sub>E</sub>, il parcourt
             <i>λ</i><sub>E</sub> = <i>c</i>·<i>T</i><sub>E</sub>, que E soit immobile ou non.</span>
         </div>
         <div class="demo-ligne" id="demo-l2">
           <span class="demo-num">2</span>
-          <span>Pendant ce temps, E <span class="dp-verbe">avance</span> de
+          <span data-trad>Pendant ce temps, E <span class="dp-verbe">avance</span> de
             <span class="g-e"><i>v</i><sub>E</sub>·<i>T</i><sub>E</sub></span>, puis commence le motif 2.</span>
         </div>
         <div class="demo-ligne" id="demo-l3">
           <span class="demo-num">3</span>
-          <span>Distance entre le front et le début du motif 2 :
+          <span data-trad>Distance entre le front et le début du motif 2 :
             <span class="g-lp"><i>λ</i><sub>R</sub></span> = <i>λ</i><sub>E</sub> <span class="dp-signe">−</span>
             <i>v</i><sub>E</sub>·<i>T</i><sub>E</sub> =
             (<i>c</i> <span class="dp-signe">−</span> <i>v</i><sub>E</sub>)·<i>T</i><sub>E</sub>.</span>
         </div>
         <div class="demo-ligne" id="demo-l4">
           <span class="demo-num">4</span>
-          <span>Ces deux points avancent à la célérité <i>c</i> : R les reçoit séparés de
+          <span data-trad>Ces deux points avancent à la célérité <i>c</i> : R les reçoit séparés de
             <i>T</i><sub>R</sub> =
             <span class="frac"><span class="num"><span class="g-lp"><i>λ</i><sub>R</sub></span></span><span class="den"><i>c</i></span></span>
             = <i>T</i><sub>E</sub>
@@ -67,7 +70,7 @@
         </div>
         <div class="demo-ligne demo-resultat" id="demo-l5">
           <span class="demo-num">5</span>
-          <span>Fréquence reçue :
+          <span data-trad>Fréquence reçue :
             <i>f</i><sub>R</sub> = <i>f</i><sub>E</sub>
             <span class="frac"><span class="num"><i>c</i></span><span class="den"><i>c</i> <span class="dp-signe">−</span> <i>v</i><sub>E</sub></span></span>
             <span class="dp-comp">&gt;</span> <i>f</i><sub>E</sub></span>
@@ -417,6 +420,7 @@
     <div class="panel-pied">
       <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
       <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de la page et notions à explorer">? Aide</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../en/doppler-effect/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
     </div>
 
   </div><!-- fin #panel -->
@@ -426,6 +430,7 @@
 <!-- ════════════════════════════════════════════════
      Ordre de chargement : sim → profil → dessus → ui → aide
 ════════════════════════════════════════════════ -->
+<script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/profil.js"></script>
 <script src="js/dessus.js"></script>

@@ -70,7 +70,7 @@ const Aide = (function () {
   let mots = [];                 // mots recherchés (normalisés)
 
   const APERCU = 'explorer';
-  const NIVEAUX = { seconde: T('Seconde'), premiere: T('Première'), terminale: T('Terminale'), cpge: T('CPGE') };     // id de la page d'accueil « Explorer une notion »
+  const NIVEAUX = { seconde: 'Seconde', premiere: 'Première', terminale: 'Terminale', cpge: 'CPGE' };     // id de la page d'accueil « Explorer une notion »
 
 
   // ═════════════════════════════════════════════════════════════════════
@@ -385,7 +385,7 @@ const Aide = (function () {
       // La carte n'est pas cliquable elle-même : seuls ses deux boutons agissent
       const c = el('div', 'aide-carte');
       c.appendChild(el('span', 'aide-carte-titre', n.titre));
-      c.appendChild(badges(n));
+      if ((n.niveaux || []).length) c.appendChild(badges(n));
       if (n.resume) c.appendChild(el('span', 'aide-carte-texte', n.resume));
       const actions = el('div', 'aide-carte-actions');
       const ill = el('button', 'aide-carte-illustrer', T('▶ Illustrer'));
@@ -413,7 +413,7 @@ const Aide = (function () {
 
   function dessinerNotion(n) {
     contenu.appendChild(el('h2', 'aide-h2 aide-h2-notion', n.titre));
-    contenu.appendChild(badges(n));
+    if ((n.niveaux || []).length) contenu.appendChild(badges(n));
     if (n.parametres && n.parametres.length) {
       const p = el('div', 'aide-parametres');
       p.appendChild(el('div', 'aide-sous-titre', n.parametres.length > 1 ? T('Paramètres à faire varier') : T('Paramètre à faire varier')));
@@ -631,7 +631,11 @@ const Aide = (function () {
 
   function init(config) {
     cfg = config;
-    if (typeof I18n !== 'undefined' && I18n.langue !== 'fr') traduireContenu(cfg);
+    if (typeof I18n !== 'undefined' && I18n.langue !== 'fr') {
+      traduireContenu(cfg);
+      // Niveaux du lycée français : sans équivalent ailleurs, donc pas de badge
+      for (const n of cfg.notions || []) n.niveaux = [];
+    }
     // entrées préparées à l'ouverture, pour l'onglet affiché à ce moment-là
     construire();
     installerIsolement();

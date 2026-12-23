@@ -1,3 +1,6 @@
 {
-  "refraction": { "en": "refraction" }
+  "refraction": { "en": "refraction" },
+  "lentille": { "en": "converging-lens" },
+  "doppler": { "en": "doppler-effect" },
+  "interferences": { "en": "wave-interference" }
 }

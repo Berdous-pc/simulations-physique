@@ -8,6 +8,7 @@ interferences/
 ├── ARCHITECTURE.md      ← ce fichier
 ├── aide-captures.js       ← description des images fléchées de l'aide (non chargé par la page)
 ├── images/aide/           ← ces images, fabriquées par `../aide/captures.py`
+├── i18n/en.js             ← textes anglais ; `en/wave-interference/` est fabriquée par `../i18n/generer.py`
 ├── css/
 │   └── style.css
 └── js/
@@ -19,7 +20,7 @@ interferences/
     ├── principe.js  ← onglet "Interférences en 1D" (état, physique et rendu propres — mode 1D)
     ├── temporel.js  ← onglet "Interférences en 1D", représentation Temporelle (graphes y(t) figés)
     ├── ui.js
-    └── sections-repliables.js  ← copie de titrage/, sections du panneau repliables (chargé en dernier)
+    └── sections-repliables.js  ← copie de refraction/, sections du panneau repliables (chargé en dernier)
 ```
 
 > `surfaces.js` et `principe.js` sont **autonomes** : chacun porte son propre état (`simSurf`,
@@ -1229,6 +1230,7 @@ Le reste (`appliquerBorneD`, `setLightSource`, `toggleRays/Lengths`, `cycleBeamM
 
 ```
 index.html
+  └── ../i18n/i18n.js            expose : I18n, trad (premier script, cf. i18n/METHODE.md)
   └── ../libs/three.min.js       expose : THREE (global)
   └── ../libs/OrbitControls.js   expose : THREE.OrbitControls
   └── js/sim.js       expose : sim, A_MIN/MAX, B_MIN/MAX, MASK_SHAPES, PETIT_D_MIN/MAX_M,
