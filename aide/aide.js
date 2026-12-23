@@ -465,6 +465,7 @@ const Aide = (function () {
   function ouvrirAide(id) {
     if (ouvert) { if (id) afficher(id); return; }
     ouvert = true;
+    retirerInvitation();
     // Onglet affiché : entrées et titre de cet onglet
     const o = cfg.onglet ? cfg.onglet() : null;
     if (o !== onglet) { onglet = o; preparerEntrees(); selection = null; }
@@ -546,6 +547,55 @@ const Aide = (function () {
 
 
   // ═════════════════════════════════════════════════════════════════════
+  //  Invitation à ouvrir l'aide (première visite de la page)
+  // ═════════════════════════════════════════════════════════════════════
+  // Cadre posé entre le corps du panneau et la barre du bas, avec une flèche
+  // vers le bouton Aide : il ne recouvre aucune commande. Il part au
+  // premier clic, n'importe où sur la page. Le navigateur retient qu'il a été
+  // montré : une seule fois par page, quel que soit l'onglet.
+  let invitation = null;
+
+  function inviter() {
+    const pied = document.querySelector('.panel-pied');
+    if (!pied) return;
+    const cle = 'aide-invitation:' + location.pathname.replace(/index\.html$/, '');
+    try {
+      if (localStorage.getItem(cle)) return;
+      localStorage.setItem(cle, '1');
+    } catch (e) { return; }   // stockage refusé : ne pas insister à chaque visite
+    invitation = el('div', 'aide-invitation');
+    const cadre = el('div', 'aide-invitation-cadre');
+    const p = el('p', '');
+    p.append(el('strong', '', 'Des difficultés avec le paramétrage de la simulation\u00a0?'),
+             ' Allez voir la nouvelle rubrique d\'aide.');
+    const croix = el('button', 'aide-invitation-fermer', '✕');
+    croix.type = 'button';
+    croix.title = 'Fermer ce message';
+    croix.setAttribute('aria-label', 'Fermer ce message');
+    cadre.append(p, croix);
+    invitation.append(cadre, el('div', 'aide-invitation-fleche'));
+    pied.before(invitation);
+    // Au relâchement, pas à l'appui : le panneau change de hauteur, le bouton
+    // visé ne doit pas bouger pendant le clic. pointerup couvre les glissers,
+    // qui ne finissent pas toujours par un clic.
+    window.addEventListener('click', retirerInvitation, true);
+    window.addEventListener('pointerup', finGeste, true);
+    window.addEventListener('pointercancel', finGeste, true);
+  }
+
+  function finGeste() { setTimeout(retirerInvitation, 100); }
+
+  function retirerInvitation() {
+    if (!invitation) return;
+    invitation.remove();
+    invitation = null;
+    window.removeEventListener('click', retirerInvitation, true);
+    window.removeEventListener('pointerup', finGeste, true);
+    window.removeEventListener('pointercancel', finGeste, true);
+  }
+
+
+  // ═════════════════════════════════════════════════════════════════════
   //  Interface publique
   // ═════════════════════════════════════════════════════════════════════
   function init(config) {
@@ -553,6 +603,7 @@ const Aide = (function () {
     // entrées préparées à l'ouverture, pour l'onglet affiché à ce moment-là
     construire();
     installerIsolement();
+    inviter();
   }
 
   return {

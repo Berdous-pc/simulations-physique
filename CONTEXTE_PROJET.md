@@ -383,6 +383,7 @@ Depuis décembre 2026, le bandeau `.panel-hint` est remplacé, page par page, pa
 
 - Dernier enfant de `#panel`, hors scroll. Styles dans `aide/aide.css`, rien à ajouter dans le CSS de la page.
 - Libellé **« Accueil » sans symbole** (le ⌂ a été jugé moche).
+- **Invitation à ouvrir l'aide** : à la première visite d'une page, `aide.js` insère un message encadré (`.aide-invitation`) juste au-dessus de la barre, relié par une flèche au bouton « ? Aide ». Il part au premier clic, n'importe où sur la page, et ne revient pas (`localStorage`, une clé par page). Rien à écrire dans la page. Pour le revoir pendant un essai : `localStorage.clear()` dans la console, puis recharger.
 
 ### Ancien bandeau bas de panneau (`.panel-hint`)
 

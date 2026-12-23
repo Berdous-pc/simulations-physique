@@ -157,6 +157,7 @@ class Page:
             time.sleep(0.1)
             if self.js("location.href !== 'about:blank' && document.readyState === 'complete'"): break
         time.sleep(0.3)
+        self.js("document.querySelector('.aide-invitation')?.remove()")   # message de première visite
         self.js(OUTILS_JS); self.js(config)
 
     def fermer(self):

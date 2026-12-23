@@ -39,6 +39,65 @@
 .panel-pied-aide { background: #e4eef8; border-color: #a8c4e0; color: #2a6aaa; }
 .panel-pied-aide:hover { background: #d0e2f4; }
 
+/* ── Invitation à ouvrir l'aide (première visite) ── */
+.aide-invitation {
+  flex-shrink: 0;
+  padding: 10px 10px 0;
+  background: #fff;
+  border-top: 1.5px solid #b0a898;
+  animation: aide-invitation 0.4s ease-out;
+}
+.aide-invitation + .panel-pied { border-top: none; }
+.aide-invitation-cadre {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 6px 10px 12px;
+  background: #f4f8fc;
+  border: 1.5px solid #2a6aaa;
+  border-radius: 8px;
+}
+.aide-invitation-cadre p {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(12px, 1.1vw, 15px);
+  line-height: 1.45;
+  color: #2c3e50;
+}
+.aide-invitation-cadre strong { color: #2a6aaa; }
+.aide-invitation-fermer {
+  flex: none;
+  width: 24px; height: 24px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: #5a6a78;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.aide-invitation-fermer:hover { background: #dde6ec; color: #b04020; }
+/* Trait et pointe, à l'aplomb du milieu du bouton Aide */
+.aide-invitation-fleche {
+  position: relative;
+  left: calc(75% + 1.5px);
+  width: 2px;
+  height: 22px;
+  margin-left: -1px;
+  background: linear-gradient(#2a6aaa, #2a6aaa) top / 2px 15px no-repeat;
+}
+.aide-invitation-fleche::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  bottom: 0;
+  border: 6px solid transparent;
+  border-top: 9px solid #2a6aaa;
+  border-bottom: none;
+}
+@keyframes aide-invitation { from { opacity: 0; transform: translateY(8px); } }
+
 /* ── Fond assombri et fenêtre ────────────────────── */
 .aide-fond {
   position: fixed;
@@ -349,6 +408,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .aide-invitation { animation: none; }
   .panel-pied-btn, .aide-carte-illustrer, .aide-carte-details, .aide-illustrer { transition: none; }
   .aide-illustrer:active { transform: none; }
 }
