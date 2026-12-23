@@ -10,6 +10,7 @@ refraction/
 ├── index.html
 ├── ARCHITECTURE.md      ← ce fichier
 ├── aide-captures.js       ← description des images fléchées de l'aide (non chargé par la page)
+├── i18n/en.js             ← textes anglais ; la page `en/refraction/` est fabriquée par `../i18n/generer.py`
 ├── images/aide/           ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
 │   └── style.css
@@ -23,7 +24,7 @@ refraction/
 ```
 
 > Scope global (`var`, pas de modules ES). **Ordre de chargement critique** :
-> `sim → dioptre → prisme → ui → ../aide/aide.js → aide-contenu → sections-repliables` (prisme.js réutilise `sizeCanvas`, `_clamp`,
+> `../i18n/i18n.js → sim → dioptre → prisme → ui → ../aide/aide.js → aide-contenu → sections-repliables` (prisme.js réutilise `sizeCanvas`, `_clamp`,
 > `_rectArrondi` et `_distSegment` de dioptre.js).
 
 ---

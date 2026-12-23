@@ -221,7 +221,7 @@ const RUBRIQUES_AIDE = [
 ];
 
 Aide.init({
-  titre: onglet => ({ 'snell-descartes': 'Lois de Snell-Descartes', prisme: 'Dispersion par un prisme' })[onglet],
+  titre: onglet => ({ 'snell-descartes': trad('Lois de Snell-Descartes'), prisme: trad('Dispersion par un prisme') })[onglet],
   onglet: () => activeTab,
   notions: NOTIONS_AIDE,
   rubriques: RUBRIQUES_AIDE

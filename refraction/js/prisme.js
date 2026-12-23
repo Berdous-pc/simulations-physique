@@ -600,7 +600,7 @@ function _dessinerEcran(ctx, rayons, L) {
     var ys0 = _versEcran({ x: 0, y: yv0 }).y;
     ctx.fillStyle = '#3c4148';
     ctx.fillRect(xs - ep / 2, ys0, ep, (yv1 - yv0) * z);
-    if (z === 1) _textePR(ctx, 'Écran', xs, E.y0 - 2, L.fs * 0.85, '#9aa2ac', 'center', 'bottom');
+    if (z === 1) _textePR(ctx, trad('Écran'), xs, E.y0 - 2, L.fs * 0.85, '#9aa2ac', 'center', 'bottom');
     // Tache lumineuse sur l'écran, à l'échelle de la vue
     _peindreProfil(ctx, _profilEcran(tranches, yv0, Math.round((yv1 - yv0) * z), z),
                    xs - ep / 2, ys0, ep);
@@ -642,7 +642,7 @@ function _dessinerEcran(ctx, rayons, L) {
   ctx.strokeStyle = '#6a7078';
   ctx.lineWidth = 1.2;
   ctx.stroke();
-  _textePR(ctx, 'Écran ×' + PR_ZOOM, Z.x + Z.w / 2, Z.y - 5, L.fs * 0.85, '#9aa2ac',
+  _textePR(ctx, trad('Écran') + ' ×' + PR_ZOOM, Z.x + Z.w / 2, Z.y - 5, L.fs * 0.85, '#9aa2ac',
            'center', 'bottom');
   ctx.restore();
 }
@@ -710,7 +710,7 @@ function _dessinerSource(ctx, L) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.fillText(mono ? 'LASER' : 'BLANCHE', 0, fsL * 0.05);
+  ctx.fillText(mono ? 'LASER' : trad('BLANCHE'), 0, fsL * 0.05);
   ctx.restore();
 
   // Point d'émission
@@ -725,7 +725,7 @@ function _dessinerSource(ctx, L) {
 function _dessinerIndicZoom(ctx, L) {
   if (vuePR.z === 1) return;
   var z = vuePR.z < 10 ? fmtFr(vuePR.z, 1) : fmtFr(vuePR.z, 0);
-  _textePR(ctx, 'Zoom ×' + z + '  ·  glisser : déplacer la vue  ·  double-clic : vue d\'ensemble',
+  _textePR(ctx, 'Zoom ×' + z + '  ·  ' + trad('glisser : déplacer la vue') + '  ·  ' + trad('double-clic : vue d\'ensemble'),
            L.pad, L.pad, L.fs * 0.85, '#9aa2ac', 'left', 'top');
 }
 

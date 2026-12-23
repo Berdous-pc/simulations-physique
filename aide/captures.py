@@ -7,6 +7,7 @@
 
     python aide/captures.py radioactivite            toutes les images
     python aide/captures.py radioactivite outils-c   une seule
+    python aide/captures.py refraction --langue en   celles de la page anglaise (i18n/)
 
 Lit <page>/aide-captures.js, ouvre la page dans Chrome sans fenêtre, la met
 dans l'état voulu, découpe la zone, dessine les flèches numérotées et écrit
@@ -50,9 +51,11 @@ OUTILS_JS = r'''
 // Hasard toujours identique : relancer le script redonne la même image
 { let g = 12345; Math.random = () => (g = (g * 1103515245 + 12345) % 2147483648) / 2147483648; }
 window.elAide = c => typeof c === 'string' ? document.querySelector(c) : c;
+// Titres de section écrits en français dans aide-captures.js, page traduite comprise
+window.titreAide = x => typeof trad === 'function' ? trad(x) : x;
 window.sectionAide = titre => {
   const t = [...document.querySelectorAll('#panel-body .section-title')]
-    .find(t => t.textContent.trim() === titre && t.getClientRects().length);
+    .find(t => t.textContent.trim() === titreAide(titre) && t.getClientRects().length);
   const b = t.querySelector('.section-toggle');
   if (b && b.getAttribute('aria-expanded') === 'false') b.click();
   return t.closest('.panel-section');
@@ -70,7 +73,7 @@ window.preparerPanneauAide = titres => {
   for (const s of document.querySelectorAll('#panel-body .panel-section')) {
     if (!s.getClientRects().length || s.querySelector('.panel-section')) continue;
     const t = [...s.querySelectorAll('.section-title')].find(t => t.getClientRects().length);
-    const noms = titres.filter(x => (t && t.textContent.trim() === x) || (/^[.#]/.test(x) && s.querySelector(x)));
+    const noms = titres.filter(x => (t && t.textContent.trim() === titreAide(x)) || (/^[.#]/.test(x) && s.querySelector(x)));
     noms.forEach(x => trouves.add(x));
     const b = t && t.querySelector('.section-toggle');
     if (b && (b.getAttribute('aria-expanded') === 'true') !== noms.length > 0) b.click();
@@ -228,11 +231,18 @@ def flecher(img, m):
 
 
 def main():
-    page, voulus = sys.argv[1].strip('/\\'), sys.argv[2:]
-    dossier = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), page)
+    args, langue = sys.argv[1:], None
+    if '--langue' in args:
+        i = args.index('--langue'); langue = args[i + 1]; del args[i:i + 2]
+    page, voulus = args[0].strip('/\\'), args[1:]
+    racine = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    dossier = vue = os.path.join(racine, page)
+    if langue:                                 # page fabriquée par i18n/generer.py
+        with open(os.path.join(racine, 'i18n', 'pages.json'), encoding='utf-8') as f:
+            vue = os.path.join(racine, langue, json.load(f)[page][langue])
     config = open(os.path.join(dossier, 'aide-captures.js'), encoding='utf-8').read()
-    sortie = os.path.join(dossier, 'images', 'aide'); os.makedirs(sortie, exist_ok=True)
-    p = Page('file:///' + os.path.join(dossier, 'index.html').replace('\\', '/'))
+    sortie = os.path.join(vue, 'images', 'aide'); os.makedirs(sortie, exist_ok=True)
+    p = Page('file:///' + os.path.join(vue, 'index.html').replace('\\', '/'))
     rate = False
     try:
         p.charger(config)

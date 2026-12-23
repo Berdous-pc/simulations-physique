@@ -392,7 +392,7 @@ function dessinerAngles(ctx, sc, L, couche) {
 function dessinerMentionTIR(ctx, sc, L, dist) {
   if (!sc.tir) return;
   var P = L.P;
-  texteHalo(ctx, 'Réflexion totale',
+  texteHalo(ctx, trad('Réflexion totale'),
             P.x - sc.nInc.x * dist, P.y - sc.nInc.y * dist,
             'bold ' + L.fs + 'px "Segoe UI", Arial, sans-serif', COUL.alerte);
 }
@@ -413,7 +413,7 @@ function teinteMilieu(n) {
 
 function nomMilieu(m) {
   var def = milieuParId(m.id);
-  return def ? def.nom : 'Milieu personnalisé';
+  return def ? def.nom : trad('Milieu personnalisé');
 }
 
 function dessinerMilieux(ctx, W, H) {
@@ -436,9 +436,9 @@ function dessinerMilieux(ctx, W, H) {
 
   // Noms des milieux
   var pad = L.fs * 0.8;
-  _legendeMilieu(ctx, 'Milieu 1 : ' + nomMilieu(simDM.m1),
+  _legendeMilieu(ctx, trad('Milieu 1 : {nom}', { nom: nomMilieu(simDM.m1) }),
                  'n₁ = ' + fmtFr(simDM.m1.n, 2), pad, pad, L.fs, 'top');
-  _legendeMilieu(ctx, 'Milieu 2 : ' + nomMilieu(simDM.m2),
+  _legendeMilieu(ctx, trad('Milieu 2 : {nom}', { nom: nomMilieu(simDM.m2) }),
                  'n₂ = ' + fmtFr(simDM.m2.n, 2), pad, H - pad, L.fs, 'bottom');
 
   if (affichage.normale) dessinerNormale(ctx, P, sc.nInc, H);
@@ -573,9 +573,9 @@ function dessinerDisque(ctx, W, H) {
 
   // Légende
   var pad = L.fs * 0.8;
-  _legendeMilieu(ctx, 'Air', 'n = 1,00', pad, pad, L.fs, 'top');
+  _legendeMilieu(ctx, trad('Air'), 'n = ' + fmtFr(1, 2), pad, pad, L.fs, 'top');
   // Valeurs masquées : l'indice aussi, puisque les élèves le cherchent
-  _legendeMilieu(ctx, 'Demi-disque : plexiglas',
+  _legendeMilieu(ctx, trad('Demi-disque : plexiglas'),
                  'n = ' + (affichage.valeurs ? fmtFr(simDD.n, 2) : '?'), pad, H - pad, L.fs, 'bottom');
 
   if (affichage.normale) dessinerNormale(ctx, P, sc.nInc, L.Rp * 1.1);

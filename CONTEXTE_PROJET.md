@@ -539,6 +539,10 @@ aide/
 
 **Le socle ne contient aucun texte propre à une page** : chaque page écrit son contenu dans `js/aide-contenu.js` et le donne à `Aide.init(...)`. Toute modification de `aide/` doit être essayée sur toutes les pages déjà migrées. Règles de conception et de contenu : §10.
 
+### Traduction (`i18n/`)
+
+Quatrième exception : le dossier racine **`i18n/`**, chargé par les pages qui ont une version anglaise. Le français sert de clé (`trad('…')`), et la page `en/<adresse>/index.html` est **fabriquée** par `i18n/generer.py` : ne jamais la modifier. **Après toute modification d'une page listée dans `i18n/pages.json`, relancer `python i18n/generer.py <page>`** et traduire ce qu'il signale. Méthode complète : `i18n/METHODE.md`.
+
 
 ### Règles générales
 

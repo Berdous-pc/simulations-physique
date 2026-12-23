@@ -52,6 +52,10 @@
 const Aide = (function () {
   'use strict';
 
+  // Traduction (i18n/i18n.js) ; page sans version traduite : le texte tel quel
+  const T = typeof trad === 'function' ? trad
+    : (s, valeurs) => s.replace(/\{(\w+)\}/g, (tout, nom) => valeurs && nom in valeurs ? valeurs[nom] : tout);
+
   let cfg = null;
   let fond, liste, contenu, champ;
   let ouvert = false;
@@ -66,7 +70,7 @@ const Aide = (function () {
   let mots = [];                 // mots recherchés (normalisés)
 
   const APERCU = 'explorer';
-  const NIVEAUX = { seconde: 'Seconde', premiere: 'Première', terminale: 'Terminale', cpge: 'CPGE' };     // id de la page d'accueil « Explorer une notion »
+  const NIVEAUX = { seconde: T('Seconde'), premiere: T('Première'), terminale: T('Terminale'), cpge: T('CPGE') };     // id de la page d'accueil « Explorer une notion »
 
 
   // ═════════════════════════════════════════════════════════════════════
@@ -139,24 +143,24 @@ const Aide = (function () {
     fenetre.setAttribute('aria-labelledby', 'aide-titre');
 
     const entete = el('div', 'aide-entete');
-    const titre = el('div', 'aide-titre', 'Aide');
+    const titre = el('div', 'aide-titre', T('Aide'));
     titre.id = 'aide-titre';
     titreEl = titre;
     const fermer = el('button', 'aide-fermer', '✕');
     fermer.type = 'button';
-    fermer.title = 'Fermer l\'aide (Échap)';
-    fermer.setAttribute('aria-label', 'Fermer l\'aide');
+    fermer.title = T('Fermer l\'aide (Échap)');
+    fermer.setAttribute('aria-label', T('Fermer l\'aide'));
     fermer.addEventListener('click', fermerAide);
     entete.append(titre, fermer);
 
     const corps = el('div', 'aide-corps');
     const index = el('nav', 'aide-index');
-    index.setAttribute('aria-label', 'Sommaire de l\'aide');
+    index.setAttribute('aria-label', T('Sommaire de l\'aide'));
     const recherche = el('div', 'aide-recherche');
     champ = el('input', 'aide-champ');
     champ.type = 'search';
-    champ.placeholder = 'Rechercher…';
-    champ.setAttribute('aria-label', 'Rechercher dans l\'aide');
+    champ.placeholder = T('Rechercher…');
+    champ.setAttribute('aria-label', T('Rechercher dans l\'aide'));
     champ.spellcheck = false;
     champ.autocomplete = 'off';
     champ.addEventListener('input', rechercher);
@@ -185,12 +189,12 @@ const Aide = (function () {
     entrees = [];
     if (notions.length) {
       entrees.push({
-        id: APERCU, type: 'apercu', groupe: 'Explorer une notion', titre: 'Explorer une notion',
-        texte: normaliser('Explorer une notion ' + notions.map(n => n.titre).join(' '))
+        id: APERCU, type: 'apercu', groupe: T('Explorer une notion'), titre: T('Explorer une notion'),
+        texte: normaliser(T('Explorer une notion') + ' ' + notions.map(n => n.titre).join(' '))
       });
       for (const n of notions) {
         entrees.push({
-          id: 'notion-' + n.id, type: 'notion', groupe: 'Explorer une notion', titre: n.titre, notion: n,
+          id: 'notion-' + n.id, type: 'notion', groupe: T('Explorer une notion'), titre: n.titre, notion: n,
           texte: normaliser([n.titre, n.famille || '', n.resume || '', (n.parametres || []).join(' '), (n.reglages || []).join(' '),
                              (n.niveaux || []).map(v => NIVEAUX[v] || v).join(' '), n.motsCles || ''].join(' '))
         });
@@ -198,7 +202,7 @@ const Aide = (function () {
     }
     for (const r of (cfg.rubriques || []).filter(dansOnglet)) {
       entrees.push({
-        id: r.id, type: 'rubrique', groupe: 'Mode d\'emploi', titre: r.titre, rubrique: r,
+        id: r.id, type: 'rubrique', groupe: T('Mode d\'emploi'), titre: r.titre, rubrique: r,
         texte: normaliser([r.titre, r.motsCles || '', texteDe(r.html)].join(' '))
       });
     }
@@ -249,15 +253,15 @@ const Aide = (function () {
       return ta - tb;
     });
     liste.innerHTML = '';
-    liste.appendChild(el('div', 'aide-groupe', trouvees.length
-      ? trouvees.length + (trouvees.length > 1 ? ' résultats' : ' résultat') : 'Aucun résultat'));
+    liste.appendChild(el('div', 'aide-groupe', !trouvees.length ? T('Aucun résultat')
+      : trouvees.length > 1 ? T('{n} résultats', { n: trouvees.length }) : T('1 résultat')));
     for (const e of trouvees) {
       const b = bouton(e);
       b.appendChild(el('span', 'aide-item-ou', e.groupe));
       liste.appendChild(b);
     }
     if (trouvees.length) afficher(trouvees[0].id, true);
-    else { contenu.innerHTML = ''; contenu.appendChild(el('p', 'aide-vide', 'Aucune rubrique ne contient « ' + champ.value.trim() + ' ».')); selection = null; marquerSelection(); }
+    else { contenu.innerHTML = ''; contenu.appendChild(el('p', 'aide-vide', T('Aucune rubrique ne contient « {mots} ».', { mots: champ.value.trim() }))); selection = null; marquerSelection(); }
   }
 
   function marquerSelection() {
@@ -368,9 +372,9 @@ const Aide = (function () {
   }
 
   function dessinerApercu() {
-    contenu.appendChild(el('h2', 'aide-h2', 'Explorer une notion'));
+    contenu.appendChild(el('h2', 'aide-h2', T('Explorer une notion')));
     contenu.appendChild(el('p', 'aide-intro',
-      'Chaque notion règle la simulation en un clic pour l\'illustrer en classe.'));
+      T('Chaque notion règle la simulation en un clic pour l\'illustrer en classe.')));
     let grille = null, famille = null;      // une grille par famille de notions
     for (const n of notionsVues) {
       if (!grille || n.famille !== famille) {
@@ -384,13 +388,13 @@ const Aide = (function () {
       c.appendChild(badges(n));
       if (n.resume) c.appendChild(el('span', 'aide-carte-texte', n.resume));
       const actions = el('div', 'aide-carte-actions');
-      const ill = el('button', 'aide-carte-illustrer', '▶ Illustrer');
+      const ill = el('button', 'aide-carte-illustrer', T('▶ Illustrer'));
       ill.type = 'button';
-      ill.title = 'Régler la simulation pour cette notion';
+      ill.title = T('Régler la simulation pour cette notion');
       ill.addEventListener('click', () => illustrer(n));
-      const det = el('button', 'aide-carte-details', 'Détails');
+      const det = el('button', 'aide-carte-details', T('Détails'));
       det.type = 'button';
-      det.title = 'Voir la fiche de la notion';
+      det.title = T('Voir la fiche de la notion');
       det.addEventListener('click', () => afficher('notion-' + n.id));
       actions.appendChild(ill);
       actions.appendChild(det);
@@ -412,14 +416,14 @@ const Aide = (function () {
     contenu.appendChild(badges(n));
     if (n.parametres && n.parametres.length) {
       const p = el('div', 'aide-parametres');
-      p.appendChild(el('div', 'aide-sous-titre', n.parametres.length > 1 ? 'Paramètres à faire varier' : 'Paramètre à faire varier'));
+      p.appendChild(el('div', 'aide-sous-titre', n.parametres.length > 1 ? T('Paramètres à faire varier') : T('Paramètre à faire varier')));
       const ul = el('ul', '');
       for (const r of n.parametres) ul.appendChild(el('li', '', r));
       p.appendChild(ul);
       contenu.appendChild(p);
     }
-    liste_('Mise en place', n.reglages, 'aide-reglages');
-    const b = el('button', 'aide-illustrer', '▶ Illustrer dans la simulation');
+    liste_(T('Mise en place'), n.reglages, 'aide-reglages');
+    const b = el('button', 'aide-illustrer', T('▶ Illustrer dans la simulation'));
     b.type = 'button';
     b.addEventListener('click', () => illustrer(n));
     contenu.appendChild(b);
@@ -470,7 +474,7 @@ const Aide = (function () {
     const o = cfg.onglet ? cfg.onglet() : null;
     if (o !== onglet) { onglet = o; preparerEntrees(); selection = null; }
     const t = typeof cfg.titre === 'function' ? cfg.titre(onglet) : cfg.titre;
-    titreEl.textContent = 'Aide' + (t ? ' — ' + t : '');
+    titreEl.textContent = T('Aide') + (t ? ' — ' + t : '');
     focusAvant = document.activeElement;
     // Le reste de la page devient inerte : ni clic, ni focus, ni Tab
     inertes = [...document.body.children].filter(e => e !== fond && !e.inert && e.tagName !== 'SCRIPT');
@@ -554,6 +558,7 @@ const Aide = (function () {
   // premier clic, n'importe où sur la page. Le navigateur retient qu'il a été
   // montré : une seule fois par page, quel que soit l'onglet.
   let invitation = null;
+  let suiviPied = null;          // recale la flèche quand la barre change de largeur
 
   function inviter() {
     const pied = document.querySelector('.panel-pied');
@@ -566,15 +571,25 @@ const Aide = (function () {
     invitation = el('div', 'aide-invitation');
     const cadre = el('div', 'aide-invitation-cadre');
     const p = el('p', '');
-    p.append(el('strong', '', 'Des difficultés avec le paramétrage de la simulation\u00a0?'),
-             ' Allez voir la nouvelle rubrique d\'aide.');
+    p.append(el('strong', '', T('Des difficultés avec le paramétrage de la simulation\u00a0?')),
+             ' ' + T('Allez voir la nouvelle rubrique d\'aide.'));
     const croix = el('button', 'aide-invitation-fermer', '✕');
     croix.type = 'button';
-    croix.title = 'Fermer ce message';
-    croix.setAttribute('aria-label', 'Fermer ce message');
+    croix.title = T('Fermer ce message');
+    croix.setAttribute('aria-label', T('Fermer ce message'));
     cadre.append(p, croix);
-    invitation.append(cadre, el('div', 'aide-invitation-fleche'));
+    const fleche = el('div', 'aide-invitation-fleche');
+    invitation.append(cadre, fleche);
     pied.before(invitation);
+    // Flèche à l'aplomb du bouton Aide, dont la place dépend de la page
+    // (bouton de langue ou non) et de la largeur du panneau
+    const viser = () => {
+      const b = pied.querySelector('.panel-pied-aide').getBoundingClientRect();
+      fleche.style.left = b.left + b.width / 2 - cadre.getBoundingClientRect().left + 'px';
+    };
+    viser();
+    suiviPied = new ResizeObserver(viser);
+    suiviPied.observe(pied);
     // Au relâchement, pas à l'appui : le panneau change de hauteur, le bouton
     // visé ne doit pas bouger pendant le clic. pointerup couvre les glissers,
     // qui ne finissent pas toujours par un clic.
@@ -587,6 +602,7 @@ const Aide = (function () {
 
   function retirerInvitation() {
     if (!invitation) return;
+    suiviPied.disconnect();
     invitation.remove();
     invitation = null;
     window.removeEventListener('click', retirerInvitation, true);
@@ -598,8 +614,24 @@ const Aide = (function () {
   // ═════════════════════════════════════════════════════════════════════
   //  Interface publique
   // ═════════════════════════════════════════════════════════════════════
+  // Contenu de la page (js/aide-contenu.js), écrit en français, dans la
+  // langue de la page. Le html est traduit paragraphe par paragraphe.
+  function traduireContenu(c) {
+    const champs = (x, noms) => { for (const k of noms) if (typeof x[k] === 'string') x[k] = T(x[k]); };
+    champs(c, ['titre']);
+    for (const n of c.notions || []) {
+      champs(n, ['titre', 'resume', 'note', 'motsCles', 'famille']);
+      for (const k of ['parametres', 'reglages', 'sections']) if (n[k]) n[k] = n[k].map(s => T(s));
+    }
+    for (const r of c.rubriques || []) {
+      champs(r, ['titre', 'motsCles']);
+      r.html = r.html.replace(/(<(p|td|th)\b[^>]*>)([\s\S]*?)(<\/\2>)/g, (tout, debut, nom, texte, fin) => debut + T(texte) + fin);
+    }
+  }
+
   function init(config) {
     cfg = config;
+    if (typeof I18n !== 'undefined' && I18n.langue !== 'fr') traduireContenu(cfg);
     // entrées préparées à l'ouverture, pour l'onglet affiché à ce moment-là
     construire();
     installerIsolement();

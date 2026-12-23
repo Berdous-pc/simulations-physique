@@ -38,6 +38,19 @@
 .panel-pied-btn:hover { background: #dde6ec; color: #2a6aaa; }
 .panel-pied-aide { background: #e4eef8; border-color: #a8c4e0; color: #2a6aaa; }
 .panel-pied-aide:hover { background: #d0e2f4; }
+/* Bouton de langue : drapeau et code de la langue affichée, pas plus large que son texte */
+.panel-pied-langue {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.panel-pied-langue svg {
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
 
 /* ── Invitation à ouvrir l'aide (première visite) ── */
 .aide-invitation {
@@ -78,10 +91,9 @@
   cursor: pointer;
 }
 .aide-invitation-fermer:hover { background: #dde6ec; color: #b04020; }
-/* Trait et pointe, à l'aplomb du milieu du bouton Aide */
+/* Trait et pointe, à l'aplomb du milieu du bouton Aide (left posé par aide.js) */
 .aide-invitation-fleche {
   position: relative;
-  left: calc(75% + 1.5px);
   width: 2px;
   height: 22px;
   margin-left: -1px;

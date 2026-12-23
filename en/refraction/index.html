@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de refraction/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snell's Law Simulation — Refraction, Total Internal Reflection and Prism</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive Snell's law simulation: refract a laser between two media, measure angles, find the critical angle, see total internal reflection and prism dispersion.">
+  <link rel="canonical" href="https://berdouspc.com/en/refraction/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/refraction/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/refraction/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/refraction/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../refraction/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Snell's law simulation — reflection, refraction, total internal reflection and dispersion of light by a prism</h1>
+
+<main>
+  <div id="left-col">
+    <div class="tab-view" id="view-snell-descartes">
+      <div class="sim-area">
+        <canvas id="canvas-snell"></canvas>
+      </div>
+    </div>
+    <div class="tab-view" id="view-prisme" style="display:none;">
+      <div class="sim-area sim-area-sombre">
+        <canvas id="canvas-prisme"></canvas>
+      </div>
+    </div>
+
+  </div>
+  <div id="panel">
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab active" id="tab-snell-descartes"
+              onclick="setMainTab('snell-descartes')">
+        Snell's law
+        <span class="tab-sub">Refraction</span>
+      </button>
+      <button class="panel-main-tab" id="tab-prisme"
+              onclick="setMainTab('prisme')">
+        Prism
+        <span class="tab-sub">Dispersion</span>
+      </button>
+    </div>
+    <div id="panel-body">
+      <div class="panel-main-section" id="section-snell-descartes">
+        <div class="panel-section">
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="mode-milieux" onclick="setModeSnell('milieux')">Two media</button>
+            <button class="mode-tab" id="mode-disque" onclick="setModeSnell('disque')">Semicircular block</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div id="ctrl-milieux">
+          <div class="panel-section">
+            <div class="section-title">Medium 1 (top)</div>
+            <div class="milieu-row">
+              <select class="milieu-select" id="sel-milieu-1"
+                      onchange="onSelectMilieu(1, this.value)"></select>
+              <input type="text" class="milieu-n" id="inp-n-1" inputmode="decimal"
+                     title="Refractive index n₁ (type any value)"
+                     oninput="onSaisieIndice(1, this.value)"
+                     onchange="onFinSaisieIndice(1)">
+            </div>
+          </div>
+
+          <div class="panel-section">
+            <div class="section-title">Medium 2 (bottom)</div>
+            <div class="milieu-row">
+              <select class="milieu-select" id="sel-milieu-2"
+                      onchange="onSelectMilieu(2, this.value)"></select>
+              <input type="text" class="milieu-n" id="inp-n-2" inputmode="decimal"
+                     title="Refractive index n₂ (type any value)"
+                     oninput="onSaisieIndice(2, this.value)"
+                     onchange="onFinSaisieIndice(2)">
+            </div>
+            <div class="input-hint">Type any index from 1.00 to 3.00 in the right-hand box.</div>
+          </div>
+
+          <div class="panel-section">
+            <button class="btn btn-primary" onclick="inverserMilieux()">⇅ Swap media</button>
+          </div>
+
+          <div class="sep"></div>
+
+          <div class="panel-section">
+            <div class="param-row">
+              <label>
+                Angle of incidence i
+                <span class="param-value" id="lbl-incidence">30.0°</span>
+              </label>
+              <input type="range" id="sl-incidence" min="0" max="90" step="0.1" value="30"
+                     oninput="onSliderIncidence(this.value)">
+              <div class="input-hint">You can also drag the laser in medium 1 to change its angle.</div>
+            </div>
+          </div>
+        </div>
+        <div id="ctrl-disque" style="display:none;">
+          <div class="panel-section">
+            <div class="param-row">
+              <label>
+                Refractive index of acrylic n
+                <span class="param-value" id="lbl-n-disque">1.49</span>
+              </label>
+              <input type="range" id="sl-n-disque" min="1" max="2.5" step="0.01" value="1.49"
+                     oninput="onSliderIndiceDisque(this.value)">
+            </div>
+            <div class="btn-stack">
+              <button class="btn btn-primary" onclick="alignerRapporteur()">Align protractor with the normal</button>
+              <button class="btn btn-raz" onclick="reinitialiserDisque()">↺ Reset</button>
+            </div>
+            <div class="input-hint input-hint-after-btn">
+              Drag the laser, the block or the protractor's outer ring to rotate them.
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Display</div>
+          <label class="check-row">
+            <input type="checkbox" checked onchange="toggleAffichage('normale', this.checked)">
+            <span class="cr-swatch cr-dash"></span>
+            Normal to the boundary
+          </label>
+          <label class="check-row">
+            <input type="checkbox" checked onchange="toggleAffichage('rayonInc', this.checked)">
+            <span class="cr-swatch cr-rayon"></span>
+            Incident ray (and laser)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" checked onchange="toggleAffichage('rayonRefl', this.checked)">
+            <span class="cr-swatch cr-rayon"></span>
+            Reflected ray
+          </label>
+          <label class="check-row">
+            <input type="checkbox" checked onchange="toggleAffichage('rayonRefr', this.checked)">
+            <span class="cr-swatch cr-rayon"></span>
+            Refracted ray
+          </label>
+          <label class="check-row">
+            <input type="checkbox" checked onchange="toggleAffichage('angles', this.checked)">
+            <span class="cr-swatch cr-angles"></span>
+            Angles i, i′ and r
+          </label>
+          <label class="check-row">
+            <input type="checkbox" checked onchange="toggleAffichage('valeurs', this.checked)">
+            Angle values
+          </label>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Measurements</div>
+          <div id="mesures-snell">
+            <div class="readout">
+              <div class="ro-label" id="ro-sens">—</div>
+              <div class="ro-line">
+                <span class="ro-item-label">Incidence i</span>
+                <span class="ro-item-val" id="ro-i">—</span>
+              </div>
+              <div class="ro-line">
+                <span class="ro-item-label">Reflection i′</span>
+                <span class="ro-item-val" id="ro-ip">—</span>
+              </div>
+              <div class="ro-line">
+                <span class="ro-item-label">Refraction r</span>
+                <span class="ro-item-val" id="ro-r">—</span>
+              </div>
+              <div class="ro-tir" id="ro-tir" style="display:none;">Total internal reflection: no refracted ray</div>
+            </div>
+            <div class="readout">
+              <div class="ro-line">
+                <span class="ro-item-label">Critical angle</span>
+                <span class="ro-item-val" id="ro-lim">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="panel-main-section" id="section-prisme" style="display:none;">
+        <div class="panel-section">
+          <div class="section-title">Source</div>
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="src-blanche" onclick="setSourcePrisme('blanche')">White light</button>
+            <button class="mode-tab" id="src-mono" onclick="setSourcePrisme('mono')">Monochromatic</button>
+          </div>
+          <div class="param-row param-row-after-btn" id="ctrl-mono" style="display:none;">
+            <label>
+              Wavelength λ
+              <span class="param-value"><span class="sw-lambda" id="sw-lambda"></span><span id="lbl-lambda">589 nm</span></span>
+            </label>
+            <input type="range" id="sl-lambda" class="sl-spectre" min="400" max="700" step="1" value="589"
+                   oninput="onSliderLambda(this.value)">
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title">Prism</div>
+          <div class="milieu-row milieu-row-spaced">
+            <select class="milieu-select" id="sel-prisme"
+                    onchange="onSelectPrisme(this.value)"></select>
+          </div>
+
+          <div class="param-row">
+            <label>
+              Apex angle A
+              <span class="param-value" id="lbl-angle-prisme">60°</span>
+            </label>
+            <input type="range" id="sl-angle-prisme" min="10" max="90" step="1" value="60"
+                   oninput="onSliderAnglePrisme(this.value)">
+          </div>
+
+          <div class="param-row">
+            <label>
+              Prism rotation
+              <span class="param-value" id="lbl-rot-prisme">0.0°</span>
+            </label>
+            <input type="range" id="sl-rot-prisme" min="-180" max="180" step="0.1" value="0"
+                   oninput="onSliderRotPrisme(this.value)">
+          </div>
+
+          <div class="param-row">
+            <label>
+              Angle of incidence i
+              <span class="param-value" id="lbl-inc-prisme">—</span>
+            </label>
+            <input type="range" id="sl-inc-prisme" min="0" max="89.9" step="0.1" value="54"
+                   oninput="onSliderIncidencePR(this.value)">
+            <div class="input-hint">The source rotates about the point where the ray enters the prism.</div>
+          </div>
+
+          <button class="btn btn-raz" onclick="reinitialiserPrisme()">↺ Reset</button>
+          <div class="input-hint input-hint-after-btn">
+            Drag the source to move it, its round handle to aim it, or the prism to rotate it. Scroll to zoom at the pointer. When zoomed in, drag to pan and double-click to return to the full view.
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Display</div>
+          <label class="check-row">
+            <input type="checkbox" onchange="toggleAffichagePR('normales', this.checked)">
+            <span class="cr-swatch cr-dash"></span>
+            Normals to the faces
+          </label>
+          <div class="mode-tabs mode-tabs-spectre" id="choix-spectre">
+            <button class="mode-tab active" id="spec-continu" onclick="setSpectrePR('continu')">Continuous spectrum</button>
+            <button class="mode-tab" id="spec-discret" onclick="setSpectrePR('discret')">Discrete spectrum</button>
+          </div>
+          <div class="input-hint" id="hint-spectre">Discrete: red, orange, yellow, green, blue and violet only.</div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Measurements</div>
+          <div id="mesures-prisme">
+            <div class="readout">
+              <div class="ro-label" id="ro-pr-mat">—</div>
+              <div class="ro-line">
+                <span class="ro-item-label" id="lab-pr-n1">Index n</span>
+                <span class="ro-item-val" id="ro-pr-n1">—</span>
+              </div>
+              <div class="ro-line" id="ligne-pr-n2">
+                <span class="ro-item-label" id="lab-pr-n2">Index n (violet)</span>
+                <span class="ro-item-val" id="ro-pr-n2">—</span>
+              </div>
+            </div>
+            <div class="readout">
+              <div class="ro-line">
+                <span class="ro-item-label">Incidence i</span>
+                <span class="ro-item-val" id="ro-pr-i">—</span>
+              </div>
+              <div class="ro-line">
+                <span class="ro-item-label" id="lab-pr-d1">Deviation D</span>
+                <span class="ro-item-val" id="ro-pr-d1">—</span>
+              </div>
+              <div class="ro-line" id="ligne-pr-d2">
+                <span class="ro-item-label" id="lab-pr-d2">Deviation D (violet)</span>
+                <span class="ro-item-val" id="ro-pr-d2">—</span>
+              </div>
+              <div class="ro-line" id="ligne-pr-ecart">
+                <span class="ro-item-label">Violet − red difference</span>
+                <span class="ro-item-val" id="ro-pr-ecart">—</span>
+              </div>
+              <div class="ro-tir" id="ro-pr-msg" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this tab, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../refraction/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../refraction/i18n/en.js"></script>
+<script src="../../refraction/js/sim.js"></script>
+<script src="../../refraction/js/dioptre.js"></script>
+<script src="../../refraction/js/prisme.js"></script>
+<script src="../../refraction/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../refraction/js/aide-contenu.js"></script>
+<script src="../../refraction/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -79,7 +79,7 @@ function _construireSelecteurs() {
     });
     var p = document.createElement('option');
     p.value = MILIEU_PERSO;
-    p.textContent = 'Personnalisé';
+    p.textContent = trad('Personnalisé');
     sel.appendChild(p);
   });
 }
@@ -201,7 +201,7 @@ function updateReadouts() {
   if (modeSnell === 'milieux') {
     sens = nomMilieu(simDM.m1) + ' → ' + nomMilieu(simDM.m2);
   } else {
-    sens = sc.cotePlexi ? 'Plexiglas → air' : 'Air → plexiglas';
+    sens = sc.cotePlexi ? trad('Plexiglas → air') : trad('Air → plexiglas');
   }
   _setText('ro-sens', sens);
 
@@ -211,7 +211,7 @@ function updateReadouts() {
 
   // Angle limite (seulement si n1 > n2)
   var lim = angleLimite(sc.n1, sc.n2);
-  _setText('ro-lim', lim === null ? 'aucun (n₁ ≤ n₂)' : fmtFr(lim, 1) + '°');
+  _setText('ro-lim', lim === null ? trad('aucun (n₁ ≤ n₂)') : fmtFr(lim, 1) + '°');
 
   document.getElementById('ro-tir').style.display = sc.tir ? '' : 'none';
 }
@@ -377,16 +377,16 @@ function updateReadoutsPrisme() {
   var trR = trs[trs.length - 1], trV = trs[0];
   var lR = lambdas[lambdas.length - 1], lV = lambdas[0];
   if (mono) {
-    _setText('lab-pr-n1', 'Indice n (' + simPR.lambda + ' nm)');
+    _setText('lab-pr-n1', trad('Indice n ({l} nm)', { l: simPR.lambda }));
     _setText('ro-pr-n1', fmtFr(indiceCauchy(mat, simPR.lambda), 3));
-    _setText('lab-pr-d1', 'Déviation D');
+    _setText('lab-pr-d1', trad('Déviation D'));
     _setText('ro-pr-d1', fmtA(trs[0].D));
   } else {
-    _setText('lab-pr-n1', 'Indice n (rouge, ' + Math.round(lR) + ' nm)');
-    _setText('lab-pr-n2', 'Indice n (violet, ' + Math.round(lV) + ' nm)');
+    _setText('lab-pr-n1', trad('Indice n (rouge, {l} nm)', { l: Math.round(lR) }));
+    _setText('lab-pr-n2', trad('Indice n (violet, {l} nm)', { l: Math.round(lV) }));
     _setText('ro-pr-n1', fmtFr(indiceCauchy(mat, lR), 3));
     _setText('ro-pr-n2', fmtFr(indiceCauchy(mat, lV), 3));
-    _setText('lab-pr-d1', 'Déviation D (rouge)');
+    _setText('lab-pr-d1', trad('Déviation D (rouge)'));
     _setText('ro-pr-d1', fmtA(trR.D));
     _setText('ro-pr-d2', fmtA(trV.D));
     _setText('ro-pr-ecart', (trR.D === null || trV.D === null) ? '—'
@@ -396,9 +396,9 @@ function updateReadoutsPrisme() {
 
   // Message : prisme manqué, ou réflexion totale à l'intérieur
   var msg = '';
-  if (trs[0].i === null) msg = 'Le faisceau ne rencontre pas le prisme.';
-  else if (prison) msg = 'Réflexion totale : la lumière reste piégée dans le prisme.';
-  else if (tir) msg = 'Réflexion totale sur une face : la lumière ressort par une autre face.';
+  if (trs[0].i === null) msg = trad('Le faisceau ne rencontre pas le prisme.');
+  else if (prison) msg = trad('Réflexion totale : la lumière reste piégée dans le prisme.');
+  else if (tir) msg = trad('Réflexion totale sur une face : la lumière ressort par une autre face.');
   var el = document.getElementById('ro-pr-msg');
   el.textContent = msg;
   el.style.display = msg ? '' : 'none';

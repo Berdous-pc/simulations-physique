@@ -21,15 +21,15 @@
 //     réservés à l'onglet Prisme (dispersion). Choisis pour que
 //     n(0,589 µm) retombe sur n à 0,01 près.
 var MILIEUX = [
-  { id: 'vide',      nom: 'Vide',          n: 1.00, A: 1.0000, B: 0       },
-  { id: 'air',       nom: 'Air',           n: 1.00, A: 1.0000, B: 0       },
-  { id: 'eau',       nom: 'Eau',           n: 1.33, A: 1.3199, B: 0.00405 },
-  { id: 'ethanol',   nom: 'Éthanol',       n: 1.36, A: 1.3500, B: 0.00350 },
-  { id: 'huile',     nom: 'Huile',         n: 1.47, A: 1.4580, B: 0.00450 },
-  { id: 'plexiglas', nom: 'Plexiglas',     n: 1.49, A: 1.4780, B: 0.00400 },
-  { id: 'verre',     nom: 'Verre',         n: 1.52, A: 1.5046, B: 0.00420 },
-  { id: 'flint',     nom: 'Verre flint',   n: 1.62, A: 1.5960, B: 0.00900 },
-  { id: 'diamant',   nom: 'Diamant',       n: 2.42, A: 2.3780, B: 0.01370 }
+  { id: 'vide',      nom: trad('Vide'),          n: 1.00, A: 1.0000, B: 0       },
+  { id: 'air',       nom: trad('Air'),           n: 1.00, A: 1.0000, B: 0       },
+  { id: 'eau',       nom: trad('Eau'),           n: 1.33, A: 1.3199, B: 0.00405 },
+  { id: 'ethanol',   nom: trad('Éthanol'),       n: 1.36, A: 1.3500, B: 0.00350 },
+  { id: 'huile',     nom: trad('Huile'),         n: 1.47, A: 1.4580, B: 0.00450 },
+  { id: 'plexiglas', nom: trad('Plexiglas'),     n: 1.49, A: 1.4780, B: 0.00400 },
+  { id: 'verre',     nom: trad('Verre'),         n: 1.52, A: 1.5046, B: 0.00420 },
+  { id: 'flint',     nom: trad('Verre flint'),   n: 1.62, A: 1.5960, B: 0.00900 },
+  { id: 'diamant',   nom: trad('Diamant'),       n: 2.42, A: 2.3780, B: 0.01370 }
 ];
 
 // Identifiant de l'entrée « Personnalisé » du sélecteur (indice saisi)
@@ -376,11 +376,11 @@ function tracerRayon(S, d, n, sommets, ecran, loin) {
 //  Formatage
 // ══════════════════════════════════════════════════════════════════════
 
-// Nombre à la française (virgule décimale)
+// Nombre dans la langue de la page (virgule décimale en français)
 function fmtFr(x, d) {
   var s = x.toFixed(d);
   if (parseFloat(s) === 0) s = s.replace('-', '');   // pas de « −0,0 »
-  return s.replace('.', ',').replace('-', '−');
+  return I18n.decimal(s).replace('-', '−');
 }
 
 // Lecture d'un indice saisi au clavier (accepte la virgule)
