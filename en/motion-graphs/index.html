@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de cinematique/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motion Graphs Simulation — Position, Velocity and Acceleration in 1D</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive kinematics simulation: race cars along a straight track and see their position-time, velocity-time and acceleration-time graphs drawn live, with initial conditions and equations of motion.">
+  <link rel="canonical" href="https://berdouspc.com/en/motion-graphs/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/cinematique/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/motion-graphs/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/motion-graphs/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../cinematique/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Motion graphs simulation — position, velocity and acceleration of cars moving in a straight line</h1>
+
+<main>
+  <div id="left-col">
+    <div class="chart-wrap" id="wrap-graph">
+      <canvas id="canvas-graph"></canvas>
+      <div id="graph-btns">
+        <button id="btn-tangente" onclick="toggleTangente()" title="Tangent">Tangent</button>
+        <button id="btn-reticule" onclick="toggleReticule()" title="Free crosshair">+</button>
+      </div>
+      <div id="reticule-tooltip"></div>
+    </div>
+    <div class="chart-wrap" id="wrap-piste">
+      <canvas id="canvas-piste"></canvas>
+    </div>
+
+  </div>
+  <div id="panel">
+    <div id="panel-body">
+
+      <div class="panel-title">Motion in one dimension</div>
+      <div class="panel-section">
+        <div class="section-title">Controls</div>
+        <div class="btn-row">
+          <button id="btn-play" class="btn btn-play" onclick="togglePlay()">▶ Start</button>
+          <button class="btn btn-raz" onclick="razCourse()">↺ Reset</button>
+        </div>
+        <div class="param-row param-row-speed">
+          <label>
+            Animation speed
+            <span class="param-value"><span id="lbl-speed">×1.00</span></span>
+          </label>
+          <div class="speed-line">
+            <button id="btn-rewind" class="btn-rewind" type="button"
+                    title="Hold to rewind">⏪</button>
+            <div class="speed-col">
+              <input type="range" id="sl-speed"
+                     min="0" max="4" step="1" value="2"
+                     oninput="onSpeed(this.value)">
+              <div class="speed-ticks">
+                <span>×0.1</span>
+                <span>×0.5</span>
+                <span>×1</span>
+                <span>×2</span>
+                <span>×5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title">Track</div>
+        <div class="param-row param-inline">
+          <label for="num-longueur" class="p-nom">Length</label>
+          <input type="range" id="sl-longueur" min="20" max="200" step="10" value="40"
+                 oninput="onLongueur(this.value)">
+          <span class="param-field">
+            <input type="text" inputmode="decimal" class="param-num" id="num-longueur" value="40"
+                   title="Between 20 and 200 m"
+                   onchange="onLongueurSaisie(this.value)"
+                   onblur="onLongueurSaisie(this.value)"
+                   onkeydown="if (event.key === 'Enter') this.blur();">
+            <span class="p-unite">m</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title">Cars</div>
+        <div id="voitures-box"></div>
+        <div class="btn-stack">
+          <button class="btn btn-ajouter" id="btn-ajouter" onclick="ajouteVoiture()">+ Add a car</button>
+          <button class="btn btn-raz" onclick="razTout()">↺ Reset</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title">Graphs</div>
+        <div class="seg-toggle">
+          <button class="seg-btn active" id="btn-mode-x" onclick="toggleGraphe('x')">x(t)</button>
+          <button class="seg-btn" id="btn-mode-v" onclick="toggleGraphe('v')">v<sub>x</sub>(t)</button>
+          <button class="seg-btn" id="btn-mode-a" onclick="toggleGraphe('a')">a<sub>x</sub>(t)</button>
+        </div>
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Explore a concept, how to use">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../cinematique/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../cinematique/i18n/en.js"></script>
+<script src="../../cinematique/js/sim.js"></script>
+<script src="../../cinematique/js/graph.js"></script>
+<script src="../../cinematique/js/piste.js"></script>
+<script src="../../cinematique/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../cinematique/js/aide-contenu.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

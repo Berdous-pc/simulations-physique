@@ -242,9 +242,9 @@ function _updateCReadout() {
 // κ sur le curseur, K dérivé dans le hint.
 function _updateKappaLabels() {
     var lbl = document.getElementById('lbl-kappa');
-    if (lbl) lbl.textContent = sim.kappa.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = sim.kappa.toFixed(2).replace('.', I18n.virgule);
     var ro  = document.getElementById('ro-K');
-    if (ro)  ro.textContent  = sim.K.toFixed(1).replace('.', ',');
+    if (ro)  ro.textContent  = sim.K.toFixed(1).replace('.', I18n.virgule);
 }
 
 // ── Utilitaires source Son ────────────────────────────────────────────
@@ -399,8 +399,8 @@ function _setPaused(paused) {
     sim.paused = paused;
     var btn = document.getElementById('btn-playpause');
     if (!btn) return;
-    if (paused) { btn.textContent = '▶ Reprendre'; btn.className = 'btn btn-play'; }
-    else        { btn.textContent = '⏸ Pause';     btn.className = 'btn btn-pause'; }
+    if (paused) { btn.textContent = trad('▶ Reprendre'); btn.className = 'btn btn-play'; }
+    else        { btn.textContent = trad('⏸ Pause');     btn.className = 'btn btn-pause'; }
 }
 
 function togglePause() { _setPaused(!sim.paused); }
@@ -448,7 +448,7 @@ function onSliderFreq(v) {
     // 0,05 Hz depuis que la plage a été divisée par 2, donc une seule
     // arrondirait un cran sur deux (0,75 → « 0,8 »). Les garder toutes les
     // deux évite en prime que la largeur du readout saute d'un cran à l'autre.
-    if (lbl) lbl.textContent = sim.freq.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = sim.freq.toFixed(2).replace('.', I18n.virgule);
     initCols();
     _updateWaveProps();
     _updateChrono('son');   // l'affichage en T dépend de f
@@ -457,7 +457,7 @@ function onSliderFreq(v) {
 function onSliderRho(v) {
     sim.rho = parseFloat(v);
     var lbl = document.getElementById('lbl-rho');
-    if (lbl) lbl.textContent = sim.rho.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = sim.rho.toFixed(1).replace('.', I18n.virgule);
     updateCelerite();
     _updateCReadout();
     initCols();
@@ -479,14 +479,14 @@ function onSliderKappa(v) {
 function onSliderAtten(v) {
     sim.attenuation = parseFloat(v);
     var lbl = document.getElementById('lbl-atten');
-    if (lbl) lbl.textContent = sim.attenuation.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = sim.attenuation.toFixed(2).replace('.', I18n.virgule);
 }
 
 function onSliderSpeed(v) {
     var idx = parseInt(v, 10);
     sim.speedFactor = SPEED_STEPS[idx];
     var lbl = document.getElementById('lbl-speed');
-    if (lbl) lbl.textContent = sim.speedFactor.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 }
 
 // ── Propriétés de l'onde (3 onglets) ──────────────────────────────────
@@ -536,7 +536,7 @@ function _updateWaveProps() {
     var T   = (f > 0) ? 1 / f : 0;
     var elF = document.getElementById('ro-f');
     var elT = document.getElementById('ro-T');
-    if (elF) elF.textContent = f.toFixed(2).replace('.', ',');
+    if (elF) elF.textContent = f.toFixed(2).replace('.', I18n.virgule);
     if (elT) elT.textContent = fmtFRRound(T, 2);
     var lambda = sim.c_cms * T;
     var elL    = document.getElementById('ro-lambda');
@@ -772,7 +772,7 @@ function _syncChronoBtn(tab) {
     if (!btn) return;
     var run = chronos[tab].running;
     btn.innerHTML = run ? CHRONO_ICO_PAUSE : CHRONO_ICO_PLAY;
-    btn.title     = run ? 'Arrêter le chronomètre' : 'Démarrer le chronomètre';
+    btn.title     = run ? trad('Arrêter le chronomètre') : trad('Démarrer le chronomètre');
     btn.classList.toggle('running', run);
 }
 
@@ -1017,8 +1017,8 @@ function _setPausedCorde(paused) {
     simCorde.paused = paused;
     var btn = document.getElementById('btn-playpause-corde');
     if (!btn) return;
-    if (paused) { btn.textContent = '▶ Reprendre'; btn.className = 'btn btn-play'; }
-    else        { btn.textContent = '⏸ Pause';     btn.className = 'btn btn-pause'; }
+    if (paused) { btn.textContent = trad('▶ Reprendre'); btn.className = 'btn btn-play'; }
+    else        { btn.textContent = trad('⏸ Pause');     btn.className = 'btn btn-pause'; }
 }
 
 function togglePauseCorde() { _setPausedCorde(!simCorde.paused); }
@@ -1051,7 +1051,7 @@ function resetSimAnimCorde() {
 function onSliderFreqCorde(v) {
     simCorde.freq = parseFloat(v);
     var lbl = document.getElementById('lbl-freq-corde');
-    if (lbl) lbl.textContent = simCorde.freq.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simCorde.freq.toFixed(1).replace('.', I18n.virgule);
     _updateWavePropsCorde();
     _updateChrono('corde');   // l'affichage en T dépend de f
     _resnapCordeBeaconsToLambda();
@@ -1060,13 +1060,13 @@ function onSliderFreqCorde(v) {
 function onSliderAmplCorde(v) {
     simCorde.amplitudeCm = parseFloat(v);
     var lbl = document.getElementById('lbl-ampl-corde');
-    if (lbl) lbl.textContent = simCorde.amplitudeCm.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simCorde.amplitudeCm.toFixed(1).replace('.', I18n.virgule);
 }
 
 function onSliderMu(v) {
     simCorde.mu = parseFloat(v);
     var lbl = document.getElementById('lbl-mu');
-    if (lbl) lbl.textContent = simCorde.mu.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simCorde.mu.toFixed(1).replace('.', I18n.virgule);
     updateCeleriteCorde();
     _updateCReadoutCorde();
     _updateWavePropsCorde();
@@ -1076,7 +1076,7 @@ function onSliderMu(v) {
 function onSliderTension(v) {
     simCorde.T_tension = parseFloat(v);
     var lbl = document.getElementById('lbl-T-tension');
-    if (lbl) lbl.textContent = simCorde.T_tension.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simCorde.T_tension.toFixed(1).replace('.', I18n.virgule);
     updateCeleriteCorde();
     _updateCReadoutCorde();
     _updateWavePropsCorde();
@@ -1086,14 +1086,14 @@ function onSliderTension(v) {
 function onSliderAttenCorde(v) {
     simCorde.attenuation = parseFloat(v);
     var lbl = document.getElementById('lbl-atten-corde');
-    if (lbl) lbl.textContent = simCorde.attenuation.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = simCorde.attenuation.toFixed(2).replace('.', I18n.virgule);
 }
 
 function onSliderSpeedCorde(v) {
     var idx = parseInt(v, 10);
     simCorde.speedFactor = SPEED_STEPS[idx];
     var lbl = document.getElementById('lbl-speed-corde');
-    if (lbl) lbl.textContent = simCorde.speedFactor.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = simCorde.speedFactor.toFixed(2).replace('.', I18n.virgule);
 }
 
 // ── Propriétés de l'onde Corde ────────────────────────────────────────
@@ -1193,7 +1193,7 @@ function _updateWavePropsCorde() {
     var T   = (f > 0) ? 1 / f : 0;
     var elF = document.getElementById('ro-f-corde');
     var elT = document.getElementById('ro-T-corde');
-    if (elF) elF.textContent = f.toFixed(2).replace('.', ',');
+    if (elF) elF.textContent = f.toFixed(2).replace('.', I18n.virgule);
     if (elT) elT.textContent = fmtFRRound(T, 2);
     var lambda = simCorde.c_cms * T;   // m (c en m/s × T en s)
     var elL    = document.getElementById('ro-lambda-corde');
@@ -1602,7 +1602,7 @@ function _syncUIToSim() {
     var slSpeed = document.getElementById('sl-speed');
     if (slSpeed) slSpeed.value = 3;
     var lblSpeed = document.getElementById('lbl-speed');
-    if (lblSpeed) lblSpeed.textContent = '1,00';
+    if (lblSpeed) lblSpeed.textContent = '1' + I18n.virgule + '00';
     _applyWavePropsState();
     sim.lambdaVisible = false;
     _applyLambdaSon();
@@ -1612,7 +1612,7 @@ function _syncUIToSim() {
     _updateCReadout();
     _applySourceModeSon();
     var btn = document.getElementById('btn-playpause');
-    if (btn) { btn.textContent = '⏸ Pause'; btn.className = 'btn btn-pause'; }
+    if (btn) { btn.textContent = trad('⏸ Pause'); btn.className = 'btn btn-pause'; }
 
     // ── Corde ──────────────────────────────────────────────────────────
     _setSlider('sl-freq-corde',  simCorde.freq,        'lbl-freq-corde',  1);
@@ -1624,7 +1624,7 @@ function _syncUIToSim() {
     var slSpeedC = document.getElementById('sl-speed-corde');
     if (slSpeedC) slSpeedC.value = 3;
     var lblSpeedC = document.getElementById('lbl-speed-corde');
-    if (lblSpeedC) lblSpeedC.textContent = '1,00';
+    if (lblSpeedC) lblSpeedC.textContent = '1' + I18n.virgule + '00';
     _applyWavePropsCorde();
     _syncWavePropsBtnStateCorde();
     simCorde.lambdaVisible = false;
@@ -1636,21 +1636,21 @@ function _syncUIToSim() {
     _updateCReadoutCorde();
     _applySourceModeCorde();
     var btnC = document.getElementById('btn-playpause-corde');
-    if (btnC) { btnC.textContent = '⏸ Pause'; btnC.className = 'btn btn-pause'; }
+    if (btnC) { btnC.textContent = trad('⏸ Pause'); btnC.className = 'btn btn-pause'; }
 
     // ── Vagues ─────────────────────────────────────────────────────────
     _setSlider('sl-freq-vagues',  simVagues.freq,        'lbl-freq-vagues',  1);
     _setSlider('sl-ampl-vagues',  simVagues.amplitude,   'lbl-ampl-vagues',  1);
     _setSlider('sl-h-vagues',     simVagues.h,           'lbl-h-vagues',     3);
     var lblHV = document.getElementById('lbl-h-vagues');
-    if (lblHV) lblHV.textContent = (simVagues.h * 1000).toFixed(1).replace('.', ',');
+    if (lblHV) lblHV.textContent = (simVagues.h * 1000).toFixed(1).replace('.', I18n.virgule);
     _setSlider('sl-g-vagues',     simVagues.g,           'lbl-g-vagues',     2);
     _setSlider('sl-atten-vagues', simVagues.attenuation, 'lbl-atten-vagues', 2);
     simVagues.speedFactor = 1.00;
     var slSpeedV = document.getElementById('sl-speed-vagues');
     if (slSpeedV) slSpeedV.value = 3;
     var lblSpeedV = document.getElementById('lbl-speed-vagues');
-    if (lblSpeedV) lblSpeedV.textContent = '1,00';
+    if (lblSpeedV) lblSpeedV.textContent = '1' + I18n.virgule + '00';
     _applyWavePropsVagues();
     simVagues.lambdaVisible = false;
     _applyLambdaVagues();
@@ -1660,7 +1660,7 @@ function _syncUIToSim() {
     _updateCReadoutVagues();
     _applySourceModeVagues();
     var btnV = document.getElementById('btn-playpause-vagues');
-    if (btnV) { btnV.textContent = '⏸ Pause'; btnV.className = 'btn btn-pause'; }
+    if (btnV) { btnV.textContent = trad('⏸ Pause'); btnV.className = 'btn btn-pause'; }
 
     // ── Onglet actif : depuis le hash URL ou Son par défaut ───────────
     var hash = window.location.hash.replace('#', '');
@@ -1672,7 +1672,7 @@ function _setSlider(sliderId, value, lblId, decimals) {
     var sl  = document.getElementById(sliderId);
     var lbl = document.getElementById(lblId);
     if (sl)  sl.value = value;
-    if (lbl) lbl.textContent = value.toFixed(decimals).replace('.', ',');
+    if (lbl) lbl.textContent = value.toFixed(decimals).replace('.', I18n.virgule);
 }
 
 // ── Démarrage ──────────────────────────────────────────────────────────

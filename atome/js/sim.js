@@ -14,24 +14,24 @@
       A : nombre de nucléons de l'isotope le plus abondant.
       art : article devant le nom ("d'" ou "de ") pour les légendes. ── */
 var ELEMENTS = [
-  { Z:  1, sym: 'H',  nom: 'Hydrogène',  art: 'd’', A:  1 },
-  { Z:  2, sym: 'He', nom: 'Hélium',     art: 'd’', A:  4 },
-  { Z:  3, sym: 'Li', nom: 'Lithium',    art: 'de ',     A:  7 },
-  { Z:  4, sym: 'Be', nom: 'Béryllium',  art: 'de ',     A:  9 },
-  { Z:  5, sym: 'B',  nom: 'Bore',       art: 'de ',     A: 11 },
-  { Z:  6, sym: 'C',  nom: 'Carbone',    art: 'de ',     A: 12 },
-  { Z:  7, sym: 'N',  nom: 'Azote',      art: 'd’', A: 14 },
-  { Z:  8, sym: 'O',  nom: 'Oxygène',    art: 'd’', A: 16 },
-  { Z:  9, sym: 'F',  nom: 'Fluor',      art: 'de ',     A: 19 },
-  { Z: 10, sym: 'Ne', nom: 'Néon',       art: 'de ',     A: 20 },
-  { Z: 11, sym: 'Na', nom: 'Sodium',     art: 'de ',     A: 23 },
-  { Z: 12, sym: 'Mg', nom: 'Magnésium',  art: 'de ',     A: 24 },
-  { Z: 13, sym: 'Al', nom: 'Aluminium',  art: 'd’', A: 27 },
-  { Z: 14, sym: 'Si', nom: 'Silicium',   art: 'de ',     A: 28 },
-  { Z: 15, sym: 'P',  nom: 'Phosphore',  art: 'de ',     A: 31 },
-  { Z: 16, sym: 'S',  nom: 'Soufre',     art: 'de ',     A: 32 },
-  { Z: 17, sym: 'Cl', nom: 'Chlore',     art: 'de ',     A: 35 },
-  { Z: 18, sym: 'Ar', nom: 'Argon',      art: 'd’', A: 40 }
+  { Z:  1, sym: 'H',  nom: trad('Hydrogène'),  art: 'd’', A:  1 },
+  { Z:  2, sym: 'He', nom: trad('Hélium'),     art: 'd’', A:  4 },
+  { Z:  3, sym: 'Li', nom: trad('Lithium'),    art: 'de ',     A:  7 },
+  { Z:  4, sym: 'Be', nom: trad('Béryllium'),  art: 'de ',     A:  9 },
+  { Z:  5, sym: 'B',  nom: trad('Bore'),       art: 'de ',     A: 11 },
+  { Z:  6, sym: 'C',  nom: trad('Carbone'),    art: 'de ',     A: 12 },
+  { Z:  7, sym: 'N',  nom: trad('Azote'),      art: 'd’', A: 14 },
+  { Z:  8, sym: 'O',  nom: trad('Oxygène'),    art: 'd’', A: 16 },
+  { Z:  9, sym: 'F',  nom: trad('Fluor'),      art: 'de ',     A: 19 },
+  { Z: 10, sym: 'Ne', nom: trad('Néon'),       art: 'de ',     A: 20 },
+  { Z: 11, sym: 'Na', nom: trad('Sodium'),     art: 'de ',     A: 23 },
+  { Z: 12, sym: 'Mg', nom: trad('Magnésium'),  art: 'de ',     A: 24 },
+  { Z: 13, sym: 'Al', nom: trad('Aluminium'),  art: 'd’', A: 27 },
+  { Z: 14, sym: 'Si', nom: trad('Silicium'),   art: 'de ',     A: 28 },
+  { Z: 15, sym: 'P',  nom: trad('Phosphore'),  art: 'de ',     A: 31 },
+  { Z: 16, sym: 'S',  nom: trad('Soufre'),     art: 'de ',     A: 32 },
+  { Z: 17, sym: 'Cl', nom: trad('Chlore'),     art: 'de ',     A: 35 },
+  { Z: 18, sym: 'Ar', nom: trad('Argon'),      art: 'd’', A: 40 }
 ];
 
 /* ── Sous-couches dans l'ordre de remplissage (portée du programme

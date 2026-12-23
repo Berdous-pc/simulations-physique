@@ -194,7 +194,7 @@ function _tfDessinerFond() {
     c.fillStyle = iso ? '#6a5030' : '#3e4c58';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(iso ? 'isolant' : 'peu conductrice', (x1 + x2) / 2, (yH + yB) / 2);
+    c.fillText(iso ? trad('isolant') : trad('peu conductrice'), (x1 + x2) / 2, (yH + yB) / 2);
   }
 
   // Paroi du fond : métal clair si conductrice, sombre sinon
@@ -214,7 +214,7 @@ function _tfDessinerFond() {
   c.strokeStyle = 'rgba(44,62,80,0.5)';
   c.lineWidth = 1;
   c.stroke();
-  var nom = 'source ' + tf.fond;
+  var nom = trad('source {n}', { n: tf.fond });
   police = Math.max(10, Math.min(14, Math.round((yS2 - yS1) * 0.62)));
   c.font = _tfPolice('600', police);
   c.fillStyle = Math.abs(tf.Text - TF_T0) > 40 ? '#fff' : '#2c3e50';
@@ -264,7 +264,7 @@ function _tfDessinerEnceinte() {
 
   var masses = tf.montage === 'masse';
   var police = Math.max(10, Math.min(14, Math.round(_tfEch * 0.02)));
-  var mention = masses ? 'ouverte sur l’air' : tf.Pair < 500 ? 'vide' : '';
+  var mention = masses ? trad('ouverte sur l’air') : tf.Pair < 500 ? trad('vide') : '';
   if (mention) {
     c.font = _tfPolice('italic', police);
     c.fillStyle = '#5a6a78';
@@ -355,7 +355,7 @@ function _tfRobinet(xC, y, xG, ouvert, police) {
   c.fillStyle = '#5a6a78';
   c.textAlign = 'left';
   c.textBaseline = 'top';
-  c.fillText(ouvert ? 'air' : 'pompe', xG, y + e / 2 + 3);
+  c.fillText(ouvert ? trad('air') : trad('pompe'), xG, y + e / 2 + 3);
 }
 
 // Rectangle aux coins du haut arrondis, ouvert en bas (la cloche)
@@ -377,7 +377,7 @@ function _tfDessinerButee() {
   var c = tfCtx;
   var police = Math.max(11, Math.min(15, Math.round(_tfEch * 0.02)));
   var y = _tfY(tf.z[TF_N]) + police * 1.3;
-  var txt = b === 'haute' ? 'Piston en butée haute' : 'Piston en butée basse';
+  var txt = b === 'haute' ? trad('Piston en butée haute') : trad('Piston en butée basse');
   c.font = _tfPolice('bold', police);
   var w = c.measureText(txt).width + 12;
   var cx = (_tfX1 + _tfX2) / 2;
@@ -673,7 +673,7 @@ function _tfDessinerVerin(zP) {
   c.font = _tfPolice('bold', police);
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillText('vérin', cx, (yCorpsH + yCorpsB) / 2);
+  c.fillText(trad('vérin'), cx, (yCorpsH + yCorpsB) / 2);
 
   // Bâti (fixé au plafond de l'enceinte, hachuré)
   var lb = w * 0.7;
@@ -828,7 +828,7 @@ function _tfFixe(x, d) {
 }
 
 // Nombre à d décimales, virgule décimale (toutes les cartes de l'onglet)
-function _tfFmt(x, d) { return _tfFixe(x, d).replace('.', ','); }
+function _tfFmt(x, d) { return _tfFixe(x, d).replace('.', I18n.virgule); }
 
 // ── Profils de pression et de température à droite du cylindre ──
 // Échelle absolue par défaut (axe de 0 à Pmax arrondi, en kPa ; de 0 à Tmax,
@@ -870,8 +870,8 @@ function _tfPlacerCaseAmplifie() {
   el.style.top   = (_tfY(0) + police + 8) + 'px';
   el.style.fontSize = police + 'px';
   var txt = el.querySelector('span');
-  if (txt) txt.textContent = n === 2 ? 'Profils amplifiés (écart à la moyenne)'
-                                     : 'Profil amplifié (écart à la moyenne)';
+  if (txt) txt.textContent = n === 2 ? trad('Profils amplifiés (écart à la moyenne)')
+                                     : trad('Profil amplifié (écart à la moyenne)');
 }
 
 function _tfPoliceProfil(p) {
@@ -1010,12 +1010,12 @@ function _tfDessinerChrono() {
   var txtT = 'Δt = ' + _tfFmtDeltaT(Math.max(0, d.dt));
   var fleche = tfChrono.sens > 0 ? '▲ ' : tfChrono.sens < 0 ? '▼ ' : '';
   var txtV = fleche + '×' + _tfLibelleVitesse(v);
-  var mot = tfPhaseAuto() || (tfChrono.sens > 0 ? 'accélère' : tfChrono.sens < 0 ? 'ralentit'
-          : v < 0.999 ? 'ralenti' : v > 1.001 ? 'accéléré' : 'temps réel');
+  var mot = tfPhaseAuto() || (tfChrono.sens > 0 ? trad('accélère') : tfChrono.sens < 0 ? trad('ralentit')
+          : v < 0.999 ? trad('ralenti') : v > 1.001 ? trad('accéléré') : trad('temps réel'));
   // Calcul plafonné (tf.limite) : la vitesse réellement tenue, en orange, à
   // la place du mot (ici plutôt que dans le panneau, où la ligne qui
   // apparaissait et disparaissait décalait tous les boutons)
-  var limite = tf.limite ? 'atteint ×' + _tfLibelleVitesse(+_tfVitesseAtteinte.toPrecision(2)) : '';
+  var limite = tf.limite ? trad('atteint {v}', { v: '×' + _tfLibelleVitesse(+_tfVitesseAtteinte.toPrecision(2)) }) : '';
   if (limite) mot = limite;
 
   // Police la plus grande (24 px au plus) qui tient dans le cadre ; largeur
@@ -1032,7 +1032,7 @@ function _tfDessinerChrono() {
   if (wV + wMot > dispo) {   // trop étroit : la vitesse seule, celle atteinte si le calcul plafonne
     wMot = 0;
     if (limite) {
-      txtV = limite.replace('atteint ', '');
+      txtV = '×' + _tfLibelleVitesse(+_tfVitesseAtteinte.toPrecision(2));
       c.font = '700 ' + f2 + 'px ' + police;
       wV = c.measureText(txtV).width;
     }

@@ -18,7 +18,7 @@
 // aussi bien dans le DOM que dans les canvas.
 function fmtFR(v, decimals) {
     var s = (decimals === undefined) ? String(v) : Number(v).toFixed(decimals);
-    return s.replace('.', ',');
+    return s.replace('.', I18n.virgule);
 }
 
 // Comme fmtFR, mais avec un arrondi « logique » (moitié vers le haut) au lieu
@@ -30,7 +30,7 @@ function fmtFRRound(v, decimals) {
     if (!isFinite(v)) v = 0;
     var factor  = Math.pow(10, decimals);
     var rounded = Math.sign(v) * Math.round(Math.abs(v) * factor + 1e-9) / factor;
-    return rounded.toFixed(decimals).replace('.', ',');
+    return rounded.toFixed(decimals).replace('.', I18n.virgule);
 }
 
 // ── Tampon circulaire générique (séries y(t) / ΔP(t) des 3 onglets) ────

@@ -106,8 +106,9 @@ def traduire_page(page, langue, adresse, d, vus):
     """Page traduite ; les textes rencontrés sont ajoutés à vus."""
     def T(s):
         k = cle(s)
+        if k in d and not a_traduire(k): vus.append(k); return d[k]      # unité courte : « ua », « an »
         if re.fullmatch(r'\W*\d+,\d+\W*', k): return s.replace(',', '.')
-        if not a_traduire(k): return s.replace(' :', ':')      # « δ = … : », ponctuation anglaise
+        if not a_traduire(k): return re.sub(r'(?<=\d),(?=\d)', '.', s.replace(' :', ':'))      # « δ = … : », ponctuation anglaise
         vus.append(k)
         return d.get(k, k)
 
@@ -201,6 +202,13 @@ def controler_source(page, langues):
     return r
 
 
+def scripts(page):
+    """Scripts de la page, et ceux d'un module partagé (editeur-circuits/js/…) qu'elle charge."""
+    if page == ACCUEIL: return []
+    r = [(page, 'js', f) for f in sorted(os.listdir(os.path.join(RACINE, page, 'js'))) if f.endswith('.js')]
+    return r + [tuple(m.split('/')) for m in re.findall(r'<script src="\.\./([\w-]+/js/[\w-]+\.js)', lire(page, 'index.html'))]
+
+
 def main():
     verifier = '--verifier' in sys.argv
     voulues = [a.strip('/\\') for a in sys.argv[1:] if not a.startswith('--')]
@@ -219,7 +227,6 @@ def main():
     for page, langues in pages.items():
         if voulues and page not in voulues: continue
         signaler_source = controler_source(page, langues)
-        js = os.path.join(RACINE, page, 'js')
         for langue, adresse in langues.items():
             print('%s → %s/%s' % (page, langue, adresse and adresse + '/'))
             signaler('Page française', signaler_source)
@@ -227,16 +234,15 @@ def main():
             vus, oublis = [], []
             tout = {**commun, **propre}
             s = traduire_page(page, langue, adresse, {**commun, **propre}, vus)
-            for f in sorted(os.listdir(js)) if page != ACCUEIL else []:
-                if f.endswith('.js'):
-                    code = lire(page, 'js', f)
-                    vus += textes_aide(code) if f == 'aide-contenu.js' else textes_js(code)
-                    # Texte traduit ailleurs, mais écrit ici sans trad() : il resterait en français.
-                    # (nom: '…' est un identifiant ; ce qui s'affiche est un autre champ)
-                    if f not in ('aide-contenu.js', 'sections-repliables.js'):
-                        nu = re.sub(r'\b(?:trad\(|nom:)\s*(' + CHAINE + ')', '', re.sub(r'(?m)(^|\s)//.*$', '', code))
-                        for v in dict.fromkeys(cle(valeur(x)) for x in re.findall(CHAINE, nu)):
-                            if tout.get(v, v) != v and re.search(r'^[^a-z]| ', v): oublis.append('%s : « %s »' % (f, v))
+            for chemin_js in scripts(page):
+                f, code = chemin_js[-1], lire(*chemin_js)
+                vus += textes_aide(code) if f == 'aide-contenu.js' else textes_js(code)
+                # Texte traduit ailleurs, mais écrit ici sans trad() : il resterait en français.
+                # (nom: '…' est un identifiant ; ce qui s'affiche est un autre champ)
+                if f not in ('aide-contenu.js', 'sections-repliables.js'):
+                    nu = re.sub(r'\b(?:trad\(|nom:)\s*(' + CHAINE + ')', '', re.sub(r'(?m)(^|\s)//.*$', '', code))
+                    for v in dict.fromkeys(cle(valeur(x)) for x in re.findall(CHAINE, nu)):
+                        if tout.get(v, v) != v and re.search(r'^[^a-z]| ', v): oublis.append('%s : « %s »' % (f, v))
             vus = list(dict.fromkeys(cle(v) for v in vus))
             signaler('Sans traduction', [v for v in vus if a_traduire(v) and v not in commun and v not in propre])
             signaler('À passer par trad() dans les scripts', oublis)

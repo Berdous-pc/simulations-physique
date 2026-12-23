@@ -231,10 +231,10 @@ function toggleEclate() {
 
 function majBtnEclate() {
   var btn = document.getElementById('btn-eclater');
-  btn.textContent = state.eclate ? '↺ Rassembler le noyau' : 'Disperser le noyau';
+  btn.textContent = state.eclate ? trad('↺ Rassembler le noyau') : trad('Disperser le noyau');
   /* Désactivé pendant l'animation (réactivé par onNucAnimEnd). */
   btn.disabled = testBloqueControles() || _nucAnim.running || _chargeAnim.running;
-  btn.title = 'Faire sortir les nucléons un par un pour les compter';
+  btn.title = trad('Faire sortir les nucléons un par un pour les compter');
 }
 
 /* Hook appelé par draw.js à la fin de l'animation d'éclatement */
@@ -260,10 +260,10 @@ function toggleCharge() {
 
 function majBtnCharge() {
   var btn = document.getElementById('btn-charge');
-  btn.textContent = state.charge ? '↺ Rassembler l’atome' : 'Visualiser la charge';
+  btn.textContent = state.charge ? trad('↺ Rassembler l’atome') : trad('Visualiser la charge');
   /* Désactivé pendant l'animation (réactivé par onChargeAnimEnd). */
   btn.disabled = testBloqueControles() || _nucAnim.running || _chargeAnim.running;
-  btn.title = 'Faire sortir les protons et les électrons pour les compter';
+  btn.title = trad('Faire sortir les protons et les électrons pour les compter');
 }
 
 /* Hook appelé par draw.js à la fin de l'animation de charge */
@@ -317,8 +317,8 @@ function removeElectron(which) {
 /* Libellé de la charge affiché dans le panneau (ex. « Ion Na⁺ », « Atome neutre ») */
 function ionLabel(which) {
   var Z = ZOf(which), el = getElement(Z), ionQ = ionOf(which);
-  if (ionQ === 0) return 'Atome neutre';
-  return 'Ion ' + el.sym + ionExposant(ionQ);
+  if (ionQ === 0) return trad('Atome neutre');
+  return trad('Ion {ion}', { ion: el.sym + ionExposant(ionQ) });
 }
 
 /* Valeur affichée dans le widget (ex. « 0 », « +1 », « −2 ») — ionQ > 0 :
@@ -334,7 +334,7 @@ function majOneIonBlock(which) {
   var Z = ZOf(which), ionQ = ionOf(which);
 
   var sym = document.getElementById('ion-sym-' + which);
-  if (sym) sym.textContent = getElement(Z).sym + ' :';
+  if (sym) sym.textContent = getElement(Z).sym + trad(' :');
 
   var count = document.getElementById('ion-count-' + which);
   if (count) {
@@ -407,11 +407,11 @@ function toggleTP() {
   var btn = document.getElementById('tp-toggle');
   if (btn) {
     btn.setAttribute('aria-expanded', replie ? 'false' : 'true');
-    btn.title = replie ? 'Afficher le tableau périodique'
-                       : 'Réduire le tableau périodique';
+    btn.title = replie ? trad('Afficher le tableau périodique')
+                       : trad('Réduire le tableau périodique');
   }
   var lab = document.getElementById('tp-toggle-lab');
-  if (lab) lab.textContent = replie ? 'Afficher' : 'Réduire';
+  if (lab) lab.textContent = replie ? trad('Afficher') : trad('Réduire');
 }
 
 /* ─────────────────────────────────────────────────

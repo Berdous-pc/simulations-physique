@@ -11,13 +11,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="author" content="Mathieu Berdous">
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
-  <meta name="description" content="Free interactive physics simulations for the classroom: refraction and Snell's law, prism dispersion, converging lens ray diagrams, the Doppler effect and wave interference. No sign-up, nothing to install.">
+  <meta name="description" content="Free interactive physics and chemistry simulations for the classroom: waves, optics, circuits, projectile motion, Kepler's laws, ideal gas, atoms, titration, equilibrium, electrochemistry. No sign-up, nothing to install.">
   <link rel="canonical" href="https://berdouspc.com/en/">
   <link rel="alternate" hreflang="fr" href="https://berdouspc.com/">
   <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/">
   <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/">
   <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
-  <title>Interactive Physics Simulations — Free, in Your Browser</title>
+  <title>Physics and Chemistry Simulations — Free, Interactive, in Your Browser</title>
   <style>
     /* ══════════════════════════════════════════════════
        Page d'accueil — Simulations Physique-Chimie Lycée
@@ -463,7 +463,7 @@
 
   
   <header class="page-header">
-    <h1>Interactive Physics Simulations</h1>
+    <h1>Physics and Chemistry Simulations</h1>
   </header>
 
   <div class="page-body">
@@ -473,9 +473,49 @@
 
       
       <div class="filter-group">
+        <div class="filter-group-title">Subject</div>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="discipline" data-value="physique">
+          <span class="filter-dot dot-physique"></span>
+          Physics
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="discipline" data-value="chimie">
+          <span class="filter-dot dot-chimie"></span>
+          Chemistry
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="discipline" data-value="maths">
+          <span class="filter-dot dot-maths"></span>
+          Maths
+        </label>
+      </div>
+
+      
+      <div class="filter-group">
         <div class="filter-group-title">
           Topic
         </div>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="outils-mathematiques">
+          Mathematical tools
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="constitution-matiere">
+          Structure of matter
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="dosages">
+          Titrations
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="electricite">
+          Electricity
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="mecanique">
+          Mechanics
+        </label>
         <label class="filter-label">
           <input type="checkbox" data-filter="theme" data-value="ondes">
           Waves
@@ -483,6 +523,22 @@
         <label class="filter-label">
           <input type="checkbox" data-filter="theme" data-value="optique">
           Optics
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="radioactivite">
+          Radioactivity
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="solutions-aqueuses">
+          Solutions
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="thermodynamique">
+          Thermodynamics
+        </label>
+        <label class="filter-label">
+          <input type="checkbox" data-filter="theme" data-value="transformations-chimiques">
+          Chemical reactions
         </label>
       </div>
 
@@ -497,6 +553,294 @@
         <div id="no-results">No simulation matches the selected filters.</div>
 
         
+        <a class="card theme-maths"
+           href="derivative/"
+           data-discipline="maths"
+           data-theme="outils-mathematiques">
+          <div class="card-meta">
+            <span class="card-theme theme-maths">Mathematical tools</span>
+          </div>
+          <div class="card-title">Derivative</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/derivee.jpg" alt="Preview: derivative of a function" width="800" height="477" loading="lazy">
+          </div>
+          <div class="card-desc">
+            See how the average rate of change turns into the derivative. Link the derivative to the slope of the tangent, and watch the effect of shrinking the interval.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="titration/?tab=principe"
+           data-discipline="chimie"
+           data-theme="dosages">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Titrations</span>
+          </div>
+          <div class="card-title">How titration works</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/titrage-principe.jpg" alt="Preview: how titration works" width="800" height="418" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Add titrant one mole at a time to grasp the idea behind titration and what the equivalence point means.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="titration/?tab=titrage"
+           data-discipline="chimie"
+           data-theme="dosages">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Titrations</span>
+          </div>
+          <div class="card-title">Titration</div>
+          <div class="card-preview">
+            <img src="../assets/previews/titrage-titrage.jpg" alt="Preview: titration" width="800" height="503" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Run titrations with a colour change, a pH meter or a conductivity meter. Plot amounts, pH or conductivity against the volume added, and see the ions and molecules in the beaker.
+          </div>
+</a>
+
+<a class="card theme-physique"
+           href="electric-current/"
+           data-discipline="physique"
+           data-theme="electricite">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Electricity</span>
+          </div>
+          <div class="card-title">Electric current</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/courant.jpg" alt="Preview: electric current" width="800" height="697" loading="lazy" onerror="this.style.display='none'">
+          </div>
+          <div class="card-desc">
+            Free electrons jostling through a lattice of positive ions. See how voltage and resistance affect the current, and compare a conductor, an insulator and a semiconductor.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="circuit-simulator/"
+           data-discipline="physique"
+           data-theme="electricite">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Electricity</span>
+          </div>
+          <div class="card-title">Electric circuits</div>
+          <div class="card-preview">
+            <img src="../assets/previews/circuits-continu.jpg" alt="Preview: electric circuits" width="800" height="533" loading="lazy" onerror="this.style.display='none'">
+          </div>
+          <div class="card-desc">
+            Build your own DC circuits, as a diagram or with realistic components. Take live readings with ammeters and voltmeters, then share the circuit as a link, a file or an image.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="rc-circuit/"
+           data-discipline="physique"
+           data-theme="electricite">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Electricity</span>
+          </div>
+          <div class="card-title">RC circuit</div>
+          <div class="card-preview">
+            <img src="../assets/previews/condensateur.jpg" alt="Preview: RC circuit" width="800" height="371" loading="lazy">
+          </div>
+          <div class="card-desc">
+            How a parallel-plate capacitor works. Watch the charges move as it charges and discharges.
+          </div>
+</a>
+
+<a class="card theme-physique"
+           href="motion-graphs/"
+           data-discipline="physique"
+           data-theme="mecanique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Mechanics</span>
+          </div>
+          <div class="card-title">Motion graphs in 1D</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/cinematique.jpg" alt="Preview: motion graphs in 1D" width="745" height="497" loading="lazy" onerror="this.style.display='none'">
+          </div>
+          <div class="card-desc">
+            Cars moving along a straight road. Plot x(t), v<sub>x</sub>(t) and a<sub>x</sub>(t). See how position, velocity and acceleration are linked.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="projectile-motion/#champ-electrique"
+           data-discipline="physique"
+           data-theme="mecanique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Mechanics</span>
+          </div>
+          <div class="card-title">Charged particle in an electric field</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/champ_electrique.jpg" alt="Preview: charged particle in an electric field" width="479" height="334" loading="lazy" onerror="this.style.display='none'">
+          </div>
+          <div class="card-desc">
+            Motion of a charged particle in a uniform electric field, with animated vectors, strobe images and equations of motion.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="projectile-motion/#champ-pesanteur"
+           data-discipline="physique"
+           data-theme="mecanique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Mechanics</span>
+          </div>
+          <div class="card-title">Projectile motion</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/mecanique_pesanteur.jpg" alt="Preview: projectile motion" width="800" height="464" loading="lazy" onerror="this.style.display='none'">
+          </div>
+          <div class="card-desc">
+            The path of a projectile in a gravitational field, with animated vectors, strobe images and equations of motion.
+          </div>
+        </a>
+
+<a class="card theme-chimie"
+           href="atomic-structure/"
+           data-discipline="chimie"
+           data-theme="constitution-matiere">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Structure of matter</span>
+          </div>
+          <div class="card-title">Structure of atoms and ions</div>
+          <div class="card-preview">
+            <img src="../assets/previews/atomes.jpg" alt="Preview: structure of atoms and ions" width="800" height="514" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Build the atoms and ions of the first three periods of the periodic table. See the nucleus and how the electrons fill shells and subshells.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="keplers-laws/#premiere-loi"
+           data-discipline="physique"
+           data-theme="mecanique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Mechanics</span>
+          </div>
+          <div class="card-title">Kepler's first law (ellipses)</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/kepler-loi1.jpg" alt="Preview: Kepler's first law" width="800" height="619" loading="lazy">
+          </div>
+          <div class="card-desc">
+            The elliptical orbit of a planet around the Sun: foci, eccentricity, major and minor axes.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="keplers-laws/#deuxieme-loi"
+           data-discipline="physique"
+           data-theme="mecanique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Mechanics</span>
+          </div>
+          <div class="card-title">Kepler's second law (equal areas)</div>
+          <div class="card-preview">
+            <img src="../assets/previews/kepler-loi2.jpg" alt="Preview: Kepler's second law" width="800" height="590" loading="lazy">
+          </div>
+          <div class="card-desc">
+            See the areas swept out by a planet in equal times, for any interval Δt you choose, along with its velocity and acceleration vectors.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="keplers-laws/#troisieme-loi"
+           data-discipline="physique"
+           data-theme="mecanique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Mechanics</span>
+          </div>
+          <div class="card-title">Kepler's third law (periods)</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/kepler-loi3.jpg" alt="Preview: Kepler's third law" width="800" height="696" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Kepler's third law for the Solar System or the moons of Jupiter and Saturn. Plot the orbital period against the semi-major axis and find the relationship.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="mechanical-waves/#corde"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Wave on a string</div>
+          <div class="card-preview">
+            <img src="../assets/previews/onde_corde.jpg" alt="Preview: wave on a string" width="309" height="215" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A transverse wave travels along a string. Explore how it repeats in space and in time.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="mechanical-waves/#son"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Sound waves</div>
+          <div class="card-preview">
+            <img src="../assets/previews/onde_sonore.jpg" alt="Preview: sound waves" width="371" height="264" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A sound wave seen at the level of the particles, with its compressions and rarefactions. Explore how it repeats in space and in time.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="mechanical-waves/#vagues"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Water waves</div>
+          <div class="card-preview">
+            <img src="../assets/previews/onde_vagues.jpg" alt="Preview: water waves" width="389" height="312" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Ripples on the surface of water, seen from above or from the side. Explore how they repeat in space and in time.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="diffraction/#lumineuses"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Diffraction of light</div>
+          <div class="card-preview">
+            <img src="../assets/previews/diffraction-lumiere.jpg" alt="Preview: diffraction of light" width="800" height="508" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A laser beam diffracted by an aperture, in 3D. See the effect of slit width, wavelength and distance to the screen.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="diffraction/#surfaces"
+           data-discipline="physique"
+           data-theme="ondes">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Waves</span>
+          </div>
+          <div class="card-title">Diffraction of water waves</div>
+          <div class="card-preview">
+            <img src="../assets/previews/diffraction-vagues.jpg" alt="Preview: diffraction of water waves" width="800" height="636" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Ripples pass through a gap in a ripple tank. See how the width of the gap and the wavelength change the diffraction angle.
+          </div>
+        </a>
+
 <a class="card theme-physique"
            href="wave-interference/#principe"
            data-discipline="physique"
@@ -594,6 +938,22 @@
 </a>
 
 <a class="card theme-physique"
+           href="refracting-telescope/"
+           data-discipline="physique"
+           data-theme="optique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Optics</span>
+          </div>
+          <div class="card-title">Refracting telescope</div>
+          <div class="card-preview">
+            <img src="../assets/previews/lunette.jpg" alt="Preview: refracting telescope" width="800" height="472" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Ray diagrams through two converging lenses, from the objective to the eyepiece: how a refracting telescope magnifies.
+          </div>
+</a>
+
+<a class="card theme-physique"
            href="refraction/#snell-descartes"
            data-discipline="physique"
            data-theme="optique">
@@ -625,6 +985,194 @@
           </div>
         </a>
 
+<a class="card theme-physique"
+           href="radioactive-decay/?tab=continu"
+           data-discipline="physique"
+           data-theme="radioactivite">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Radioactivity</span>
+          </div>
+          <div class="card-title">Radioactive decay</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/radioactivite-continu.jpg" alt="Preview: radioactive decay" width="800" height="446" loading="lazy">
+          </div>
+          <div class="card-desc">
+            The exponential decay law. Study N(t) and activity curves, half-life and the decay constant.
+          </div>
+</a>
+
+<a class="card theme-physique"
+           href="radioactive-decay/?tab=discret"
+           data-discipline="physique"
+           data-theme="radioactivite">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Radioactivity</span>
+          </div>
+          <div class="card-title">Rolling dice</div>
+          <div class="card-preview">
+            <img src="../assets/previews/radioactivite-discret.jpg" alt="Preview: rolling dice" width="800" height="326" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A roll-by-roll dice model: understand radioactive decay by removing the sixes after each roll.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="dissolving/#mecanisme"
+           data-discipline="chimie"
+           data-theme="solutions-aqueuses">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Solutions</span>
+          </div>
+          <div class="card-title">How salt dissolves</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/mecanisme_dissolution.jpg" alt="Preview: how salt dissolves" width="800" height="518" loading="lazy">
+          </div>
+          <div class="card-desc">
+            An animation of an ionic solid dissolving in water, at the level of ions and molecules.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="dissolving/#dissolution"
+           data-discipline="chimie"
+           data-theme="solutions-aqueuses">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Solutions</span>
+          </div>
+          <div class="card-title">Dissolving a solute</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/dissolution-dissolution.jpg" alt="Preview: dissolving a solute" width="566" height="382" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Dissolve solids in water, then compare the concentration of solute added with the actual concentrations of the ions.
+          </div>
+</a>
+
+<a class="card theme-physique"
+           href="ideal-gas/"
+           data-discipline="physique"
+           data-theme="thermodynamique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Thermodynamics</span>
+          </div>
+          <div class="card-title">Gas pressure</div>
+          <div class="card-preview"><img src="../assets/previews/pression.jpg" alt="Preview: gas pressure" width="800" height="559" loading="lazy"></div>
+          <div class="card-desc">
+            An ideal gas and its molecules hitting the walls. See how T, n and V affect the pressure.
+          </div>
+        </a>
+
+<a class="card theme-physique"
+           href="ideal-gas/#transformations"
+           data-discipline="physique"
+           data-theme="thermodynamique">
+          <div class="card-meta">
+            <span class="card-theme theme-physique">Thermodynamics</span>
+          </div>
+          <div class="card-title">Ideal gas processes</div>
+          <div class="card-preview"><img src="../assets/previews/en/pression-transformations.jpg" alt="Preview: Carnot cycle of an ideal gas on PV and TS diagrams" width="800" height="552" loading="lazy"></div>
+          <div class="card-desc">
+            Gas in a cylinder with a piston: sudden, stepwise or reversible processes, and Carnot, Stirling and Lenoir cycles. PV and TS diagrams, with energy and entropy balances.
+          </div>
+        </a>
+
+<a class="card theme-chimie"
+           href="reaction-kinetics/"
+           data-discipline="chimie"
+           data-theme="transformations-chimiques">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Chemical reactions</span>
+          </div>
+          <div class="card-title">Reaction kinetics</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/cinetique.jpg" alt="Preview: reaction kinetics" width="800" height="505" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Collision theory for A + B → C + D: see how temperature, concentration and a catalyst change the rate of reaction, and follow the number of molecules over time.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="chemical-reactions/?tab=equilibrage"
+           data-discipline="chimie"
+           data-theme="transformations-chimiques">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Chemical reactions</span>
+          </div>
+          <div class="card-title">Balancing equations</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/reaction-equilibrage.jpg" alt="Preview: balancing equations" width="800" height="426" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Balance chemical equations with animated molecular models that show why atoms are conserved.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="chemical-equilibrium/"
+           data-discipline="chimie"
+           data-theme="transformations-chimiques">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Chemical reactions</span>
+          </div>
+          <div class="card-title">Chemical equilibrium</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/equilibre.jpg" alt="Preview: chemical equilibrium" width="587" height="346" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Collisions and a reversible reaction, A + B ⇌ C + D. Watch dynamic equilibrium set in, and compare the reaction quotient with the equilibrium constant.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="electrochemistry/#oxydoreduction"
+           data-discipline="chimie"
+           data-theme="transformations-chimiques">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Chemical reactions</span>
+          </div>
+          <div class="card-title">Redox reactions</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/oxydoreduction.jpg" alt="Preview: redox reactions" width="800" height="500" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A metal strip dips into a solution of metal ions. Follow the reaction in the beaker and at the atomic scale, with electron transfers, half-equations and the overall equation.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="electrochemistry/#pile-electrolyse"
+           data-discipline="chimie"
+           data-theme="transformations-chimiques">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Chemical reactions</span>
+          </div>
+          <div class="card-title">Electrochemical cells and electrolysis</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/pile-electrolyse.jpg" alt="Preview: electrochemical cells and electrolysis" width="800" height="500" loading="lazy">
+          </div>
+          <div class="card-desc">
+            A cell with its two half-cells and salt bridge, or electrolysis with a power supply. See what happens at each electrode at the atomic scale, and which way the electrons and ions flow.
+          </div>
+</a>
+
+<a class="card theme-chimie"
+           href="chemical-reactions/?tab=limitant"
+           data-discipline="chimie"
+           data-theme="transformations-chimiques">
+          <div class="card-meta">
+            <span class="card-theme theme-chimie">Chemical reactions</span>
+          </div>
+          <div class="card-title">Limiting reactant</div>
+          <div class="card-preview">
+            <img src="../assets/previews/en/reaction-limitant.jpg" alt="Preview: limiting reactant" width="800" height="497" loading="lazy">
+          </div>
+          <div class="card-desc">
+            Understand the limiting reactant and the extent of a chemical reaction.
+          </div>
+</a>
+
 </div>
     </main>
 
@@ -637,7 +1185,7 @@
       <div class="about-text">
         <h2>About</h2>
         <p>
-          This site is a collection of interactive physics simulations for secondary schools. They are meant as tools for teachers, to illustrate the ideas studied in class. The site was first written in French, and more simulations will be translated over time.
+          This site is a collection of interactive physics and chemistry simulations for secondary schools. They are meant as tools for teachers, to illustrate the ideas studied in class. The site was first written in French and is still growing: more simulations will be added over time.
         </p>
         <p class="about-text-secondary">
           The simulations work best in Chrome and Firefox. Internet Explorer is not supported.
@@ -663,7 +1211,7 @@
   </div>
 
   <footer class="page-footer">
-    Mathieu Berdous · CC BY-NC 4.0 · Physics simulations ·
+    Mathieu Berdous · CC BY-NC 4.0 · Physics and chemistry simulations ·
     <button id="btn-about">About · Contact</button>
   </footer>
 

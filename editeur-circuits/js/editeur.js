@@ -323,9 +323,9 @@ class EditeurCircuit {
       b.addEventListener('click', action);
       z.appendChild(b);
     };
-    bouton('+', 'Zoomer (molette)', () => this.zoomer(EDITEUR.ZOOM_BOUTON));
-    bouton('−', 'Dézoomer (molette)', () => this.zoomer(1 / EDITEUR.ZOOM_BOUTON));
-    bouton('⤢', 'Ajuster la vue au circuit', () => this.ajuster());
+    bouton('+', trad('Zoomer (molette)'), () => this.zoomer(EDITEUR.ZOOM_BOUTON));
+    bouton('−', trad('Dézoomer (molette)'), () => this.zoomer(1 / EDITEUR.ZOOM_BOUTON));
+    bouton('⤢', trad('Ajuster la vue au circuit'), () => this.ajuster());
     this.conteneur.appendChild(z);
     this.boutonsZoom = z;
   }
@@ -395,8 +395,8 @@ class EditeurCircuit {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'palette-item';
-      const nom = item.variante === 'inverseur' ? 'Inverseur' : CATALOGUE[item.type].nom;
-      b.title = nom + ' : glisser sur la grille, ou cliquer puis cliquer sur la grille';
+      const nom = item.variante === 'inverseur' ? trad('Inverseur') : CATALOGUE[item.type].nom;
+      b.title = trad('{a} : glisser sur la grille, ou cliquer puis cliquer sur la grille', { a: nom });
       const cv = document.createElement('canvas');
       cv.className = 'palette-icone';
       const sp = document.createElement('span');
@@ -999,11 +999,11 @@ class EditeurCircuit {
     b.innerHTML = '';
     const titre = document.createElement('div');
     titre.className = 'bulle-titre';
-    titre.textContent = (el.type === 'K' && el.c ? 'Inverseur' : ent.nom) + ' ' + (el.type === 'W' ? '' : el.id);
+    titre.textContent = (el.type === 'K' && el.c ? trad('Inverseur') : ent.nom) + ' ' + (el.type === 'W' ? '' : el.id);
     b.appendChild(titre);
 
     // Condensateur chargé au départ : un champ de plus pour sa tension
-    const reglages = (ent.reglages || []).concat(ent.choixCharge && el.u0 > 0 ? [{ cle: 'u0', nom: 'Tension au départ', borne: 'U0' }] : []);
+    const reglages = (ent.reglages || []).concat(ent.choixCharge && el.u0 > 0 ? [{ cle: 'u0', nom: trad('Tension au départ'), borne: 'U0' }] : []);
     const ligneDe = {};
     for (const rg of reglages) {
       const ligne = document.createElement('label');
@@ -1055,30 +1055,30 @@ class EditeurCircuit {
     if (ent.choixLampe) b.appendChild(this._selecteur(el, LAMPES_USUELLES.map(l => ({
       texte: fmtValeur(l.Un, 'V') + ' – ' + fmtValeur(l.In, 'A'), choisi: l.Un === el.Un && l.In === el.In,
       appliquer: () => { this._memoriser(); el.Un = l.Un; el.In = l.In; this._signaler({ type: 'valeur', id: el.id }); this._ouvrirBulle(); }
-    })), 'Modèle'));
+    })), trad('Modèle')));
     if (ent.choixMoteur) b.appendChild(this._selecteur(el, MOTEURS_USUELS.map(l => ({
       texte: fmtValeur(l.Un, 'V') + ' – ' + fmtValeur(l.In, 'A'), choisi: l.Un === el.Un && l.In === el.In,
       appliquer: () => { this._memoriser(); el.Un = l.Un; el.In = l.In; this._signaler({ type: 'valeur', id: el.id }); this._ouvrirBulle(); }
-    })), 'Modèle'));
+    })), trad('Modèle')));
     if (ent.choixCalibre) b.appendChild(this._selecteur(el, CALIBRES_FUSIBLE.map(i => ({
       texte: fmtValeur(i, 'A'), choisi: i === el.In,
       appliquer: () => { this._memoriser(); el.In = i; this._signaler({ type: 'valeur', id: el.id }); this._ouvrirBulle(); }
-    })), 'Calibre usuel'));
+    })), trad('Calibre usuel')));
     if (ent.choixCouleur) b.appendChild(this._selecteur(el, Object.keys(COULEURS_DEL).map(k => ({
-      texte: k, choisi: el.couleur === k,
+      texte: COULEURS_DEL[k].nom, choisi: el.couleur === k,
       appliquer: () => { this._memoriser(); el.couleur = k; this._signaler({ type: 'valeur', id: el.id }); }
-    })), 'Couleur'));
+    })), trad('Couleur')));
 
     if (ent.choixCharge) {
       // Déchargé par défaut ; chargé : sous la f.é.m. du premier générateur
       // ou de la première pile du circuit, à défaut 6 V
       const choix = this._selecteur(el, [
-        { texte: 'déchargé', choisi: !(el.u0 > 0), appliquer: () => this.regler(el.id, 'u0', 0) },
-        { texte: 'chargé', choisi: el.u0 > 0, appliquer: () => {
+        { texte: trad('déchargé'), choisi: !(el.u0 > 0), appliquer: () => this.regler(el.id, 'u0', 0) },
+        { texte: trad('chargé'), choisi: el.u0 > 0, appliquer: () => {
           const g = this.circuit.elements.find(o => (o.type === 'G' || o.type === 'PILE') && o.E > 0);
           this.regler(el.id, 'u0', g ? g.E : 6);
         } }
-      ].map(c => Object.assign(c, { appliquer: (f => () => { f(); this._ouvrirBulle(); })(c.appliquer) })), 'Au départ');
+      ].map(c => Object.assign(c, { appliquer: (f => () => { f(); this._ouvrirBulle(); })(c.appliquer) })), trad('Au départ'));
       if (ligneDe.u0) b.insertBefore(choix, ligneDe.u0); else b.appendChild(choix);
     }
 
@@ -1091,16 +1091,16 @@ class EditeurCircuit {
       x.addEventListener('click', action);
       boutons.appendChild(x);
     };
-    if (el.type === 'K') bouton(el.c ? 'Basculer' : (el.ferme ? 'Ouvrir' : 'Fermer'), () => { this.basculer(el.id); this._ouvrirBulle(); });
+    if (el.type === 'K') bouton(el.c ? trad('Basculer') : (el.ferme ? trad('Ouvrir') : trad('Fermer')), () => { this.basculer(el.id); this._ouvrirBulle(); });
     for (const x of (this.opt.boutonsBulle ? this.opt.boutonsBulle(el) : [])) {
       bouton(x.texte, () => { x.action(); this._ouvrirBulle(); }, x.titre);
       if (x.remplacer) boutons.lastChild.dataset.remplacer = '';
     }
     if (!this.verrou) {
-      if (estComposant(el)) bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R ou molette');
-      if (inversable(el)) bouton('⇄ Inverser', () => this.inverser(), 'Échanger ses bornes (+ et −) sans le déplacer');
-      if (estComposant(el)) bouton('Dupliquer', () => this.dupliquerSelection(), 'Ctrl+D');
-      bouton('Supprimer', () => this.supprimerSelection(), 'Touche Suppr');
+      if (estComposant(el)) bouton(trad('⟳ Pivoter'), () => this.pivoterSelection(), trad('Touche R ou molette'));
+      if (inversable(el)) bouton(trad('⇄ Inverser'), () => this.inverser(), trad('Échanger ses bornes (+ et −) sans le déplacer'));
+      if (estComposant(el)) bouton(trad('Dupliquer'), () => this.dupliquerSelection(), trad('Ctrl+D'));
+      bouton(trad('Supprimer'), () => this.supprimerSelection(), trad('Touche Suppr'));
     }
     if (boutons.children.length) b.appendChild(boutons);
 
@@ -1115,20 +1115,20 @@ class EditeurCircuit {
     const nom = nomDuPoint(this.circuit, p);
     const titre = document.createElement('div');
     titre.className = 'bulle-titre';
-    titre.textContent = 'Point' + (nom ? ' ' + nom : '');
+    titre.textContent = trad('Point{a}', { a: nom ? ' ' + nom : '' });
     b.appendChild(titre);
     const autres = nomsDuNoeud(this.circuit, p).filter(n => !_egal(n.p, p)).map(n => n.nom);
     const eq = equipotentielle(this.circuit, p);
     const detail = document.createElement('div');
     detail.className = 'bulle-detail';
-    detail.textContent = autres.length ? 'Relié par des fils à ' + autres.join(', ')
-      : (eq.fils.size ? eq.fils.size + ' fil' + (eq.fils.size > 1 ? 's' : '') + ' relié' + (eq.fils.size > 1 ? 's' : '') : 'borne sans fil');
+    detail.textContent = autres.length ? trad('Relié par des fils à {a}', { a: autres.join(', ') })
+      : (eq.fils.size ? (eq.fils.size > 1 ? trad('{n} fils reliés', { n: eq.fils.size }) : trad('{n} fil relié', { n: eq.fils.size })) : trad('borne sans fil'));
     b.appendChild(detail);
 
     const ligne = document.createElement('label');
     ligne.className = 'bulle-ligne';
     const lib = document.createElement('span');
-    lib.textContent = 'Nom du point';
+    lib.textContent = trad('Nom du point');
     const champ = document.createElement('input');
     champ.type = 'text'; champ.className = 'bulle-champ'; champ.spellcheck = false; champ.maxLength = 5;
     champ.value = nom || nomLibre(this.circuit);
@@ -1150,8 +1150,8 @@ class EditeurCircuit {
       x.addEventListener('click', action);
       boutons.appendChild(x);
     };
-    bouton(nom ? 'Renommer' : 'Nommer', appliquer, 'Entrée');
-    if (nom) bouton('Effacer le nom', () => this._nommer(p, ''), 'Touche Suppr');
+    bouton(nom ? trad('Renommer') : trad('Nommer'), appliquer, trad('Entrée'));
+    if (nom) bouton(trad('Effacer le nom'), () => this._nommer(p, ''), trad('Touche Suppr'));
     b.appendChild(boutons);
     b.hidden = false;
     this._placerBulle();
@@ -1180,11 +1180,11 @@ class EditeurCircuit {
     const nc = ids.filter(id => { const e = this._el(id); return e && estComposant(e); }).length;
     const titre = document.createElement('div');
     titre.className = 'bulle-titre';
-    titre.textContent = ids.length + ' éléments';
+    titre.textContent = trad('{a} éléments', { a: ids.length });
     b.appendChild(titre);
     const detail = document.createElement('div');
     detail.className = 'bulle-detail';
-    detail.textContent = nc + ' composant' + (nc > 1 ? 's' : '') + ', ' + (ids.length - nc) + ' fil' + (ids.length - nc > 1 ? 's' : '');
+    detail.textContent = (nc > 1 ? trad('{n} composants', { n: nc }) : trad('{n} composant', { n: nc })) + ', ' + (ids.length - nc > 1 ? trad('{n} fils', { n: ids.length - nc }) : trad('{n} fil', { n: ids.length - nc }));
     b.appendChild(detail);
     const boutons = document.createElement('div');
     boutons.className = 'bulle-boutons';
@@ -1195,10 +1195,10 @@ class EditeurCircuit {
       boutons.appendChild(x);
     };
     if (!this.verrou) {
-      bouton('⟳ Pivoter', () => this.pivoterSelection(), 'Touche R ou molette');
-      bouton('Dupliquer', () => this.dupliquerSelection(), 'Ctrl+D');
-      bouton('Copier', () => this.copierSelection(), 'Ctrl+C');
-      bouton('Supprimer', () => this.supprimerSelection(), 'Touche Suppr');
+      bouton(trad('⟳ Pivoter'), () => this.pivoterSelection(), trad('Touche R ou molette'));
+      bouton(trad('Dupliquer'), () => this.dupliquerSelection(), trad('Ctrl+D'));
+      bouton(trad('Copier'), () => this.copierSelection(), trad('Ctrl+C'));
+      bouton(trad('Supprimer'), () => this.supprimerSelection(), trad('Touche Suppr'));
     }
     b.appendChild(boutons);
     b.hidden = false;
@@ -1213,7 +1213,7 @@ class EditeurCircuit {
     const s = document.createElement('select');
     s.className = 'bulle-champ';
     choix.forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = c.texte; if (c.choisi) o.selected = true; s.appendChild(o); });
-    if (!choix.some(c => c.choisi)) { const o = document.createElement('option'); o.textContent = 'autre'; o.selected = true; o.disabled = true; s.prepend(o); }
+    if (!choix.some(c => c.choisi)) { const o = document.createElement('option'); o.textContent = trad('autre'); o.selected = true; o.disabled = true; s.prepend(o); }
     s.addEventListener('change', () => choix[+s.value].appliquer());
     ligne.append(nom, s);
     return ligne;
@@ -1513,7 +1513,7 @@ class EditeurCircuit {
   // son bord droit) ou centrée ; texte : « grillée » par défaut (« fondu »)
   _etiquetteGrillee(ctx, X, Y, vy, bord, texte) {
     const p = this.vue.pas;
-    texte = texte || 'grillée';
+    texte = texte || trad('grillée');
     ctx.save();
     ctx.font = 'bold ' + Math.max(10, Math.round(0.28 * p)) + 'px "Segoe UI", Arial, sans-serif';
     const w = ctx.measureText(texte).width + 0.3 * p, h = Math.max(14, 0.42 * p);
@@ -1863,7 +1863,7 @@ class EditeurCircuit {
       // un dipôle horizontal, sous le nom et la valeur d'un vertical
       if (e && (e.grillee || e.bloque) && el.a) {
         const n = (nom ? 1 : 0) + (val ? 1 : 0), hl = tailleNom * 1.15;
-        const tg = e.bloque ? 'bloqué' : (el.type === 'FUSIBLE' ? 'fondu' : 'grillée');
+        const tg = e.bloque ? trad('bloqué') : (el.type === 'FUSIBLE' ? trad('fondu') : trad('grillée'));
         const db = this._debord(el, c), m = milieuDipole(el);
         if (horizontal && dessous && n) this._etiquetteGrillee(ctx, v.ox + ax * p, v.oy + ay * p + (n - 0.5) * hl + 0.12 * p, 'haut', undefined, tg);
         else if (horizontal) this._etiquetteGrillee(ctx, v.ox + m[0] * p, v.oy + (m[1] + (db ? db.bas : 0.45) + 0.12) * p, 'haut', undefined, tg);

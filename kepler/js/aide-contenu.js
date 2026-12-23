@@ -239,8 +239,8 @@ const ANIM_AIDE = {
 };
 
 Aide.init({
-  titre: onglet => ({ 'premiere-loi': 'Première loi de Kepler', 'deuxieme-loi': 'Deuxième loi de Kepler',
-                      'troisieme-loi': 'Troisième loi de Kepler' })[onglet],
+  titre: onglet => ({ 'premiere-loi': trad('Première loi de Kepler'), 'deuxieme-loi': trad('Deuxième loi de Kepler'),
+                      'troisieme-loi': trad('Troisième loi de Kepler') })[onglet],
   onglet: () => activeTab,
   pause: { enPause: () => ANIM_AIDE[activeTab].etat().paused, basculer: () => ANIM_AIDE[activeTab].basculer() },
   notions: NOTIONS_AIDE,

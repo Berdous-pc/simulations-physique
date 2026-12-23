@@ -26,7 +26,7 @@ var GRAPH_TABS = [
     {key: 'ay(t)',  xlabel: 't (s)', ylabel: 'a_y (m/s²)',col: function(d){return d.ay;}, xFn: function(d){return d.t;}},
     {key: 'y(x)',   xlabel: 'x (m)', ylabel: 'y (m)',    col: function(d){return d.y;},  xFn: function(d){return d.x;}},
     /* Champ de pesanteur uniquement : rendu entièrement spécifique (voir _drawEnergiesGraph) */
-    {key: 'energies', label: 'Énergies', xlabel: 't (s)', ylabel: 'E (J)', modes: ['pesanteur']},
+    {key: 'energies', label: trad('Énergies'), xlabel: 't (s)', ylabel: 'E (J)', modes: ['pesanteur']},
     /* Champ électrique uniquement : Ec = 1/2 m v² (Epp électrique hors programme) */
     {key: 'ec(t)', label: 'Ec(t)', xlabel: 't (s)', ylabel: 'E_c (J)',
      col: function(d){ return 0.5 * d.mass * (d.vx * d.vx + d.vy * d.vy); },
@@ -139,13 +139,13 @@ function _makeEnergyControls(slot) {
     runSel.style.cssText = 'min-width:130px;flex-shrink:0';
     var optCur = document.createElement('option');
     optCur.value = 'current';
-    optCur.textContent = 'Simulation actuelle';
+    optCur.textContent = trad('Simulation actuelle');
     if (cfg.runId === null) optCur.selected = true;
     runSel.appendChild(optCur);
     savedRuns.forEach(function(r, idx) {
         var opt = document.createElement('option');
         opt.value = String(r.id);
-        opt.textContent = 'Simulation n°' + (idx + 1);
+        opt.textContent = trad('Simulation n°{a}', { a: idx + 1 });
         if (cfg.runId === r.id) opt.selected = true;
         runSel.appendChild(opt);
     });
@@ -184,7 +184,7 @@ function _makeDualBtn(_s) {
     var btn = document.createElement('button');
     btn.className = 'graph-mode-btn' + (_s.graphMode === 'dual' ? ' active' : '');
     btn.id = 'btn-graph-dual';
-    btn.textContent = _s.graphMode === 'dual' ? '2 graphes' : '1 graphe';
+    btn.textContent = _s.graphMode === 'dual' ? trad('2 graphes') : trad('1 graphe');
     btn.style.cssText = 'flex-shrink:0';
     btn.onclick = function () { toggleDualGraph(); };
     return btn;
@@ -272,7 +272,7 @@ function _fmtTick(v, step) {
     var av  = Math.abs(v);
     var dec = av >= 100 ? 0 : av >= 10 ? 1 : 2;
     dec = Math.min(12, Math.max(dec, -Math.floor(Math.log10(step) + 1e-9)));
-    return v.toFixed(dec).replace('.', ',');
+    return v.toFixed(dec).replace('.', I18n.virgule);
 }
 
 /* Même règle en écriture scientifique (3 chiffres significatifs au moins) */

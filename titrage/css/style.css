@@ -842,6 +842,7 @@ body.titrage-cond #conductimetre-svg {
   min-width: 0;
   transition: background 0.1s, color 0.1s;
 }
+:lang(en) .ph-analysis-btn { padding: 0 6px; font-size: 12px; }
 .ph-analysis-btn:hover:not(:disabled) { background: #d0ccc4; color: #2c3e50; }
 .ph-analysis-btn.active               { background: #2a6aaa; color: #fff; border-color: #1a5a9a; }
 .ph-analysis-btn.active:hover         { background: #1a5a9a; color: #fff; }
@@ -1475,6 +1476,8 @@ body.titrage-cond #conductimetre-svg {
   transition: background .15s, transform .1s;
   z-index: 10;
 }
+/* « Phenolphthalein » tient sur une ligne */
+:lang(en) #btn-indicateur-colore { word-break: normal; min-width: min-content; }
 #btn-indicateur-colore:hover  { background: #b0d8bc; }
 #btn-indicateur-colore:active { transform: scale(.97); }
 #btn-indicateur-colore.has-indicateur {

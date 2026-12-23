@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de electrochimie/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electrochemistry Simulation — Redox Reactions, Galvanic Cells and Electrolysis</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive electrochemistry simulation: metal displacement reactions at the atomic scale, galvanic cells (Daniell cell, fuel cell…) and electrolysis (water, copper sulfate…), with a voltmeter, ammeter, salt bridge and a magnified view of the electrodes.">
+  <link rel="canonical" href="https://berdouspc.com/en/electrochemistry/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/electrochimie/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/electrochemistry/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/electrochemistry/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../electrochimie/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Electrochemistry simulation: redox reactions between a metal and metal ions, galvanic cells and electrolysis</h1>
+
+<main>
+  <div id="left-col">
+
+    <div id="sim-area">
+      <canvas id="sim-canvas"></canvas>
+    </div>
+    <div id="equations" style="display:none"></div>
+
+  </div>
+  <div id="panel">
+
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab active" id="tab-oxydoreduction"
+              onclick="setMainTab('oxydoreduction')">Redox reactions</button>
+      <button class="panel-main-tab" id="tab-pile-electrolyse"
+              onclick="setMainTab('pile-electrolyse')">Cells and electrolysis</button>
+    </div>
+
+    <div id="panel-body">
+      <div class="panel-main-section" id="section-oxydoreduction">
+        <div class="panel-section">
+          <div class="section-title">Experiment</div>
+          <div class="param-row">
+            <label for="sel-metal">Metal strip</label>
+            <select class="param-select" id="sel-metal" onchange="onSelectMetal(this.value)"></select>
+          </div>
+          <div class="param-row">
+            <label for="sel-solution">Solution</label>
+            <select class="param-select" id="sel-solution" onchange="onSelectSolution(this.value)"></select>
+            <span class="input-hint" id="lbl-solution-ions"></span>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-stack">
+            <button class="btn btn-primary" id="btn-plonger" onclick="togglePlonger()">⬇ Dip the strip</button>
+            <div class="btn-row">
+              <button class="btn btn-pause" id="btn-playpause" onclick="togglePause()">⏸ Pause</button>
+              <button class="btn btn-raz" onclick="resetRedox()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="param-row param-row-speed">
+            <label for="sl-speed">Speed
+              <span class="param-value">×<span id="lbl-speed">1.00</span></span>
+            </label>
+            <input type="range" id="sl-speed" min="0" max="3" step="1" value="2"
+                   oninput="onSliderSpeed(this.value)">
+            <div class="speed-ticks">
+              <span>×0.10</span>
+              <span>×0.50</span>
+              <span>×1.00</span>
+              <span>×2.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+          <div class="btn-stack">
+            <button class="btn btn-toggle-one" id="btn-equations" onclick="toggleEquations()">Show equations</button>
+            <button class="btn btn-toggle-one active" id="btn-electrons" aria-pressed="true" onclick="toggleElectrons()">Show electrons</button>
+            <button class="btn btn-toggle-one" id="btn-spectateurs" onclick="toggleSpectateurs()">Show spectator ions</button>
+            <button class="btn btn-toggle-one active" id="btn-temoin" aria-pressed="true" onclick="toggleTemoin()" title="Tube of the initial solution, to compare its colour">Show the control tube</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="panel-main-section" id="section-pile-electrolyse" style="display:none">
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-row">
+            <button class="btn btn-pause" id="btn-playpause-pile" onclick="togglePause()">⏸ Pause</button>
+            <button class="btn btn-raz" onclick="resetPile()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-speed">
+            <label for="sl-speed-pile">Speed
+              <span class="param-value">×<span id="lbl-speed-pile">1.00</span></span>
+            </label>
+            <input type="range" id="sl-speed-pile" min="0" max="3" step="1" value="2"
+                   oninput="onSliderSpeed(this.value)">
+            <div class="speed-ticks">
+              <span>×0.10</span>
+              <span>×0.50</span>
+              <span>×1.00</span>
+              <span>×2.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title">Experiment</div>
+          <div class="param-row">
+            <label for="sel-experience">Set-up</label>
+            <select class="param-select" id="sel-experience" onchange="onSelectExperience(this.value)"></select>
+          </div>
+          <div id="bloc-demi-piles">
+            <div class="param-row">
+              <label for="sel-gauche">Left half-cell</label>
+              <select class="param-select" id="sel-gauche" onchange="onSelectDemiPile(0, this.value)"></select>
+              <span class="input-hint" id="lbl-gauche"></span>
+            </div>
+            <div class="param-row">
+              <label for="sel-droite">Right half-cell</label>
+              <select class="param-select" id="sel-droite" onchange="onSelectDemiPile(1, this.value)"></select>
+              <span class="input-hint" id="lbl-droite"></span>
+            </div>
+          </div>
+          <div id="bloc-cuve" style="display:none">
+            <div class="param-row">
+              <label for="sel-solution-cuve">Solution</label>
+              <select class="param-select" id="sel-solution-cuve" onchange="onSelectSolutionCuve(this.value)"></select>
+              <span class="input-hint" id="lbl-solution-cuve"></span>
+            </div>
+            <div class="param-row">
+              <label for="sel-elec-gauche">Left electrode</label>
+              <select class="param-select" id="sel-elec-gauche" onchange="onSelectElectrode(0, this.value)"></select>
+            </div>
+            <div class="param-row">
+              <label for="sel-elec-droite">Right electrode</label>
+              <select class="param-select" id="sel-elec-droite" onchange="onSelectElectrode(1, this.value)"></select>
+            </div>
+          </div>
+          <p class="panel-text" id="lbl-cuve" style="display:none"></p>
+          <div id="bloc-circuit">
+            <div class="param-row">
+              <label>Between the electrodes</label>
+              <div class="mode-tabs cb-dipoles" role="group" aria-label="Connected between the electrodes">
+                <button class="mode-tab" data-dipole="aucun" onclick="onSelectDipole('aucun')"
+                        title="Nothing (open circuit)" aria-label="Nothing (open circuit)">
+                  <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7h7M16 7h7"/></svg>
+                </button>
+                <button class="mode-tab" data-dipole="voltmetre" onclick="onSelectDipole('voltmetre')"
+                        title="Voltmeter" aria-label="Voltmeter">
+                  <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7h5M18 7h5"/><circle cx="12" cy="7" r="6"/><path d="M9.6 4.4 12 9.8l2.4-5.4"/></svg>
+                </button>
+                <button class="mode-tab" data-dipole="resistance" onclick="onSelectDipole('resistance')"
+                        title="Ammeter + resistor" aria-label="Ammeter + resistor">
+                  <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7h5M18 7h5"/><circle cx="12" cy="7" r="6"/><text x="12" y="10.1">A</text></svg>
+                </button>
+                <button class="mode-tab" data-dipole="lampe" onclick="onSelectDipole('lampe')"
+                        title="Ammeter + bulb" aria-label="Ammeter + bulb">
+                  <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7h5M18 7h5"/><circle cx="12" cy="7" r="6"/><path d="m7.8 2.8 8.4 8.4M16.2 2.8l-8.4 8.4"/></svg>
+                </button>
+                <button class="mode-tab" data-dipole="generateur" onclick="onSelectDipole('generateur')"
+                        title="Ammeter + power supply" aria-label="Ammeter + power supply">
+                  <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 7h5M18 7h5"/><circle cx="12" cy="7" r="6"/><text x="12" y="10.1">G</text></svg>
+                </button>
+              </div>
+            </div>
+            <div class="param-row cb-reglage">
+              <label for="sl-tension" data-reglage="generateur" style="display:none">Voltage
+                <span class="param-value"><span id="lbl-tension">1.50</span> V</span>
+              </label>
+              <label for="sl-resistance" data-reglage="resistance" style="display:none">Resistance
+                <span class="param-value"><span id="lbl-resistance">100</span> Ω</span>
+              </label>
+              <label class="disabled" data-reglage="aucun">No setting</label>
+              <div class="cb-ligne">
+                <button class="btn btn-toggle-one cb-icone" id="btn-interrupteur" disabled
+                        onclick="toggleInterrupteur()" title="Close switch K" aria-label="Switch K">
+                  <svg viewBox="0 0 24 14" aria-hidden="true"><path d="M1 10h3M20 10h3"/><circle cx="5" cy="10" r="1.3"/><circle cx="19" cy="10" r="1.3"/><path class="k-levier" d="M6 10h12"/></svg>
+                </button>
+                <input type="range" id="sl-tension" min="0" max="60" step="1" value="30"
+                       data-reglage="generateur" style="display:none" oninput="onSliderTension(this.value)">
+                <input type="range" id="sl-resistance" min="0" max="6" step="1" value="3"
+                       data-reglage="resistance" style="display:none" oninput="onSliderResistance(this.value)">
+                <input type="range" class="disabled" disabled aria-hidden="true" tabindex="-1" data-reglage="aucun">
+                <button class="btn btn-toggle-one cb-icone" id="btn-polarite" disabled
+                        onclick="togglePolarite()" title="Swap the terminals of the power supply" aria-label="Swap terminals">⇄</button>
+              </div>
+              <span class="input-hint cb-note" id="lbl-seuil"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Settings</div>
+          <div class="param-row" id="row-c-gauche">
+            <label for="sl-c-gauche"><span id="titre-c-gauche">Left concentration</span>
+              <span class="param-value"><span id="lbl-c-gauche">0.10</span> mol/L</span>
+            </label>
+            <input type="range" id="sl-c-gauche" min="0" max="4" step="1" value="2"
+                   oninput="onSliderConcentration(0, this.value)">
+          </div>
+          <div class="param-row" id="row-c-droite">
+            <label for="sl-c-droite">Right concentration
+              <span class="param-value"><span id="lbl-c-droite">0.10</span> mol/L</span>
+            </label>
+            <input type="range" id="sl-c-droite" min="0" max="4" step="1" value="2"
+                   oninput="onSliderConcentration(1, this.value)">
+          </div>
+          <span class="input-hint" id="lbl-parametres"></span>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+          <div class="btn-stack">
+            <button class="btn btn-toggle-one" id="btn-equations-pile" onclick="toggleEquationsPile()">Show equations</button>
+            <button class="btn btn-toggle-one" id="btn-courant" onclick="toggleOptionPile('btn-courant', 'showCourant')">Current direction and electrons</button>
+            <button class="btn btn-toggle-one" id="btn-migration" onclick="toggleOptionPile('btn-migration', 'showMigration')">Ion migration</button>
+            <button class="btn btn-toggle-one" id="btn-poles" onclick="toggleOptionPile('btn-poles', 'showPoles')">Terminals, anode and cathode</button>
+            <button class="btn btn-toggle-one" id="btn-pont" onclick="togglePont()">Take out the salt bridge</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Measurements</div>
+          <div class="readout">
+            <div class="ro-label">Running time</div>
+            <div class="ro-value" id="ro-duree">0 min</div>
+          </div>
+          <div class="readout">
+            <div class="ro-label">Current I</div>
+            <div class="ro-value" id="ro-intensite">0.0 mA</div>
+          </div>
+          <div class="readout">
+            <div class="ro-label">Charge Q = I·Δt</div>
+            <div class="ro-value" id="ro-charge">0 C</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Explore a concept, how to use">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../electrochimie/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../electrochimie/i18n/en.js"></script>
+<script src="../../electrochimie/js/sim.js"></script>
+<script src="../../electrochimie/js/becher.js"></script>
+<script src="../../electrochimie/js/loupe.js"></script>
+<script src="../../electrochimie/js/pile.js"></script>
+<script src="../../electrochimie/js/pile-loupe.js"></script>
+<script src="../../electrochimie/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../electrochimie/js/aide-contenu.js"></script>
+<script src="../../electrochimie/js/sections-repliables.js"></script>
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

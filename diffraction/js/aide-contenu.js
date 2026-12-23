@@ -340,7 +340,7 @@ const RUBRIQUES_AIDE = [
 
 
 Aide.init({
-  titre: onglet => ({ lumineuses: 'Diffraction de la lumière', surfaces: 'Diffraction des ondes de surface' })[onglet],
+  titre: onglet => ({ lumineuses: trad('Diffraction de la lumière'), surfaces: trad('Diffraction des ondes de surface') })[onglet],
   onglet: ongletAide,
   // Seul le bassin est animé ; la scène lumineuse est fixe
   pause: {

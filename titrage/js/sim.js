@@ -899,7 +899,7 @@ function drawBackground(layout) {
   ctx.font = `bold ${Math.max(10, Math.round(h * 0.045))}px 'Segoe UI', Arial, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.fillStyle = '#70a880';
-  ctx.fillText('excès titrant', produit.x0 + produit.w / 2, y0 + h - 4);
+  ctx.fillText(trad('excès titrant'), produit.x0 + produit.w / 2, y0 + h - 4);
   ctx.restore();
 }
 

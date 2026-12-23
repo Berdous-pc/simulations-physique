@@ -1064,9 +1064,10 @@ function drawBadgeStabilite(Z, ionQ, cx, cy, minDim, infoH) {
      pas sur la largeur de la zone : lisible de loin au vidéoprojecteur. */
   var fs = Math.max(13, Math.min(26, minDim * 0.058));
 
-  var l1 = (st.stable ? '✓ Stable' : '✗ Instable');
-  var l2 = st.vide ? 'aucune couche de valence'
-                   : 'Couche ' + st.n + (st.stable ? ' saturée.' : ' incomplète.');
+  var l1 = st.stable ? trad('✓ Stable') : trad('✗ Instable');
+  var l2 = st.vide ? trad('aucune couche de valence')
+         : st.stable ? trad('Couche {n} saturée.', { n: st.n })
+                     : trad('Couche {n} incomplète.', { n: st.n });
 
   _ctx.save();
 
@@ -1240,7 +1241,7 @@ function drawConfigLigne(el, cx, y, fs, nE, ionQ) {
     chgW = _ctx.measureText(chg).width;
   }
   _ctx.font = '700 ' + fs + 'px monospace';
-  var colonW = _ctx.measureText(' :').width;
+  var colonW = _ctx.measureText(trad(' :')).width;
   var symTxt = el.sym;
 
   function termWidth(id, count) {
@@ -1286,7 +1287,7 @@ function drawConfigLigne(el, cx, y, fs, nE, ionQ) {
     x += chgW;
   }
   _ctx.font = '700 ' + fs + 'px monospace';
-  _ctx.fillText(' :', x, y);
+  _ctx.fillText(trad(' :'), x, y);
   x += colonW + space;
 
   function drawTerm(p) {

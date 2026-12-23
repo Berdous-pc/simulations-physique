@@ -117,21 +117,21 @@ function updateReadouts() {
   if (activeTab === 'premiere-loi') {
     var a = sim1.a, e = sim1.e;
     var b = demiPetitAxe(a, e), c = a * e;
-    _setText('ro-b-1',    fmtFr(b, 2) + ' ua');
-    _setText('ro-c-1',    fmtFr(c, 2) + ' ua');
-    _setText('ro-peri-1', fmtFr(a * (1 - e), 2) + ' ua');
-    _setText('ro-apo-1',  fmtFr(a * (1 + e), 2) + ' ua');
+    _setText('ro-b-1',    fmtFr(b, 2) + ' ' + trad('ua'));
+    _setText('ro-c-1',    fmtFr(c, 2) + ' ' + trad('ua'));
+    _setText('ro-peri-1', fmtFr(a * (1 - e), 2) + ' ' + trad('ua'));
+    _setText('ro-apo-1',  fmtFr(a * (1 + e), 2) + ' ' + trad('ua'));
     var Tj = periodeJours(a);
-    _setText('ro-T-1', Tj < 365 ? fmtFr(Tj, 0) + ' j' : fmtFr(Tj / JOURS_PAR_AN, 2) + ' an');
+    _setText('ro-T-1', Tj < 365 ? fmtFr(Tj, 0) + ' ' + trad('j') : fmtFr(Tj / JOURS_PAR_AN, 2) + ' ' + trad('an'));
     var p = posKepler(a, e, sim1.M);
-    _setText('ro-r-1',   fmtFr(p.r, 2) + ' ua');
-    _setText('ro-rp-1',  fmtFr(2 * a - p.r, 2) + ' ua');
-    _setText('ro-sum-1', fmtFr(2 * a, 2) + ' ua');
+    _setText('ro-r-1',   fmtFr(p.r, 2) + ' ' + trad('ua'));
+    _setText('ro-rp-1',  fmtFr(2 * a - p.r, 2) + ' ' + trad('ua'));
+    _setText('ro-sum-1', fmtFr(2 * a, 2) + ' ' + trad('ua'));
 
   } else if (activeTab === 'deuxieme-loi') {
     var p2 = posKepler(sim2.a, sim2.e, sim2.M);
     var v = V_TERRE_KMS * Math.sqrt(Math.max(0, 2 / p2.r - 1 / sim2.a));
-    _setText('ro-r-2', fmtFr(p2.r, 2) + ' ua');
+    _setText('ro-r-2', fmtFr(p2.r, 2) + ' ' + trad('ua'));
     _setText('ro-v-2', fmtFr(v, 1) + ' km/s');
     _setText('ro-acc-2', fmtFr(A_TERRE_MMS2 / (p2.r * p2.r), 2) + ' mm/s²');
   }
@@ -144,7 +144,7 @@ function updateReadouts() {
 function _updatePlayBtn(n, paused) {
   var btn = document.getElementById('btn-pp-' + n);
   if (!btn) return;
-  btn.textContent = paused ? '▶ Lancer' : '⏸ Pause';
+  btn.textContent = paused ? trad('▶ Lancer') : trad('⏸ Pause');
   btn.className   = paused ? 'btn btn-play' : 'btn btn-pause';
 }
 
@@ -295,13 +295,13 @@ function _updateBtnBalayer() {
   if (!btn) return;
   if (sim2.sweep) {
     btn.disabled = true;
-    btn.textContent = 'Balayage en cours…';
+    btn.textContent = trad('Balayage en cours…');
   } else if (sim2.aires.length >= MAX_AIRES) {
     btn.disabled = true;
-    btn.textContent = MAX_AIRES + ' aires max — effacez pour continuer';
+    btn.textContent = trad('{n} aires max — effacez pour continuer', { n: MAX_AIRES });
   } else {
     btn.disabled = false;
-    btn.textContent = '◔ Balayer l’aire pendant Δt';
+    btn.textContent = trad('◔ Balayer l’aire pendant Δt');
   }
 }
 
@@ -310,7 +310,7 @@ function updateAiresList() {
   var cont = document.getElementById('aires-list');
   if (!cont) return;
   if (sim2.aires.length === 0) {
-    cont.innerHTML = '<div class="aires-empty">Aucune aire balayée pour l’instant.</div>';
+    cont.innerHTML = `<div class="aires-empty">${trad('Aucune aire balayée pour l’instant.')}</div>`;
     return;
   }
   var html = '';
@@ -319,8 +319,8 @@ function updateAiresList() {
     // rendu que le secteur rempli sur le canvas.
     html += '<div class="aire-row">' +
       '<span class="aire-swatch" style="background:' + AIRE_COULEURS[aire.colorIdx].stroke + '8c;border-color:' + AIRE_COULEURS[aire.colorIdx].stroke + ';"></span>' +
-      '<span>A' + SUB_CHARS[i] + ' = <span class="aire-val">' + fmtFr(aire.aire, 3) + ' ua²</span></span>' +
-      '<span class="aire-interval">(t = ' + fmtFr(aire.tStart, 0) + ' → ' + fmtFr(aire.tEnd, 0) + ' j)</span>' +
+      '<span>A' + SUB_CHARS[i] + ' = <span class="aire-val">' + fmtFr(aire.aire, 3) + ' ' + trad('ua²') + '</span></span>' +
+      '<span class="aire-interval">(t = ' + fmtFr(aire.tStart, 0) + ' → ' + fmtFr(aire.tEnd, 0) + ' ' + trad('j') + ')</span>' +
       '</div>';
   });
   cont.innerHTML = html;
@@ -498,7 +498,7 @@ function _syncSpeedUI3() {
 function buildSysTable() {
   var sys = SYSTEMES[sys3.sysIdx];
   var html = '<table class="sys-table"><thead><tr>' +
-    '<th>Astre</th>' +
+    `<th>${trad('Astre')}</th>` +
     '<th class="num">a (' + sys.uniteA + ')</th>' +
     '<th class="num">T (' + sys.uniteT + ')</th>' +
     '</tr></thead><tbody>';

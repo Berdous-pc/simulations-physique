@@ -624,9 +624,9 @@ function nomDuPoint(circuit, p) {
 // Message d'erreur si le nom ne peut pas être donné au point p, sinon null
 function verifierNom(circuit, p, nom) {
   if (nom === '') return null;
-  if (!RE_NOM_NOEUD.test(nom)) return 'une lettre, puis au plus deux lettres ou chiffres et deux \' (ex. A, B1, A\')';
-  if ((circuit.noeuds || []).some(x => x.nom === nom && !_egal(x.p, p))) return 'nom déjà donné à un autre point';
-  if (!pointSurCircuit(circuit, p)) return 'ce point n\'est sur aucun fil ni aucune borne';
+  if (!RE_NOM_NOEUD.test(nom)) return trad('une lettre, puis au plus deux lettres ou chiffres et deux \' (ex. A, B1, A\')');
+  if ((circuit.noeuds || []).some(x => x.nom === nom && !_egal(x.p, p))) return trad('nom déjà donné à un autre point');
+  if (!pointSurCircuit(circuit, p)) return trad('ce point n\'est sur aucun fil ni aucune borne');
   return null;
 }
 

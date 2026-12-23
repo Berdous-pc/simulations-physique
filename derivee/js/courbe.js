@@ -530,7 +530,7 @@ function dessineCotes(ctx, g, tA, zA, tB, zB) {
 function dessineChronometre(ctx, g) {
   var s = g.s;
   var txt = fmtFr(sim.fuseeT, 2) + ' s';
-  var sous = 'décollage en cours';
+  var sous = trad('décollage en cours');
 
   ctx.font = '700 ' + Math.round(24 * s) + 'px "Segoe UI", Arial, sans-serif';
   var w = ctx.measureText(txt).width;
@@ -567,13 +567,12 @@ function dessineBandeau(ctx, g, pente, tangenteSeule) {
   var entre;
   if (chronoActif()) {
     var i = sim.chronoIdx;
-    entre = nomPointM(sim.encadrement === 'avant' ? i : i - 1) + ' et ' + nomPointM(i + 1);
+    entre = trad('{a} et {b}', { a: nomPointM(sim.encadrement === 'avant' ? i : i - 1), b: nomPointM(i + 1) });
   } else {
-    entre = (sim.encadrement === 'avant') ? 'M et N' : 'A et B';
+    entre = trad('{a} et {b}', (sim.encadrement === 'avant') ? { a: 'M', b: 'N' } : { a: 'A', b: 'B' });
   }
-  var sous = tangenteSeule ? 'nombre dérivé en ' + nomPointM(sim.chronoIdx) +
-                             ' (Δ' + F.varNom + ' = 0)'
-                           : 'taux de variation entre ' + entre;
+  var sous = tangenteSeule ? trad('nombre dérivé en {m} (Δ{x} = 0)', { m: nomPointM(sim.chronoIdx), x: F.varNom })
+                           : trad('taux de variation entre {ab}', { ab: entre });
 
   ctx.font = '700 ' + Math.round(20 * s) + 'px "Segoe UI", Arial, sans-serif';
   var w = ctx.measureText(txt).width;

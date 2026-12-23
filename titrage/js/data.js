@@ -59,7 +59,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // I₂ + 2 S₂O₃²⁻ → 2 I⁻ + S₄O₆²⁻
-    label: 'Diiode / thiosulfate',
+    label: trad('Diiode / thiosulfate'),
     titrant: { formula: 'S₂O₃²⁻', coeff: 2 },
     titre:   { formula: 'I₂',     coeff: 1 },
     produits: [
@@ -79,7 +79,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // 5 Fe²⁺ + MnO₄⁻ + 8 H⁺ → 5 Fe³⁺ + Mn²⁺ + 4 H₂O
-    label: 'Ion fer(II) / permanganate',
+    label: trad('Ion fer(II) / permanganate'),
     titrant: { formula: 'MnO₄⁻', coeff: 1 },
     titre:   { formula: 'Fe²⁺',  coeff: 5 },
     produits: [
@@ -103,7 +103,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // 5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O
-    label: 'Eau oxygénée / permanganate',
+    label: trad('Eau oxygénée / permanganate'),
     titrant: { formula: 'MnO₄⁻', coeff: 2 },
     titre:   { formula: 'H₂O₂',  coeff: 5 },
     produits: [
@@ -127,7 +127,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // 5 C₂H₂O₄ + 2 MnO₄⁻ + 6 H⁺ → 10 CO₂ + 2 Mn²⁺ + 8 H₂O
-    label: 'Acide oxalique / permanganate',
+    label: trad('Acide oxalique / permanganate'),
     titrant: { formula: 'MnO₄⁻',  coeff: 2 },
     titre:   { formula: 'C₂H₂O₄', coeff: 5 },
     produits: [
@@ -151,7 +151,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // SO₂ + I₂ + 2 H₂O → SO₄²⁻ + 2 I⁻ + 4 H⁺
-    label: 'Dioxyde de soufre / diiode',
+    label: trad('Dioxyde de soufre / diiode'),
     titrant: { formula: 'I₂',   coeff: 1 },
     titre:   { formula: 'SO₂',  coeff: 1 },
     produits: [
@@ -175,7 +175,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // 5 NO₂⁻ + 2 MnO₄⁻ + 6 H⁺ → 5 NO₃⁻ + 2 Mn²⁺ + 3 H₂O
-    label: 'Ion nitrite / permanganate',
+    label: trad('Ion nitrite / permanganate'),
     titrant: { formula: 'MnO₄⁻', coeff: 2 },
     titre:   { formula: 'NO₂⁻',  coeff: 5 },
     produits: [
@@ -199,7 +199,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O
-    label: 'Ion permanganate / fer(II)',
+    label: trad('Ion permanganate / fer(II)'),
     titrant: { formula: 'Fe²⁺',  coeff: 5 },
     titre:   { formula: 'MnO₄⁻', coeff: 1 },
     produits: [
@@ -223,7 +223,7 @@ const TITRAGE_REACTIONS = [
 
   {
     // C₆H₈O₆ + I₂ → C₆H₆O₆ + 2 I⁻ + 2 H⁺
-    label: 'Acide ascorbique / diiode',
+    label: trad('Acide ascorbique / diiode'),
     titrant: { formula: 'I₂',      coeff: 1 },
     titre:   { formula: 'C₆H₈O₆', coeff: 1 },
     produits: [
@@ -252,8 +252,8 @@ const TITRAGE_REACTIONS = [
 ══════════════════════════════════════════════════════════════════════════ */
 const TITRAGE_MODE_REACTIONS = [
   {
-    label:   'Diiode (I₂)',
-    labelTitrante: 'Thiosulfate de sodium<br>(<b>S₂O₃²⁻</b> ; 2 Na⁺)',
+    label:   trad('Diiode (I₂)'),
+    labelTitrante: trad('Thiosulfate de sodium<br>(<b>S₂O₃²⁻</b> ; 2 Na⁺)'),
     rxnIdx:  3,   // → 'Diiode / thiosulfate' dans TITRAGE_REACTIONS
     // Toutes les espèces à tracer sur le graphique
     // coeff : relatif à 1 mole de réaction (ξ = 1)
@@ -268,8 +268,8 @@ const TITRAGE_MODE_REACTIONS = [
     ],
   },
   {
-    label:   'Sulfate de fer(II) (SO₄²⁻ ; Fe²⁺)',
-    labelTitrante: 'Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)',
+    label:   trad('Sulfate de fer(II) (SO₄²⁻ ; Fe²⁺)'),
+    labelTitrante: trad('Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)'),
     rxnIdx:  4,   // → 'Ion fer(II) / permanganate' dans TITRAGE_REACTIONS
     // Réaction : 5 Fe²⁺ + MnO₄⁻ + 8 H⁺ → 5 Fe³⁺ + Mn²⁺ + 4 H₂O
     especes: [
@@ -285,8 +285,8 @@ const TITRAGE_MODE_REACTIONS = [
   },
   {
     // 5 H₂O₂ + 2 MnO₄⁻ + 6 H⁺ → 5 O₂ + 2 Mn²⁺ + 8 H₂O
-    label:   'Eau oxygénée (H₂O₂)',
-    labelTitrante: 'Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)',
+    label:   trad('Eau oxygénée (H₂O₂)'),
+    labelTitrante: trad('Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)'),
     rxnIdx:  5,
     especes: [
       { id: 'H₂O₂',  label: 'H₂O₂',  role: 'titree',    coeff: 5,  coeffTitrant: null },
@@ -299,8 +299,8 @@ const TITRAGE_MODE_REACTIONS = [
   },
   {
     // 5 C₂H₂O₄ + 2 MnO₄⁻ + 6 H⁺ → 10 CO₂ + 2 Mn²⁺ + 8 H₂O
-    label:   'Acide oxalique (C₂H₂O₄)',
-    labelTitrante: 'Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)',
+    label:   trad('Acide oxalique (C₂H₂O₄)'),
+    labelTitrante: trad('Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)'),
     rxnIdx:  6,
     especes: [
       { id: 'C₂H₂O₄', label: 'C₂H₂O₄', role: 'titree',    coeff: 5,  coeffTitrant: null },
@@ -312,8 +312,8 @@ const TITRAGE_MODE_REACTIONS = [
   },
   {
     // SO₂ + I₂ + 2 H₂O → SO₄²⁻ + 2 I⁻ + 4 H⁺
-    label:   'Dioxyde de soufre (SO₂)',
-    labelTitrante: 'Diiode<br>(<b>I₂</b>)',
+    label:   trad('Dioxyde de soufre (SO₂)'),
+    labelTitrante: trad('Diiode<br>(<b>I₂</b>)'),
     rxnIdx:  7,
     especes: [
       { id: 'SO₂',   label: 'SO₂',   role: 'titree',   coeff: 1, coeffTitrant: null },
@@ -324,8 +324,8 @@ const TITRAGE_MODE_REACTIONS = [
   },
   {
     // 5 NO₂⁻ + 2 MnO₄⁻ + 6 H⁺ → 5 NO₃⁻ + 2 Mn²⁺ + 3 H₂O
-    label:   'Nitrite de sodium (NO₂⁻ ; Na⁺)',
-    labelTitrante: 'Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)',
+    label:   trad('Nitrite de sodium (NO₂⁻ ; Na⁺)'),
+    labelTitrante: trad('Permanganate de potassium<br>(<b>MnO₄⁻</b> ; K⁺)'),
     rxnIdx:  8,
     especes: [
       { id: 'NO₂⁻',  label: 'NO₂⁻',  role: 'titree',    coeff: 5,  coeffTitrant: null },
@@ -339,8 +339,8 @@ const TITRAGE_MODE_REACTIONS = [
   },
   {
     // MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O  (MnO₄⁻ est le titré ici)
-    label:   'Ion permanganate / fer(II)',
-    labelTitrante: 'Sulfate de fer(II)<br>(<b>Fe²⁺</b> ; SO₄²⁻)',
+    label:   trad('Ion permanganate / fer(II)'),
+    labelTitrante: trad('Sulfate de fer(II)<br>(<b>Fe²⁺</b> ; SO₄²⁻)'),
     rxnIdx:  9,
     especes: [
       { id: 'MnO₄⁻', label: 'MnO₄⁻', role: 'titree',    coeff: 1,  coeffTitrant: null },
@@ -355,8 +355,8 @@ const TITRAGE_MODE_REACTIONS = [
   },
   {
     // C₆H₈O₆ + I₂ → C₆H₆O₆ + 2 I⁻ + 2 H⁺
-    label:   'Acide ascorbique (C₆H₈O₆)',
-    labelTitrante: 'Diiode<br>(<b>I₂</b>)',
+    label:   trad('Acide ascorbique (C₆H₈O₆)'),
+    labelTitrante: trad('Diiode<br>(<b>I₂</b>)'),
     rxnIdx:  10,
     especes: [
       { id: 'C₆H₈O₆', label: 'C₆H₈O₆', role: 'titree',   coeff: 1, coeffTitrant: null },
@@ -516,15 +516,15 @@ const TITRAGE_PH_REACTIONS = [
   {
     // HCl (acide fort) titré par NaOH (base forte)
     // HCl + NaOH → Na⁺ + Cl⁻ + H₂O   (réaction nette : H₃O⁺ + HO⁻ → 2 H₂O)
-    label:         'Acide chlorhydrique (H₃O⁺ ; Cl⁻)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide chlorhydrique (H₃O⁺ ; Cl⁻)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_fort',   formula: 'H₃O⁺' },
     titrant: { type: 'base_forte',   formula: 'HO⁻'  },
     // Équation rendue dans la zone équation de titrage
     fullEquation: [
       { coeff: 1, text: 'H₃O⁺', type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',  type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),  type: 'active' },
       { type: 'arrow' },
       { coeff: 2, text: 'H₂O',  type: 'implicit' },
     ],
@@ -532,7 +532,7 @@ const TITRAGE_PH_REACTIONS = [
     // Ici on suit les espèces majoritaires en solution.
     especes: [
       { id: 'H₃O⁺', label: 'H₃O⁺', role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',  label: 'HO⁻',  role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',  label: trad('HO⁻'),  role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'Cl⁻',  label: 'Cl⁻',  role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 1 },
       { id: 'Na⁺',  label: 'Na⁺',  role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -540,22 +540,22 @@ const TITRAGE_PH_REACTIONS = [
   {
     // CH₃COOH (acide faible) titré par NaOH (base forte)
     // CH₃COOH + HO⁻ → CH₃COO⁻ + H₂O
-    label:         'Acide éthanoïque (CH₃COOH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide éthanoïque (CH₃COOH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'CH₃COOH', pKa: 4.76 },
     titrant: { type: 'base_forte',   formula: 'HO⁻'  },
     fullEquation: [
       { coeff: 1, text: 'CH₃COOH',  type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',      type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),      type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'CH₃COO⁻', type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₂O',      type: 'implicit' },
     ],
     especes: [
-      { id: 'CH₃COOH',  label: 'CH₃COOH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',      label: 'HO⁻',      role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'CH₃COOH',  label: trad('CH₃COOH'),  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',      label: trad('HO⁻'),      role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'CH₃COO⁻', label: 'CH₃COO⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',      label: 'Na⁺',      role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -566,14 +566,14 @@ const TITRAGE_PH_REACTIONS = [
   {
     // HF (acide faible, pKa = 3,17) titré par NaOH
     // HF + HO⁻ → F⁻ + H₂O
-    label:         'Acide fluorhydrique (HF)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide fluorhydrique (HF)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'HF', pKa: 3.17 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'HF',   type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻', type: 'active' },
+      { coeff: 1, text: trad('HO⁻'), type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'F⁻',  type: 'active' },
       { type: 'op' },
@@ -581,7 +581,7 @@ const TITRAGE_PH_REACTIONS = [
     ],
     especes: [
       { id: 'HF',  label: 'HF',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻', label: 'HO⁻', role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻', label: trad('HO⁻'), role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'F⁻',  label: 'F⁻',  role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺', label: 'Na⁺', role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -590,23 +590,23 @@ const TITRAGE_PH_REACTIONS = [
   {
     // HCOOH (acide méthanoïque, pKa = 3,75) titré par NaOH
     // HCOOH + HO⁻ → HCOO⁻ + H₂O
-    label:         'Acide méthanoïque (HCOOH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide méthanoïque (HCOOH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'HCOOH', pKa: 3.75 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'HCOOH', type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',  type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),  type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'HCOO⁻', type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₂O',  type: 'implicit' },
     ],
     especes: [
-      { id: 'HCOOH',  label: 'HCOOH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',   label: 'HO⁻',   role: 'titrante',   coeff: 1, coeffTitrant: null },
-      { id: 'HCOO⁻', label: 'HCOO⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
+      { id: 'HCOOH',  label: trad('HCOOH'),  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',   label: trad('HO⁻'),   role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HCOO⁻', label: trad('HCOO⁻'), role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',   label: 'Na⁺',   role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
   },
@@ -614,23 +614,23 @@ const TITRAGE_PH_REACTIONS = [
   {
     // Acide lactique (C₂H₄OHCOOH, pKa = 3,86) titré par NaOH
     // C₂H₄OHCOOH + HO⁻ → C₂H₄OHCOO⁻ + H₂O
-    label:         'Acide lactique (C₂H₄OHCOOH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide lactique (C₂H₄OHCOOH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'C₂H₄OHCOOH', pKa: 3.86 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'C₂H₄OHCOOH',  type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',          type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),          type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'C₂H₄OHCOO⁻', type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₂O',          type: 'implicit' },
     ],
     especes: [
-      { id: 'C₂H₄OHCOOH',  label: 'C₂H₄OHCOOH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',          label: 'HO⁻',          role: 'titrante',   coeff: 1, coeffTitrant: null },
-      { id: 'C₂H₄OHCOO⁻', label: 'C₂H₄OHCOO⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
+      { id: 'C₂H₄OHCOOH',  label: trad('C₂H₄OHCOOH'),  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',          label: trad('HO⁻'),          role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'C₂H₄OHCOO⁻', label: trad('C₂H₄OHCOO⁻'), role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',          label: 'Na⁺',          role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
   },
@@ -638,14 +638,14 @@ const TITRAGE_PH_REACTIONS = [
   {
     // Phénol (C₆H₅OH, pKa = 9,95) titré par NaOH
     // C₆H₅OH + HO⁻ → C₆H₅O⁻ + H₂O
-    label:         'Phénol (C₆H₅OH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Phénol (C₆H₅OH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'C₆H₅OH', pKa: 9.95 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'C₆H₅OH', type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',    type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),    type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'C₆H₅O⁻', type: 'active' },
       { type: 'op' },
@@ -653,7 +653,7 @@ const TITRAGE_PH_REACTIONS = [
     ],
     especes: [
       { id: 'C₆H₅OH',  label: 'C₆H₅OH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',     label: 'HO⁻',     role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',     label: trad('HO⁻'),     role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'C₆H₅O⁻', label: 'C₆H₅O⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',     label: 'Na⁺',     role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -664,19 +664,19 @@ const TITRAGE_PH_REACTIONS = [
   {
     // NaOH (base forte) titré par HCl (acide fort)
     // HO⁻ + H₃O⁺ → 2 H₂O   (réaction nette)
-    label:         'Hydroxyde de sodium (Na⁺ ; HO⁻)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Hydroxyde de sodium (Na⁺ ; HO⁻)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_forte',   formula: 'HO⁻'  },
     titrant: { type: 'acide_fort',   formula: 'H₃O⁺' },
     fullEquation: [
-      { coeff: 1, text: 'HO⁻',  type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),  type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₃O⁺', type: 'active' },
       { type: 'arrow' },
       { coeff: 2, text: 'H₂O',  type: 'implicit' },
     ],
     especes: [
-      { id: 'HO⁻',  label: 'HO⁻',  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',  label: trad('HO⁻'),  role: 'titree',     coeff: 1, coeffTitrant: null },
       { id: 'H₃O⁺', label: 'H₃O⁺', role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',  label: 'Na⁺',  role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 1 },
       { id: 'Cl⁻',  label: 'Cl⁻',  role: 'spectateur', coeff: null, coeffTitrant: 1 },
@@ -686,8 +686,8 @@ const TITRAGE_PH_REACTIONS = [
   {
     // Ammoniaque (NH₃, base faible, pKa(NH₄⁺) = 9,25) titrée par HCl
     // NH₃ + H₃O⁺ → NH₄⁺ + H₂O
-    label:         'Ammoniaque (NH₃)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Ammoniaque (NH₃)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_faible', formula: 'NH₃', pKa: 9.25 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -710,8 +710,8 @@ const TITRAGE_PH_REACTIONS = [
   {
     // Éthanoate de sodium (CH₃COO⁻, base faible, pKa(CH₃COOH) = 4,76) titré par HCl
     // CH₃COO⁻ + H₃O⁺ → CH₃COOH + H₂O
-    label:         'Éthanoate de sodium (CH₃COO⁻ ; Na⁺)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Éthanoate de sodium (CH₃COO⁻ ; Na⁺)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_faible', formula: 'CH₃COO⁻', pKa: 4.76 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -726,7 +726,7 @@ const TITRAGE_PH_REACTIONS = [
     especes: [
       { id: 'CH₃COO⁻', label: 'CH₃COO⁻', role: 'titree',     coeff: 1, coeffTitrant: null },
       { id: 'H₃O⁺',    label: 'H₃O⁺',    role: 'titrante',   coeff: 1, coeffTitrant: null },
-      { id: 'CH₃COOH', label: 'CH₃COOH', role: 'produit',    coeff: 1, coeffTitrant: null },
+      { id: 'CH₃COOH', label: trad('CH₃COOH'), role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',     label: 'Na⁺',     role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 1 },
       { id: 'Cl⁻',     label: 'Cl⁻',     role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -735,8 +735,8 @@ const TITRAGE_PH_REACTIONS = [
   {
     // Méthylamine (CH₃NH₂, base faible, pKa(CH₃NH₃⁺) = 10,64) titrée par HCl
     // CH₃NH₂ + H₃O⁺ → CH₃NH₃⁺ + H₂O
-    label:         'Méthylamine (CH₃NH₂)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Méthylamine (CH₃NH₂)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_faible', formula: 'CH₃NH₂', pKa: 10.64 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -770,6 +770,7 @@ const TITRAGE_PH_REACTIONS = [
 
 MOL_COLORS['H₃O⁺']    = '#e04040';   // rouge — fixe
 MOL_COLORS['HO⁻']     = '#1a7a1a';   // vert foncé — fixe
+MOL_COLORS[trad('HO⁻')] = MOL_COLORS['HO⁻'];   // écrit OH⁻ en anglais
 MOL_COLORS['Cl⁻']     = '#9060c8';   // violet (spectateur)
 
 // ── Acides faibles (AH) → orange unifié ──────────────────────────────────
@@ -849,20 +850,20 @@ const TITRAGE_COND_REACTIONS = [
   {
     // HCl (acide fort) titré par NaOH (base forte)
     // H₃O⁺ + HO⁻ → 2 H₂O   (réaction nette)
-    label:         'Acide chlorhydrique (H₃O⁺ ; Cl⁻)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide chlorhydrique (H₃O⁺ ; Cl⁻)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_fort',   formula: 'H₃O⁺' },
     titrant: { type: 'base_forte',   formula: 'HO⁻'  },
     fullEquation: [
       { coeff: 1, text: 'H₃O⁺', type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',  type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),  type: 'active' },
       { type: 'arrow' },
       { coeff: 2, text: 'H₂O',  type: 'implicit' },
     ],
     especes: [
       { id: 'H₃O⁺', label: 'H₃O⁺', role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',  label: 'HO⁻',  role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',  label: trad('HO⁻'),  role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'Cl⁻',  label: 'Cl⁻',  role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 1 },
       { id: 'Na⁺',  label: 'Na⁺',  role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -870,22 +871,22 @@ const TITRAGE_COND_REACTIONS = [
 
   {
     // CH₃COOH (acide faible) titré par NaOH
-    label:         'Acide éthanoïque (CH₃COOH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide éthanoïque (CH₃COOH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'CH₃COOH', pKa: 4.76 },
     titrant: { type: 'base_forte',   formula: 'HO⁻'  },
     fullEquation: [
       { coeff: 1, text: 'CH₃COOH',  type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',      type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),      type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'CH₃COO⁻', type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₂O',      type: 'implicit' },
     ],
     especes: [
-      { id: 'CH₃COOH',  label: 'CH₃COOH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',      label: 'HO⁻',      role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'CH₃COOH',  label: trad('CH₃COOH'),  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',      label: trad('HO⁻'),      role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'CH₃COO⁻', label: 'CH₃COO⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',      label: 'Na⁺',      role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -893,14 +894,14 @@ const TITRAGE_COND_REACTIONS = [
 
   {
     // HF (acide faible) titré par NaOH
-    label:         'Acide fluorhydrique (HF)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide fluorhydrique (HF)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'HF', pKa: 3.17 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'HF',   type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻', type: 'active' },
+      { coeff: 1, text: trad('HO⁻'), type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'F⁻',  type: 'active' },
       { type: 'op' },
@@ -908,7 +909,7 @@ const TITRAGE_COND_REACTIONS = [
     ],
     especes: [
       { id: 'HF',  label: 'HF',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻', label: 'HO⁻', role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻', label: trad('HO⁻'), role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'F⁻',  label: 'F⁻',  role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺', label: 'Na⁺', role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -916,60 +917,60 @@ const TITRAGE_COND_REACTIONS = [
 
   {
     // HCOOH (acide méthanoïque) titré par NaOH
-    label:         'Acide méthanoïque (HCOOH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide méthanoïque (HCOOH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'HCOOH', pKa: 3.75 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'HCOOH',  type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',   type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),   type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'HCOO⁻', type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₂O',   type: 'implicit' },
     ],
     especes: [
-      { id: 'HCOOH',  label: 'HCOOH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',   label: 'HO⁻',   role: 'titrante',   coeff: 1, coeffTitrant: null },
-      { id: 'HCOO⁻', label: 'HCOO⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
+      { id: 'HCOOH',  label: trad('HCOOH'),  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',   label: trad('HO⁻'),   role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HCOO⁻', label: trad('HCOO⁻'), role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',   label: 'Na⁺',   role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
   },
 
   {
     // Acide lactique titré par NaOH
-    label:         'Acide lactique (C₂H₄OHCOOH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Acide lactique (C₂H₄OHCOOH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'C₂H₄OHCOOH', pKa: 3.86 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'C₂H₄OHCOOH',  type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',          type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),          type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'C₂H₄OHCOO⁻', type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₂O',          type: 'implicit' },
     ],
     especes: [
-      { id: 'C₂H₄OHCOOH',  label: 'C₂H₄OHCOOH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',          label: 'HO⁻',          role: 'titrante',   coeff: 1, coeffTitrant: null },
-      { id: 'C₂H₄OHCOO⁻', label: 'C₂H₄OHCOO⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
+      { id: 'C₂H₄OHCOOH',  label: trad('C₂H₄OHCOOH'),  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',          label: trad('HO⁻'),          role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'C₂H₄OHCOO⁻', label: trad('C₂H₄OHCOO⁻'), role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',          label: 'Na⁺',          role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
   },
 
   {
     // Phénol titré par NaOH
-    label:         'Phénol (C₆H₅OH)',
-    labelTitrante: 'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:         trad('Phénol (C₆H₅OH)'),
+    labelTitrante: trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     titre:   { type: 'acide_faible', formula: 'C₆H₅OH', pKa: 9.95 },
     titrant: { type: 'base_forte',   formula: 'HO⁻' },
     fullEquation: [
       { coeff: 1, text: 'C₆H₅OH',  type: 'active' },
       { type: 'op' },
-      { coeff: 1, text: 'HO⁻',     type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),     type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'C₆H₅O⁻', type: 'active' },
       { type: 'op' },
@@ -977,7 +978,7 @@ const TITRAGE_COND_REACTIONS = [
     ],
     especes: [
       { id: 'C₆H₅OH',  label: 'C₆H₅OH',  role: 'titree',     coeff: 1, coeffTitrant: null },
-      { id: 'HO⁻',     label: 'HO⁻',     role: 'titrante',   coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',     label: trad('HO⁻'),     role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'C₆H₅O⁻', label: 'C₆H₅O⁻', role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',     label: 'Na⁺',     role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -985,19 +986,19 @@ const TITRAGE_COND_REACTIONS = [
 
   {
     // NaOH (base forte) titré par HCl (acide fort)
-    label:         'Hydroxyde de sodium (Na⁺ ; HO⁻)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Hydroxyde de sodium (Na⁺ ; HO⁻)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_forte',   formula: 'HO⁻'  },
     titrant: { type: 'acide_fort',   formula: 'H₃O⁺' },
     fullEquation: [
-      { coeff: 1, text: 'HO⁻',  type: 'active' },
+      { coeff: 1, text: trad('HO⁻'),  type: 'active' },
       { type: 'op' },
       { coeff: 1, text: 'H₃O⁺', type: 'active' },
       { type: 'arrow' },
       { coeff: 2, text: 'H₂O',  type: 'implicit' },
     ],
     especes: [
-      { id: 'HO⁻',  label: 'HO⁻',  role: 'titree',     coeff: 1, coeffTitrant: null },
+      { id: 'HO⁻',  label: trad('HO⁻'),  role: 'titree',     coeff: 1, coeffTitrant: null },
       { id: 'H₃O⁺', label: 'H₃O⁺', role: 'titrante',   coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',  label: 'Na⁺',  role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 1 },
       { id: 'Cl⁻',  label: 'Cl⁻',  role: 'spectateur', coeff: null, coeffTitrant: 1 },
@@ -1006,8 +1007,8 @@ const TITRAGE_COND_REACTIONS = [
 
   {
     // NH₃ (base faible) titrée par HCl
-    label:         'Ammoniaque (NH₃)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Ammoniaque (NH₃)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_faible', formula: 'NH₃', pKa: 9.25 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -1029,8 +1030,8 @@ const TITRAGE_COND_REACTIONS = [
 
   {
     // CH₃COO⁻ (base faible) titrée par HCl
-    label:         'Éthanoate de sodium (CH₃COO⁻ ; Na⁺)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Éthanoate de sodium (CH₃COO⁻ ; Na⁺)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_faible', formula: 'CH₃COO⁻', pKa: 4.76 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -1045,7 +1046,7 @@ const TITRAGE_COND_REACTIONS = [
     especes: [
       { id: 'CH₃COO⁻', label: 'CH₃COO⁻', role: 'titree',     coeff: 1, coeffTitrant: null },
       { id: 'H₃O⁺',    label: 'H₃O⁺',    role: 'titrante',   coeff: 1, coeffTitrant: null },
-      { id: 'CH₃COOH', label: 'CH₃COOH', role: 'produit',    coeff: 1, coeffTitrant: null },
+      { id: 'CH₃COOH', label: trad('CH₃COOH'), role: 'produit',    coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',     label: 'Na⁺',     role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 1 },
       { id: 'Cl⁻',     label: 'Cl⁻',     role: 'spectateur', coeff: null, coeffTitrant: 1 },
     ],
@@ -1053,8 +1054,8 @@ const TITRAGE_COND_REACTIONS = [
 
   {
     // CH₃NH₂ (base faible) titrée par HCl
-    label:         'Méthylamine (CH₃NH₂)',
-    labelTitrante: 'Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)',
+    label:         trad('Méthylamine (CH₃NH₂)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
     titre:   { type: 'base_faible', formula: 'CH₃NH₂', pKa: 10.64 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -1084,8 +1085,8 @@ const TITRAGE_COND_REACTIONS = [
     // Mg²⁺ + 2 HO⁻ → Mg(OH)₂↓  (précipité)
     // Spectateurs : 2 Cl⁻ (apportés par MgCl₂), Na⁺ (apporté par NaOH)
     // OH⁻ en excès après Veq contribue à σ
-    label:            'Chlorure de magnésium (Mg²⁺ ; 2 Cl⁻)',
-    labelTitrante:    'Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)',
+    label:            trad('Chlorure de magnésium (Mg²⁺ ; 2 Cl⁻)'),
+    labelTitrante:    trad('Hydroxyde de sodium<br>(Na⁺ ; <b>HO⁻</b>)'),
     precipitationOnly: true,
     titre:   { type: 'precipitation', formula: 'Mg²⁺' },
     titrant: { type: 'precipitation', formula: 'HO⁻'  },
@@ -1095,7 +1096,7 @@ const TITRAGE_COND_REACTIONS = [
     fullEquation: [
       { coeff: 1, text: 'Mg²⁺', type: 'active' },
       { type: 'op' },
-      { coeff: 2, text: 'HO⁻',  type: 'active' },
+      { coeff: 2, text: trad('HO⁻'),  type: 'active' },
       { type: 'arrow' },
       { coeff: 1, text: 'Mg(OH)₂↓', type: 'active' },
     ],
@@ -1103,7 +1104,7 @@ const TITRAGE_COND_REACTIONS = [
       // Mg²⁺ est consommé (rôle 'titree', coeff stœchio 1)
       { id: 'Mg²⁺', label: 'Mg²⁺', role: 'titree',     coeff: 1, coeffTitrant: null },
       // HO⁻ est consommé (coeff stœchio 2 par Mg²⁺)
-      { id: 'HO⁻',  label: 'HO⁻',  role: 'titrante',   coeff: 2, coeffTitrant: null },
+      { id: 'HO⁻',  label: trad('HO⁻'),  role: 'titrante',   coeff: 2, coeffTitrant: null },
       // Précipité formé
       { id: 'Mg(OH)₂', label: 'Mg(OH)₂', role: 'precipite', coeff: 1, coeffTitrant: null },
       // Spectateurs permanents
@@ -1118,8 +1119,8 @@ const TITRAGE_COND_REACTIONS = [
     // NaCl titré par AgNO₃
     // Ag⁺ + Cl⁻ → AgCl↓  (précipité blanc)
     // Spectateurs : Na⁺ (apporté par NaCl), NO₃⁻ (apporté par AgNO₃)
-    label:            'Chlorure de sodium (Na⁺ ; Cl⁻)',
-    labelTitrante:    'Nitrate d\'argent<br>(Ag⁺ ; <b>NO₃⁻</b>)',
+    label:            trad('Chlorure de sodium (Na⁺ ; Cl⁻)'),
+    labelTitrante:    trad('Nitrate d\'argent<br>(Ag⁺ ; <b>NO₃⁻</b>)'),
     precipitationOnly: true,
     titre:   { type: 'precipitation', formula: 'Cl⁻' },
     titrant: { type: 'precipitation', formula: 'Ag⁺' },
@@ -1136,7 +1137,7 @@ const TITRAGE_COND_REACTIONS = [
       { id: 'Cl⁻',  label: 'Cl⁻',  role: 'titree',     coeff: 1, coeffTitrant: null },
       { id: 'Ag⁺',  label: 'Ag⁺',  role: 'titrante',   coeff: 1, coeffTitrant: null },
       // Précipité formé
-      { id: 'AgCl', label: 'AgCl', role: 'precipite', coeff: 1, coeffTitrant: null },
+      { id: 'AgCl', label: trad('AgCl'), role: 'precipite', coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',  label: 'Na⁺',  role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 1 },
       // 1 Na⁺ par NaCl initial
       { id: 'NO₃⁻', label: 'NO₃⁻', role: 'spectateur', coeff: null, coeffTitrant: 1 },
@@ -1148,8 +1149,8 @@ const TITRAGE_COND_REACTIONS = [
     // Na₂SO₄ titré par BaCl₂
     // Ba²⁺ + SO₄²⁻ → BaSO₄↓  (précipité blanc)
     // Spectateurs : 2 Na⁺ (apportés par Na₂SO₄), 2 Cl⁻ (apportés par BaCl₂)
-    label:            'Sulfate de sodium (2 Na⁺ ; SO₄²⁻)',
-    labelTitrante:    'Chlorure de baryum<br>(Ba²⁺ ; <b>2 Cl⁻</b>)',
+    label:            trad('Sulfate de sodium (2 Na⁺ ; SO₄²⁻)'),
+    labelTitrante:    trad('Chlorure de baryum<br>(Ba²⁺ ; <b>2 Cl⁻</b>)'),
     precipitationOnly: true,
     titre:   { type: 'precipitation', formula: 'SO₄²⁻' },
     titrant: { type: 'precipitation', formula: 'Ba²⁺'  },
@@ -1166,7 +1167,7 @@ const TITRAGE_COND_REACTIONS = [
       { id: 'SO₄²⁻', label: 'SO₄²⁻', role: 'titree',     coeff: 1, coeffTitrant: null },
       { id: 'Ba²⁺',  label: 'Ba²⁺',  role: 'titrante',   coeff: 1, coeffTitrant: null },
       // Précipité formé
-      { id: 'BaSO₄', label: 'BaSO₄', role: 'precipite', coeff: 1, coeffTitrant: null },
+      { id: 'BaSO₄', label: trad('BaSO₄'), role: 'precipite', coeff: 1, coeffTitrant: null },
       { id: 'Na⁺',   label: 'Na⁺',   role: 'spectateur', coeff: null, coeffTitrant: null, coeffTitree: 2 },
       // 2 Na⁺ par Na₂SO₄ initial
       { id: 'Cl⁻',   label: 'Cl⁻',   role: 'spectateur', coeff: null, coeffTitrant: 2 },
@@ -1191,104 +1192,104 @@ const TITRAGE_COND_REACTIONS = [
 ══════════════════════════════════════════════════════════════════════════ */
 const INDICATEURS_COLORES = [
   {
-    nom: 'Bleu de bromophénol',
+    nom: trad('Bleu de bromophénol'),
     pHmin: 3.0, pHmax: 4.6,
     coulAcide:   '#f5e642',
     coulInter:   '#6abf6a',
     coulBasique: '#5060c8',
-    labelAcide:   'jaune',
-    labelInter:   'vert',
-    labelBasique: 'bleu-violet',
+    labelAcide:   trad('jaune'),
+    labelInter:   trad('vert'),
+    labelBasique: trad('bleu-violet'),
   },
   {
-    nom: 'Hélianthine (orange de méthyle)',
+    nom: trad('Hélianthine (orange de méthyle)'),
     pHmin: 3.1, pHmax: 4.4,
     coulAcide:   '#c03020',
     coulInter:   '#e07820',
     coulBasique: '#f0c030',
-    labelAcide:   'rouge',
-    labelInter:   'orange',
-    labelBasique: 'jaune',
+    labelAcide:   trad('rouge'),
+    labelInter:   trad('orange'),
+    labelBasique: trad('jaune'),
   },
   {
-    nom: 'Vert de bromocrésol',
+    nom: trad('Vert de bromocrésol'),
     pHmin: 3.8, pHmax: 5.4,
     coulAcide:   '#f5e642',
     coulInter:   '#5ab560',
     coulBasique: '#2a7acc',
-    labelAcide:   'jaune',
-    labelInter:   'vert',
-    labelBasique: 'bleu',
+    labelAcide:   trad('jaune'),
+    labelInter:   trad('vert'),
+    labelBasique: trad('bleu'),
   },
   {
-    nom: 'Rouge de méthyle',
+    nom: trad('Rouge de méthyle'),
     pHmin: 4.2, pHmax: 6.2,
     coulAcide:   '#c03020',
     coulInter:   '#e07820',
     coulBasique: '#f0c030',
-    labelAcide:   'rouge',
-    labelInter:   'orange',
-    labelBasique: 'jaune',
+    labelAcide:   trad('rouge'),
+    labelInter:   trad('orange'),
+    labelBasique: trad('jaune'),
   },
   {
-    nom: 'Bleu de bromothymol (BBT)',
+    nom: trad('Bleu de bromothymol (BBT)'),
     pHmin: 6.0, pHmax: 7.6,
     coulAcide:   '#f5e642',
     coulInter:   '#5ab560',
     coulBasique: '#2a5fcc',
-    labelAcide:   'jaune',
-    labelInter:   'vert',
-    labelBasique: 'bleu',
+    labelAcide:   trad('jaune'),
+    labelInter:   trad('vert'),
+    labelBasique: trad('bleu'),
   },
   {
-    nom: 'Rouge de phénol',
+    nom: trad('Rouge de phénol'),
     pHmin: 6.4, pHmax: 8.0,
     coulAcide:   '#f5e642',
     coulInter:   '#e07820',
     coulBasique: '#c03020',
-    labelAcide:   'jaune',
-    labelInter:   'orange',
-    labelBasique: 'rouge',
+    labelAcide:   trad('jaune'),
+    labelInter:   trad('orange'),
+    labelBasique: trad('rouge'),
   },
   {
-    nom: 'Rouge de crésol',
+    nom: trad('Rouge de crésol'),
     pHmin: 7.2, pHmax: 8.8,
     coulAcide:   '#f5e642',
     coulInter:   '#e07820',
     coulBasique: '#c03020',
-    labelAcide:   'jaune',
-    labelInter:   'orange',
-    labelBasique: 'rouge',
+    labelAcide:   trad('jaune'),
+    labelInter:   trad('orange'),
+    labelBasique: trad('rouge'),
   },
   {
-    nom: 'Phénolphtaléine',
+    nom: trad('Phénolphtaléine'),
     pHmin: 8.2, pHmax: 10.0,
     coulAcide:   'rgba(184,212,240,0)',   // incolore (transparent)
     coulInter:   '#f4b8d4',
     coulBasique: '#e0408a',
-    labelAcide:   'incolore',
-    labelInter:   'rose pâle',
-    labelBasique: 'rose / fuchsia',
+    labelAcide:   trad('incolore'),
+    labelInter:   trad('rose pâle'),
+    labelBasique: trad('rose / fuchsia'),
     acideIncolore: true,
   },
   {
-    nom: 'Curcuma',
+    nom: trad('Curcuma'),
     pHmin: 7.4, pHmax: 9.2,
     coulAcide:   '#f0c030',
     coulInter:   '#d08020',
     coulBasique: '#8b3a10',
-    labelAcide:   'jaune',
-    labelInter:   'jaune-orangé',
-    labelBasique: 'rouge-brun / brun orangé',
+    labelAcide:   trad('jaune'),
+    labelInter:   trad('jaune-orangé'),
+    labelBasique: trad('rouge-brun / brun orangé'),
   },
   {
-    nom: "Jaune d'alizarine R",
+    nom: trad("Jaune d'alizarine R"),
     pHmin: 10.1, pHmax: 12.0,
     coulAcide:   '#f5e642',
     coulInter:   '#e07820',
     coulBasique: '#c03020',
-    labelAcide:   'jaune',
-    labelInter:   'orange',
-    labelBasique: 'rouge',
+    labelAcide:   trad('jaune'),
+    labelInter:   trad('orange'),
+    labelBasique: trad('rouge'),
   },
 ];

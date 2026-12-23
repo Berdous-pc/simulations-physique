@@ -390,7 +390,7 @@ function dessinerInfoMultiCourbes(gc, layout, x) {
     gc.lineWidth = 1.2;
     gc.stroke();
     gc.restore();
-    lignes.push({ couleur: couleurC, texte: `${c.nom} : ${formatFr(I, 3)}` });
+    lignes.push({ couleur: couleurC, texte: `${c.libelle}${I18n.langue === 'fr' ? ' ' : ''}: ${formatFr(I, 3)}` });
   }
   if (lignes.length === 0) return;
 
@@ -710,7 +710,7 @@ function dessinerLienFigure() {
     gc.fillStyle = '#2c3e50';
     gc.fillText(texte, lx + 30, y);
   };
-  ligne(ly + boxH * 0.32, COULEUR_LIEN_MAXIMA, 'Maxima');
-  ligne(ly + boxH * 0.72, COULEUR_LIEN_MINIMA, 'Minima');
+  ligne(ly + boxH * 0.32, COULEUR_LIEN_MAXIMA, trad('Maxima'));
+  ligne(ly + boxH * 0.72, COULEUR_LIEN_MINIMA, trad('Minima'));
   gc.restore();
 }

@@ -143,30 +143,30 @@ var IONS_SIMPLES = {
 // ══════════════════════════════════════════════════════════════════════
 
 var SOLUTIONS = {
-  NaCl:   { nom: 'chlorure de sodium', court: 'NaCl', spect: 'Na', nSpect: 1, chlorure: true, anion: 'Cl' },
-  Na2SO4: { nom: 'sulfate de sodium', court: 'Na₂SO₄', spect: 'Na', nSpect: 2, anion: 'SO4' },
-  H2SO4:  { nom: 'acide sulfurique', court: 'H₂SO₄', acide: true, anion: 'SO4' },
-  PAC:    { nom: 'électrolyte acide (membrane échangeuse de protons)', acide: true, anion: null },
-  PLOMB:  { nom: 'acide sulfurique', court: 'H₂SO₄', sulfurique: true, anion: 'SO4' },  // [H⁺] = 2c, [SO₄²⁻] = c
+  NaCl:   { nom: trad('chlorure de sodium'), court: 'NaCl', spect: 'Na', nSpect: 1, chlorure: true, anion: 'Cl' },
+  Na2SO4: { nom: trad('sulfate de sodium'), court: 'Na₂SO₄', spect: 'Na', nSpect: 2, anion: 'SO4' },
+  H2SO4:  { nom: trad('acide sulfurique'), court: 'H₂SO₄', acide: true, anion: 'SO4' },
+  PAC:    { nom: trad('électrolyte acide (membrane échangeuse de protons)'), acide: true, anion: null },
+  PLOMB:  { nom: trad('acide sulfurique'), court: 'H₂SO₄', sulfurique: true, anion: 'SO4' },  // [H⁺] = 2c, [SO₄²⁻] = c
   // Couples en solution (COUPLES_SOL) : sp = espèces dissoutes et leur
   // concentration initiale en multiples de c ; Fe²⁺ est le cation
   // métallique du fer (metal). acidite : [H⁺] initial = acidite × c +
   // 0,5 mol/L, de quoi réduire tout le permanganate. Le diiode est en
   // réalité dissous sous forme d'ions triiodure I₃⁻ (non modélisé).
-  FE3FE2: { nom: 'sulfate de fer(III) et de fer(II)', court: 'Fe³⁺ + Fe²⁺', metal: 'Fe', sp: { 'Fe3+': 1 }, anion: 'SO4' },
-  I2I:    { nom: 'diiode dans l’iodure de potassium', court: 'I₂ + I⁻', spect: 'K', nSpect: 1,
+  FE3FE2: { nom: trad('sulfate de fer(III) et de fer(II)'), court: 'Fe³⁺ + Fe²⁺', metal: 'Fe', sp: { 'Fe3+': 1 }, anion: 'SO4' },
+  I2I:    { nom: trad('diiode dans l’iodure de potassium'), court: 'I₂ + I⁻', spect: 'K', nSpect: 1,
             sp: { 'I2': 1, 'I-': 1 }, anion: 'I' },
-  MNO4MN: { nom: 'permanganate de potassium et sulfate de manganèse(II), acidifiés', court: 'MnO₄⁻ + Mn²⁺',
+  MNO4MN: { nom: trad('permanganate de potassium et sulfate de manganèse(II), acidifiés'), court: 'MnO₄⁻ + Mn²⁺',
             spect: 'K', nSpect: 1, sp: { 'MnO4-': 1, 'Mn2+': 1 }, acidite: 8, anion: 'SO4' },
-  FE3:    { nom: 'sulfate de fer(III)', court: 'Fe³⁺', sp: { 'Fe3+': 1 }, anion: 'SO4' },
-  HCl:    { nom: 'acide chlorhydrique', court: 'HCl', acide: true, chlorure: true, anion: 'Cl' },
+  FE3:    { nom: trad('sulfate de fer(III)'), court: 'Fe³⁺', sp: { 'Fe3+': 1 }, anion: 'SO4' },
+  HCl:    { nom: trad('acide chlorhydrique'), court: 'HCl', acide: true, chlorure: true, anion: 'Cl' },
   // Bécher des électrodes de référence : concentration fixée (C_KCL_SAT)
-  KCLSAT: { nom: 'chlorure de potassium saturé', court: 'KCl', spect: 'K', nSpect: 1, chlorure: true, anion: 'Cl' },
-  KI:     { nom: 'iodure de potassium', court: 'KI', spect: 'K', nSpect: 1, sp: { 'I-': 1 }, anion: 'I' },
+  KCLSAT: { nom: trad('chlorure de potassium saturé'), court: 'KCl', spect: 'K', nSpect: 1, chlorure: true, anion: 'Cl' },
+  KI:     { nom: trad('iodure de potassium'), court: 'KI', spect: 'K', nSpect: 1, sp: { 'I-': 1 }, anion: 'I' },
   // Iodure de zinc (cuve) : Zn²⁺ se dépose à la cathode, I⁻ s'oxyde en I₂
   // à l'anode inerte ; [I⁻] = 2c
-  ZNI2:   { nom: 'iodure de zinc', court: 'ZnI₂', metal: 'Zn', sp: { 'I-': 2 }, anion: 'I' },
-  MNO4:   { nom: 'permanganate de potassium acidifié', court: 'KMnO₄', spect: 'K', nSpect: 1,
+  ZNI2:   { nom: trad('iodure de zinc'), court: 'ZnI₂', metal: 'Zn', sp: { 'I-': 2 }, anion: 'I' },
+  MNO4:   { nom: trad('permanganate de potassium acidifié'), court: 'KMnO₄', spect: 'K', nSpect: 1,
             sp: { 'MnO4-': 1 }, acidite: 8, anion: 'SO4' }
 };
 // Métaux de l'onglet : ceux de l'onglet Oxydoréduction, plus le cobalt
@@ -186,16 +186,16 @@ function _aplatirGroupes(groupes) {
 }
 // Solutions proposées dans la cuve d'électrolyse libre
 var GROUPES_SOLUTIONS_CUVE = [
-  { titre: 'Sels métalliques',              cles: ['Mg', 'Zn', 'ZNI2', 'Fe', 'Co', 'Ni', 'Sn', 'Pb', 'Cu', 'Ag'] },
-  { titre: 'Acides',                        cles: ['H2SO4', 'HCl'] },
-  { titre: 'Sels à cation non réductible',  cles: ['Na2SO4', 'NaCl', 'KI'] },
-  { titre: 'Oxydants en solution',          cles: ['FE3', 'MNO4'] }
+  { titre: trad('Sels métalliques'),              cles: ['Mg', 'Zn', 'ZNI2', 'Fe', 'Co', 'Ni', 'Sn', 'Pb', 'Cu', 'Ag'] },
+  { titre: trad('Acides'),                        cles: ['H2SO4', 'HCl'] },
+  { titre: trad('Sels à cation non réductible'),  cles: ['Na2SO4', 'NaCl', 'KI'] },
+  { titre: trad('Oxydants en solution'),          cles: ['FE3', 'MNO4'] }
 ];
 var ORDRE_SOLUTIONS_CUVE = _aplatirGroupes(GROUPES_SOLUTIONS_CUVE);
 // Électrodes proposées dans la cuve : inertes d'abord, puis les métaux
 var GROUPES_ELECTRODES = [
-  { titre: 'Électrodes inertes',     cles: ['C', 'Pt'] },
-  { titre: 'Électrodes métalliques', cles: ORDRE_METAUX_PILE }
+  { titre: trad('Électrodes inertes'),     cles: ['C', 'Pt'] },
+  { titre: trad('Électrodes métalliques'), cles: ORDRE_METAUX_PILE }
 ];
 var ORDRE_ELECTRODES = _aplatirGroupes(GROUPES_ELECTRODES);
 
@@ -203,10 +203,10 @@ var ORDRE_ELECTRODES = _aplatirGroupes(GROUPES_ELECTRODES);
 // gazeux sur électrode de platine, gaz amené par un tube (barbotage), dans
 // une solution acide
 var DEMI_PILES_GAZ = {
-  H2: { nom: 'Dihydrogène', couple: 'H⁺/H₂', electrode: 'Pt', gaz: 'H2', sol: 'H2SO4' },
-  O2: { nom: 'Dioxygène', couple: 'O₂/H₂O', electrode: 'Pt', gaz: 'O2', sol: 'H2SO4' },
+  H2: { nom: trad('Dihydrogène'), couple: 'H⁺/H₂', electrode: 'Pt', gaz: 'H2', sol: 'H2SO4' },
+  O2: { nom: trad('Dioxygène'), couple: 'O₂/H₂O', electrode: 'Pt', gaz: 'O2', sol: 'H2SO4' },
   // Dichlore dans le chlorure de sodium (toxique : démonstration seulement)
-  Cl2: { nom: 'Dichlore', couple: 'Cl₂/Cl⁻', electrode: 'Pt', gaz: 'Cl2', sol: 'NaCl' }
+  Cl2: { nom: trad('Dichlore'), couple: 'Cl₂/Cl⁻', electrode: 'Pt', gaz: 'Cl2', sol: 'NaCl' }
 };
 
 // Électrodes de référence, dans leur bécher de chlorure de potassium
@@ -218,25 +218,25 @@ var REFERENCES = {
   AgCl: { E: 0.197, z: 1, ox: [[1, 'AgCl']], red: [[1, 'M:Ag'], [1, 'Cl-']] }
 };
 var DEMI_PILES_REF = {
-  ECS:  { nom: 'Électrode au calomel saturé', couple: 'ECS, Hg₂Cl₂/Hg : 0,244 V', electrode: 'ECS', gaz: null,
+  ECS:  { nom: trad('Électrode au calomel saturé'), couple: trad('ECS, Hg₂Cl₂/Hg : 0,244 V'), electrode: 'ECS', gaz: null,
           sol: 'KCLSAT', ref: 'ECS' },
-  AgCl: { nom: 'Électrode argent – chlorure d’argent', couple: 'AgCl/Ag : 0,197 V', electrode: 'AgCl', gaz: null,
+  AgCl: { nom: trad('Électrode argent – chlorure d’argent'), couple: trad('AgCl/Ag : 0,197 V'), electrode: 'AgCl', gaz: null,
           sol: 'KCLSAT', ref: 'AgCl' }
 };
 var C_KCL_SAT = 4.2;          // mol/L, chlorure de potassium saturé à 25 °C
 // Couples dont l'oxydant et le réducteur sont tous deux dissous, sur
 // électrode de platine (mélange équimolaire à la concentration c)
 var DEMI_PILES_SOL = {
-  Fe3:  { nom: 'Ions fer(III) et fer(II)', couple: 'Fe³⁺/Fe²⁺', electrode: 'Pt', gaz: null, sol: 'FE3FE2' },
-  I2:   { nom: 'Diiode et ions iodure', couple: 'I₂/I⁻', electrode: 'Pt', gaz: null, sol: 'I2I' },
-  MnO4: { nom: 'Ions permanganate et manganèse(II)', couple: 'MnO₄⁻/Mn²⁺', electrode: 'Pt', gaz: null, sol: 'MNO4MN' }
+  Fe3:  { nom: trad('Ions fer(III) et fer(II)'), couple: 'Fe³⁺/Fe²⁺', electrode: 'Pt', gaz: null, sol: 'FE3FE2' },
+  I2:   { nom: trad('Diiode et ions iodure'), couple: 'I₂/I⁻', electrode: 'Pt', gaz: null, sol: 'I2I' },
+  MnO4: { nom: trad('Ions permanganate et manganèse(II)'), couple: 'MnO₄⁻/Mn²⁺', electrode: 'Pt', gaz: null, sol: 'MNO4MN' }
 };
 // Demi-piles proposées dans les deux béchers, groupées par nature
 var GROUPES_DEMI_PILES = [
-  { titre: 'Métal / ion métallique',                    cles: ORDRE_METAUX_PILE },
-  { titre: 'Couples gazeux (électrode de platine)',     cles: ['H2', 'O2', 'Cl2'] },
-  { titre: 'Couples en solution (électrode de platine)', cles: ['Fe3', 'I2', 'MnO4'] },
-  { titre: 'Électrodes de référence',                   cles: ['ECS', 'AgCl'] }
+  { titre: trad('Métal / ion métallique'),                    cles: ORDRE_METAUX_PILE },
+  { titre: trad('Couples gazeux (électrode de platine)'),     cles: ['H2', 'O2', 'Cl2'] },
+  { titre: trad('Couples en solution (électrode de platine)'), cles: ['Fe3', 'I2', 'MnO4'] },
+  { titre: trad('Électrodes de référence'),                   cles: ['ECS', 'AgCl'] }
 ];
 var ORDRE_DEMI_PILES = _aplatirGroupes(GROUPES_DEMI_PILES);
 
@@ -279,30 +279,30 @@ var COUL_SP = {
 // ══════════════════════════════════════════════════════════════════════
 
 var EXPERIENCES = {
-  'daniell':   { groupe: 'Piles', nom: 'Pile Daniell (zinc – cuivre)', g: 'Zn', d: 'Cu', cg: 2, cd: 2, dipole: 'resistance', iR: 3 },
-  'cu-ag':     { groupe: 'Piles', nom: 'Pile cuivre – argent', g: 'Cu', d: 'Ag', cg: 2, cd: 2, dipole: 'resistance', iR: 3 },
-  'fe-cu':     { groupe: 'Piles', nom: 'Pile fer – cuivre', g: 'Fe', d: 'Cu', cg: 2, cd: 2, dipole: 'resistance', iR: 3 },
-  'conc-cu':   { groupe: 'Piles', nom: 'Pile de concentration (cuivre)', g: 'Cu', d: 'Cu', cg: 0, cd: 4, dipole: 'resistance', iR: 3 },
-  'pac':       { groupe: 'Piles', nom: 'Pile à combustible (dihydrogène – dioxygène)', bac: 'pac',
+  'daniell':   { groupe: trad('Piles'), nom: trad('Pile Daniell (zinc – cuivre)'), g: 'Zn', d: 'Cu', cg: 2, cd: 2, dipole: 'resistance', iR: 3 },
+  'cu-ag':     { groupe: trad('Piles'), nom: trad('Pile cuivre – argent'), g: 'Cu', d: 'Ag', cg: 2, cd: 2, dipole: 'resistance', iR: 3 },
+  'fe-cu':     { groupe: trad('Piles'), nom: trad('Pile fer – cuivre'), g: 'Fe', d: 'Cu', cg: 2, cd: 2, dipole: 'resistance', iR: 3 },
+  'conc-cu':   { groupe: trad('Piles'), nom: trad('Pile de concentration (cuivre)'), g: 'Cu', d: 'Cu', cg: 0, cd: 4, dipole: 'resistance', iR: 3 },
+  'pac':       { groupe: trad('Piles'), nom: trad('Pile à combustible (dihydrogène – dioxygène)'), bac: 'pac',
                  g: 'H2', d: 'O2', cg: 4, cd: 4, dipole: 'resistance', iR: 3 },
-  'plomb-decharge': { groupe: 'Piles', nom: 'Accumulateur au plomb (décharge)', bac: 'plomb', etat: 'charge',
+  'plomb-decharge': { groupe: trad('Piles'), nom: trad('Accumulateur au plomb (décharge)'), bac: 'plomb', etat: 'charge',
                  g: 'Pb', d: 'PbO2', cg: 4, cd: 4, dipole: 'resistance', iR: 3 },
-  'recharge':  { groupe: 'Électrolyses', nom: 'Recharge de la pile Daniell', g: 'Zn', d: 'Cu', cg: 2, cd: 2,
+  'recharge':  { groupe: trad('Électrolyses'), nom: trad('Recharge de la pile Daniell'), g: 'Zn', d: 'Cu', cg: 2, cd: 2,
                  dipole: 'generateur', iU: 32, polarite: 1 },
-  'affinage':  { groupe: 'Électrolyses', nom: 'Affinage du cuivre (anode soluble)', bac: 'un', solution: 'Cu',
+  'affinage':  { groupe: trad('Électrolyses'), nom: trad('Affinage du cuivre (anode soluble)'), bac: 'un', solution: 'Cu',
                  g: 'Cu', d: 'Cu', cg: 3, cd: 3, dipole: 'generateur', iU: 10, polarite: -1 },
-  'zingage':   { groupe: 'Électrolyses', nom: 'Zingage d’une lame de fer', bac: 'un', solution: 'Zn',
+  'zingage':   { groupe: trad('Électrolyses'), nom: trad('Zingage d’une lame de fer'), bac: 'un', solution: 'Zn',
                  g: 'Zn', d: 'Fe', cg: 3, cd: 3, dipole: 'generateur', iU: 20, polarite: -1 },
-  'eau':       { groupe: 'Électrolyses', nom: 'Électrolyse de l’eau', bac: 'un', solution: 'H2SO4',
+  'eau':       { groupe: trad('Électrolyses'), nom: trad('Électrolyse de l’eau'), bac: 'un', solution: 'H2SO4',
                  g: 'C', d: 'C', cg: 3, cd: 3, dipole: 'generateur', iU: 52, polarite: -1 },
-  'cuso4':     { groupe: 'Électrolyses', nom: 'Électrolyse du sulfate de cuivre (graphite)', bac: 'un', solution: 'Cu',
+  'cuso4':     { groupe: trad('Électrolyses'), nom: trad('Électrolyse du sulfate de cuivre (graphite)'), bac: 'un', solution: 'Cu',
                  g: 'C', d: 'C', cg: 3, cd: 3, dipole: 'generateur', iU: 32, polarite: -1 },
-  'zni2':      { groupe: 'Électrolyses', nom: 'Électrolyse de l’iodure de zinc (graphite)', bac: 'un', solution: 'ZNI2',
+  'zni2':      { groupe: trad('Électrolyses'), nom: trad('Électrolyse de l’iodure de zinc (graphite)'), bac: 'un', solution: 'ZNI2',
                  g: 'C', d: 'C', cg: 3, cd: 3, dipole: 'generateur', iU: 40, polarite: -1 },
-  'plomb-charge': { groupe: 'Électrolyses', nom: 'Charge de l’accumulateur au plomb', bac: 'plomb', etat: 'decharge',
+  'plomb-charge': { groupe: trad('Électrolyses'), nom: trad('Charge de l’accumulateur au plomb'), bac: 'plomb', etat: 'decharge',
                  g: 'Pb', d: 'PbO2', cg: 4, cd: 4, dipole: 'generateur', iU: 54, polarite: 1 },
-  'libre':     { groupe: 'Montage libre', nom: 'Montage deux béchers' },
-  'libre-cuve': { groupe: 'Montage libre', nom: 'Électrolyseur', bac: 'un', dipole: 'generateur', iU: 20, polarite: 1 }
+  'libre':     { groupe: trad('Montage libre'), nom: trad('Montage deux béchers') },
+  'libre-cuve': { groupe: trad('Montage libre'), nom: trad('Électrolyseur'), bac: 'un', dipole: 'generateur', iU: 20, polarite: 1 }
 };
 var ORDRE_EXPERIENCES = ['daniell', 'cu-ag', 'fe-cu', 'conc-cu', 'pac', 'plomb-decharge',
                          'recharge', 'affinage', 'zingage', 'eau', 'cuso4', 'zni2', 'plomb-charge',
@@ -856,7 +856,7 @@ function facteurCourant() { return Math.sqrt(Math.min(1, Math.abs(pile.I) / I_RE
 
 var ESPECES = {
   'H+':  { txt: 'H⁺',  html: 'H<sup>+</sup>',  etat: 'aq' },
-  'HO-': { txt: 'HO⁻', html: 'HO<sup>−</sup>', etat: 'aq' },
+  'HO-': { txt: trad('HO⁻'), html: trad('HO<sup>−</sup>'), etat: 'aq' },
   'H2O': { txt: 'H₂O', html: 'H<sub>2</sub>O', etat: 'l' },
   'H2':  { txt: 'H₂',  html: 'H<sub>2</sub>',  etat: 'g' },
   'O2':  { txt: 'O₂',  html: 'O<sub>2</sub>',  etat: 'g' },
@@ -1581,7 +1581,7 @@ function _dessinerPac(ctx) {
   ctx.textAlign = 'center';
   texteEchelle(ctx, 'H₂', (B.L + lameX(0)) / 2, yH + 4, 2.6, '700', dispP.k);
   texteEchelle(ctx, 'O₂', (B.R + lameX(1)) / 2, yH + 4, 2.6, '700', dispP.k);
-  texteEchelle(ctx, 'Membrane', (R.L + R.R) / 2, yH + 3.2, 2.4, '600', dispP.k);
+  texteEchelle(ctx, trad('Membrane'), (R.L + R.R) / 2, yH + 3.2, 2.4, '600', dispP.k);
 }
 
 // Flèche horizontale d'arrivée ou de sortie d'un fluide, avec son nom
@@ -2010,7 +2010,7 @@ function _dessinerCircuit(ctx) {
 
 // Valeur affichée : virgule décimale et vrai signe moins
 function formatNombre(x, dec) {
-  var s = Math.abs(x).toFixed(dec).replace('.', ',');
+  var s = Math.abs(x).toFixed(dec).replace('.', I18n.virgule);
   return (x < 0 && parseFloat(Math.abs(x).toFixed(dec)) > 0 ? '−' : '') + s;
 }
 
@@ -2051,7 +2051,7 @@ function _dessinerMultimetre(ctx, c) {
   // Nom de l'appareil au-dessus
   ctx.fillStyle = '#2c3e50';
   ctx.textBaseline = 'alphabetic';
-  texteEchelle(ctx, c.mode === 'V' ? 'Voltmètre' : 'Ampèremètre', xm, y0 - 1.1, 2.6, '600', dispP.k);
+  texteEchelle(ctx, c.mode === 'V' ? trad('Voltmètre') : trad('Ampèremètre'), xm, y0 - 1.1, 2.6, '600', dispP.k);
 }
 
 // Générateur de tension réglable : boîtier bleu-gris, afficheur de la
@@ -2076,7 +2076,7 @@ function _dessinerGenerateur(ctx, c) {
   _borne(ctx, c.x1, P_FIL_Y, plusDroite ? '#c0392b' : '#20242a');
   ctx.fillStyle = '#2c3e50';
   ctx.textBaseline = 'alphabetic';
-  texteEchelle(ctx, 'Générateur', xm, y0 - 1.1, 2.6, '600', dispP.k);
+  texteEchelle(ctx, trad('Générateur'), xm, y0 - 1.1, 2.6, '600', dispP.k);
 }
 
 function _borne(ctx, x, y, couleur) {
@@ -2177,7 +2177,7 @@ function _dessinerLampe(ctx, c) {
   ctx.fillStyle = '#2c3e50';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  texteEchelle(ctx, 'Lampe', xm, P_FIL_Y + 5.4, 2.6, '600', dispP.k);
+  texteEchelle(ctx, trad('Lampe'), xm, P_FIL_Y + 5.4, 2.6, '600', dispP.k);
 }
 
 // Rien entre les électrodes : deux fiches qui ne se touchent pas
@@ -2195,7 +2195,7 @@ function _dessinerFichesOuvertes(ctx, c) {
   ctx.fillStyle = '#7a8a96';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  texteEchelle(ctx, 'Circuit ouvert', (c.x0 + c.x1) / 2, P_FIL_Y - 2.4, 2.4, '600', dispP.k);
+  texteEchelle(ctx, trad('Circuit ouvert'), (c.x0 + c.x1) / 2, P_FIL_Y - 2.4, 2.4, '600', dispP.k);
 }
 
 // ── Sens du courant et électrons dans les fils ────────────────────────
@@ -2249,8 +2249,8 @@ function _flecheCourant(ctx, x, y, sens) {
 // Nom d'une électrode : lame de métal, ou électrode de graphite / platine
 function nomElectrode(i) {
   var M = METAUX[pile.lames[i].sym];
-  if (enPlomb()) return 'Plaque ' + M.de;
-  return (M.inerte ? 'Électrode ' : 'Lame ') + M.de;
+  if (enPlomb()) return trad('Plaque {de}', { de: M.de });
+  return M.inerte ? trad('Électrode {de}', { de: M.de }) : trad('Lame {de}', { de: M.de });
 }
 
 // Volume de gaz (mL, puis L), virgule décimale
@@ -2267,7 +2267,7 @@ function texteGaz(i) {
   for (var g in G) {
     var mL = G[g] * V_MOLAIRE * 1000;
     if (Math.abs(mL) < 0.05) continue;
-    morceaux.push(ESPECES[g].txt + (mL > 0 ? ' dégagé : ' : ' consommé : ') + formatVolume(Math.abs(mL)));
+    morceaux.push((mL > 0 ? trad('{gaz} dégagé :', { gaz: ESPECES[g].txt }) : trad('{gaz} consommé :', { gaz: ESPECES[g].txt })) + ' ' + formatVolume(Math.abs(mL)));
   }
   return morceaux.join(' · ');
 }
@@ -2293,7 +2293,7 @@ function _dessinerEtiquettesP(ctx) {
     if (pile.showPoles) {
       var pole = poleElectrode(i), role = roleElectrode(i);
       if (pole || role) {
-        var txt = (pole ? 'Pôle ' + pole : '') + (pole && role ? ' · ' : '') + role;
+        var txt = (pole ? trad('Pôle {signe}', { signe: pole }) : '') + (pole && role ? ' · ' : '') + role;
         ctx.fillStyle = pole === '+' ? 'rgba(210,100,20,1)' : pole === '−' ? 'rgba(40,80,180,1)' : '#5a6a78';
         y += 3.7;
         _texteBorne(ctx, txt, xl, y, 2.9, '700', larg);
@@ -2311,7 +2311,7 @@ function _dessinerEtiquettesP(ctx) {
   ctx.textAlign = 'center';
   for (var c = 0; c < R.length; c++) {
     var C = pile.comp[c], xm = (R[c].L + R[c].R) / 2;
-    var nom = enPac() ? 'Électrolyte acide (membrane échangeuse de protons)' : _majusculeP(C.nom);
+    var nom = enPac() ? trad('Électrolyte acide (membrane échangeuse de protons)') : _majusculeP(C.nom);
     var morceaux = [];
     for (var sym in C.n) {
       var conc = concentrationC(c, sym);
@@ -2327,10 +2327,10 @@ function _dessinerEtiquettesP(ctx) {
       if (sp0[e] || ce >= 5e-4) morceaux.push('[' + ESPECES[e].txt + '] = ' + formatConcentration(ce) + ' mol/L');
     }
     if (SOLUTIONS[C.sol].chlorure) morceaux.push('[Cl⁻] = ' + formatConcentration(concCl(c)) + ' mol/L');
-    if (enPac()) morceaux.push('Alimentée en continu en dihydrogène et en dioxygène');
+    if (enPac()) morceaux.push(trad('Alimentée en continu en dihydrogène et en dioxygène'));
     else if (enPlomb()) {
       morceaux.push('c = ' + formatConcentration(concSO4(c)) + ' mol/L');
-      morceaux.push('État de charge : ' + Math.round(100 * etatCharge()) + ' %');
+      morceaux.push(trad('État de charge : {n} %', { n: Math.round(100 * etatCharge()) }));
     }
     else if (!C.sym0 || Math.abs(C.h) > 1e-6) morceaux.push('pH = ' + formatNombre(pH(c), 1));
     _dessinerLegendeSolution(ctx, nom, morceaux, xm, deuxBechers() ? P_LEG_LARG_DEUX : P_LEG_LARG_UN);
@@ -2338,7 +2338,7 @@ function _dessinerEtiquettesP(ctx) {
 
   if (deuxBechers()) {
     ctx.fillStyle = pile.pont ? '#2c3e50' : '#9aa6b0';
-    texteEchelle(ctx, pile.pontBaisse ? 'Pont salin (K⁺ + NO₃⁻)' : 'Pont salin sorti des solutions',
+    texteEchelle(ctx, pile.pontBaisse ? trad('Pont salin (K⁺ + NO₃⁻)') : trad('Pont salin sorti des solutions'),
                  (P_PONT_X[0] + P_PONT_X[1]) / 2, P_PONT_Y - 3.4 + decalagePont(), 2.6, '600', dispP.k);
   }
 }
@@ -2395,9 +2395,9 @@ function _majusculeP(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 // Concentration : trois chiffres significatifs, virgule décimale
 function formatConcentration(c) {
-  if (c >= 0.995) return c.toFixed(2).replace('.', ',');
-  if (c >= 0.0995) return c.toFixed(3).replace('.', ',');
-  return c.toFixed(4).replace('.', ',');
+  if (c >= 0.995) return c.toFixed(2).replace('.', I18n.virgule);
+  if (c >= 0.0995) return c.toFixed(3).replace('.', I18n.virgule);
+  return c.toFixed(4).replace('.', I18n.virgule);
 }
 
 // ── Zones de la loupe : cercles cliquables ────────────────────────────

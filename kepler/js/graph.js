@@ -36,7 +36,7 @@ function fmtTick(v, step) {
   var parts = s.split('.');
   // Espace fine insécable tous les 3 chiffres (4 500 000)
   parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-  return parts.join(',');
+  return parts.join(I18n.virgule);
 }
 
 // Pas « rond » pour ~5 graduations sur l'étendue donnée.
@@ -330,8 +330,8 @@ function initGraph3Tooltip() {
 
     var sys = SYSTEMES[sys3.sysIdx];
     var xLab = labelPow('a', sys3.axeX), yLab = labelPow('T', sys3.axeY);
-    tip.textContent = best.pt.corps.nom + ' : ' +
-      xLab + ' = ' + fmtSmart(best.pt.x) + ' ' + labelPow(sys.uniteA, sys3.axeX) + ' ; ' +
+    tip.textContent = best.pt.corps.nom + trad(' :') + ' ' +
+      xLab + ' = ' + fmtSmart(best.pt.x) + ' ' + labelPow(sys.uniteA, sys3.axeX) + trad(' ;') + ' ' +
       yLab + ' = ' + fmtSmart(best.pt.y) + ' ' + labelPow(sys.uniteT, sys3.axeY);
     tip.style.display = 'block';
     // Position : au-dessus du curseur, rabattue si elle sort du cadre

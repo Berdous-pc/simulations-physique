@@ -10,6 +10,7 @@
 ```
 reaction/
 ├── index.html          HTML pur — structure de la page, 0 JS inline
+├── i18n/en.js       ← textes anglais ; `../i18n/i18n.js` est le premier script de la page, `en/chemical-reactions/` est fabriquée par `../i18n/generer.py`
 ├── aide-captures.js    Description des images fléchées de l'aide (non chargé par la page)
 ├── images/aide/        Ces images, fabriquées par `../aide/captures.py`
 ├── css/

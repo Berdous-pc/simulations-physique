@@ -177,13 +177,13 @@ function setLightSource(source) {
 // ─────────────────────────────────────────────────────────────────────
 const BEAM_MODES = ['off', 'laserOnly', 'visible'];
 const BEAM_MODE_LABELS = {
-  off: 'Non visible',
-  laserOnly: 'Laser uniquement',
-  visible: 'Visible'
+  off: trad('Non visible'),
+  laserOnly: trad('Laser uniquement'),
+  visible: trad('Visible')
 };
 function renderBeamModeLabel() {
   const btn = document.getElementById('btn-beam-mode');
-  btn.innerHTML = 'Faisceau lumineux :<br>' + BEAM_MODE_LABELS[sim.beamMode];
+  btn.innerHTML = trad('Faisceau lumineux :') + '<br>' + BEAM_MODE_LABELS[sim.beamMode];
   btn.classList.toggle('active', sim.beamMode !== 'off');
 }
 function cycleBeamMode() {
@@ -256,11 +256,11 @@ function toggleEchelleAngle() {
 //  Met à jour les encarts de valeurs instantanées.
 // ─────────────────────────────────────────────────────────────────────
 const THETA_LABEL_FORMULE = {
-  fente:    'Angle de diffraction<br>sin θ ≈ θ = λ / a :',
-  fente_h:  'Angle de diffraction<br>sin θ ≈ θ = λ / a :',
-  carre:    'Angle de diffraction<br>sin θ ≈ θ = λ / a :',
-  fil:      'Angle de diffraction<br>sin θ ≈ θ = λ / a :',
-  cercle:   'Angle de diffraction<br>sin θ ≈ θ = 1,22 · λ / 2a :'
+  fente:    trad('Angle de diffraction<br>sin θ ≈ θ = λ / a :'),
+  fente_h:  trad('Angle de diffraction<br>sin θ ≈ θ = λ / a :'),
+  carre:    trad('Angle de diffraction<br>sin θ ≈ θ = λ / a :'),
+  fil:      trad('Angle de diffraction<br>sin θ ≈ θ = λ / a :'),
+  cercle:   trad('Angle de diffraction<br>sin θ ≈ θ = 1,22 · λ / 2a :')
 };
 function updateReadouts() {
   if (sim.lightSource === 'blanche') {
@@ -290,7 +290,7 @@ function updateReadoutsBlanche() {
     const theta = thetaPremierMinimum(c.lambda, sim.a);
     const x1 = xPremierMinimum(c.lambda, sim.a, sim.D);
     const css = longueurOndeVersCss(c.lambda);
-    const nom = `<span class="swatch-blanche" style="background:${css}"></span>${c.nom} (${formatFr(c.lambda, 0)} nm)`;
+    const nom = `<span class="swatch-blanche" style="background:${css}"></span>${c.libelle} (${formatFr(c.lambda, 0)} nm)`;
     rowsTheta += `<div class="ro-row">
       <span class="ro-row-nom ro-row-nom-theta">${nom}</span>
       <span class="ro-row-value">
@@ -305,11 +305,11 @@ function updateReadoutsBlanche() {
   }
   cont.innerHTML = `
     <div class="readout full-width">
-      <div class="ro-label">Angle de diffraction<br>sin θ ≈ θ = λ / a :</div>
+      <div class="ro-label">${trad('Angle de diffraction')}<br>${trad('sin θ ≈ θ = λ / a :')}</div>
       ${rowsTheta}
     </div>
     <div class="readout full-width">
-      <div class="ro-label">Largeur tache centrale</div>
+      <div class="ro-label">${trad('Largeur tache centrale')}</div>
       ${rowsLargeur}
     </div>`;
 }

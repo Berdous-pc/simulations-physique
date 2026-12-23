@@ -28,7 +28,7 @@ var READOUT_PERIOD = 100;  // ms (10 Hz)
 
 // ── Crans du slider "Vitesse d'animation" ──────────────────────────────
 var SPEED_STEPS  = [0.10, 0.50, 1.00, 2.00];
-var SPEED_LABELS = ['0,10', '0,50', '1,00', '2,00'];
+var SPEED_LABELS = ['0,10', '0,50', '1,00', '2,00'].map(function (s) { return s.replace(',', I18n.virgule); });
 
 // ══════════════════════════════════════════════════════════════════════
 //  Boucle d'animation (RAF)
@@ -120,10 +120,10 @@ function syncUIToSim() {
 function _updatePlayPauseBtn() {
   var btn = document.getElementById('btn-playpause');
   if (paused) {
-    btn.textContent = '▶ Lancer';
+    btn.textContent = trad('▶ Lancer');
     btn.className   = 'btn btn-play';
   } else {
-    btn.textContent = '⏸ Pause';
+    btn.textContent = trad('⏸ Pause');
     btn.className   = 'btn btn-pause';
   }
 }

@@ -13,6 +13,9 @@
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulation interactive (Première/Terminale) : titrage colorimétrique, pH-métrique et conductimétrique avec suivi expérimental.">
   <link rel="canonical" href="https://berdouspc.com/titrage/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/titrage/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/titration/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/titration/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="../aide/aide.css" />
@@ -537,7 +540,7 @@
 
           <!-- Concentration titrante -->
           <div class="param-row">
-            <label>C<sub>titrante</sub> (mol/L)</label>
+            <label data-trad>C<sub>titrante</sub> (mol/L)</label>
             <div class="conc-row">
               <span class="conc-prefix">C =</span>
                 <input type="number" id="conc-titrante-mantisse" class="conc-mantisse" min="1" max="9.9" step="0.1" value="2.00">
@@ -556,7 +559,7 @@
           <!-- Concentration titrée -->
           <div class="param-row" id="conc-titre-row">
             <div id="conc-titre-maskable">
-              <label>C<sub>titrée</sub> (mol/L)</label>
+              <label data-trad>C<sub>titrée</sub> (mol/L)</label>
               <div class="conc-row">
                 <span class="conc-prefix">C =</span>
                 <input type="number" id="conc-titre-mantisse" class="conc-mantisse" min="1" max="9.9" step="0.1" value="1.00">
@@ -588,7 +591,7 @@
           </div>
 
           <div class="param-row">
-            <label for="sel-veau">V<sub>eau</sub> — eau distillée</label>
+            <label for="sel-veau" data-trad>V<sub>eau</sub> — eau distillée</label>
             <select id="sel-veau" class="titrage-select">
               <option value="0" selected>0 mL</option>
               <option value="10">10 mL</option>
@@ -643,11 +646,13 @@
     <div class="panel-pied">
       <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
       <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi et notions à explorer">? Aide</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../en/titration/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
     </div>
   </div><!-- /#panel -->
 
 </main>
 
+<script src="../i18n/i18n.js"></script>
 <script src="js/data.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/zoom.js"></script>

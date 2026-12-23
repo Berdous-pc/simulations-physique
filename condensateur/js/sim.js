@@ -93,7 +93,7 @@ function fmtSig3(value) {
     if (parseFloat(mStr) >= 10) { exp += 1; mStr = (av / Math.pow(10, exp)).toFixed(2); }
     out = mStr + '×10' + toSuperscript(exp);
   }
-  out = out.replace('.', ',');
+  out = out.replace('.', I18n.virgule);
   return neg ? '-' + out : out;
 }
 
@@ -133,7 +133,7 @@ function fmtScale(value, fullScale) {
   let out = value.toFixed(d);
   // Une valeur négative sous la résolution rendrait « -0,000 ».
   if (parseFloat(out) === 0) out = (0).toFixed(d);
-  return out.replace('.', ',');
+  return out.replace('.', I18n.virgule);
 }
 
 // ─────────────────────────────────────────────────────────────────────

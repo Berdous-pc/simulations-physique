@@ -56,11 +56,11 @@ const FORMES_GBF = {
 // DEL : tension de seuil (V) et couleur d'éclairage. Noms acceptés au
 // masculin et au féminin, écrits au féminin (« DEL rouge »).
 const COULEURS_DEL = {
-  rouge:   { seuil: 1.8, couleur: '#e02020' },
-  jaune:   { seuil: 2.0, couleur: '#f0c000' },
-  verte:   { seuil: 2.1, couleur: '#20b040' },
-  bleue:   { seuil: 3.0, couleur: '#2060e0' },
-  blanche: { seuil: 3.1, couleur: '#f4f4ff' }
+  rouge:   { nom: trad('rouge'), seuil: 1.8, couleur: '#e02020' },
+  jaune:   { nom: trad('jaune'), seuil: 2.0, couleur: '#f0c000' },
+  verte:   { nom: trad('verte'), seuil: 2.1, couleur: '#20b040' },
+  bleue:   { nom: trad('bleue'), seuil: 3.0, couleur: '#2060e0' },
+  blanche: { nom: trad('blanche'), seuil: 3.1, couleur: '#f4f4ff' }
 };
 const ALIAS_DEL = { vert: 'verte', bleu: 'bleue', blanc: 'blanche' };
 
@@ -105,8 +105,8 @@ function bornesDe(el) {
 const CATALOGUE = {
 
   W: {
-    nom: 'Fil', prefixe: 'W', geometrie: 'fil',
-    lire(ctx) { if (ctx.args.length) { ctx.err('un fil ne porte pas de valeur'); return false; } return true; },
+    nom: trad('Fil'), prefixe: 'W', geometrie: 'fil',
+    lire(ctx) { if (ctx.args.length) { ctx.err(trad('un fil ne porte pas de valeur')); return false; } return true; },
     ecrire() { return []; },
     defaut() { return {}; },
     reglages: [],
@@ -114,8 +114,8 @@ const CATALOGUE = {
   },
 
   M: {
-    nom: 'Masse', prefixe: 'M', geometrie: 'point',
-    lire(ctx) { if (ctx.args.length) { ctx.err('une masse ne porte pas de valeur'); return false; } return true; },
+    nom: trad('Masse'), prefixe: 'M', geometrie: 'point',
+    lire(ctx) { if (ctx.args.length) { ctx.err(trad('une masse ne porte pas de valeur')); return false; } return true; },
     ecrire() { return []; },
     defaut() { return {}; },
     reglages: [],
@@ -123,67 +123,68 @@ const CATALOGUE = {
   },
 
   R: {
-    nom: 'Résistance', prefixe: 'R', geometrie: 'dipole',
+    // {c}, vide : le composant et la grandeur n'ont pas le même nom en anglais
+    nom: trad('Résistance{c}', { c: '' }), prefixe: 'R', geometrie: 'dipole',
     lire(ctx, el) {
-      if (!ctx.attendre(1, 'une valeur (ex. « 100 »)')) return false;
-      el.val = ctx.lire(ctx.pos[0], 'R', 'résistance');
+      if (!ctx.attendre(1, trad('une valeur (ex. « 100 »)'))) return false;
+      el.val = ctx.lire(ctx.pos[0], 'R', trad('résistance'));
       return el.val !== null;
     },
     ecrire(el, v) { return [v(el.val, 'Ω')]; },
     defaut() { return { val: 100 }; },
-    reglages: [{ cle: 'val', nom: 'Résistance', borne: 'R', curseur: { min: 1, max: 1e6, log: true } }],
+    reglages: [{ cle: 'val', nom: trad('Résistance'), borne: 'R', curseur: { min: 1, max: 1e6, log: true } }],
     etiquette(el) { return fmtValeur(el.val, 'Ω', 3); }
   },
 
   LAMPE: {
-    nom: 'Lampe', prefixe: 'L', geometrie: 'dipole',
+    nom: trad('Lampe'), prefixe: 'L', geometrie: 'dipole',
     // « LAMPE a b 6V 0,1A » : tension et intensité nominales
     lire(ctx, el) {
-      if (!ctx.attendre(2, 'la tension et l\'intensité nominales (ex. « 6V 0,1A »)')) return false;
-      el.Un = ctx.lire(ctx.pos[0], 'Un', 'tension nominale');
-      el.In = ctx.lire(ctx.pos[1], 'In', 'intensité nominale');
+      if (!ctx.attendre(2, trad('la tension et l\'intensité nominales (ex. « 6V 0,1A »)'))) return false;
+      el.Un = ctx.lire(ctx.pos[0], 'Un', trad('tension nominale'));
+      el.In = ctx.lire(ctx.pos[1], 'In', trad('intensité nominale'));
       return el.Un !== null && el.In !== null;
     },
     ecrire(el, v) { return [v(el.Un, 'V'), v(el.In, 'A')]; },
     defaut() { return { Un: 6, In: 0.1 }; },
-    reglages: [{ cle: 'Un', nom: 'Tension nominale', borne: 'Un' }, { cle: 'In', nom: 'Intensité nominale', borne: 'In' }],
+    reglages: [{ cle: 'Un', nom: trad('Tension nominale'), borne: 'Un' }, { cle: 'In', nom: trad('Intensité nominale'), borne: 'In' }],
     choixLampe: true,
     etiquette() { return ''; }   // modèle choisi dans la bulle, pas affiché sur le schéma
   },
 
   L: {
-    nom: 'Bobine', prefixe: 'L', geometrie: 'dipole',
+    nom: trad('Bobine'), prefixe: 'L', geometrie: 'dipole',
     lire(ctx, el) {
-      if (!ctx.attendre(1, 'une valeur, et éventuellement « r=… »')) return false;
+      if (!ctx.attendre(1, trad('une valeur, et éventuellement « r=… »'))) return false;
       el.val = ctx.lire(ctx.pos[0], 'L', 'inductance');
-      el.r = ctx.nom.r != null ? ctx.lire(ctx.nom.r, 'r', 'résistance interne r') : 0;
+      el.r = ctx.nom.r != null ? ctx.lire(ctx.nom.r, 'r', trad('résistance interne r')) : 0;
       return el.val !== null && el.r !== null;
     },
     ecrire(el, v) { const c = [v(el.val, 'H')]; if (el.r) c.push('r=' + v(el.r)); return c; },
     defaut() { return { val: 0.1, r: 0 }; },
-    reglages: [{ cle: 'val', nom: 'Inductance', borne: 'L' }, { cle: 'r', nom: 'Résistance interne', borne: 'r' }],
-    etiquette(el) { return fmtValeur(el.val, 'H', 3) + (el.r ? ' ; ' + fmtValeur(el.r, 'Ω', 3) : ''); }
+    reglages: [{ cle: 'val', nom: trad('Inductance'), borne: 'L' }, { cle: 'r', nom: trad('Résistance interne'), borne: 'r' }],
+    etiquette(el) { return fmtValeur(el.val, 'H', 3) + (el.r ? trad(' ;') + ' ' + fmtValeur(el.r, 'Ω', 3) : ''); }
   },
 
   C: {
-    nom: 'Condensateur', prefixe: 'C', geometrie: 'dipole',
+    nom: trad('Condensateur'), prefixe: 'C', geometrie: 'dipole',
     // « C a b 1000µ », ou « C a b 1000µ u=6V » : chargé au départ sous
     // u = V(a) − V(b) (déchargé par défaut ; borne + du côté a)
     lire(ctx, el) {
-      if (!ctx.attendre(1, 'une valeur (ex. « 1000µ »)')) return false;
-      el.val = ctx.lire(ctx.pos[0], 'C', 'capacité');
-      el.u0 = ctx.nom.u != null ? ctx.lire(ctx.nom.u, 'U0', 'tension au départ u') : 0;
+      if (!ctx.attendre(1, trad('une valeur (ex. « 1000µ »)'))) return false;
+      el.val = ctx.lire(ctx.pos[0], 'C', trad('capacité'));
+      el.u0 = ctx.nom.u != null ? ctx.lire(ctx.nom.u, 'U0', trad('tension au départ u')) : 0;
       return el.val !== null && el.u0 !== null;
     },
     ecrire(el, v) { return el.u0 ? [v(el.val, 'F'), 'u=' + v(el.u0, 'V')] : [v(el.val, 'F')]; },
     defaut() { return { val: 1e-3, u0: 0 }; },
-    reglages: [{ cle: 'val', nom: 'Capacité', borne: 'C' }],
+    reglages: [{ cle: 'val', nom: trad('Capacité'), borne: 'C' }],
     choixCharge: true,
-    etiquette(el) { return fmtValeur(el.val, 'F', 3) + (el.u0 ? ' – chargé à ' + fmtValeur(el.u0, 'V', 3) : ''); }
+    etiquette(el) { return fmtValeur(el.val, 'F', 3) + (el.u0 ? ' ' + trad('– chargé à {a}', { a: fmtValeur(el.u0, 'V', 3) }) : ''); }
   },
 
   G: {
-    nom: 'Générateur', prefixe: 'G', geometrie: 'dipole',
+    nom: trad('Générateur'), prefixe: 'G', geometrie: 'dipole',
     // « G a b continu 6V », « G a b 6V » (continu sous-entendu),
     // « G a b sin 5V 500Hz [o=…] ». Formes permises : option formesGBF.
     lire(ctx, el) {
@@ -192,22 +193,22 @@ const CATALOGUE = {
       const forme = FORMES_GBF[(pos[0] || '').toLowerCase()];
       const permises = ctx.options.formesGBF || ['continu', 'sin', 'creneau', 'triangle'];
       if (!forme || !permises.includes(forme)) {
-        ctx.err(permises.length === 1 ? 'attendu : la f.é.m. (ex. « 6V »)'
-          : 'forme du générateur : ' + permises.join(', '));
+        ctx.err(permises.length === 1 ? trad('attendu : la f.é.m. (ex. « 6V »)')
+          : trad('forme du générateur : {a}', { a: permises.join(', ') }));
         return false;
       }
       el.forme = forme;
       if (forme === 'continu') {
-        if (pos.length !== 2) { ctx.err('attendu : la f.é.m. (ex. « 6V »)'); return false; }
-        el.E = ctx.lire(pos[1], 'E', 'f.é.m.');
+        if (pos.length !== 2) { ctx.err(trad('attendu : la f.é.m. (ex. « 6V »)')); return false; }
+        el.E = ctx.lire(pos[1], 'E', trad('f.é.m.'));
         el.f = 0;
       } else {
-        if (pos.length !== 3) { ctx.err('attendu : ' + forme + ', puis l\'amplitude et la fréquence (ex. « sin 5V 500Hz »)'); return false; }
+        if (pos.length !== 3) { ctx.err(trad('attendu : {a}, puis l\'amplitude et la fréquence (ex. « sin 5V 500Hz »)', { a: forme })); return false; }
         el.E = ctx.lire(pos[1], 'E', 'amplitude');
-        el.f = ctx.lire(pos[2], 'f', 'fréquence');
-        if (el.E !== null && el.E < 0) { ctx.err('amplitude : valeur négative'); return false; }
+        el.f = ctx.lire(pos[2], 'f', trad('fréquence'));
+        if (el.E !== null && el.E < 0) { ctx.err(trad('amplitude : valeur négative')); return false; }
       }
-      el.o = ctx.nom.o != null ? ctx.lire(ctx.nom.o, 'o', 'décalage o') : 0;
+      el.o = ctx.nom.o != null ? ctx.lire(ctx.nom.o, 'o', trad('décalage o')) : 0;
       return el.E !== null && el.f !== null && el.o !== null;
     },
     ecrire(el, v, opt) {
@@ -219,36 +220,36 @@ const CATALOGUE = {
       return c;
     },
     defaut() { return { forme: 'continu', E: 6, f: 0, o: 0 }; },
-    reglages: [{ cle: 'E', nom: 'Tension E', borne: 'E', curseur: { min: 0, max: 24, pas: 0.1 } }],
+    reglages: [{ cle: 'E', nom: trad('Tension E'), borne: 'E', curseur: { min: 0, max: 24, pas: 0.1 } }],
     etiquette(el) { return el.forme === 'continu' ? fmtValeur(el.E, 'V', 3) : el.forme + ' ' + fmtValeur(el.E, 'V', 3) + ' ' + fmtValeur(el.f, 'Hz', 3); }
   },
 
   PILE: {
-    nom: 'Pile', prefixe: 'P', geometrie: 'dipole',
+    nom: trad('Pile'), prefixe: 'P', geometrie: 'dipole',
     // « PILE a b 4,5V r=1,5 » : f.é.m. et résistance interne (1,5 Ω par défaut)
     lire(ctx, el) {
-      if (!ctx.attendre(1, 'la f.é.m., et éventuellement « r=… » (ex. « 4,5V r=1,5 »)')) return false;
-      el.E = ctx.lire(ctx.pos[0], 'E', 'f.é.m.');
-      el.r = ctx.nom.r != null ? ctx.lire(ctx.nom.r, 'r', 'résistance interne r') : 1.5;
+      if (!ctx.attendre(1, trad('la f.é.m., et éventuellement « r=… » (ex. « 4,5V r=1,5 »)'))) return false;
+      el.E = ctx.lire(ctx.pos[0], 'E', trad('f.é.m.'));
+      el.r = ctx.nom.r != null ? ctx.lire(ctx.nom.r, 'r', trad('résistance interne r')) : 1.5;
       return el.E !== null && el.r !== null;
     },
     ecrire(el, v) { return [v(el.E, 'V'), 'r=' + v(el.r)]; },
     defaut() { return { E: 4.5, r: 1.5 }; },
-    reglages: [{ cle: 'E', nom: 'Tension E', borne: 'E' }, { cle: 'r', nom: 'Résistance interne r', borne: 'r' }],
-    etiquette(el) { return fmtValeur(el.E, 'V', 3) + ' ; r = ' + fmtValeur(el.r, 'Ω', 3); }
+    reglages: [{ cle: 'E', nom: trad('Tension E'), borne: 'E' }, { cle: 'r', nom: trad('Résistance interne r'), borne: 'r' }],
+    etiquette(el) { return fmtValeur(el.E, 'V', 3) + trad(' ;') + ' r = ' + fmtValeur(el.r, 'Ω', 3); }
   },
 
   K: {
-    nom: 'Interrupteur', prefixe: 'K', geometrie: 'interrupteur',
+    nom: trad('Interrupteur'), prefixe: 'K', geometrie: 'interrupteur',
     // Interrupteur « K a b ferme|ouvert » ; inverseur « K c p1 p2 1|2 »
     lire(ctx, el) {
       const etat = (ctx.pos[0] || '').toLowerCase();
       if (el.c) {
-        if (ctx.pos.length !== 1 || (etat !== '1' && etat !== '2')) { ctx.err('position de l\'inverseur : 1 ou 2'); return false; }
+        if (ctx.pos.length !== 1 || (etat !== '1' && etat !== '2')) { ctx.err(trad('position de l\'inverseur : 1 ou 2')); return false; }
         el.position = parseInt(etat, 10);
       } else {
         const ferme = { ferme: true, 'fermé': true, ouvert: false }[etat];
-        if (ctx.pos.length !== 1 || ferme === undefined) { ctx.err('état de l\'interrupteur : ferme ou ouvert'); return false; }
+        if (ctx.pos.length !== 1 || ferme === undefined) { ctx.err(trad('état de l\'interrupteur : ferme ou ouvert')); return false; }
         el.ferme = ferme;
       }
       return true;
@@ -260,56 +261,56 @@ const CATALOGUE = {
   },
 
   D: {
-    nom: 'Diode', prefixe: 'D', geometrie: 'dipole',
+    nom: trad('Diode'), prefixe: 'D', geometrie: 'dipole',
     // « D a b » ou « D a b 0,6V » (seuil)
     lire(ctx, el) {
-      if (ctx.pos.length > 1) { ctx.err('attendu : rien, ou la tension de seuil (ex. « 0,6V »)'); return false; }
-      el.Us = ctx.pos.length ? ctx.lire(ctx.pos[0], 'Us', 'tension de seuil') : 0.6;
+      if (ctx.pos.length > 1) { ctx.err(trad('attendu : rien, ou la tension de seuil (ex. « 0,6V »)')); return false; }
+      el.Us = ctx.pos.length ? ctx.lire(ctx.pos[0], 'Us', trad('tension de seuil')) : 0.6;
       return el.Us !== null;
     },
     ecrire(el, v) { return el.Us === 0.6 ? [] : [v(el.Us, 'V')]; },
     defaut() { return { Us: 0.6 }; },
-    reglages: [{ cle: 'Us', nom: 'Tension de seuil', borne: 'Us' }],
+    reglages: [{ cle: 'Us', nom: trad('Tension de seuil'), borne: 'Us' }],
     etiquette(el) { return el.Us === 0.6 ? '' : fmtValeur(el.Us, 'V', 3); }
   },
 
   MOTEUR: {
-    nom: 'Moteur', prefixe: 'M', geometrie: 'dipole',
+    nom: trad('Moteur'), prefixe: 'M', geometrie: 'dipole',
     // « MOTEUR a b 6V 0,2A » : tension et intensité nominales (à vide) ;
     // non polarisé : il tourne dans l'autre sens si on l'inverse
     lire(ctx, el) {
-      if (!ctx.attendre(2, 'la tension et l\'intensité nominales (ex. « 6V 0,2A »)')) return false;
-      el.Un = ctx.lire(ctx.pos[0], 'Un', 'tension nominale');
-      el.In = ctx.lire(ctx.pos[1], 'In', 'intensité nominale');
+      if (!ctx.attendre(2, trad('la tension et l\'intensité nominales (ex. « 6V 0,2A »)'))) return false;
+      el.Un = ctx.lire(ctx.pos[0], 'Un', trad('tension nominale'));
+      el.In = ctx.lire(ctx.pos[1], 'In', trad('intensité nominale'));
       return el.Un !== null && el.In !== null;
     },
     ecrire(el, v) { return [v(el.Un, 'V'), v(el.In, 'A')]; },
     defaut() { return { Un: 6, In: 0.2 }; },
-    reglages: [{ cle: 'Un', nom: 'Tension nominale', borne: 'Un' }, { cle: 'In', nom: 'Intensité nominale', borne: 'In' }],
+    reglages: [{ cle: 'Un', nom: trad('Tension nominale'), borne: 'Un' }, { cle: 'In', nom: trad('Intensité nominale'), borne: 'In' }],
     choixMoteur: true,
     etiquette() { return ''; }   // modèle choisi dans la bulle, comme la lampe
   },
   FUSIBLE: {
-    nom: 'Fusible', prefixe: 'F', geometrie: 'dipole',
+    nom: trad('Fusible'), prefixe: 'F', geometrie: 'dipole',
     // « FUSIBLE a b 0,5A » : calibre (il fond au-delà)
     lire(ctx, el) {
-      if (!ctx.attendre(1, 'le calibre (ex. « 0,5A »)')) return false;
+      if (!ctx.attendre(1, trad('le calibre (ex. « 0,5A »)'))) return false;
       el.In = ctx.lire(ctx.pos[0], 'In', 'calibre');
       return el.In !== null;
     },
     ecrire(el, v) { return [v(el.In, 'A')]; },
     defaut() { return { In: 0.5 }; },
-    reglages: [{ cle: 'In', nom: 'Calibre', borne: 'In' }],
+    reglages: [{ cle: 'In', nom: trad('Calibre'), borne: 'In' }],
     choixCalibre: true,
     etiquette(el) { return fmtValeur(el.In, 'A', 3); }
   },
   DEL: {
-    nom: 'DEL', prefixe: 'DEL', geometrie: 'dipole',
+    nom: trad('DEL'), prefixe: trad('DEL'), geometrie: 'dipole',
     // « DEL a b rouge »
     lire(ctx, el) {
       const mot = (ctx.pos[0] || '').toLowerCase();
       const couleur = COULEURS_DEL[mot] ? mot : ALIAS_DEL[mot];
-      if (ctx.pos.length !== 1 || !couleur) { ctx.err('couleur de la DEL : ' + Object.keys(COULEURS_DEL).join(', ')); return false; }
+      if (ctx.pos.length !== 1 || !couleur) { ctx.err(trad('couleur de la DEL : {a}', { a: Object.keys(COULEURS_DEL).join(', ') })); return false; }
       el.couleur = couleur;
       return true;
     },
@@ -321,8 +322,8 @@ const CATALOGUE = {
   },
 
   A: {
-    nom: 'Ampèremètre', prefixe: 'A', geometrie: 'dipole',
-    lire(ctx) { if (ctx.args.length) { ctx.err('un ampèremètre ne porte pas de valeur'); return false; } return true; },
+    nom: trad('Ampèremètre'), prefixe: 'A', geometrie: 'dipole',
+    lire(ctx) { if (ctx.args.length) { ctx.err(trad('un ampèremètre ne porte pas de valeur')); return false; } return true; },
     ecrire() { return []; },
     defaut() { return {}; },
     reglages: [],
@@ -330,8 +331,8 @@ const CATALOGUE = {
   },
 
   V: {
-    nom: 'Voltmètre', prefixe: 'V', geometrie: 'dipole',
-    lire(ctx) { if (ctx.args.length) { ctx.err('un voltmètre ne porte pas de valeur'); return false; } return true; },
+    nom: trad('Voltmètre'), prefixe: 'V', geometrie: 'dipole',
+    lire(ctx) { if (ctx.args.length) { ctx.err(trad('un voltmètre ne porte pas de valeur')); return false; } return true; },
     ecrire() { return []; },
     defaut() { return {}; },
     reglages: [],

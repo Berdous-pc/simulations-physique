@@ -351,7 +351,7 @@ const RUBRIQUES_AIDE = [
 
 // Seul l'onglet Continu est animé
 Aide.init({
-  titre: onglet => ({ discret: 'Lancers de dés', continu: 'Décroissance radioactive' })[onglet],
+  titre: onglet => ({ discret: trad('Lancers de dés'), continu: trad('Décroissance radioactive') })[onglet],
   onglet: () => state.modePrincipal,
   pause: { enPause: () => !state.animPlaying, basculer: () => pauseContinu() },
   notions: NOTIONS_AIDE,

@@ -133,7 +133,7 @@ function _friseFmt(v) {
   else if (v >= 1)  txt = v.toFixed(2);
   else if (v >= 0.1) txt = v.toFixed(2);
   else              txt = v.toFixed(3);
-  return txt.replace('.', ',');
+  return txt.replace('.', I18n.virgule);
 }
 
 // Texte centré sur `xCenter`, mais toujours maintenu dans le cadre : un
@@ -220,7 +220,7 @@ function drawFrise(s) {
     ctx.stroke();
     ctx.restore();
     if (!compact) {
-      _friseText(ctx, 'K = ' + _friseFmt(K) + (_friseOffScale(K) ? ' (hors échelle)' : ''),
+      _friseText(ctx, 'K = ' + _friseFmt(K) + (_friseOffScale(K) ? ' ' + trad('(hors échelle)') : ''),
                  xK, rowK, fs, FRISE_K_COLOR, W);
     }
   }
@@ -258,7 +258,7 @@ function drawFrise(s) {
     ctx.stroke();
 
     if (!compact) {
-      _friseText(ctx, 'Qr = ' + _friseFmt(qrAvg) + (_friseOffScale(qrAvg) ? ' (hors échelle)' : ''),
+      _friseText(ctx, 'Qr = ' + _friseFmt(qrAvg) + (_friseOffScale(qrAvg) ? ' ' + trad('(hors échelle)') : ''),
                  xA, rowQr, fs, FRISE_QR_COLOR, W);
     }
   }
@@ -292,7 +292,7 @@ function _friseDrawAxis(ctx, padL, gw, axisY, fs) {
 
   // Graduations principales + libellés
   var decades = [0.01, 0.1, 1, 10, 100];
-  var labels  = ['0,01', '0,1', '1', '10', '100'];
+  var labels  = ['0' + I18n.virgule + '01', '0' + I18n.virgule + '1', '1', '10', '100'];
   ctx.strokeStyle = '#2c3e50';
   ctx.lineWidth = Math.max(1.5, fs * 0.09);
   ctx.font = 'bold ' + (fs * 0.88) + 'px "Segoe UI", Arial, sans-serif';

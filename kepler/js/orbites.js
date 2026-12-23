@@ -432,8 +432,8 @@ function drawLoi1() {
     texteHalo(ctx, 'a', ox - a * s / 2, oy - fsBase * 0.75, '#6aa2e0', fontMath);
     // Sommets : périhélie / aphélie (sans objet pour un cercle)
     if (e >= 0.05) {
-      texteHalo(ctx, 'périhélie', ox + a * s, oy + fsBase * 1.15, '#98a8b8', fontTexte);
-      texteHalo(ctx, 'aphélie',   ox - a * s, oy + fsBase * 1.15, '#98a8b8', fontTexte);
+      texteHalo(ctx, trad('périhélie'), ox + a * s, oy + fsBase * 1.15, '#98a8b8', fontTexte);
+      texteHalo(ctx, trad('aphélie'),   ox - a * s, oy + fsBase * 1.15, '#98a8b8', fontTexte);
     }
   }
 
@@ -502,7 +502,7 @@ function drawLoi1() {
   drawSoleil(ctx, fx, fy, Math.max(8, Math.min(13, s * 0.055)));
   if (sim1.showFoyers) {
     texteHalo(ctx, 'F', fx + fsBase * 0.75, fy + fsBase * 1.1, '#e87850', fontMath);
-    texteHalo(ctx, 'Soleil', fx, fy - fsBase * 1.9, '#98a8b8', fontTexte);
+    texteHalo(ctx, trad('Soleil'), fx, fy - fsBase * 1.9, '#98a8b8', fontTexte);
   }
 
   // ── Planète ──
@@ -513,9 +513,9 @@ function drawLoi1() {
   ctx.strokeStyle = '#a8c8e8';
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  texteHalo(ctx, 'planète', px, py - fsBase * 1.15, '#a8c8e8', fontTexte);
+  texteHalo(ctx, trad('planète'), px, py - fsBase * 1.15, '#a8c8e8', fontTexte);
 
-  drawEchelle(ctx, H, s, 'ua');
+  drawEchelle(ctx, H, s, trad('ua'));
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -622,7 +622,7 @@ function drawLoi2() {
   // accélération doivent passer au-dessus.
   if (sim2.showRayon) {
     fleche(ctx, fx, fy, px, py, '#e0a850', 2.2);
-    etiquetteFleche(ctx, fx, fy, px, py, 'r = ' + fmtFr(p.r, 2) + ' ua',
+    etiquetteFleche(ctx, fx, fy, px, py, 'r = ' + fmtFr(p.r, 2) + ' ' + trad('ua'),
                     '#e0a850', fontVec, fsVec, W, H, +1);
   }
 
@@ -663,10 +663,10 @@ function drawLoi2() {
 
   // ── Temps simulé ──
   var fsT = Math.round(fsBase * 1.5);
-  texteHalo(ctx, 't = ' + fmtFr(sim2.t, 0) + ' j', 16, fsT * 0.85 + 6, '#a8b8c8',
+  texteHalo(ctx, 't = ' + fmtFr(sim2.t, 0) + ' ' + trad('j'), 16, fsT * 0.85 + 6, '#a8b8c8',
             '700 ' + fsT + 'px monospace', 'left');
 
-  drawEchelle(ctx, H, s, 'ua');
+  drawEchelle(ctx, H, s, trad('ua'));
 }
 
 // ══════════════════════════════════════════════════════════════════════

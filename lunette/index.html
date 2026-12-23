@@ -13,6 +13,9 @@
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulation interactive (Terminale) : fonctionnement d'une lunette astronomique afocale, réglage de l'oculaire et propagation des rayons.">
   <link rel="canonical" href="https://berdouspc.com/lunette/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/lunette/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/refracting-telescope/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/refracting-telescope/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="../export/export.css" />
@@ -240,6 +243,7 @@
     <div class="panel-pied">
       <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
       <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de la page et notions à explorer">? Aide</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../en/refracting-telescope/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
     </div>
 
   </div><!-- /panel -->
@@ -248,6 +252,7 @@
 <!-- ═══════════════════════════════════════════════════
      SCRIPTS — ordre de chargement critique
 ════════════════════════════════════════════════════ -->
+<script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/construction.js"></script>

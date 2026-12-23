@@ -150,14 +150,14 @@ function updateReadouts() {
   updatePressure();
 
   _el['it-T'].textContent  = sim.T_K + ' K';
-  _el['it-n'].textContent  = sim.n_mol.toFixed(2).replace('.', ',') + ' mol';
+  _el['it-n'].textContent  = sim.n_mol.toFixed(2).replace('.', I18n.virgule) + ' mol';
   _el['it-V'].textContent  = _fmtVolume(sim.V_L);
 
   var top  = Math.round(sim.wallRate.top);
   var bot  = Math.round(sim.wallRate.bottom);
   var lft  = Math.round(sim.wallRate.left);
   var rgt  = Math.round(sim.wallRate.right);
-  var mean = ((sim.wallRate.top + sim.wallRate.bottom + sim.wallRate.left + sim.wallRate.right) / 4).toFixed(1).replace('.', ',');
+  var mean = ((sim.wallRate.top + sim.wallRate.bottom + sim.wallRate.left + sim.wallRate.right) / 4).toFixed(1).replace('.', I18n.virgule);
 
   _el['it-top'].textContent  = top  + ' /s';
   _el['it-bot'].textContent  = bot  + ' /s';
@@ -169,7 +169,7 @@ function updateReadouts() {
 // ── Formatage du volume en litres ──────────────────────────────────────
 // Le curseur avance par pas de 0,5 L : une décimale suffit.
 function _fmtVolume(V_L) {
-  return V_L.toFixed(1).replace('.', ',') + ' L';
+  return V_L.toFixed(1).replace('.', I18n.virgule) + ' L';
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -193,7 +193,7 @@ function syncUIToSim() {
 
   // Curseur vitesse (dernier cran = ×1)
   _el['sl-speed'].value = SPEED_STEPS.length - 1;
-  _el['lbl-speed'].textContent = SPEED_STEPS[SPEED_STEPS.length - 1].toFixed(2).replace('.', ',');
+  _el['lbl-speed'].textContent = SPEED_STEPS[SPEED_STEPS.length - 1].toFixed(2).replace('.', I18n.virgule);
 
   // Bouton Play/Pause
   _updatePlayPauseBtn();
@@ -204,24 +204,24 @@ function syncUIToSim() {
 
 function _updateLabelN(Nmol) {
   var n_mol = Nmol / N_SCALE;
-  _el['lbl-n'].textContent = n_mol.toFixed(2).replace('.', ',');
+  _el['lbl-n'].textContent = n_mol.toFixed(2).replace('.', I18n.virgule);
   _el['lbl-n-molecules'].innerHTML =
-    '\u2248 ' + Nmol + ' mol\u00e9cules \u00e0 l\u2019\u00e9cran'
-    + ' <span class="input-hint-sub">(100 mol\u00e9cules dessin\u00e9es pour 0,10&nbsp;mol)</span>';
+    trad('≈ {n} molécules à l’écran', { n: Nmol })
+    + ' <span class="input-hint-sub">' + trad('(100 molécules dessinées pour 0,10&nbsp;mol)') + '</span>';
 }
 
 function _updateLabelV(sliderVal) {
   var V_L = sliderVal / 10;
-  _el['lbl-V'].textContent = V_L.toFixed(1).replace('.', ',');
+  _el['lbl-V'].textContent = V_L.toFixed(1).replace('.', I18n.virgule);
 }
 
 function _updatePlayPauseBtn() {
   var btn = _el['btn-playpause'];
   if (sim.paused) {
-    btn.textContent = '▶ Reprendre';
+    btn.textContent = trad('▶ Reprendre');
     btn.className   = 'btn btn-play';
   } else {
-    btn.textContent = '⏸ Pause';
+    btn.textContent = trad('⏸ Pause');
     btn.className   = 'btn btn-pause';
   }
 }
@@ -269,7 +269,7 @@ function onSliderV(val) {
 
 // ── Toggle pesanteur ──
 var GRAVITY_STEPS = [0, 0.5, 1, 2, 3];
-var GRAVITY_LABELS = ['0', '0,5', '1', '2', '3'];
+var GRAVITY_LABELS = ['0', '0,5', '1', '2', '3'].map(function (s) { return s.replace(',', I18n.virgule); });
 
 function onSliderGravity(val) {
   var idx = parseInt(val);
@@ -287,7 +287,7 @@ var SPEED_STEPS = [0.10, 0.25, 0.50, 1.00];
 function onSliderSpeed(val) {
   var idx = parseInt(val, 10);
   sim.speedFactor = SPEED_STEPS[idx];
-  _el['lbl-speed'].textContent = sim.speedFactor.toFixed(2).replace('.', ',');
+  _el['lbl-speed'].textContent = sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 }
 
 // ══════════════════════════════════════════════════════════════════════

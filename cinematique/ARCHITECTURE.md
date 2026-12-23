@@ -25,6 +25,7 @@ n'est pas une image du mouvement, elle en est le relevé.
 ```
 cinematique/
 ├── index.html
+├── i18n/en.js       ← textes anglais ; `../i18n/i18n.js` est le premier script de la page, `en/motion-graphs/` est fabriquée par `../i18n/generer.py`
 ├── ARCHITECTURE.md
 ├── aide-captures.js  ← description des images fléchées de l'aide (non chargé par la page)
 ├── images/aide/      ← ces images, fabriquées par `../aide/captures.py`

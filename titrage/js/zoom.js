@@ -147,7 +147,7 @@ function _zoomBadgeFor(canvas) {
   return b;
 }
 
-function _fmtFactor(f) { return f >= 10 ? f.toFixed(0) : f.toFixed(1).replace('.', ','); }
+function _fmtFactor(f) { return f >= 10 ? f.toFixed(0) : f.toFixed(1).replace('.', I18n.virgule); }
 
 /**
  * À appeler en fin de chaque dessin : curseur, geste tactile autorisé et badge
@@ -170,7 +170,7 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor) {
   }
   // Hors zoom on laisse le défilement vertical de la page ; zoomé, le glisser est à nous.
   canvas.style.touchAction = zoomed ? 'none' : 'pan-y';
-  canvas.title = 'Molette ou pincement : zoomer · Maj + molette : zoom vertical seul · Glisser : se déplacer';
+  canvas.title = trad('Molette ou pincement : zoomer · Maj + molette : zoom vertical seul · Glisser : se déplacer');
 
   const b = _zoomBadgeFor(canvas);
   if (!b) return;
@@ -180,10 +180,10 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor) {
     // Un seul facteur s'ils sont proches ; sinon « X ×a · Y ×b »
     const same = Math.abs(fx - fy) <= 0.1 * Math.max(fx, fy);
     const fTxt = same ? `×${_fmtFactor(fx)}` : `X ×${_fmtFactor(fx)} · Y ×${_fmtFactor(fy)}`;
-    b.textContent = narrow ? `⟲ ${fTxt}` : `⟲ Réinitialiser le zoom (${fTxt})`;
+    b.textContent = narrow ? `⟲ ${fTxt}` : trad('⟲ Réinitialiser le zoom ({x})', { x: fTxt });
     b.classList.remove('zoom-badge--hint');
   } else {
-    b.textContent = narrow ? '' : 'Molette : zoom';
+    b.textContent = narrow ? '' : trad('Molette : zoom');
     b.classList.add('zoom-badge--hint');
   }
   b.style.display = (!zoomed && narrow) ? 'none' : '';

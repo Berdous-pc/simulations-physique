@@ -151,8 +151,8 @@ function pickTimeUnit(tMax) {
   if (tMax < 120)     return { factor: 1,          label: 't (s)'   };
   if (tMax < 7200)    return { factor: 60,         label: 't (min)' };
   if (tMax < 172800)  return { factor: 3600,       label: 't (h)'   };
-  if (tMax < 3.15e7)  return { factor: 86400,      label: 't (j)'   };
-  if (tMax < 3.15e9)  return { factor: 3.1536e7,  label: 't (ans)' };
+  if (tMax < 3.15e7)  return { factor: 86400,      label: trad('t (j)')   };
+  if (tMax < 3.15e9)  return { factor: 3.1536e7,  label: trad('t (ans)') };
   if (tMax < 3.15e12) return { factor: 3.1536e10, label: 't (ka)'  };
   if (tMax < 3.15e15) return { factor: 3.1536e13, label: 't (Ma)'  };
   return                     { factor: 3.1536e16, label: 't (Ga)'  };
@@ -211,7 +211,7 @@ function drawAxesView(ctx, W, H, xMin, xMax, yMin, yMax, xLabel, yLabel) {
 }
 
 function drawAxes(ctx, W, H, maxI, maxN, yLabel) {
-  return drawAxesView(ctx, W, H, 0, maxI, 0, maxN, 'Lancer i', yLabel);
+  return drawAxesView(ctx, W, H, 0, maxI, 0, maxN, trad('Lancer i'), yLabel);
 }
 
 /* ══════════════════════════════════════════════════
@@ -359,14 +359,14 @@ function renderTable() {
   tbody.innerHTML = '';
   const tr0 = document.createElement('tr');
   tr0.innerHTML = `
-    <td>Démarrage</td>
+    <td>${trad('Démarrage')}</td>
     <td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
     <td>${state.nDiceLibre}</td>`;
   tbody.appendChild(tr0);
   for (const row of state.tableRows) {
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>Lancer n° ${row.lancer}</td>
+      <td>${trad('Lancer n° {a}', { a: row.lancer })}</td>
       ${row.counts.map(c => `<td>${c}</td>`).join('')}
       <td>${row.grises}</td>`;
     tbody.appendChild(tr);
@@ -440,7 +440,7 @@ function drawGraphLibre() {
   const maxI = pts.length - 1;
   const maxN = Math.max(...pts, 1);
   if (maxI === 0) return;
-  const ax = drawAxes(ctx, W, H, maxI, maxN, 'N (dés gris)');
+  const ax = drawAxes(ctx, W, H, maxI, maxN, trad('N (dés gris)'));
   drawCurve(ctx, pts, maxI, maxN, ax, '#2a6aaa', 2);
   drawPoints(ctx, pts, maxI, maxN, ax, '#2a6aaa', 3);
   drawHoverInfo(ctx, graphHoverLibre, pts, maxI, maxN, ax, '#2a6aaa', 'N');
@@ -530,8 +530,8 @@ function drawTangenteAuto(ctx, fig, toX, toY, xMin, xMax, ml, mt, gW, gH, isFig,
   ctx.fillStyle = fig.serie.color; ctx.shadowColor = fig.serie.color; ctx.shadowBlur = 6;
   ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
   ctx.shadowBlur = 0;
-  const line1 = `i = ${i0},  N_moy = ${n[i0].toFixed(1)}`;
-  const line2 = `Pente : ${slope.toFixed(3)} Dés rouges par lancer`;
+  const line1 = `i = ${i0},  ${trad('N_moy')} = ${n[i0].toFixed(1)}`;
+  const line2 = trad('Pente : {a} Dés rouges par lancer', { a: slope.toFixed(3) });
   const crossZone = drawTangetteLabel(ctx, px, py, line1, line2, fig.serie.color, ml, mt, gW, gH, isHovered);
   ctx.restore();
   return isFig ? crossZone : null;
@@ -563,7 +563,8 @@ function drawTangenteContinu(ctx, fig, toX, toY, xMinV, xMaxV, ml, mt, gW, gH, i
   const tStr    = formatTimeInUnit(fig.t0, tFacSerie);
   const line1   = `t = ${tStr},  ${yPrefix} = ${yStr}`;
   const slopeInUnit = fig.slope * tFacSerie;
-  const line2 = `Pente : ${formatSci(slopeInUnit)} ${isN ? 'Désintégrations' : 's⁻¹'} par ${tUnitSerie}`;
+  const line2 = isN ? trad('Pente : {a} Désintégrations par {u}', { a: formatSci(slopeInUnit), u: tUnitSerie })
+                    : trad('Pente : {a} s⁻¹ par {u}', { a: formatSci(slopeInUnit), u: tUnitSerie });
   const crossZone = drawTangetteLabel(ctx, px, py, line1, line2, fig.serie.color, ml, mt, gW, gH, isHovered);
   ctx.restore();
   return isFig ? crossZone : null;
@@ -578,7 +579,7 @@ function drawGraphAuto() {
     ctx.fillStyle = '#c8c0b4';
     ctx.font = '13px Segoe UI, Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('Lancez des simulations puis ajoutez-les au graphe.', W / 2, H / 2);
+    ctx.fillText(trad('Lancez des simulations puis ajoutez-les au graphe.'), W / 2, H / 2);
     return;
   }
 
@@ -586,7 +587,7 @@ function drawGraphAuto() {
   const { xMin, xMax, yMin, yMax } = v;
   if (xMax <= xMin || yMax <= yMin) return;
 
-  const ax = drawAxesView(ctx, W, H, xMin, xMax, yMin, yMax, 'Lancer i', 'N_moy');
+  const ax = drawAxesView(ctx, W, H, xMin, xMax, yMin, yMax, trad('Lancer i'), trad('N_moy'));
   const { ml, mt, gW, gH } = ax;
   const toX = i  => ml + (i  - xMin) / (xMax - xMin) * gW;
   const toY = vv => mt + gH - (vv - yMin) / (yMax - yMin) * gH;
@@ -652,7 +653,7 @@ function drawGraphAuto() {
         ctx.fillStyle = bestSerie.color; ctx.shadowColor = bestSerie.color; ctx.shadowBlur = 8;
         ctx.beginPath(); ctx.arc(bx, byc, 5, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
-        const label = `i = ${bestIdx},  N_moy = ${bestSerie.nmoy[bestIdx].toFixed(1)}`;
+        const label = `i = ${bestIdx},  ${trad('N_moy')} = ${bestSerie.nmoy[bestIdx].toFixed(1)}`;
         ctx.font = '26px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
         const lw = ctx.measureText(label).width;
         const lx = bx + 10 + lw > ml + gW ? bx - 10 - lw : bx + 10;
@@ -768,7 +769,7 @@ function drawGraphContinu() {
     ctx.fillStyle = '#c8c0b4';
     ctx.font = '13px Segoe UI, Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('Lancer une simulation', W / 2, H / 2);
+    ctx.fillText(trad('Lancer une simulation'), W / 2, H / 2);
     return;
   }
 
@@ -957,7 +958,7 @@ function renderLegend() {
   const container = document.getElementById('legend-rows');
   container.innerHTML = '';
   if (state.series.length === 0) {
-    container.innerHTML = '<span style="font-size:11px;color:#7a8a96;font-style:italic;">Aucune série ajoutée.</span>';
+    container.innerHTML = `<span style="font-size:11px;color:#7a8a96;font-style:italic;">${trad('Aucune série ajoutée.')}</span>`;
     return;
   }
   for (const s of state.series) {
@@ -968,15 +969,15 @@ function renderLegend() {
       <span class="legend-label" style="opacity:${s.hidden ? 0.4 : 1};">
         <span class="legend-item">N₀ = ${s.n0}</span>
         <span class="legend-item">p(6) = ${s.pip}</span>
-        <span class="legend-item">n = ${s.nSim} simulations</span>
+        <span class="legend-item">${trad('n = {n} simulations', { n: s.nSim })}</span>
       </span>
       <button class="legend-toggle" style="white-space:nowrap;"
-              onclick="adapterEchelleAuto(${s.id})">🔍 Adapter</button>
+              onclick="adapterEchelleAuto(${s.id})">${trad('🔍 Adapter')}</button>
       <button class="legend-hide ${s.hidden ? 'hidden' : ''}"
-              onclick="masquerSerie(${s.id})">${s.hidden ? '👁 Afficher' : '👁 Masquer'}</button>
+              onclick="masquerSerie(${s.id})">${s.hidden ? trad('👁 Afficher') : trad('👁 Masquer')}</button>
       <button class="legend-toggle ${s.showIndiv ? 'on' : ''}"
               onclick="toggleIndiv(${s.id})">
-        ${s.showIndiv ? 'Courbes indiv. ✓' : 'Courbes indiv.'}
+        ${s.showIndiv ? trad('Courbes indiv. ✓') : trad('Courbes indiv.')}
       </button>
       <button class="legend-del" onclick="supprimerSerie(${s.id})">✕</button>
     `;
@@ -988,7 +989,7 @@ function renderLegendContinu() {
   const container = document.getElementById('continu-legend-rows');
   container.innerHTML = '';
   if (state.seriesContinu.length === 0 && !state.animCurrentSerie) {
-    container.innerHTML = '<span style="font-size:11px;color:#7a8a96;font-style:italic;">Aucune série. Appuyez sur Simuler.</span>';
+    container.innerHTML = `<span style="font-size:11px;color:#7a8a96;font-style:italic;">${trad('Aucune série. Appuyez sur Simuler.')}</span>`;
     return;
   }
   const toRender = [...state.seriesContinu];
@@ -997,7 +998,7 @@ function renderLegendContinu() {
     const row = document.createElement('div');
     row.className = 'legend-row';
     const statusTag = s._running
-      ? '<span style="font-size:13px;color:#2a8a50;font-weight:700;">▶ en cours</span>'
+      ? `<span style="font-size:13px;color:#2a8a50;font-weight:700;">${trad('▶ en cours')}</span>`
       : '';
     row.innerHTML = `
       <div class="legend-swatch" style="background:${s.color};opacity:${s.hidden ? 0.3 : 1};"></div>
@@ -1007,10 +1008,10 @@ function renderLegendContinu() {
         ${statusTag}
       </span>
       <button class="legend-toggle" style="white-space:nowrap;"
-              onclick="adapterEchelleContinu(${s.id})">🔍 Adapter</button>
+              onclick="adapterEchelleContinu(${s.id})">${trad('🔍 Adapter')}</button>
       ${!s._running ? `
       <button class="legend-hide ${s.hidden ? 'hidden' : ''}"
-              onclick="masquerSerieContinu(${s.id})">${s.hidden ? '👁 Afficher' : '👁 Masquer'}</button>
+              onclick="masquerSerieContinu(${s.id})">${s.hidden ? trad('👁 Afficher') : trad('👁 Masquer')}</button>
       <button class="legend-del" onclick="supprimerSerieContinu(${s.id})">✕</button>
       ` : ''}
     `;
@@ -1021,5 +1022,5 @@ function renderLegendContinu() {
 function updateSeriesCount() {
   const n = state.series.length;
   document.getElementById('auto-series-count').textContent =
-    n === 0 ? '' : `${n} / ${MAX_SERIES} série(s) affichée(s)`;
+    n === 0 ? '' : trad('{a} / {b} série(s) affichée(s)', { a: n, b: MAX_SERIES });
 }

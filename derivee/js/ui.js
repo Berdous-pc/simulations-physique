@@ -74,14 +74,14 @@ function construitParams() {
             '<span class="param-field">' +
             '<input type="text" inputmode="decimal" class="param-num" id="num-par-' + p.id +
             '" value="' + fmtFr(sim.params[p.id], p.dec) + '"' + off +
-            ' title="Entre ' + fmtFr(b.min, p.dec) + ' et ' + fmtFr(b.max, p.dec) + '"' +
+            ' title="' + trad('Entre {a} et {b}', { a: fmtFr(b.min, p.dec), b: fmtFr(b.max, p.dec) }) + '"' +
             ' onchange="onParamSaisi(\'' + p.id + '\', this.value)"' +
             ' onblur="onParamSaisi(\'' + p.id + '\', this.value)"' +
             ' onkeydown="if (event.key === \'Enter\') this.blur();">' +
             (p.unite ? '<span class="p-unite">' + p.unite + '</span>' : '') +
             '</span></div>';
   });
-  html += '<button class="btn btn-raz" onclick="razParams()">↺ Valeurs par défaut</button>';
+  html += '<button class="btn btn-raz" onclick="razParams()">' + trad('↺ Valeurs par défaut') + '</button>';
   _el('params-box').innerHTML = html;
 }
 
@@ -105,7 +105,7 @@ function _defParam(id) {
 // Le point d'étude se déplace uniquement sur la courbe, sans borne : seul
 // le nom de l'écart dépend encore de la fonction choisie.
 function construitSliderT0() {
-  _setText('lbl-dt-nom', 'Écart Δ' + fonCourante().varNom);
+  _setText('lbl-dt-nom', trad('Écart Δ{x}', { x: fonCourante().varNom }));
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -212,9 +212,8 @@ function setEncadrement(mode) {
 
   var F = fonCourante();
   _setText('hint-enc', mode === 'sym'
-    ? 'A et B de part et d’autre de M.'
-    : 'Taux calculé de M au point N : [' + F.varNom + '₀ ; ' +
-      F.varNom + '₀ + Δ' + F.varNom + '].');
+    ? trad('A et B de part et d’autre de M.')
+    : trad('Taux calculé de M au point N : [{x}₀ ; {x}₀ + Δ{x}].', { x: F.varNom }));
 
   requestDraw();
   majAffichages();
@@ -253,8 +252,8 @@ function toggleGraphDeriv() {
   sim.showDeriv = !sim.showDeriv;
   var btn = _el('btn-graph-deriv');
   btn.classList.toggle('active', sim.showDeriv);
-  btn.textContent = sim.showDeriv ? 'Masquer la courbe dérivée'
-                                  : 'Afficher la courbe dérivée';
+  btn.textContent = sim.showDeriv ? trad('Masquer la courbe dérivée')
+                                  : trad('Afficher la courbe dérivée');
   _el('left-col').classList.toggle('avec-deriv', sim.showDeriv);
   // Le canvas du bas avait une taille nulle tant qu'il était masqué.
   resizeAll();
@@ -288,7 +287,7 @@ function majBtnChrono() {
   btn.style.display = dispo ? '' : 'none';
   var on = dispo && sim.chrono;
   btn.classList.toggle('active', on);
-  btn.textContent = on ? 'Masquer la chronophotographie' : 'Chronophotographie';
+  btn.textContent = on ? trad('Masquer la chronophotographie') : trad('Chronophotographie');
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -355,14 +354,14 @@ function majBtnFusee() {
     btn.style.display = dispo ? '' : 'none';
     var on = dispo && sim.fusee;
     btn.classList.toggle('active', on);
-    btn.textContent = on ? 'Quitter le décollage' : 'Décollage de fusée';
+    btn.textContent = on ? trad('Quitter le décollage') : trad('Décollage de fusée');
   }
   var b = _el('btn-fusee-play');
   if (!b) return;
   // Arrivée au bout, le bouton propose de rejouer plutôt que de reprendre
   // une animation qui n'a plus nulle part où aller.
   var fini = sim.fuseeFini && sim.fuseeT >= fuseeDuree();
-  b.textContent = sim.fuseePlay ? '❚❚ Pause' : (fini ? '↻ Rejouer' : '▶ Lancer');
+  b.textContent = sim.fuseePlay ? trad('❚❚ Pause') : (fini ? trad('↻ Rejouer') : trad('▶ Lancer'));
   b.classList.toggle('btn-pause', sim.fuseePlay);
   b.classList.toggle('btn-play', !sim.fuseePlay);
 }
@@ -396,7 +395,7 @@ function razFusee() {
 
 function onFuseeSpeed(v) {
   sim.fuseeSpeed = FUSEE_VITESSES[parseInt(v, 10)] || 1;
-  _setText('lbl-fusee-speed', '×' + sim.fuseeSpeed.toFixed(2).replace('.', ','));
+  _setText('lbl-fusee-speed', '×' + sim.fuseeSpeed.toFixed(2).replace('.', I18n.virgule));
 }
 
 // Avance (ou recule, dtMs < 0) l'animation. Le point d'étude suit la
@@ -493,7 +492,7 @@ function stopAnimDt() {
 
 function _majBtnAnim() {
   var b = _el('btn-anim');
-  b.textContent = sim.animDt ? '■ Arrêter' : 'Δt → 0';
+  b.textContent = sim.animDt ? trad('■ Arrêter') : 'Δt → 0';
   b.classList.toggle('btn-pause', sim.animDt);
   b.classList.toggle('btn-primary', !sim.animDt);
 }
@@ -530,8 +529,8 @@ function majAffichages() {
 
   // En chronophotographie, le point d'étude porte son nom de relevé (M₃…).
   var nomM = nomPointM(sim.chronoIdx);
-  _setText('lbl-ro-t0', 'Abscisse de ' + nomM);
-  _setText('lbl-ro-fm', 'Valeur en ' + nomM);
+  _setText('lbl-ro-t0', trad('Abscisse de {m}', { m: nomM }));
+  _setText('lbl-ro-fm', trad('Valeur en {m}', { m: nomM }));
 
   _setText('ro-t0', avecUnite(fmtSmart(sim.t0), F.varUnite));
   _setText('ro-fm', avecUnite(fmtSmart(fVal(sim.t0)), F.funUnite));
@@ -547,7 +546,7 @@ function majAffichages() {
   // c'est ce que l'élève voit tendre vers zéro en réduisant Δt.
   var ecart = _el('ro-ecart');
   if (nul) {
-    ecart.textContent = 'Δ' + F.varNom + ' = 0 : la sécante EST la tangente.';
+    ecart.textContent = trad('Δ{x} = 0 : la sécante EST la tangente.', { x: F.varNom });
     ecart.className = 'ecart-txt exact';
   } else if (!isFinite(taux) || !isFinite(deriv)) {
     ecart.textContent = '—';
@@ -560,11 +559,11 @@ function majAffichages() {
     // parabole) et on l'affiche comme tel plutôt qu'en 10⁻¹⁶.
     var bruit = 1e-11 * ((Math.abs(zA) + Math.abs(zB)) / sim.dt + Math.abs(deriv) + 1);
     if (e <= bruit) {
-      ecart.textContent = 'Écart : 0';
+      ecart.textContent = trad('Écart :') + ' 0';
       ecart.className = 'ecart-txt exact';
     } else {
       var rel = Math.abs(deriv) > 1e-9 ? (e / Math.abs(deriv)) * 100 : null;
-      ecart.textContent = 'Écart : ' + fmtSmart(e) +
+      ecart.textContent = trad('Écart :') + ' ' + fmtSmart(e) +
                           (rel !== null ? ' (' + fmtFr(rel, rel < 10 ? 2 : 1) + ' %)' : '');
       ecart.className = 'ecart-txt' + (rel !== null && rel < 1 ? ' proche' : '');
     }

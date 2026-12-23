@@ -2074,10 +2074,10 @@ function _dessinerTextesLoupe(ctx) {
   ctx.textBaseline = 'bottom';
   ctx.fillStyle = '#5a6a78';
   ctx.font = '600 ' + fs + 'px "Segoe UI", Arial, sans-serif';
-  ctx.fillText('Surface de la lame vue à l’échelle des atomes', disp.lx, disp.ly - disp.lr - fs * 0.4);
+  ctx.fillText(trad('Surface de la lame vue à l’échelle des atomes'), disp.lx, disp.ly - disp.lr - fs * 0.4);
 
   if (loupe.presente) return;
-  var msg = 'Plongez la lame dans la solution';
+  var msg = trad('Plongez la lame dans la solution');
   ctx.font = '700 ' + fs + 'px "Segoe UI", Arial, sans-serif';
   var w = ctx.measureText(msg).width + fs * 1.4, h = fs * 1.9;
   ctx.fillStyle = 'rgba(253,248,240,0.92)';

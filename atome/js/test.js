@@ -70,7 +70,7 @@ var ION_STABLE = {
 };
 
 var CONSIGNE_STAB =
-  'Compléter les informations ci-dessous pour l’|ion stable| de l’élément indiqué.';
+  trad('Compléter les informations ci-dessous pour l’|ion stable| de l’élément indiqué.');
 
 /* ─────────────────────────────────────────────────
    Overlay modal / pop-up de correction / progression
@@ -101,10 +101,10 @@ function majBarreProgression() {
   var bar = document.getElementById('test-progress-bar');
   if (!testState.actif) { bar.classList.remove('visible'); bar.innerHTML = ''; return; }
   var s = testState.score;
-  var scoreAff = (s % 1 === 0) ? s : s.toFixed(1).replace('.', ',');
-  bar.innerHTML = '<div>' + (estModeStab() ? 'Élément' : 'Atome') + ' : ' +
+  var scoreAff = (s % 1 === 0) ? s : s.toFixed(1).replace('.', I18n.virgule);
+  bar.innerHTML = '<div>' + (estModeStab() ? trad('Élément') : trad('Atome')) + trad(' :') + ' ' +
                   (testState.idx + 1) + ' / ' + TEST_N + '</div>' +
-                  '<div>Score : ' + scoreAff + ' pt' + (s > 1 ? 's' : '') + '</div>';
+                  '<div>' + (s > 1 ? trad('Score : {n} pts', { n: scoreAff }) : trad('Score : {n} pt', { n: scoreAff })) + '</div>';
   bar.classList.add('visible');
 }
 
@@ -113,18 +113,18 @@ function majBarreProgression() {
 ───────────────────────────────────────────────── */
 function ouvrirConfirmTest() {
   afficherOverlay(
-    '<h2>Mode Test</h2>' +
-    '<p>Choisissez un thème :</p>' +
+    '<h2>' + trad('Mode Test') + '</h2>' +
+    '<p>' + trad('Choisissez un thème :') + '</p>' +
     '<div class="test-modal-btns">' +
       '<button class="btn-test-confirm btn-test-oui" ' +
-              'onclick="lancerTest(\'constitution\')">Constitution des atomes</button>' +
+              'onclick="lancerTest(\'constitution\')">' + trad('Constitution des atomes') + '</button>' +
     '</div>' +
     '<div class="test-modal-btns">' +
       '<button class="btn-test-confirm btn-test-oui" ' +
-              'onclick="lancerTest(\'stabilite\')">Stabilité des éléments</button>' +
+              'onclick="lancerTest(\'stabilite\')">' + trad('Stabilité des éléments') + '</button>' +
     '</div>' +
     '<div class="test-modal-btns">' +
-      '<button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">Annuler</button>' +
+      '<button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">' + trad('Annuler') + '</button>' +
     '</div>');
 }
 
@@ -153,11 +153,11 @@ function setTestUI(actif) {
 
   var btn = document.getElementById('btn-test-mode');
   if (actif) {
-    btn.textContent = '✕ Sortir du mode test';
+    btn.textContent = trad('✕ Sortir du mode test');
     btn.className = 'btn btn-quitter-test';
     btn.onclick = quitterModeTest;
   } else {
-    btn.innerHTML = '&#9881; Mode Test';
+    btn.innerHTML = trad('⚙ Mode Test');
     btn.className = 'btn btn-test-mode';
     btn.onclick = ouvrirConfirmTest;
     /* Les états « disabled » légitimes (limites d'ionisation, animation en
@@ -258,21 +258,21 @@ function atomeSuivantTest() {
 
 function afficherScoreFinal() {
   var s = testState.score;
-  var scoreAff = (s % 1 === 0) ? s : s.toFixed(1).replace('.', ',');
+  var scoreAff = (s % 1 === 0) ? s : s.toFixed(1).replace('.', I18n.virgule);
   var message;
-  if      (s >= 5)   message = 'Parfait ! Maîtrise totale.';
-  else if (s >= 4)   message = 'Très bien ! Tu maîtrises le sujet.';
-  else if (s >= 3)   message = 'Bien. Quelques points à retravailler.';
-  else if (s >= 1.5) message = 'Passable. Il faut revoir ce thème.';
-  else               message = 'Insuffisant. Reprends le cours !';
+  if      (s >= 5)   message = trad('Parfait ! Maîtrise totale.');
+  else if (s >= 4)   message = trad('Très bien ! Tu maîtrises le sujet.');
+  else if (s >= 3)   message = trad('Bien. Quelques points à retravailler.');
+  else if (s >= 1.5) message = trad('Passable. Il faut revoir ce thème.');
+  else               message = trad('Insuffisant. Reprends le cours !');
   afficherOverlay(
-    '<h2>Résultat du test — ' +
-    (estModeStab() ? 'Stabilité des éléments' : 'Constitution des atomes') + '</h2>' +
+    '<h2>' + trad('Résultat du test —') + ' ' +
+    (estModeStab() ? trad('Stabilité des éléments') : trad('Constitution des atomes')) + '</h2>' +
     '<div id="test-score-display">' + scoreAff + ' / ' + TEST_N + '</div>' +
     '<p>' + message + '</p>' +
     '<div class="test-modal-btns">' +
-      '<button class="btn-test-confirm btn-test-oui" onclick="relancerTest()">Réessayer</button>' +
-      '<button class="btn-test-confirm btn-test-non" onclick="quitterModeTest()">Sortir</button>' +
+      '<button class="btn-test-confirm btn-test-oui" onclick="relancerTest()">' + trad('Réessayer') + '</button>' +
+      '<button class="btn-test-confirm btn-test-non" onclick="quitterModeTest()">' + trad('Sortir') + '</button>' +
     '</div>');
 }
 
@@ -296,7 +296,7 @@ function buildTestBar() {
       return '<span class="cfg-term" style="color:' + s.color + '">' + s.id +
              '<input class="cfg-exp" id="cfg-exp-' + i + '" type="text" ' +
              'inputmode="numeric" maxlength="2" autocomplete="off" ' +
-             'aria-label="Nombre d’électrons de la sous-couche ' + s.id + '" ' +
+             'aria-label="' + trad('Nombre d’électrons de la sous-couche {s}', { s: s.id }) + '" ' +
              'oninput="onCfgInput(' + i + ')"></span>';
     }).join('');
 }
@@ -402,8 +402,8 @@ function champCorrect(c) {
 
 /* Libellé du bouton de passage à la question suivante */
 function libelleSuivant(dernier) {
-  if (dernier) return 'Voir le score ➜';
-  return estModeStab() ? 'Élément suivant ➜' : 'Atome suivant ➜';
+  if (dernier) return trad('Voir le score ➜');
+  return estModeStab() ? trad('Élément suivant ➜') : trad('Atome suivant ➜');
 }
 
 function validerTest() {
@@ -423,8 +423,8 @@ function validerTest() {
 
   /* Remarques ajoutées au message de correction : les erreurs classiques. */
   var astuce = '';
-  if (confusion) astuce += '<div class="popup-astuce">Attention à ne pas confondre couche et sous-couche.</div>';
-  if (inversee)  astuce += '<div class="popup-astuce">Attention : dans la charge d’un ion, le nombre s’écrit avant le signe (2+ et non +2).</div>';
+  if (confusion) astuce += '<div class="popup-astuce">' + trad('Attention à ne pas confondre couche et sous-couche.') + '</div>';
+  if (inversee)  astuce += '<div class="popup-astuce">' + trad('Attention : dans la charge d’un ion, le nombre s’écrit avant le signe (2+ et non +2).') + '</div>';
 
   var dernier = (testState.idx === TEST_N - 1);
   var btnSuiv = '<button class="btn-test-confirm btn-test-green" ' +
@@ -437,24 +437,24 @@ function validerTest() {
     champs.forEach(function (c) { c.el.classList.add('ok'); });
     verrouillerSaisiesTest(true);
     majBarreProgression();
-    afficherPopupTest('✓ Bravo ! ' +
-                      (estModeStab() ? 'Ion stable entièrement décrit' : 'Atome entièrement décrit') +
-                      ' (' + (pts === 1 ? '+1 point' : '+0,5 point') + ')', 'ok', btnSuiv);
+    afficherPopupTest(trad('✓ Bravo !') + ' ' +
+                      (estModeStab() ? trad('Ion stable entièrement décrit') : trad('Atome entièrement décrit')) +
+                      ' (' + (pts === 1 ? trad('+1 point') : trad('+0,5 point')) + ')', 'ok', btnSuiv);
     return;
   }
 
   testState.essais++;
-  var nbFaux = faux + (faux > 1 ? ' réponses fausses' : ' réponse fausse');
+  var nbFaux = faux > 1 ? trad('{n} réponses fausses', { n: faux }) : trad('{n} réponse fausse', { n: faux });
   if (testState.essais >= 2) {
     testState.clos = true;
     verrouillerSaisiesTest(true);
-    afficherPopupTest('✗ Deux essais épuisés — ' + nbFaux + ' (0 point)' + astuce, 'nok',
+    afficherPopupTest(trad('✗ Deux essais épuisés — {faux} (0 point)', { faux: nbFaux }) + astuce, 'nok',
       '<button class="btn-test-confirm btn-test-orange" ' +
-      'onclick="voirReponseTest()">Voir la réponse</button>' + btnSuiv);
+      'onclick="voirReponseTest()">' + trad('Voir la réponse') + '</button>' + btnSuiv);
   } else {
-    afficherPopupTest('✗ ' + nbFaux + ' (en rouge) — il vous reste un essai' + astuce, 'nok',
+    afficherPopupTest(trad('✗ {faux} (en rouge) — il vous reste un essai', { faux: nbFaux }) + astuce, 'nok',
       '<button class="btn-test-confirm btn-test-non" ' +
-      'onclick="fermerPopupTest()">Corriger</button>');
+      'onclick="fermerPopupTest()">' + trad('Corriger') + '</button>');
   }
 }
 
@@ -470,7 +470,7 @@ function voirReponseTest() {
   state.testShells = r.cfg.slice();
   render();
 
-  afficherPopupTest('Réponse affichée', 'ok',
+  afficherPopupTest(trad('Réponse affichée'), 'ok',
     '<button class="btn-test-confirm btn-test-non" onclick="atomeSuivantTest()">' +
     libelleSuivant(testState.idx === TEST_N - 1) + '</button>');
 }

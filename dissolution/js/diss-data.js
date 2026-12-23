@@ -62,13 +62,13 @@ const DISS_ION_COLORS = {
    acide ascorbique) n'ont pas d'entrée ici : leur unique espèce reprend
    directement `solute.nom` (cf. dissLegendName()). */
 const DISS_ION_NAMES = {
-  Na: 'Ion sodium', Cl: 'Ion chlorure', K: 'Ion potassium',
-  Mg: 'Ion magnésium', Ca: 'Ion calcium', Ba: 'Ion baryum',
-  Br: 'Ion bromure', OH: 'Ion hydroxyde', SO4: 'Ion sulfate',
-  CO3: 'Ion carbonate', NO3: 'Ion nitrate', Ag: 'Ion argent',
-  Al: 'Ion aluminium', Cu: 'Ion cuivre (II)', Fe3: 'Ion fer (III)',
-  Fe2: 'Ion fer (II)', MnO4: 'Ion permanganate', Cr2O7: 'Ion dichromate',
-  Iod: 'Ion iodure',
+  Na: trad('Ion sodium'), Cl: trad('Ion chlorure'), K: trad('Ion potassium'),
+  Mg: trad('Ion magnésium'), Ca: trad('Ion calcium'), Ba: trad('Ion baryum'),
+  Br: trad('Ion bromure'), OH: trad('Ion hydroxyde'), SO4: trad('Ion sulfate'),
+  CO3: trad('Ion carbonate'), NO3: trad('Ion nitrate'), Ag: trad('Ion argent'),
+  Al: trad('Ion aluminium'), Cu: trad('Ion cuivre (II)'), Fe3: trad('Ion fer (III)'),
+  Fe2: trad('Ion fer (II)'), MnO4: trad('Ion permanganate'), Cr2O7: trad('Ion dichromate'),
+  Iod: trad('Ion iodure'),
 };
 
 /* Concentration effective (mmol·L⁻¹) de l'espèce colorante à partir de
@@ -87,7 +87,7 @@ const DISS_SOLUTION_COLOR_SAT_MMOLL = 20;
      séparation, le groupement reste intact en solution. */
 const SOLUTES = [
   {
-    id: 'nacl', formule: 'NaCl', nom: 'Chlorure de sodium',
+    id: 'nacl', formule: 'NaCl', nom: trad('Chlorure de sodium'),
     dissocie: true,
     grain: [
       { el: 'Na', dx: -0.8, dy: 0 },
@@ -99,7 +99,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'mgcl2', formule: 'MgCl₂', nom: 'Chlorure de magnésium',
+    id: 'mgcl2', formule: 'MgCl₂', nom: trad('Chlorure de magnésium'),
     dissocie: true,
     grain: [
       { el: 'Mg', dx: 0,    dy: -0.6 },
@@ -113,7 +113,7 @@ const SOLUTES = [
   },
   // ── Stœchiométrie 1:1 ────────────────────────────────────────────────
   {
-    id: 'nabr', formule: 'NaBr', nom: 'Bromure de sodium',
+    id: 'nabr', formule: 'NaBr', nom: trad('Bromure de sodium'),
     dissocie: true,
     grain: [
       { el: 'Na', dx: -0.8, dy: 0 },
@@ -125,7 +125,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'ki', formule: 'KI', nom: 'Iodure de potassium',
+    id: 'ki', formule: 'KI', nom: trad('Iodure de potassium'),
     dissocie: true,
     grain: [
       { el: 'K',   dx: -0.8, dy: 0 },
@@ -137,7 +137,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'kcl', formule: 'KCl', nom: 'Chlorure de potassium',
+    id: 'kcl', formule: 'KCl', nom: trad('Chlorure de potassium'),
     dissocie: true,
     grain: [
       { el: 'K',  dx: -0.8, dy: 0 },
@@ -149,7 +149,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'agno3', formule: 'AgNO₃', nom: "Nitrate d'argent",
+    id: 'agno3', formule: 'AgNO₃', nom: trad("Nitrate d'argent"),
     dissocie: true,
     grain: [
       { el: 'Ag',  dx: -0.8, dy: 0 },
@@ -161,7 +161,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'kmno4', formule: 'KMnO₄', nom: 'Permanganate de potassium',
+    id: 'kmno4', formule: 'KMnO₄', nom: trad('Permanganate de potassium'),
     dissocie: true,
     grain: [
       { el: 'K',    dx: -0.8, dy: 0 },
@@ -173,7 +173,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'cuso4', formule: 'CuSO₄', nom: 'Sulfate de cuivre',
+    id: 'cuso4', formule: 'CuSO₄', nom: trad('Sulfate de cuivre'),
     dissocie: true,
     grain: [
       { el: 'Cu',  dx: -0.8, dy: 0 },
@@ -185,7 +185,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'feso4', formule: 'FeSO₄', nom: 'Sulfate de fer (II)',
+    id: 'feso4', formule: 'FeSO₄', nom: trad('Sulfate de fer (II)'),
     dissocie: true,
     grain: [
       { el: 'Fe2', dx: -0.8, dy: 0 },
@@ -197,7 +197,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'naoh', formule: 'NaOH', nom: "Hydroxyde de sodium",
+    id: 'naoh', formule: 'NaOH', nom: trad("Hydroxyde de sodium"),
     dissocie: true,
     grain: [
       { el: 'Na', dx: -0.8, dy: 0 },
@@ -205,12 +205,12 @@ const SOLUTES = [
     ],
     especes: [
       { formule: 'Na⁺', coeff: 1, el: 'Na', label: 'Na⁺', fill: ATOM_COLORS.Na, border: ATOM_BORDER.Na, labelColor: ATOM_LABEL_COLOR.Na },
-      { formule: 'HO⁻', coeff: 1, el: 'OH', label: 'HO⁻', fill: DISS_ION_COLORS.OH.fill, border: DISS_ION_COLORS.OH.border, labelColor: DISS_ION_COLORS.OH.label },
+      { formule: trad('HO⁻'), coeff: 1, el: 'OH', label: trad('HO⁻'), fill: DISS_ION_COLORS.OH.fill, border: DISS_ION_COLORS.OH.border, labelColor: DISS_ION_COLORS.OH.label },
     ],
   },
   // ── Stœchiométrie 1:2 / 2:1 ──────────────────────────────────────────
   {
-    id: 'cacl2', formule: 'CaCl₂', nom: 'Chlorure de calcium',
+    id: 'cacl2', formule: 'CaCl₂', nom: trad('Chlorure de calcium'),
     dissocie: true,
     grain: [
       { el: 'Ca', dx: 0,    dy: -0.6 },
@@ -223,7 +223,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'cucl2', formule: 'CuCl₂', nom: 'Chlorure de cuivre (II)',
+    id: 'cucl2', formule: 'CuCl₂', nom: trad('Chlorure de cuivre (II)'),
     dissocie: true,
     grain: [
       { el: 'Cu', dx: 0,    dy: -0.6 },
@@ -236,7 +236,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'bacl2', formule: 'BaCl₂', nom: 'Chlorure de baryum',
+    id: 'bacl2', formule: 'BaCl₂', nom: trad('Chlorure de baryum'),
     dissocie: true,
     grain: [
       { el: 'Ba', dx: 0,    dy: -0.6 },
@@ -249,7 +249,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'na2co3', formule: 'Na₂CO₃', nom: 'Carbonate de sodium',
+    id: 'na2co3', formule: 'Na₂CO₃', nom: trad('Carbonate de sodium'),
     dissocie: true,
     grain: [
       { el: 'CO3', dx: 0,    dy: -0.6 },
@@ -262,7 +262,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'na2so4', formule: 'Na₂SO₄', nom: 'Sulfate de sodium',
+    id: 'na2so4', formule: 'Na₂SO₄', nom: trad('Sulfate de sodium'),
     dissocie: true,
     grain: [
       { el: 'SO4', dx: 0,    dy: -0.6 },
@@ -275,7 +275,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'k2cr2o7', formule: 'K₂Cr₂O₇', nom: 'Dichromate de potassium',
+    id: 'k2cr2o7', formule: 'K₂Cr₂O₇', nom: trad('Dichromate de potassium'),
     dissocie: true,
     grain: [
       { el: 'Cr2O7', dx: 0,    dy: -0.6 },
@@ -289,7 +289,7 @@ const SOLUTES = [
   },
   // ── Stœchiométrie 1:3 ────────────────────────────────────────────────
   {
-    id: 'fecl3', formule: 'FeCl₃', nom: 'Chlorure de fer (III)',
+    id: 'fecl3', formule: 'FeCl₃', nom: trad('Chlorure de fer (III)'),
     dissocie: true,
     grain: [
       { el: 'Fe3', dx: 0,    dy: -0.75 },
@@ -304,7 +304,7 @@ const SOLUTES = [
   },
   // ── Stœchiométrie 2:3 ────────────────────────────────────────────────
   {
-    id: 'al2so43', formule: 'Al₂(SO₄)₃', nom: "Sulfate d'aluminium",
+    id: 'al2so43', formule: 'Al₂(SO₄)₃', nom: trad("Sulfate d'aluminium"),
     dissocie: true,
     grain: [
       { el: 'Al',  dx: -0.4, dy: -0.7 },
@@ -319,7 +319,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'fe2so43', formule: 'Fe₂(SO₄)₃', nom: 'Sulfate de fer (III)',
+    id: 'fe2so43', formule: 'Fe₂(SO₄)₃', nom: trad('Sulfate de fer (III)'),
     dissocie: true,
     grain: [
       { el: 'Fe3',  dx: -0.4, dy: -0.7 },
@@ -335,7 +335,7 @@ const SOLUTES = [
   },
   // ── Solide moléculaire (ne se dissocie pas) ─────────────────────────
   {
-    id: 'i2', formule: 'I₂', nom: 'Diiode',
+    id: 'i2', formule: 'I₂', nom: trad('Diiode'),
     dissocie: false,
     /* Un seul point de gabarit (comme Glc/AscA ci-dessous), pas deux atomes
        d'iode séparés : dissocie:false signifie que I₂ reste une entité
@@ -351,7 +351,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'glucose', formule: 'C₆H₁₂O₆', nom: 'Glucose',
+    id: 'glucose', formule: 'C₆H₁₂O₆', nom: trad('Glucose'),
     dissocie: false,
     grain: [
       { el: 'Glc', dx: 0, dy: 0 },
@@ -361,7 +361,7 @@ const SOLUTES = [
     ],
   },
   {
-    id: 'ascorbique', formule: 'C₆H₈O₆', nom: 'Acide ascorbique',
+    id: 'ascorbique', formule: 'C₆H₈O₆', nom: trad('Acide ascorbique'),
     dissocie: false,
     grain: [
       { el: 'AscA', dx: 0, dy: 0 },

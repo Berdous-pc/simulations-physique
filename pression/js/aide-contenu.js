@@ -415,7 +415,7 @@ const RUBRIQUES_AIDE = [
 ];
 
 Aide.init({
-  titre: o => o === 'pression' ? 'Pression d\'un gaz' : 'Transformations d\'un gaz parfait',
+  titre: o => o === 'pression' ? trad('Pression d\'un gaz') : trad('Transformations d\'un gaz parfait'),
   onglet: () => ongletPrincipal,
   pause: {
     enPause: () => ongletPrincipal === 'pression' ? sim.paused : tf.paused,

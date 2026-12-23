@@ -10,6 +10,7 @@
 ```
 titrage/
 ├── index.html       ← HTML + SVG inline du dispositif
+├── i18n/en.js       ← textes anglais ; `../i18n/i18n.js` est le premier script de la page, `en/titration/` est fabriquée par `../i18n/generer.py`
 ├── ARCHITECTURE.md  ← ce fichier
 ├── aide-captures.js ← description des images fléchées de l'aide (non chargé par la page)
 ├── images/aide/     ← ces images, fabriquées par `../aide/captures.py`

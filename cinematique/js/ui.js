@@ -38,9 +38,9 @@ function construitVoitures() {
   var html = '';
   sim.voitures.forEach(function (v, i) {
     html += '<div class="car-card" style="--car-coul:' + COUL_VOITURES[i].coul + '">' +
-            '<div class="car-head"><span class="car-nom">Voiture ' + (i + 1) + '</span>' +
+            '<div class="car-head"><span class="car-nom">' + trad('Voiture {n}', { n: i + 1 }) + '</span>' +
             (n > 1 ? '<button class="car-suppr" onclick="supprimeVoiture(' + i + ')"' +
-                     ' title="Retirer cette voiture">✕</button>' : '') +
+                     ' title="' + trad('Retirer cette voiture') + '">✕</button>' : '') +
             '</div><div class="car-grid">';
     CHAMPS.forEach(function (c) {
       var b = bornes(c.id);
@@ -49,7 +49,7 @@ function construitVoitures() {
               ' <span class="car-unite">(' + c.unite + ')</span></label>' +
               '<input type="text" inputmode="decimal" class="param-num" id="' + id + '"' +
               ' value="' + fmtNombre(v[c.id]) + '"' +
-              ' title="Entre ' + fmtNombre(b.min) + ' et ' + fmtNombre(b.max) + ' ' + c.unite + '"' +
+              ' title="' + trad('Entre {a} et {b}', { a: fmtNombre(b.min), b: fmtNombre(b.max) }) + ' ' + c.unite + '"' +
               ' onchange="onSaisie(' + i + ', \'' + c.id + '\', this.value)"' +
               ' onblur="onSaisie(' + i + ', \'' + c.id + '\', this.value)"' +
               ' onkeydown="if (event.key === \'Enter\') this.blur();">' +
@@ -70,7 +70,7 @@ function majChamps() {
       if (e && document.activeElement !== e) e.value = fmtNombre(v[c.id]);
       if (e) {
         var b = bornes(c.id);
-        e.title = 'Entre ' + fmtNombre(b.min) + ' et ' + fmtNombre(b.max) + ' ' + c.unite;
+        e.title = trad('Entre {a} et {b}', { a: fmtNombre(b.min), b: fmtNombre(b.max) }) + ' ' + c.unite;
       }
     });
   });
@@ -222,7 +222,7 @@ function majBtnPlay() {
   if (!b) return;
   // Arrivée au bout, le bouton propose de rejouer plutôt que de reprendre
   // une course qui n'a plus nulle part où aller.
-  b.textContent = sim.play ? '❚❚ Pause' : (sim.fini ? '↻ Rejouer' : '▶ Lancer');
+  b.textContent = sim.play ? trad('❚❚ Pause') : (sim.fini ? trad('↻ Rejouer') : trad('▶ Lancer'));
   b.classList.toggle('btn-pause', sim.play);
   b.classList.toggle('btn-play', !sim.play);
 }

@@ -1002,7 +1002,7 @@ function _dessinerTemoin(ctx) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#2c3e50';
-  texteEchelle(ctx, 'Témoin', TUBE_X, TUBE_TOP - 1.8, 3.1, '600', disp.k);
+  texteEchelle(ctx, trad('Témoin'), TUBE_X, TUBE_TOP - 1.8, 3.1, '600', disp.k);
 }
 
 // ── Étiquettes ────────────────────────────────────────────────────────
@@ -1011,11 +1011,11 @@ function _dessinerEtiquettes(ctx) {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#2c3e50';
   // Lame : étiquette au-dessus de la pince, elle suit la lame
-  texteEchelle(ctx, 'Lame ' + METAUX[sim.metal].de, lame.x, lame.yb - LAME_H - 2.4, 3.1, '600', disp.k);
+  texteEchelle(ctx, trad('Lame {de}', { de: METAUX[sim.metal].de }), lame.x, lame.yb - LAME_H - 2.4, 3.1, '600', disp.k);
 
   // Solution : sous le bécher
   var S = oxydant(sim.solution);
-  texteEchelle(ctx, S.titre || 'Solution ' + (S.deSolution || 'de ' + S.nomSolution),
+  texteEchelle(ctx, S.titre || _majuscule(trad('Solution {de}', { de: S.deSolution || trad('de {solution}', { solution: S.nomSolution }) })),
                BECHER_CX, TABLE_Y + 6.8, 3.1, '600', disp.k);
   ctx.fillStyle = '#7a8a96';
   texteEchelle(ctx, '(' + ionTexte(sim.solution) + (S.anion ? ' + ' + anionTexte(S.anion) : '') + ')',

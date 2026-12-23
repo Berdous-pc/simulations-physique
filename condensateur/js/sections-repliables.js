@@ -17,6 +17,9 @@
 (function () {
   'use strict';
 
+  // Traduction (i18n/i18n.js), si la page en a une
+  var T = typeof trad === 'function' ? trad : function (s) { return s; };
+
   // Vrai si el marque le début de la section suivante
   function finDeSection(el) {
     return el.classList.contains('sep') ||
@@ -42,7 +45,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'section-toggle';
-    btn.title = 'Masquer les commandes de cette section';
+    btn.title = T('Masquer les commandes de cette section');
     btn.setAttribute('aria-expanded', 'true');
     titre.appendChild(btn);
 
@@ -50,8 +53,8 @@
       var replie = corps.classList.toggle('collapsed');
       // Classe sur le titre : permet de supprimer sa marge basse une fois plié
       titre.classList.toggle('section-repliee', replie);
-      btn.title = replie ? 'Afficher les commandes de cette section'
-                         : 'Masquer les commandes de cette section';
+      btn.title = replie ? T('Afficher les commandes de cette section')
+                         : T('Masquer les commandes de cette section');
       btn.setAttribute('aria-expanded', String(!replie));
       // Prévient la page (l'événement remonte jusqu'à la section) : utile quand
       // déplier une section doit aussi changer l'affichage de la simulation

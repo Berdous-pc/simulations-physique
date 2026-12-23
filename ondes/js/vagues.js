@@ -1074,7 +1074,7 @@ function _drawVaguesTicks(ctx, W, H, srcX, yLevel, refWidth, leftAlpha) {
             var px = Math.round(srcX + sign * d * C_BASE_VAGUES);
             if (sign > 0 ? px > W + 1 : px < -1) break;
             _vaguesTick(ctx, px, yLevel, HALF, 4.5, 2, 0.95);
-            var txt = (sign < 0 ? '\u2212' : '') + d.toFixed(decimals).replace('.', ',');
+            var txt = (sign < 0 ? '\u2212' : '') + d.toFixed(decimals).replace('.', I18n.virgule);
             ctx.strokeStyle = VAGUES_TICK_HALO;
             ctx.lineWidth   = Math.max(3, fs * 0.3);
             ctx.strokeText(txt, px, yLevel + HALF + 3);
@@ -1643,7 +1643,7 @@ function _drawYxGraphVagues(ctx, W, H) {
         cx.font         = _gFontTitle + 'px "Segoe UI", Arial, sans-serif';
         cx.textAlign    = 'center';
         cx.textBaseline = 'bottom';
-        cx.fillText('Distance depuis S (m)', GM.left + pW / 2, H - 2);
+        cx.fillText(trad('Distance depuis S (m)'), GM.left + pW / 2, H - 2);
 
         cx.save();
         cx.translate(yxTitleX, GM.top + pH / 2);
@@ -1743,7 +1743,7 @@ function _drawYtGraphVagues(ctx, W, H) {
     var hasData = b1ok || b2ok;
 
     if (!hasData) {
-        var msg    = 'Activer une balise et la positionner sur l\'axe x pour visualiser le graphe';
+        var msg    = trad('Activer une balise et la positionner sur l\'axe x pour visualiser le graphe');
         var fSize  = Math.round(W * 0.025 + 10);
         ctx.fillStyle    = '#7a8a96';
         ctx.font         = 'italic ' + fSize + 'px "Segoe UI", Arial, sans-serif';
@@ -1812,7 +1812,7 @@ function _drawYtGraphVagues(ctx, W, H) {
         cx.font         = _gFontTitle + 'px "Segoe UI", Arial, sans-serif';
         cx.textAlign    = 'center';
         cx.textBaseline = 'bottom';
-        cx.fillText('Temps (s)', GM.left + pW / 2, H - 2);
+        cx.fillText(trad('Temps (s)'), GM.left + pW / 2, H - 2);
 
         cx.save();
         cx.translate(ytTitleX, GM.top + pH / 2);
@@ -1889,13 +1889,13 @@ function _drawLegendVagues(ctx, W, pH) {
     if (simVagues.beacon1.active && simVagues.beacon1.snapped) {
         ctx.fillStyle = '#e07020';
         ctx.fillRect(x, y - fs * 0.4, fs * 1.3, 3);
-        ctx.fillText('Balise 1', x + fs * 1.3 + 5, y);
+        ctx.fillText(trad('Balise 1'), x + fs * 1.3 + 5, y);
         y += fs + 6;
     }
     if (simVagues.beacon2.active && simVagues.beacon2.snapped) {
         ctx.fillStyle = '#2a8a50';
         ctx.fillRect(x, y - fs * 0.4, fs * 1.3, 3);
-        ctx.fillText('Balise 2', x + fs * 1.3 + 5, y);
+        ctx.fillText(trad('Balise 2'), x + fs * 1.3 + 5, y);
     }
 }
 
@@ -2189,8 +2189,8 @@ function togglePauseVagues() {
     simVagues.paused = !simVagues.paused;
     var btn = document.getElementById('btn-playpause-vagues');
     if (!btn) return;
-    if (simVagues.paused) { btn.textContent = '▶ Reprendre'; btn.className = 'btn btn-play'; }
-    else                  { btn.textContent = '⏸ Pause';     btn.className = 'btn btn-pause'; }
+    if (simVagues.paused) { btn.textContent = trad('▶ Reprendre'); btn.className = 'btn btn-play'; }
+    else                  { btn.textContent = trad('⏸ Pause');     btn.className = 'btn btn-pause'; }
 }
 
 function resetSimAnimVagues() {
@@ -2202,14 +2202,14 @@ function resetSimAnimVagues() {
 function onSliderFreqVagues(v) {
     simVagues.freq = parseFloat(v);
     var lbl = document.getElementById('lbl-freq-vagues');
-    if (lbl) lbl.textContent = simVagues.freq.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simVagues.freq.toFixed(1).replace('.', I18n.virgule);
     _scheduleVaguesRebuild();
 }
 
 function onSliderAmplVagues(v) {
     simVagues.amplitude = parseFloat(v);
     var lbl = document.getElementById('lbl-ampl-vagues');
-    if (lbl) lbl.textContent = simVagues.amplitude.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simVagues.amplitude.toFixed(1).replace('.', I18n.virgule);
     simVagues.peakAmpCm = 0.1;  // reset auto-scale pour recaler l'axe Y
 }
 
@@ -2224,7 +2224,7 @@ function onSliderGVagues(v) {
     }
     simVagues.g = g;
     var lbl = document.getElementById('lbl-g-vagues');
-    if (lbl) lbl.textContent = simVagues.g.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = simVagues.g.toFixed(2).replace('.', I18n.virgule);
     updateCeleriteVagues();
     _updateCReadoutVagues();
     _scheduleVaguesRebuild();
@@ -2233,7 +2233,7 @@ function onSliderGVagues(v) {
 function onSliderHVagues(v) {
     simVagues.h = parseFloat(v);
     var lbl = document.getElementById('lbl-h-vagues');
-    if (lbl) lbl.textContent = (simVagues.h * 1000).toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = (simVagues.h * 1000).toFixed(1).replace('.', I18n.virgule);
     updateCeleriteVagues();
     _updateCReadoutVagues();
     _scheduleVaguesRebuild();
@@ -2242,7 +2242,7 @@ function onSliderHVagues(v) {
 function onSliderAttenVagues(v) {
     simVagues.attenuation = parseFloat(v);
     var lbl = document.getElementById('lbl-atten-vagues');
-    if (lbl) lbl.textContent = simVagues.attenuation.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = simVagues.attenuation.toFixed(2).replace('.', I18n.virgule);
     _scheduleVaguesRebuild();
 }
 
@@ -2250,7 +2250,7 @@ function onSliderSpeedVagues(v) {
     var idx = parseInt(v, 10);
     simVagues.speedFactor = [0.10, 0.25, 0.50, 1.00][idx] || 1.0;
     var lbl = document.getElementById('lbl-speed-vagues');
-    if (lbl) lbl.textContent = simVagues.speedFactor.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = simVagues.speedFactor.toFixed(2).replace('.', I18n.virgule);
 }
 
 function toggleGeoAttenVagues() {
@@ -2276,22 +2276,22 @@ function _applyWavePropsVagues() {
 
 function _updateCReadoutVagues() {
     var el = document.getElementById('ro-c-vagues');
-    if (el) el.textContent = (simVagues.c_ms * 100).toFixed(1).replace('.', ',');
+    if (el) el.textContent = (simVagues.c_ms * 100).toFixed(1).replace('.', I18n.virgule);
 }
 
 function _updateWavePropsVagues() {
     if (!simVagues.wavePropsVisible) return;
     var elC = document.getElementById('ro-c-ext-vagues');
-    if (elC) elC.textContent = (simVagues.c_ms * 100).toFixed(1).replace('.', ',');
+    if (elC) elC.textContent = (simVagues.c_ms * 100).toFixed(1).replace('.', I18n.virgule);
     var f = simVagues.freq;
     var T = (f > 0) ? 1 / f : 0;
     var elF = document.getElementById('ro-f-vagues');
     var elT = document.getElementById('ro-T-vagues');
-    if (elF) elF.textContent = f.toFixed(2).replace('.', ',');
+    if (elF) elF.textContent = f.toFixed(2).replace('.', I18n.virgule);
     if (elT) elT.textContent = fmtFRRound(T, 2);
     var lambda = simVagues.c_ms * T;
     var elL    = document.getElementById('ro-lambda-vagues');
-    if (elL) elL.textContent = (lambda * 100).toFixed(1).replace('.', ',');
+    if (elL) elL.textContent = (lambda * 100).toFixed(1).replace('.', I18n.virgule);
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -2329,7 +2329,7 @@ function toggleViewVagues() {
     var btn = document.getElementById('btn-view-coupe-vagues');
     if (btn) {
         btn.classList.toggle('active', toCoupe);
-        btn.textContent = toCoupe ? 'Vue du dessus' : 'Vue en coupe';
+        btn.textContent = toCoupe ? trad('Vue du dessus') : trad('Vue en coupe');
     }
     // transAnim vient d'être posé : la bande disparaît le temps de la
     // transition, et sera rétablie (ou non) à son terme.
@@ -2830,11 +2830,11 @@ function _draw3DAirWaterLabels(ctx, H, srcXs, sinT) {
     ctx.globalAlpha = sinT;
     ctx.fillStyle   = 'rgba(30, 80, 130, 0.65)';
     ctx.textBaseline = 'top';
-    ctx.fillText('Air', srcXs + 10, 8);
+    ctx.fillText(trad('Air'), srcXs + 10, 8);
     ctx.fillStyle    = 'rgba(200, 235, 255, 0.70)';
     ctx.textBaseline = 'bottom';
     // Même calage que _drawVaguesCoupe : au-dessus du sable, pas sur lui.
-    ctx.fillText('Eau', srcXs + 10, H - ORBIT_SEABED_PAD - 6);
+    ctx.fillText(trad('Eau'), srcXs + 10, H - ORBIT_SEABED_PAD - 6);
     ctx.restore();
 }
 
@@ -3100,12 +3100,12 @@ function _drawVaguesCoupe(ctx, W, H) {
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(30, 80, 130, 0.65)';
     ctx.textBaseline = 'top';
-    ctx.fillText('Air', srcX + 10, 8);
+    ctx.fillText(trad('Air'), srcX + 10, 8);
     ctx.fillStyle = 'rgba(200, 235, 255, 0.70)';
     ctx.textBaseline = 'bottom';
     // Juste au-dessus du sable : le fond marin étant désormais toujours
     // dessiné, un label calé sur le bas du canvas tomberait dessus.
-    ctx.fillText('Eau', srcX + 10, H - ORBIT_SEABED_PAD - 6);
+    ctx.fillText(trad('Eau'), srcX + 10, H - ORBIT_SEABED_PAD - 6);
     ctx.restore();
 
     // ── 8. Axe x et graduations ───────────────────────────────────────

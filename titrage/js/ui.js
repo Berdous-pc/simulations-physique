@@ -36,21 +36,21 @@ function buildThead() {
     return th;
   };
 
-  const thLabel = mkTh('Molécule', 'col-label');
+  const thLabel = mkTh(trad('Molécule'), 'col-label');
   thLabel.style.width = '150px';
   row.appendChild(thLabel);
 
   // titrant et titré : chacun 25% de la largeur restante, produit 50%
   // On pose width en % sur chaque th — table-layout:fixed les respecte
-  const thTitrant = mkTh(`Réactif titrant — ${rxn.titrant.formula}`, 'col-titrant sep-tp');
+  const thTitrant = mkTh(trad('Réactif titrant — {a}', { a: rxn.titrant.formula }), 'col-titrant sep-tp');
   thTitrant.style.width = '25%';
   row.appendChild(thTitrant);
 
-  const thTitre = mkTh(`Réactif titré — ${rxn.titre.formula}`, 'col-titre sep-tp');
+  const thTitre = mkTh(trad('Réactif titré — {a}', { a: rxn.titre.formula }), 'col-titre sep-tp');
   thTitre.style.width = '25%';
   row.appendChild(thTitre);
 
-  const thProduit = mkTh(`Produits — ${rxn.produits[0].formula} + ${rxn.produits[1].formula}`, 'col-produit');
+  const thProduit = mkTh(trad('Produits — {a} + {b}', { a: rxn.produits[0].formula, b: rxn.produits[1].formula }), 'col-produit');
   thProduit.style.width = '50%';
   row.appendChild(thProduit);
 }
@@ -65,7 +65,7 @@ function buildTbody() {
 
   const tdLbl = document.createElement('td');
   tdLbl.className = 'td-label';
-  tdLbl.textContent = 'Modèles moléculaires';
+  tdLbl.textContent = trad('Modèles moléculaires');
   tr.appendChild(tdLbl);
 
   const tdC = document.createElement('td');
@@ -96,15 +96,15 @@ function buildTfoot() {
   const tdTit = document.createElement('td');
   tdTit.className = 'td-titrant sep-tp';
   tdTit.id = 'foot-titrant';
-  tdTit.innerHTML = `Quantité introduite : n(${rxn.titrant.formula}) = 0 mol`;
+  tdTit.innerHTML = `${trad('Quantité introduite :')} n(${rxn.titrant.formula}) = 0 mol`;
   tr.appendChild(tdTit);
 
   // Colonne titré
   const tdTitre = document.createElement('td');
   tdTitre.className = 'td-titre sep-tp';
   tdTitre.id = 'foot-titre';
-  tdTitre.innerHTML = `Quantité initiale : nᵢ(${rxn.titre.formula}) = ${state.niTitre} mol<br>`
-                    + `Quantité restante : n(${rxn.titre.formula}) = ${state.niTitre} mol`;
+  tdTitre.innerHTML = `${trad('Quantité initiale :')} nᵢ(${rxn.titre.formula}) = ${state.niTitre} mol<br>`
+                    + `${trad('Quantité restante :')} n(${rxn.titre.formula}) = ${state.niTitre} mol`;
   tr.appendChild(tdTitre);
 
   // Colonne produits (comparaison)
@@ -128,13 +128,13 @@ function updateTableFoot() {
 
   const tdTit = document.getElementById('foot-titrant');
   if (tdTit) {
-    tdTit.innerHTML = `Quantité introduite : n(${rxn.titrant.formula}) = ${state.nTitrantInjecte} mol`;
+    tdTit.innerHTML = `${trad('Quantité introduite :')} n(${rxn.titrant.formula}) = ${state.nTitrantInjecte} mol`;
   }
 
   const tdTitre = document.getElementById('foot-titre');
   if (tdTitre) {
-    tdTitre.innerHTML = `Quantité initiale : nᵢ(${rxn.titre.formula}) = ${state.niTitre} mol<br>`
-                      + `Quantité restante : n(${rxn.titre.formula}) = ${state.nTitreRestant} mol`;
+    tdTitre.innerHTML = `${trad('Quantité initiale :')} nᵢ(${rxn.titre.formula}) = ${state.niTitre} mol<br>`
+                      + `${trad('Quantité restante :')} n(${rxn.titre.formula}) = ${state.nTitreRestant} mol`;
   }
 
   rebuildCmpRow();
@@ -145,7 +145,7 @@ function updateTableFoot() {
 /* ══════════════════════════════════════════════════════════════════════════
    COMPARAISON
 ══════════════════════════════════════════════════════════════════════════ */
-const CMP_LABELS = ['Non', 'Comparaison brute', 'Comparaison avec coeff. stœch.'];
+const CMP_LABELS = [trad('Non'), trad('Comparaison brute'), trad('Comparaison avec coeff. stœch.')];
 
 function rebuildCmpRow() {
   const tdProd = document.getElementById('foot-produit');
@@ -168,10 +168,10 @@ function rebuildCmpRow() {
   const atEquiv   = Math.abs(ratioA - ratioB) < 1e-9;
   const pastEquiv = ratioA - ratioB > 1e-9;
   const equivMsg = atEquiv
-    ? `<br><span class="cmp-equiv-exact">Point d'équivalence atteint !</span>`
+    ? `<br><span class="cmp-equiv-exact">${trad('Point d\'équivalence atteint !')}</span>`
     : pastEquiv
-      ? `<br><span class="cmp-equiv-past">Équivalence dépassée</span>`
-      : `<br><span class="cmp-nonequiv">Avant l'équivalence</span>`;
+      ? `<br><span class="cmp-equiv-past">${trad('Équivalence dépassée')}</span>`
+      : `<br><span class="cmp-nonequiv">${trad('Avant l\'équivalence')}</span>`;
 
   if (state.comparaisonMode === 1) {
     // Comparaison brute : n(A) vs ni(B) — sans coefficients
@@ -392,11 +392,11 @@ function _syncBtnGraphPrincipal() {
   if (!btnPh) return;
   if (state.titrageType === 'phmetrique') {
     btnPh.style.display = '';
-    btnPh.textContent = "Afficher l'évolution du pH";
+    btnPh.textContent = trad("Afficher l'évolution du pH");
     btnPh.classList.toggle('active', !!state.titrageShowGraphPH);
   } else if (state.titrageType === 'conductimetrique') {
     btnPh.style.display = '';
-    btnPh.textContent = "Afficher l'évolution de la conductivité";
+    btnPh.textContent = trad("Afficher l'évolution de la conductivité");
     btnPh.classList.toggle('active', !!state.titrageShowGraphSigma);
   } else {
     btnPh.style.display = 'none';
@@ -603,7 +603,7 @@ function toggleCacherTitreTitrage() {
     mask.innerHTML = `
       <div id="titrage-conc-mask-inner">
         <span id="titrage-conc-mask-qmark">?</span>
-        <span>Concentration masquée</span>
+        <span>${trad('Concentration masquée')}</span>
       </div>`;
   } else {
     mask.style.display = 'none';
@@ -877,7 +877,7 @@ function _updateTableMask() {
   mask.innerHTML = `
     <div id="titre-mask-inner">
       <span id="titre-mask-qmark">?</span>
-      <span>Réactif titré masqué</span>
+      <span>${trad('Réactif titré masqué')}</span>
     </div>`;
 }
 
@@ -1449,7 +1449,7 @@ function majBarreProgression() {
   if (!testState.actif) { bar.classList.remove('visible'); bar.innerHTML = ''; return; }
   const total = testState.rxnList.length;
   const num   = testState.rxnListIdx + 1;
-  bar.innerHTML = `<div>Réaction : ${num} / ${total}</div><div>Score : ${testState.score} pt${testState.score > 1 ? 's' : ''}</div>`;
+  bar.innerHTML = `<div>${trad('Réaction : {a} / {b}', { a: num, b: total })}</div><div>${testState.score > 1 ? trad('Score : {n} pts', { n: testState.score }) : trad('Score : {n} pt', { n: testState.score })}</div>`;
   bar.classList.add('visible');
 }
 
@@ -1477,22 +1477,22 @@ function setTestUI(actif) {
   // Bouton mode test → sortir
   const btnTest = document.getElementById('btn-test-mode');
   if (actif) {
-    if (btnTest) { btnTest.textContent = '✕ Sortir du mode test'; btnTest.className = 'btn btn-quitter-test'; btnTest.onclick = quitterModeTest; }
+    if (btnTest) { btnTest.textContent = trad('✕ Sortir du mode test'); btnTest.className = 'btn btn-quitter-test'; btnTest.onclick = quitterModeTest; }
   } else {
-    if (btnTest) { btnTest.innerHTML = '&#9881; Mode Test'; btnTest.className = 'btn btn-test-mode'; btnTest.onclick = ouvrirConfirmTest; }
+    if (btnTest) { btnTest.innerHTML = trad('⚙ Mode Test'); btnTest.className = 'btn btn-test-mode'; btnTest.onclick = ouvrirConfirmTest; }
   }
 }
 
 function ouvrirConfirmTest() {
   afficherOverlay(`
-    <h2>Mode Test</h2>
-    <p>Choisissez un niveau :</p>
+    <h2>${trad('Mode Test')}</h2>
+    <p>${trad('Choisissez un niveau :')}</p>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerTest(1)">Niveau 1</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerTest(2)">Niveau 2</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerTest(1)">${trad('Niveau 1')}</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerTest(2)">${trad('Niveau 2')}</button>
     </div>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">Annuler</button>
+      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">${trad('Annuler')}</button>
     </div>`);
 }
 
@@ -1567,14 +1567,14 @@ function chargerReactionTest() {
 
 function _afficherPopupSaisie(rxn) {
   const labelFormule = rxn.titre.formula;
-  const msgHtml = `Quelle est la quantité initiale de réactif titré <strong>${labelFormule}</strong> ?`;
+  const msgHtml = trad('Quelle est la quantité initiale de réactif titré <strong>{a}</strong> ?', { a: labelFormule });
   const btnsHtml = `
     <div id="test-input-wrap">
       <span id="test-input-label">nᵢ(${labelFormule}) =</span>
       <input type="number" id="test-input-qty" min="1" max="30" step="1" value="1" />
       <span id="test-input-unit">mol</span>
     </div>
-    <button class="btn-test-confirm btn-test-oui" onclick="validerReponseTest()">Valider</button>`;
+    <button class="btn-test-confirm btn-test-oui" onclick="validerReponseTest()">${trad('Valider')}</button>`;
   afficherPopupTest(msgHtml, '', btnsHtml);
 
   // Soumettre avec Entrée
@@ -1615,18 +1615,18 @@ function validerReponseTest() {
   const rxn = TITRAGE_REACTIONS[testState.rxnList[testState.rxnListIdx]];
   const estDerniere = testState.rxnListIdx >= testState.rxnList.length - 1;
   const btnSuivant = estDerniere
-    ? `<button class="btn-test-confirm btn-test-green" onclick="afficherScoreFinal()">Voir le score ➜</button>`
-    : `<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`;
+    ? `<button class="btn-test-confirm btn-test-green" onclick="afficherScoreFinal()">${trad('Voir le score ➜')}</button>`
+    : `<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`;
 
   if (ok) {
     afficherPopupTest(
-      `✓ Bravo ! nᵢ(${rxn.titre.formula}) = ${bonne} mol (+1 point)`,
+      trad('✓ Bravo ! {a} mol (+1 point)', { a: `nᵢ(${rxn.titre.formula}) = ${bonne}` }),
       'ok',
       btnSuivant
     );
   } else {
     afficherPopupTest(
-      `✗ Incorrect. La bonne réponse était nᵢ(${rxn.titre.formula}) = ${bonne} mol (0 point)`,
+      trad('✗ Incorrect. La bonne réponse était {a} mol (0 point)', { a: `nᵢ(${rxn.titre.formula}) = ${bonne}` }),
       'nok',
       btnSuivant
     );
@@ -1649,17 +1649,17 @@ function afficherScoreFinal() {
   const score = testState.score;
   const pct = score / total;
   const message = pct >= 0.8
-    ? 'Excellent ! Très bonne maîtrise du titrage.'
+    ? trad('Excellent ! Très bonne maîtrise du titrage.')
     : pct >= 0.6
-      ? 'Bien ! Quelques notions à revoir.'
-      : 'À retravailler. Refais le test après révision.';
+      ? trad('Bien ! Quelques notions à revoir.')
+      : trad('À retravailler. Refais le test après révision.');
   afficherOverlay(`
-    <h2>Résultat du test — Niveau ${testState.niveau}</h2>
+    <h2>${trad('Résultat du test — Niveau {n}', { n: testState.niveau })}</h2>
     <div id="test-score-display">${score} / ${total}</div>
     <p>${message}</p>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-oui" onclick="relancerTest()">Réessayer</button>
-      <button class="btn-test-confirm btn-test-non" onclick="quitterModeTest()">Sortir</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="relancerTest()">${trad('Réessayer')}</button>
+      <button class="btn-test-confirm btn-test-non" onclick="quitterModeTest()">${trad('Sortir')}</button>
     </div>`);
 }
 
@@ -2382,7 +2382,7 @@ function _choisirBecher() {
   state.titrageBecherNominal = BECHERS_STD.find(v => v >= vMax * 1.2) ?? 600;
   // Mettre à jour l'indicateur dans le panel
   const ind = document.getElementById('becher-indicator');
-  if (ind) ind.textContent = `Bécher utilisé : ${state.titrageBecherNominal} mL`;
+  if (ind) ind.textContent = trad('Bécher utilisé : {n} mL', { n: state.titrageBecherNominal });
 }
 
 /** Réinitialise le titrage. */
@@ -2520,7 +2520,7 @@ function svgXtoPx(svgX) {
 function _updateLabelVolume() {
   const lbl = document.getElementById('label-volume-verse');
   if (!lbl) return;
-  lbl.textContent = state.titrageVverse.toFixed(2).replace('.', ',') + ' mL versé';
+  lbl.textContent = trad('{v} mL versé', { v: state.titrageVverse.toFixed(2).replace('.', I18n.virgule) });
 
   const buretteLeftX = 84.744;
   const vVerse    = state.titrageVverse % BURETTE.MAX_ML;
@@ -2744,7 +2744,7 @@ function _demarrerVidageAuto() {
   const box = document.getElementById('burette-box');
   if (box) box.classList.add('auto-running');
   const btnAuto = document.getElementById('btn-vidage-auto');
-  if (btnAuto) { btnAuto.textContent = '⏹ Arrêter'; btnAuto.classList.add('running'); }
+  if (btnAuto) { btnAuto.textContent = trad('⏹ Arrêter'); btnAuto.classList.add('running'); }
 
   _setRobinetOuvert(true);
   let _dernierPalier = Math.floor(state.titrageVverse);
@@ -2780,7 +2780,7 @@ function _arreterVidageAuto() {
   const box = document.getElementById('burette-box');
   if (box) box.classList.remove('auto-running');
   const btnAuto = document.getElementById('btn-vidage-auto');
-  if (btnAuto) { btnAuto.textContent = '▶ Vidage automatique'; btnAuto.classList.remove('running'); }
+  if (btnAuto) { btnAuto.textContent = trad('▶ Vidage automatique'); btnAuto.classList.remove('running'); }
 }
 
 
@@ -3154,7 +3154,7 @@ function ouvrirModalIndicateur() {
     const tdZone = document.createElement('td');
     const badge = document.createElement('span');
     badge.className = 'indic-zone-badge';
-    badge.textContent = `${indic.pHmin.toFixed(1).replace('.',',')} – ${indic.pHmax.toFixed(1).replace('.',',')}`;
+    badge.textContent = `${indic.pHmin.toFixed(1).replace('.',I18n.virgule)} – ${indic.pHmax.toFixed(1).replace('.',I18n.virgule)}`;
     tdZone.appendChild(badge);
     tr.appendChild(tdZone);
 
@@ -3226,10 +3226,10 @@ function _updateIndicateurBtn() {
 
   if (state.titrageIndicateur !== null) {
     const indic = INDICATEURS_COLORES[state.titrageIndicateur];
-    btn.textContent = indic ? `Indicateur : ${indic.nom}` : 'Ajouter un indicateur coloré.';
+    btn.textContent = indic ? trad('Indicateur : {nom}', { nom: indic.nom }) : trad('Ajouter un indicateur coloré.');
     btn.classList.add('has-indicateur');
   } else {
-    btn.textContent = 'Ajouter un indicateur coloré.';
+    btn.textContent = trad('Ajouter un indicateur coloré.');
     btn.classList.remove('has-indicateur');
   }
 
@@ -4622,7 +4622,7 @@ function toggleZoomBecher() {
   if (zone)  zone.classList.toggle('avec-zoom', state.titrageZoomBecher);
   if (btn) {
     btn.classList.toggle('active', state.titrageZoomBecher);
-    btn.innerHTML = state.titrageZoomBecher ? 'Fermer le zoom' : 'Zoom bécher';
+    btn.innerHTML = state.titrageZoomBecher ? trad('Fermer le zoom') : trad('Zoom bécher');
   }
   _fermerMenusGraphe();
   _syncZoomOverlayVars();
@@ -4766,16 +4766,16 @@ function ouvrirModalTestTitrage() {
     return;
   }
   afficherOverlay(`
-    <h2>Mode Test — Titrage</h2>
-    <p>Choisissez le type de titrage à pratiquer :</p>
+    <h2>${trad('Mode Test — Titrage')}</h2>
+    <p>${trad('Choisissez le type de titrage à pratiquer :')}</p>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique')">Colorimétrique</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique-ac')">Colorimétrique (indicateur coloré)</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('phmetrique')">pH-métrique</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('conductimetrique')">Conductimétrique</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique')">${trad('Colorimétrique')}</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique-ac')">${trad('Colorimétrique (indicateur coloré)')}</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('phmetrique')">${trad('pH-métrique')}</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('conductimetrique')">${trad('Conductimétrique')}</button>
     </div>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">Annuler</button>
+      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">${trad('Annuler')}</button>
     </div>`);
 }
 
@@ -5038,10 +5038,10 @@ function setTitrageTestUI(actif) {
   const btnTest = document.getElementById('btn-test-titrage');
   if (btnTest) {
     if (actif) {
-      btnTest.innerHTML = '✕ Sortir du mode test';
+      btnTest.innerHTML = trad('✕ Sortir du mode test');
       btnTest.className = 'btn btn-quitter-test';
     } else {
-      btnTest.innerHTML = '&#9881; Mode Test';
+      btnTest.innerHTML = trad('⚙ Mode Test');
       btnTest.className = 'btn btn-test-mode';
     }
   }
@@ -5164,7 +5164,7 @@ function validerReponseTestTitrage() {
 
   // Validation des entrées
   if (isNaN(veqSaisie) || isNaN(mantisseSaisie) || isNaN(expSaisi)) {
-    fb.textContent = 'Veuillez remplir tous les champs.';
+    fb.textContent = trad('Veuillez remplir tous les champs.');
     fb.className = 'nok';
     return;
   }
@@ -5189,23 +5189,23 @@ function validerReponseTestTitrage() {
 
   let msg, cssClass;
   if (okVeq && okConc) {
-    msg      = '✓ Bravo ! Les deux réponses sont correctes.<br>'
-             + 'V<sub>éq</sub> = ' + veqCorrStr
+    msg      = trad('✓ Bravo ! Les deux réponses sont correctes.') + '<br>'
+             + trad('V<sub>éq</sub>') + ' = ' + veqCorrStr
              + ' &nbsp;|&nbsp; C = ' + concCorrStr;
     cssClass = 'ok';
   } else if (okVeq && !okConc) {
-    msg      = '✓ Volume équivalent correct.<br>'
-             + '✗ Concentration incorrecte.<br>'
+    msg      = trad('✓ Volume équivalent correct.') + '<br>'
+             + trad('✗ Concentration incorrecte.') + '<br>'
              + 'C = ' + concCorrStr;
     cssClass = 'ok-partial';
   } else if (!okVeq && okConc) {
-    msg      = '✗ Volume équivalent incorrect.<br>'
-             + 'V<sub>éq</sub> = ' + veqCorrStr + '<br>'
-             + '✓ Concentration correcte.';
+    msg      = trad('✗ Volume équivalent incorrect.') + '<br>'
+             + trad('V<sub>éq</sub>') + ' = ' + veqCorrStr + '<br>'
+             + trad('✓ Concentration correcte.');
     cssClass = 'ok-partial';
   } else {
-    msg      = '✗ Les deux réponses sont incorrectes.<br>'
-             + 'V<sub>éq</sub> = ' + veqCorrStr
+    msg      = trad('✗ Les deux réponses sont incorrectes.') + '<br>'
+             + trad('V<sub>éq</sub>') + ' = ' + veqCorrStr
              + ' &nbsp;|&nbsp; C = ' + concCorrStr;
     cssClass = 'nok';
   }
@@ -5273,16 +5273,16 @@ function autreTitrageTest() {
   if (panel) panel.style.display = 'none';
   _masquerPheMsg();
   afficherOverlay(`
-    <h2>Mode Test — Titrage</h2>
-    <p>Choisissez le type de titrage à pratiquer :</p>
+    <h2>${trad('Mode Test — Titrage')}</h2>
+    <p>${trad('Choisissez le type de titrage à pratiquer :')}</p>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique')">Colorimétrique</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique-ac')">Colorimétrique (indicateur coloré)</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('phmetrique')">pH-métrique</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('conductimetrique')">Conductimétrique</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique')">${trad('Colorimétrique')}</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique-ac')">${trad('Colorimétrique (indicateur coloré)')}</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('phmetrique')">${trad('pH-métrique')}</button>
+      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('conductimetrique')">${trad('Conductimétrique')}</button>
     </div>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay(); quitterModeTestTitrage()">Annuler</button>
+      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay(); quitterModeTestTitrage()">${trad('Annuler')}</button>
     </div>`);
 }
 

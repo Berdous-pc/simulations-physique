@@ -96,8 +96,8 @@ function resetRedox() {
   resetLoupe();
   var S = oxydant(sim.solution);
   document.getElementById('lbl-solution-ions').innerHTML = S.anion
-    ? 'Ions ' + ionHTML(sim.solution) + ' et ' + anionHTML(S.anion) + ' (spectateurs)'
-    : 'Molécules ' + ionHTML(sim.solution) + ' dissoutes dans l’eau';
+    ? trad('Ions {a} et {b} (spectateurs)', { a: ionHTML(sim.solution), b: anionHTML(S.anion) })
+    : trad('Molécules {a} dissoutes dans l’eau', { a: ionHTML(sim.solution) });
   majEquations();
   sim.needsRedraw = true;
 }
@@ -110,7 +110,7 @@ function togglePlonger() {
 function majBoutonPlonger() {
   var btn = document.getElementById('btn-plonger');
   if (!btn) return;
-  btn.textContent = lame.cible === 'becher' ? '⬆ Retirer la lame' : '⬇ Plonger la lame';
+  btn.textContent = lame.cible === 'becher' ? trad('⬆ Retirer la lame') : trad('⬇ Plonger la lame');
 }
 
 // ── Pause / vitesse (communes aux deux onglets) ───────────────────────
@@ -118,7 +118,7 @@ function togglePause() {
   sim.paused = !sim.paused;
   ['btn-playpause', 'btn-playpause-pile'].forEach(function (id) {
     var btn = document.getElementById(id);
-    btn.textContent = sim.paused ? '▶ Reprendre' : '⏸ Pause';
+    btn.textContent = sim.paused ? trad('▶ Reprendre') : trad('⏸ Pause');
     btn.className   = 'btn ' + (sim.paused ? 'btn-play' : 'btn-pause');
   });
 }
@@ -129,7 +129,7 @@ var SPEED_STEPS = [0.10, 0.50, 1.00, 2.00];
 
 function onSliderSpeed(val) {
   sim.speedFactor = SPEED_STEPS[parseInt(val, 10)];
-  var txt = sim.speedFactor.toFixed(2).replace('.', ',');
+  var txt = sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
   document.getElementById('lbl-speed').textContent = txt;
   document.getElementById('lbl-speed-pile').textContent = txt;
   document.getElementById('sl-speed').value = val;
@@ -148,7 +148,7 @@ function _basculer(id, cle) {
 function toggleEquations() {
   _basculer('btn-equations', 'showEquations');
   document.getElementById('btn-equations').textContent =
-    sim.showEquations ? 'Masquer les équations' : 'Afficher les équations';
+    sim.showEquations ? trad('Masquer les équations') : trad('Afficher les équations');
   _majVisibiliteEquations();
 }
 function toggleElectrons()   { _basculer('btn-electrons', 'showElectrons'); }
@@ -183,28 +183,26 @@ function majEquations() {
     var mult = function (n) { return n > 1 ? '<td class="eq-mult">× ' + n + '</td>' : '<td></td>'; };
     html =
       '<table class="eq-table">' +
-      '<tr><td class="eq-lbl">Couples</td><td class="eq-val">' +
-        ionHTML(Y) + '/' + Y + ' &nbsp;et&nbsp; ' + ionHTML(X) + '/' + X + '</td><td></td></tr>' +
-      '<tr id="eq-ligne-ox"><td class="eq-lbl eq-ox">Oxydation ' + MX.du + '</td><td class="eq-val">' +
+      '<tr><td class="eq-lbl">' + trad('Couples') + '</td><td class="eq-val">' +
+        ionHTML(Y) + '/' + Y + ' &nbsp;' + trad('et') + '&nbsp; ' + ionHTML(X) + '/' + X + '</td><td></td></tr>' +
+      '<tr id="eq-ligne-ox"><td class="eq-lbl eq-ox">' + trad('Oxydation {du}', { du: MX.du }) + '</td><td class="eq-val">' +
         X + _etat('s') + ' = ' + ionHTML(X) + _etat('aq') + ' + ' + _electrons(MX.charge) +
         '</td>' + mult(st.coefMetal) + '</tr>' +
-      '<tr id="eq-ligne-red"><td class="eq-lbl eq-red">Réduction des ' + MY.nomIon + '</td><td class="eq-val">' +
+      '<tr id="eq-ligne-red"><td class="eq-lbl eq-red">' + trad('Réduction des {ions}', { ions: MY.nomIon }) + '</td><td class="eq-val">' +
         ionHTML(Y) + _etat('aq') + ' + ' + _electrons(MY.charge) + ' = ' + Y + _etat('s') +
         '</td>' + mult(st.coefIon) + '</tr>' +
-      '<tr class="eq-bilan" id="eq-ligne-bilan"><td class="eq-lbl">Équation de la réaction</td><td class="eq-val">' +
+      '<tr class="eq-bilan" id="eq-ligne-bilan"><td class="eq-lbl">' + trad('Équation de la réaction') + '</td><td class="eq-val">' +
         _coef(st.coefMetal) + X + _etat('s') + ' + ' + _coef(st.coefIon) + ionHTML(Y) + _etat('aq') +
         ' → ' + _coef(st.coefMetal) + ionHTML(X) + _etat('aq') + ' + ' + _coef(st.coefIon) + Y + _etat('s') +
         '</td><td></td></tr>' +
       '</table>';
   } else if (X === Y) {
-    html = '<div class="eq-rien">Aucune transformation : la lame et les ions appartiennent au même couple ' +
-           ionHTML(Y) + '/' + Y + '.' +
-           '<span class="eq-sous">Le métal ne peut pas réduire ses propres ions.</span></div>';
+    html = '<div class="eq-rien">' + trad('Aucune transformation : la lame et les ions appartiennent au même couple {c}.', { c: ionHTML(Y) + '/' + Y }) +
+           '<span class="eq-sous">' + trad('Le métal ne peut pas réduire ses propres ions.') + '</span></div>';
   } else {
-    html = '<div class="eq-rien">Aucune transformation entre ' + MX.le + ' et les ' + MY.nomIon + '.' +
-           '<span class="eq-sous">Couples ' + ionHTML(Y) + '/' + Y + ' et ' + ionHTML(X) + '/' + X +
-           ' : c’est la transformation inverse qui se produit (lame ' + MY.de +
-           ' dans une solution d’' + MX.nomIon + ').</span></div>';
+    html = '<div class="eq-rien">' + trad('Aucune transformation entre {metal} et les {ions}.', { metal: MX.le, ions: MY.nomIon }) +
+           '<span class="eq-sous">' + trad('Couples {a} et {b}', { a: ionHTML(Y) + '/' + Y, b: ionHTML(X) + '/' + X }) +
+           trad(' : c’est la transformation inverse qui se produit (lame {de} dans une solution d’{ions}).', { de: MY.de, metal: MY.nom, ions: MX.nomIon }) + '</span></div>';
   }
   document.getElementById('equations').innerHTML = html;
 }
@@ -218,17 +216,17 @@ function majEquations() {
 // oxydé (cuivre, argent dans l'acide ; argent avec Fe³⁺ ou I₂).
 function _equationsAutreOxydant(X, Y) {
   var MX = METAUX[X], O = oxydant(Y), d = demiReduction(Y);
-  var couples = 'Couples ' + O.couple + ' et ' + ionHTML(X) + '/' + X;
+  var couples = trad('Couples {a} et {b}', { a: O.couple, b: ionHTML(X) + '/' + X });
   if (!reactionPossible(X, Y)) {
     if (Y === 'H' && MX.E0 < 0) {
-      return '<div class="eq-rien">Aucune transformation observable entre ' + MX.le + ' et les ' + O.nomIon + '.' +
-             '<span class="eq-sous">' + couples + ' : ' + MX.le +
-             ' devrait être oxydé par les ions H<sup>+</sup>, mais la transformation est si lente' +
-             ' qu’on n’observe rien.</span></div>';
+      return '<div class="eq-rien">' + trad('Aucune transformation observable entre {metal} et les {ions}.', { metal: MX.le, ions: O.nomIon }) +
+             '<span class="eq-sous">' + couples +
+             trad(' : {metal} devrait être oxydé par les ions H<sup>+</sup>, mais la transformation est si lente qu’on n’observe rien.', { metal: MX.le }) + '</span></div>';
     }
-    return '<div class="eq-rien">Aucune transformation entre ' + MX.le + ' et les ' + O.nomIon + '.' +
-           '<span class="eq-sous">' + couples + ' : ' + MX.le +
-           (Y === 'H' ? ' n’est pas attaqué par l’acide chlorhydrique.' : ' n’est pas oxydé par les ' + O.nomIon + '.') +
+    return '<div class="eq-rien">' + trad('Aucune transformation entre {metal} et les {ions}.', { metal: MX.le, ions: O.nomIon }) +
+           '<span class="eq-sous">' + couples +
+           (Y === 'H' ? trad(' : {metal} n’est pas attaqué par l’acide chlorhydrique.', { metal: MX.le })
+                      : trad(' : {metal} n’est pas oxydé par les {ions}.', { metal: MX.le, ions: O.nomIon })) +
            '</span></div>';
   }
   var st = stoechiometrie(X, Y);
@@ -239,15 +237,15 @@ function _equationsAutreOxydant(X, Y) {
     ? _coef(st.coefMetal + st.coefProduit) + red
     : _coef(st.coefMetal) + ionHTML(X) + _etat('aq') + ' + ' + _coef(st.coefProduit) + red;
   return '<table class="eq-table">' +
-    '<tr><td class="eq-lbl">Couples</td><td class="eq-val">' +
-      O.couple + ' &nbsp;et&nbsp; ' + ionHTML(X) + '/' + X + '</td><td></td></tr>' +
-    '<tr id="eq-ligne-ox"><td class="eq-lbl eq-ox">Oxydation ' + MX.du + '</td><td class="eq-val">' +
+    '<tr><td class="eq-lbl">' + trad('Couples') + '</td><td class="eq-val">' +
+      O.couple + ' &nbsp;' + trad('et') + '&nbsp; ' + ionHTML(X) + '/' + X + '</td><td></td></tr>' +
+    '<tr id="eq-ligne-ox"><td class="eq-lbl eq-ox">' + trad('Oxydation {du}', { du: MX.du }) + '</td><td class="eq-val">' +
       X + _etat('s') + ' = ' + ionHTML(X) + _etat('aq') + ' + ' + _electrons(MX.charge) +
       '</td>' + mult(st.coefMetal) + '</tr>' +
     '<tr id="eq-ligne-red"><td class="eq-lbl eq-red">' + O.reduction + '</td><td class="eq-val">' +
       _coef(d.nOx) + ox + ' + ' + _electrons(d.a) + ' = ' + _coef(d.nRed) + red +
       '</td>' + mult(st.multRed) + '</tr>' +
-    '<tr class="eq-bilan" id="eq-ligne-bilan"><td class="eq-lbl">Équation de la réaction</td><td class="eq-val">' +
+    '<tr class="eq-bilan" id="eq-ligne-bilan"><td class="eq-lbl">' + trad('Équation de la réaction') + '</td><td class="eq-val">' +
       _coef(st.coefMetal) + X + _etat('s') + ' + ' + _coef(st.coefIon) + ox + ' → ' + produits +
       '</td><td></td></tr>' +
     '</table>';
@@ -332,37 +330,33 @@ function _synchroniserPanneauPile() {
   var lc = document.getElementById('lbl-cuve');
   lc.style.display = pac || plomb ? '' : 'none';
   if (pac) {
-    lc.innerHTML = 'Électrodes de platine poreuses, alimentées en continu en dihydrogène (à gauche) et en ' +
-                   'dioxygène (à droite), séparées par un électrolyte acide (membrane échangeuse de protons).';
+    lc.innerHTML = trad('Électrodes de platine poreuses, alimentées en continu en dihydrogène (à gauche) et en dioxygène (à droite), séparées par un électrolyte acide (membrane échangeuse de protons).');
   } else if (plomb) {
-    lc.innerHTML = 'Plaque de plomb (Pb, à gauche) et plaque de dioxyde de plomb (PbO<sub>2</sub>, à droite) ' +
-                   'dans l’acide sulfurique (2 H<sup>+</sup> + SO<sub>4</sub><sup>2−</sup>). ' +
-                   (pile.plombEtat === 'charge' ? 'Accumulateur chargé au départ.'
-                                                : 'Accumulateur déchargé au départ : sulfate de plomb sur les plaques.');
+    lc.innerHTML = trad('Plaque de plomb (Pb, à gauche) et plaque de dioxyde de plomb (PbO<sub>2</sub>, à droite) dans l’acide sulfurique (2 H<sup>+</sup> + SO<sub>4</sub><sup>2−</sup>).') + ' ' +
+                   (pile.plombEtat === 'charge' ? trad('Accumulateur chargé au départ.')
+                                                : trad('Accumulateur déchargé au départ : sulfate de plomb sur les plaques.'));
   }
   ['gauche', 'droite'].forEach(function (cote, i) {
     document.getElementById('sl-c-' + cote).value = pile.iC0[i];
     document.getElementById('lbl-c-' + cote).textContent = _formatC0(concInitiale(i));
   });
-  document.getElementById('titre-c-gauche').textContent = cuve ? 'Concentration de la solution' : 'Concentration à gauche';
+  document.getElementById('titre-c-gauche').textContent = cuve ? trad('Concentration de la solution') : trad('Concentration à gauche');
   // Pas de concentration à régler pour une électrode de référence (KCl saturé)
   var ref = function (i) { return deux && !!DEMI_PILES_REF[pile.metaux[i]]; };
   document.getElementById('row-c-gauche').style.display = pac || plomb || ref(0) ? 'none' : '';
   document.getElementById('row-c-droite').style.display = deux && !ref(1) ? '' : 'none';
   document.getElementById('lbl-parametres').textContent = pac
-    ? 'Pile à combustible : électrolyte de concentration fixée ([H⁺] = 1 mol/L).'
+    ? trad('Pile à combustible : électrolyte de concentration fixée ([H⁺] = 1 mol/L).')
     : plomb
-    ? 'Accumulateur : acide sulfurique à 2 mol/L une fois chargé (100 mL), 0,05 mol de matière active par plaque.'
-    : 'Concentration du cation (métal), du soluté (chlorure, sulfate de sodium, iodure, permanganate), ' +
-      'des ions H⁺ (acide), ou de chaque espèce d’un couple en solution (Fe³⁺ et Fe²⁺, I₂ et I⁻, MnO₄⁻ et Mn²⁺). ' +
-      'Volume de chaque solution : 100 mL. Un changement remet l’expérience à zéro.';
+    ? trad('Accumulateur : acide sulfurique à 2 mol/L une fois chargé (100 mL), 0,05 mol de matière active par plaque.')
+    : trad('Concentration du cation (métal), du soluté (chlorure, sulfate de sodium, iodure, permanganate), des ions H⁺ (acide), ou de chaque espèce d’un couple en solution (Fe³⁺ et Fe²⁺, I₂ et I⁻, MnO₄⁻ et Mn²⁺). Volume de chaque solution : 100 mL. Un changement remet l’expérience à zéro.');
   document.getElementById('sl-resistance').value = pile.iR;
   document.getElementById('lbl-resistance').textContent = RESISTANCES[pile.iR];
   document.getElementById('sl-tension').value = pile.iU;
   document.getElementById('lbl-tension').textContent = formatNombre(tensionGenerateur(), 2);
 }
 
-function _formatC0(c) { return (c < 0.1 ? c.toFixed(2) : c.toFixed(c < 1 ? 2 : 1)).replace('.', ','); }
+function _formatC0(c) { return (c < 0.1 ? c.toFixed(2) : c.toFixed(c < 1 ? 2 : 1)).replace('.', I18n.virgule); }
 
 function onSelectExperience(v) {
   var X = EXPERIENCES[v], bacAvant = pile.bac;
@@ -427,20 +421,19 @@ function _majLibellesPile() {
     if (deuxBechers()) {
       var S = SOLUTIONS[demiPile(cle).sol];
       document.getElementById('lbl-' + cote).innerHTML = G
-        ? 'Électrode de platine où barbote le ' + G.nom.toLowerCase() + ', dans une solution (' +
-          _especesSolutionHTML(S).join(' + ') + ')'
+        ? trad('Électrode de platine où barbote le {gaz}, dans une solution ({especes})',
+               { gaz: G.nom.toLowerCase(), especes: _especesSolutionHTML(S).join(' + ') })
         : DEMI_PILES_REF[cle]
-        ? 'Électrode de référence, dans le chlorure de potassium saturé : potentiel fixe, ' +
-          formatNombre(REFERENCES[cle].E, 3) + ' V'
+        ? trad('Électrode de référence, dans le chlorure de potassium saturé : potentiel fixe, {u} V',
+               { u: formatNombre(REFERENCES[cle].E, 3) })
         : DEMI_PILES_SOL[cle]
-        ? 'Électrode de platine dans ' + _especesSolutionHTML(S).join(' + ')
-        : 'Lame ' + METAUX[cle].de + ' dans ' + ionHTML(cle) + ' + ' + anionHTML(S.anion);
+        ? trad('Électrode de platine dans {especes}', { especes: _especesSolutionHTML(S).join(' + ') })
+        : trad('Lame {de} dans {especes}', { de: METAUX[cle].de, especes: ionHTML(cle) + ' + ' + anionHTML(S.anion) });
     }
   });
   if (enCuve()) {
     var S = SOLUTIONS[pile.solution];
-    document.getElementById('lbl-solution-cuve').innerHTML = 'Espèces : ' + _especesSolutionHTML(S).join(' + ') +
-      ' (et l’eau, H<sub>2</sub>O).';
+    document.getElementById('lbl-solution-cuve').innerHTML = trad('Espèces : {especes} (et l’eau, H<sub>2</sub>O).', { especes: _especesSolutionHTML(S).join(' + ') });
   }
 }
 
@@ -512,12 +505,12 @@ function _majPanneauCircuit() {
   document.getElementById('btn-polarite').disabled = !gen;
   var btnK = document.getElementById('btn-interrupteur');
   btnK.disabled = !courantPossible();
-  btnK.title = pile.interrupteur ? 'Ouvrir l’interrupteur K' : 'Fermer l’interrupteur K';
+  btnK.title = pile.interrupteur ? trad('Ouvrir l’interrupteur K') : trad('Fermer l’interrupteur K');
   btnK.classList.toggle('active', pile.interrupteur && courantPossible());
   btnK.setAttribute('aria-pressed', String(pile.interrupteur));
   var btnP = document.getElementById('btn-pont');
   btnP.style.display = deuxBechers() ? '' : 'none';
-  btnP.textContent = pile.pontBaisse ? 'Sortir le pont salin' : 'Replonger le pont salin';
+  btnP.textContent = pile.pontBaisse ? trad('Sortir le pont salin') : trad('Replonger le pont salin');
   btnP.classList.toggle('active', !pile.pontBaisse);
   btnP.setAttribute('aria-pressed', String(!pile.pontBaisse));
   // Le courant change aussitôt (même en pause)
@@ -535,8 +528,8 @@ function _majSeuil() {
   var txt = '';
   if (pile.dipole === 'generateur') {
     var s = seuilElectrolyse();
-    txt = s === null ? 'Dans le sens de la pile : il l’aide à débiter.'
-                     : 'Électrolyse au-delà de ' + formatNombre(s, 2) + ' V environ.';
+    txt = s === null ? trad('Dans le sens de la pile : il l’aide à débiter.')
+                     : trad('Électrolyse au-delà de {u} V environ.', { u: formatNombre(s, 2) });
   }
   if (txt === _noteAffichee) return;
   _noteAffichee = txt;
@@ -573,7 +566,7 @@ function toggleOptionPile(id, cle) {
 function toggleEquationsPile() {
   toggleOptionPile('btn-equations-pile', 'showEquations');
   document.getElementById('btn-equations-pile').textContent =
-    pile.showEquations ? 'Masquer les équations' : 'Afficher les équations';
+    pile.showEquations ? trad('Masquer les équations') : trad('Afficher les équations');
   _majVisibiliteEquations();
 }
 
@@ -590,7 +583,7 @@ function _majMesures(force) {
   var valeurs = {
     'ro-duree': formatDuree(pile.t),
     'ro-intensite': formatNombre(pile.I * 1000, 1) + ' mA',
-    'ro-charge': Math.round(pile.Q).toLocaleString('fr-FR') + ' C'
+    'ro-charge': Math.round(pile.Q).toLocaleString(I18n.langue) + ' C'
   };
   for (var id in valeurs) {
     if (!force && _mesuresAffichees[id] === valeurs[id]) continue;
@@ -671,7 +664,7 @@ function _equationsPileHTML() {
   var sI = I > 0 ? 1 : I < 0 ? -1 : 0;
   var gen = pile.dipole === 'generateur';
   var seuil = gen ? seuilElectrolyse() : null;
-  var cote = function (i) { return i === 0 ? 'gauche' : 'droite'; };
+  var cote = function (i) { return i === 0 ? trad('gauche') : trad('droite'); };
   var iA, forcee;
   if (sI) {
     iA = sI > 0 ? 0 : 1;
@@ -683,19 +676,18 @@ function _equationsPileHTML() {
     iA = E > 0 ? 0 : 1;                          // pôle − de la pile
     forcee = false;
   } else {
-    return '<div class="eq-rien">Aucune tension entre les électrodes.' +
+    return '<div class="eq-rien">' + trad('Aucune tension entre les électrodes.') +
       '<span class="eq-sous">' + (enPlomb()
-        ? 'Accumulateur déchargé : les plaques sont couvertes de sulfate de plomb. Il se recharge avec un ' +
-          'générateur, borne + reliée à la plaque de dioxyde de plomb.'
+        ? trad('Accumulateur déchargé : les plaques sont couvertes de sulfate de plomb. Il se recharge avec un générateur, borne + reliée à la plaque de dioxyde de plomb.')
         : deuxBechers()
-        ? 'Même couple et mêmes concentrations des deux côtés (ou pile usée) : la pile ne peut pas débiter.'
-        : 'Les deux électrodes ne forment pas une pile : seul un générateur peut forcer une transformation.') +
+        ? trad('Même couple et mêmes concentrations des deux côtés (ou pile usée) : la pile ne peut pas débiter.')
+        : trad('Les deux électrodes ne forment pas une pile : seul un générateur peut forcer une transformation.')) +
       '</span></div>';
   }
   var iC = 1 - iA, s = _sens(iA);
   if (!s) {
-    return '<div class="eq-rien">Aucune réaction possible.' +
-      '<span class="eq-sous">Une lame est entièrement dissoute : elle ne plonge plus dans la solution.</span></div>';
+    return '<div class="eq-rien">' + trad('Aucune réaction possible.') +
+      '<span class="eq-sous">' + trad('Une lame est entièrement dissoute : elle ne plonge plus dans la solution.') + '</span></div>';
   }
   var dOx = demiEquation(s.ox, compElectrode(iA)), dRed = demiEquation(s.red, compElectrode(iC));
   var N = dOx.n * dRed.n / _pgcd(dOx.n, dRed.n);
@@ -721,10 +713,10 @@ function _equationsPileHTML() {
     // Pile de concentration : les ions passent d'un compartiment à l'autre
     bilan = ionHTML(s.red.sym) + _etat('aq, ' + cote(iC)) + ' → ' + ionHTML(s.red.sym) + _etat('aq, ' + cote(iA));
   }
-  var lblA = forcee ? 'Anode (borne + du générateur, ' + cote(iA) + ') : oxydation'
-                    : 'Pôle − (anode, ' + cote(iA) + ') : oxydation';
-  var lblC = forcee ? 'Cathode (borne − du générateur, ' + cote(iC) + ') : réduction'
-                    : 'Pôle + (cathode, ' + cote(iC) + ') : réduction';
+  var lblA = forcee ? trad('Anode (borne + du générateur, {cote}) : oxydation', { cote: cote(iA) })
+                    : trad('Pôle − (anode, {cote}) : oxydation', { cote: cote(iA) });
+  var lblC = forcee ? trad('Cathode (borne − du générateur, {cote}) : réduction', { cote: cote(iC) })
+                    : trad('Pôle + (cathode, {cote}) : réduction', { cote: cote(iC) });
   var html =
     '<table class="eq-table">' +
     '<tr><td class="eq-lbl eq-ox">' + lblA + '</td><td class="eq-val">' + _demiEquationHTML(dOx, true) +
@@ -732,21 +724,21 @@ function _equationsPileHTML() {
     '<tr><td class="eq-lbl eq-red">' + lblC + '</td><td class="eq-val">' + _demiEquationHTML(dRed, false) +
       '</td>' + mult(N / dRed.n) + '</tr>' +
     '<tr class="eq-bilan"><td class="eq-lbl">' +
-      (forcee ? 'Électrolyse (transformation forcée)' : 'Équation de fonctionnement') +
+      (forcee ? trad('Électrolyse (transformation forcée)') : trad('Équation de fonctionnement')) +
       '</td><td class="eq-val">' + bilan + '</td><td></td></tr>' +
     '</table>';
 
   if (!sI) {
     var note;
-    if (deuxBechers() && !pile.pont) note = 'Pont salin sorti des solutions : le circuit est ouvert, aucun courant ne circule.';
-    else if (!courantPossible()) note = 'Circuit ouvert : aucun courant, ces réactions n’ont pas lieu.';
-    else if (!pile.interrupteur) note = 'Interrupteur ouvert : aucun courant, ces réactions n’ont pas lieu.';
-    else if (gen && seuil !== null) note = 'Aucun courant : la tension du générateur n’atteint pas le seuil d’électrolyse (' +
-                                            formatNombre(seuil, 2) + ' V environ).';
-    else note = 'Aucun courant : un réactif est épuisé.';
+    if (deuxBechers() && !pile.pont) note = trad('Pont salin sorti des solutions : le circuit est ouvert, aucun courant ne circule.');
+    else if (!courantPossible()) note = trad('Circuit ouvert : aucun courant, ces réactions n’ont pas lieu.');
+    else if (!pile.interrupteur) note = trad('Interrupteur ouvert : aucun courant, ces réactions n’ont pas lieu.');
+    else if (gen && seuil !== null) note = trad('Aucun courant : la tension du générateur n’atteint pas le seuil d’électrolyse ({u} V environ).',
+                                                 { u: formatNombre(seuil, 2) });
+    else note = trad('Aucun courant : un réactif est épuisé.');
     html += '<div class="eq-note">' + note + '</div>';
   } else if (enPac() && !forcee) {
-    html += '<div class="eq-note">Les réactifs sont amenés en continu : la pile ne s’use pas tant qu’elle est alimentée.</div>';
+    html += '<div class="eq-note">' + trad('Les réactifs sont amenés en continu : la pile ne s’use pas tant qu’elle est alimentée.') + '</div>';
   }
   return html;
 }

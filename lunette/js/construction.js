@@ -23,25 +23,25 @@
    œil : ces réglages sont imposés à l'entrée, et rendus à la sortie.
 ════════════════════════════════════════════════════ */
 const CONS_ETAPES = [
-  { duree: 1.6, texte: "Tracer le rayon passant par O₁ : il n'est pas dévié." },
-  { duree: 2.0, texte: "Le prolonger jusqu'au plan focal image de L₁ : placer B₁, puis tracer A₁B₁." },
-  { duree: 2.6, texte: "Tracer deux autres rayons incidents parallèles : ils convergent en B₁." },
-  { duree: 1.4, texte: "Prolonger les trois rayons jusqu'à l'oculaire." },
-  { duree: 1.6, texte: "Tracer la droite (B₁O₂) : un rayon passant par O₂ n'est pas dévié." },
-  { duree: 0.6, texte: "Repérer l'angle α' entre cette droite et l'axe optique : c'est le diamètre apparent de l'image." },
-  { duree: 1.8, texte: "Prolonger les trois rayons : ils ressortent parallèles à (B₁O₂)." },
+  { duree: 1.6, texte: trad("Tracer le rayon passant par O₁ : il n'est pas dévié.") },
+  { duree: 2.0, texte: trad("Le prolonger jusqu'au plan focal image de L₁ : placer B₁, puis tracer A₁B₁.") },
+  { duree: 2.6, texte: trad("Tracer deux autres rayons incidents parallèles : ils convergent en B₁.") },
+  { duree: 1.4, texte: trad("Prolonger les trois rayons jusqu'à l'oculaire.") },
+  { duree: 1.6, texte: trad("Tracer la droite (B₁O₂) : un rayon passant par O₂ n'est pas dévié.") },
+  { duree: 0.6, texte: trad("Repérer l'angle α' entre cette droite et l'axe optique : c'est le diamètre apparent de l'image.") },
+  { duree: 1.8, texte: trad("Prolonger les trois rayons : ils ressortent parallèles à (B₁O₂).") },
   { duree: 2.0, texte: consTexteImage },
 ];
 
 /* Dernière étape : la taille apparente de l'image dépend des focales. */
 function consTexteImage() {
-  const taille = sim.f1 > sim.f2 ? "plus grand que celui de l'objet (α' > α)"
-               : sim.f1 < sim.f2 ? "plus petit que celui de l'objet (α' < α)"
-               :                   "égal à celui de l'objet (α' = α)";
-  return `Placer A'∞ et B'∞ : l'image finale est à l'infini, renversée, et son diamètre apparent est ${taille}.`;
+  const taille = sim.f1 > sim.f2 ? trad("plus grand que celui de l'objet (α' > α)")
+               : sim.f1 < sim.f2 ? trad("plus petit que celui de l'objet (α' < α)")
+               :                   trad("égal à celui de l'objet (α' = α)");
+  return `${trad('Placer A\'∞ et B\'∞ : l\'image finale est à l\'infini, renversée, et son diamètre apparent est {a}.', { a: taille })}`;
 }
 
-const CONS_ACCUEIL     = 'Appuyer sur « Étape ▶ » pour commencer la construction.';
+const CONS_ACCUEIL     = trad('Appuyer sur « Étape ▶ » pour commencer la construction.');
 const CONS_PAUSE       = 1.5;   // s, temps de lecture entre deux étapes (bouton Lecture)
 const CONS_EPS         = 1e-6;
 const CONS_COL_DROITE  = '#6a2a8a';
@@ -84,7 +84,7 @@ function drawConstruction(rays) {
     ctx.beginPath(); ctx.moveTo(XB, axisY - lensHpx); ctx.lineTo(XB, axisY + lensHpx); ctx.stroke();
     ctx.restore();
     if (enAvant) pushLabel({
-      text: 'Plan focal image de L₁', x: XB, y: axisY + lensHpx + fs(6),
+      text: trad('Plan focal image de L₁'), x: XB, y: axisY + lensHpx + fs(6),
       color: CONS_COL_PLAN, fontPx: fs(20), family: '"Segoe UI", Arial',
       placements: [{ dx: 0, dy: 0, align: 'center', baseline: 'top' }],
       priority: 40,
@@ -215,7 +215,7 @@ function majConstruction() {
   document.getElementById('cons-prec').disabled = sim.consT <= 0;
   document.getElementById('cons-suiv').disabled = sim.consT >= CONS_ETAPES.length;
   const btn = document.getElementById('cons-lecture');
-  btn.textContent = consEnCours ? '⏸ Pause' : '▶ Lecture';
+  btn.textContent = consEnCours ? trad('⏸ Pause') : trad('▶ Lecture');
   btn.classList.toggle('active', consEnCours);
   draw();
 }
@@ -226,7 +226,7 @@ function majConstruction() {
 let consMemoire = null;   // réglages à rendre en quittant le mode
 
 function consVerrouiller(oui) {
-  const titre = oui ? 'Indisponible en mode Construction' : '';
+  const titre = oui ? trad('Indisponible en mode Construction') : '';
   for (const id of ['btn-libre', 'btn-oeil', 'sl-nrays']) {
     const el = document.getElementById(id);
     el.disabled = oui; el.title = titre;

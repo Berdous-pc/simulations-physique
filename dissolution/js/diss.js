@@ -1107,7 +1107,7 @@ function drawDissDish(ctx) {
   ctx.restore();
 
   const solute = SOLUTES.find(s => s.id === dissState.soluteId);
-  dissDrawLabel(ctx, `${solute.nom} solide`, d.x0 + d.w / 2, dissState.tableY, d.w + d.flare * 2);
+  dissDrawLabel(ctx, trad('{solide} solide', { solide: solute.nom }), d.x0 + d.w / 2, dissState.tableY, d.w + d.flare * 2);
 
   dissDrawPile(ctx, d);
 }
@@ -1203,12 +1203,12 @@ function drawDissGlass(ctx) {
      dissous), l'eau est encore distillée ; dès la première espèce dissoute,
      le libellé nomme la solution obtenue. */
   const label = dissState.freeSpecies.length === 0
-    ? 'Eau distillée'
+    ? trad('Eau distillée')
     /* Minuscule sur la première lettre SEULEMENT (pas .toLowerCase() sur
        toute la chaîne) : des noms comme « Chlorure de fer (III) » ont un
        numéral romain à préserver tel quel — un .toLowerCase() global
        l'aurait transformé en « (iii) ». */
-    : `Solution aqueuse de ${_dissLowerFirst(SOLUTES.find(s => s.id === dissState.soluteId).nom)}`;
+    : trad('Solution aqueuse de {solute}', { solute: _dissLowerFirst(SOLUTES.find(s => s.id === dissState.soluteId).nom) });
   dissDrawLabel(ctx, label, g.x0 + g.w / 2, dissState.tableY, g.w);
 }
 
@@ -1239,7 +1239,7 @@ function drawDissTableFullWarning(ctx) {
   ctx.fillStyle = '#fff';
   ctx.font = `bold ${Math.round(DISS_STAGE_H * 0.036)}px 'Segoe UI', Arial, sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Nettoyer la paillasse !', cx, cy);
+  ctx.fillText(trad('Nettoyer la paillasse !'), cx, cy);
   ctx.restore();
 }
 
@@ -1304,8 +1304,8 @@ function dissRenderLegendDOM() {
   if (!solute || !wrap) return;
 
   const W = DISS_LEGEND_CANVAS_W, H = DISS_LEGEND_CANVAS_H;
-  let html = '<div class="diss-legend-title">Légende</div>'
-    + '<div class="diss-legend-sub">Chaque entité représente une millimole.</div>';
+  let html = '<div class="diss-legend-title">' + trad('Légende') + '</div>'
+    + '<div class="diss-legend-sub">' + trad('Chaque entité représente une millimole.') + '</div>';
 
   solute.especes.forEach((esp, i) => {
     const symbol = esp.label || esp.formule;
@@ -1396,7 +1396,7 @@ function dissTd(text, className) {
 function dissFormatQty(nMol) {
   if (dissState.unit === 'mol') return nMol + ' mmol';
   const c = nMol / (dissState.volumeML / 1000);
-  return c.toFixed(2).replace('.', ',') + ' mmol·L⁻¹';
+  return c.toFixed(2).replace('.', I18n.virgule) + ' mmol·L⁻¹';
 }
 
 function renderDissTable() {
@@ -1436,12 +1436,12 @@ function renderDissTable() {
   const tbFinal = document.getElementById('diss-tbody-final');
   tbInit.innerHTML = ''; tbFinal.innerHTML = '';
 
-  const labelWord = dissState.unit === 'mol' ? 'Quantités' : 'Concentrations';
-  tbInit.appendChild(dissTd(labelWord + ' apportées', 'diss-label'));
+  const enMol = dissState.unit === 'mol';
+  tbInit.appendChild(dissTd(enMol ? trad('Quantités apportées') : trad('Concentrations apportées'), 'diss-label'));
   tbInit.appendChild(dissTd(dissFormatQty(dissState.nApporte), 'diss-td-solute sep-rp'));
   solute.especes.forEach(() => tbInit.appendChild(dissTd(dissFormatQty(0), 'diss-td-ion')));
 
-  tbFinal.appendChild(dissTd(labelWord + ' effectives', 'diss-label'));
+  tbFinal.appendChild(dissTd(enMol ? trad('Quantités effectives') : trad('Concentrations effectives'), 'diss-label'));
   tbFinal.appendChild(dissTd(dissFormatQty(0), 'diss-td-solute sep-rp'));
   solute.especes.forEach(esp => tbFinal.appendChild(dissTd(dissFormatQty(dissState.nApporte * esp.coeff), 'diss-td-ion')));
 
@@ -1572,7 +1572,7 @@ function onDissSoluteChange(id) {
 }
 
 function dissFormatVolumeLabel(mL) {
-  return (mL / 1000).toFixed(2).replace('.', ',');
+  return (mL / 1000).toFixed(2).replace('.', I18n.virgule);
 }
 
 function onDissVolumeInput(v) {
@@ -1616,10 +1616,10 @@ function _updateDissPlayBtn() {
   const btn = document.getElementById('diss-btn-playpause');
   if (!btn) return;
   if (dissState.paused) {
-    btn.textContent = '▶ Reprendre';
+    btn.textContent = trad('▶ Reprendre');
     btn.className = 'btn btn-play';
   } else {
-    btn.textContent = '⏸ Pause';
+    btn.textContent = trad('⏸ Pause');
     btn.className = 'btn btn-pause';
   }
 }

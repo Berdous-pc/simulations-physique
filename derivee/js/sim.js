@@ -32,12 +32,12 @@ var FONCTIONS = [
   //    la vitesse (donc la dérivée) s'annule : cas d'école le plus parlant.
   {
     id: 'trajectoire',
-    nom: 'Trajectoire verticale',
+    nom: trad('Trajectoire verticale'),
     sousTitre: 'z(t) = a·t² + b·t + c',
     varNom: 't',  varUnite: 's',
     funNom: 'z',  funUnite: 'm',
     derivUnite: 'm/s',
-    derivSens: 'vitesse',
+    derivSens: trad('vitesse'),
     tMin: 0, tMax: 3,
     t0: 1.6,
     dtMax: 3,
@@ -57,12 +57,12 @@ var FONCTIONS = [
   //    change de signe : lecture directe du sens de variation.
   {
     id: 'oscillateur',
-    nom: 'Oscillateur',
+    nom: trad('Oscillateur'),
     sousTitre: 'x(t) = A·cos(2πt / T)',
     varNom: 't',  varUnite: 's',
     funNom: 'x',  funUnite: 'cm',
     derivUnite: 'cm/s',
-    derivSens: 'vitesse',
+    derivSens: trad('vitesse'),
     tMin: 0, tMax: 4,
     t0: 0.5,
     dtMax: 3,
@@ -82,7 +82,7 @@ var FONCTIONS = [
   //    t = τ : la dérivée sert ici à MESURER une grandeur physique.
   {
     id: 'condensateur',
-    nom: 'Décharge d\'un condensateur',
+    nom: trad('Décharge d\'un condensateur'),
     sousTitre: 'u(t) = E·e^(−t / τ)',
     varNom: 't',  varUnite: 's',
     funNom: 'u',  funUnite: 'V',
@@ -105,7 +105,7 @@ var FONCTIONS = [
   //    le lien « signe de f′ ↔ sens de variation de f » est immédiat.
   {
     id: 'cube',
-    nom: 'Fonction cube',
+    nom: trad('Fonction cube'),
     sousTitre: 'f(x) = x³ + p·x',
     varNom: 'x',  varUnite: '',
     funNom: 'f',  funUnite: '',
@@ -359,7 +359,7 @@ function fmtTick(v, step) {
   var dec = step >= 1 ? 0 : Math.min(2, Math.ceil(-Math.log10(step) - 1e-9));
   var s = v.toFixed(dec);
   if (parseFloat(s) === 0) s = (0).toFixed(dec);   // évite « -0 »
-  return s.replace('.', ',');
+  return s.replace('.', I18n.virgule);
 }
 
 // Nombre à décimales fixées, virgule française.
@@ -367,7 +367,7 @@ function fmtFr(x, dec) {
   if (!isFinite(x)) return '—';
   var s = x.toFixed(dec);
   if (parseFloat(s) === 0) s = (0).toFixed(dec);
-  return s.replace('.', ',');
+  return s.replace('.', I18n.virgule);
 }
 
 // Notation scientifique avec exposant en chiffres supérieurs (3,2·10⁻⁵) :
@@ -379,7 +379,7 @@ var _EXP_SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵',
 function fmtSci(x, dec) {
   var s = x.toExponential(dec);         // « 3.20e-5 »
   var parts = s.split('e');
-  var mant = parts[0].replace('.', ',');
+  var mant = parts[0].replace('.', I18n.virgule);
   var exp = parts[1].replace('+', '').split('').map(function (c) {
     return _EXP_SUP[c] || c;
   }).join('');

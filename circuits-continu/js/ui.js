@@ -78,10 +78,10 @@ function reconstruireMoteur() {
 function texteLecture(v, unite) {
   if (!isFinite(v)) return null;
   const a = Math.abs(v);
-  if (a < 1e-4) return '0,00 ' + unite;   // en dessous de 0,1 mA ou 0,1 mV : zéro, comme un multimètre de TP
+  if (a < 1e-4) return '0' + I18n.virgule + '00 ' + unite;   // en dessous de 0,1 mA ou 0,1 mV : zéro, comme un multimètre de TP
   const pre = a >= 0.9995 ? '' : 'm', x = parseFloat((pre ? v * 1000 : v).toPrecision(3));
   const t = x.toFixed(Math.max(0, 2 - Math.floor(Math.log10(Math.abs(x)))));
-  return t.replace('.', ',') + ' ' + pre + unite;
+  return t.replace('.', I18n.virgule) + ' ' + pre + unite;
 }
 
 // État à dessiner de chaque composant pour un affichage donné (aff : sens,
@@ -187,8 +187,9 @@ function majMessages() {
   const m = calcul.moteur, msgs = m.erreurs.concat(m.avertissements());
   for (const id of calcul.grillees) {
     const el = m.circuit.elements.find(e => e.id === id);
-    if (el) msgs.push(el.type === 'FUSIBLE' ? 'Le fusible ' + id + ' a fondu : le remplacer dans sa bulle.'
-      : (el.type === 'DEL' ? 'La DEL ' : 'La lampe ') + id + ' a grillé : la remplacer dans sa bulle.');
+    if (el) msgs.push(el.type === 'FUSIBLE' ? trad('Le fusible {id} a fondu : le remplacer dans sa bulle.', { id })
+      : el.type === 'DEL' ? trad('La DEL {id} a grillé : la remplacer dans sa bulle.', { id })
+      : trad('La lampe {id} a grillé : la remplacer dans sa bulle.', { id }));
   }
   const texte = msgs.join('\n');
   if (texte === calcul.messages) return;
@@ -202,17 +203,17 @@ function majMessages() {
 // Boutons propres à la page dans la bulle d'un composant
 function boutonsBulle(el) {
   const m = calcul.moteur, b = [];
-  if (el.type === 'C') b.push({ texte: 'Décharger', titre: 'Ramener la tension du condensateur à 0', action: () => { m.decharger(el.id); majEtats(true); } });
+  if (el.type === 'C') b.push({ texte: trad('Décharger'), titre: trad('Ramener la tension du condensateur à 0'), action: () => { m.decharger(el.id); majEtats(true); } });
   if (el.type === 'MOTEUR') {
     const bloque = calcul.bloques.has(el.id);
-    b.push({ texte: bloque ? 'Débloquer' : 'Bloquer', titre: bloque ? 'Libérer l\'axe du moteur' : 'Empêcher l\'axe de tourner (le courant augmente)', action: () => {
+    b.push({ texte: bloque ? trad('Débloquer') : trad('Bloquer'), titre: bloque ? trad('Libérer l\'axe du moteur') : trad('Empêcher l\'axe de tourner (le courant augmente)'), action: () => {
       if (bloque) calcul.bloques.delete(el.id); else calcul.bloques.add(el.id);
       m.bloquer(el.id, !bloque); majEtats(true);
     } });
   }
   if ((el.type === 'LAMPE' || el.type === 'DEL' || el.type === 'FUSIBLE') && calcul.grillees.has(el.id)) {
-    const neuf = { DEL: 'une DEL neuve', LAMPE: 'une lampe neuve', FUSIBLE: 'un fusible neuf' }[el.type];
-    b.push({ texte: 'Remplacer', titre: 'Mettre ' + neuf, remplacer: true, action: () => {
+    const neuf = { DEL: trad('une DEL neuve'), LAMPE: trad('une lampe neuve'), FUSIBLE: trad('un fusible neuf') }[el.type];
+    b.push({ texte: trad('Remplacer'), titre: trad('Mettre {a}', { a: neuf }), remplacer: true, action: () => {
       calcul.grillees.delete(el.id); m.remplacer(el.id); majEtats(true);
     } });
   }
@@ -224,7 +225,7 @@ function toutDecharger() { calcul.moteur.decharger(); majEtats(true); }
 function basculerPause() {
   calcul.enPause = !calcul.enPause;
   const b = document.getElementById('btn-pause');
-  b.textContent = calcul.enPause ? '▶ Reprendre' : '⏸ Pause';
+  b.textContent = calcul.enPause ? trad('▶ Reprendre') : trad('⏸ Pause');
   b.className = 'btn ' + (calcul.enPause ? 'btn-play' : 'btn-pause');
 }
 
@@ -289,7 +290,7 @@ function changerTitre(t) {
 // Liste des préréglages et champ Nom à jour
 function majTitre(depuisChamp) {
   const perso = document.querySelector('#sel-prereglage option[value=""]');
-  perso.textContent = titreCircuit || 'Circuit sans nom';
+  perso.textContent = titreCircuit || trad('Circuit sans nom');
   const champ = document.getElementById('champ-titre');
   if (!depuisChamp) champ.value = titreCircuit;
 }
@@ -300,7 +301,7 @@ function choisirPrereglage(cle) { chargerPrereglage(cle, true); }
 function remplirPrereglages() {
   const s = document.getElementById('sel-prereglage');
   const perso = document.createElement('option');   // affiché pour un circuit collé, ouvert ou reçu par lien
-  perso.value = ''; perso.textContent = 'Circuit sans nom'; perso.hidden = true;
+  perso.value = ''; perso.textContent = trad('Circuit sans nom'); perso.hidden = true;
   s.appendChild(perso);
   for (const [cle, p] of Object.entries(PREREGLAGES)) {
     const o = document.createElement('option');
@@ -334,7 +335,7 @@ function texteDuCircuit() { return ecrireCircuit(circuitAExporter()); }
 // → liste des erreurs (vide si le circuit est chargé)
 function importerTexte(texte) {
   let t = String(texte || '').trim();
-  if (!t) return ['texte vide : coller une signature (elle commence par « CIRCUIT v1 ») ou un lien'];
+  if (!t) return [trad('texte vide : coller une signature (elle commence par « CIRCUIT v1 ») ou un lien')];
   if (/#c=/.test(t) && !/\n/.test(t)) t = compacteDuHash(t.slice(t.indexOf('#'))) || '';
   const r = lireCircuit(t);
   if (!r.ok) return r.erreurs;
@@ -345,7 +346,7 @@ function importerTexte(texte) {
   for (const el of c.elements) for (const q of bornesDe(el)) pts.push(q);
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const L = pts.length ? Math.max(...xs) - Math.min(...xs) : 0, H = pts.length ? Math.max(...ys) - Math.min(...ys) : 0;
-  if (L > GRILLE.x || H > GRILLE.y) return ['circuit trop grand pour la grille : ' + L + ' × ' + H + ' pas, au plus ' + GRILLE.x + ' × ' + GRILLE.y];
+  if (L > GRILLE.x || H > GRILLE.y) return [trad('circuit trop grand pour la grille : {a} × {b} pas, au plus {c} × {d}', { a: L, b: H, c: GRILLE.x, d: GRILLE.y })];
   centrer(c, GRILLE.x, GRILLE.y);
   // Style d'affichage du fichier ou du lien (sans ligne VUE : schéma) ; un
   // circuit tout prêt garde, lui, le style choisi
@@ -361,10 +362,10 @@ function ouvrirDialogue(mode, texte, erreurs) {
   const d = document.getElementById('dialogue');
   const zone = document.getElementById('dialogue-texte');
   const copie = mode === 'copier';
-  document.getElementById('dialogue-titre').textContent = copie ? 'Copier le circuit' : 'Coller un circuit';
+  document.getElementById('dialogue-titre').textContent = copie ? trad('Copier le circuit') : trad('Coller un circuit');
   document.getElementById('dialogue-aide').textContent = copie
-    ? 'Le navigateur n\'a pas permis la copie : le texte est sélectionné, Ctrl+C le copie.'
-    : 'Coller une signature (elle commence par « CIRCUIT v1 ») ou un lien vers cette page, puis Charger.';
+    ? trad('Le navigateur n\'a pas permis la copie : le texte est sélectionné, Ctrl+C le copie.')
+    : trad('Coller une signature (elle commence par « CIRCUIT v1 ») ou un lien vers cette page, puis Charger.');
   zone.value = texte || '';
   zone.readOnly = copie;
   document.getElementById('dialogue-charger').hidden = copie;
@@ -381,7 +382,7 @@ function afficherErreurs(erreurs) {
   z.innerHTML = '';
   const max = 6;
   for (const e of erreurs.slice(0, max)) { const l = document.createElement('div'); l.textContent = e; z.appendChild(l); }
-  if (erreurs.length > max) { const l = document.createElement('div'); l.textContent = '… et ' + (erreurs.length - max) + ' autre(s) erreur(s)'; z.appendChild(l); }
+  if (erreurs.length > max) { const l = document.createElement('div'); l.textContent = trad('… et {a} autre(s) erreur(s)', { a: erreurs.length - max }); z.appendChild(l); }
   z.hidden = erreurs.length === 0;
 }
 
@@ -407,7 +408,7 @@ function copierTexte(texte, bouton) {
   const repli = () => { if (!fini) { fini = true; ouvrirDialogue('copier', texte); } };
   if (!navigator.clipboard || !window.isSecureContext) { repli(); return; }
   setTimeout(repli, 1000);
-  navigator.clipboard.writeText(texte).then(() => { if (!fini) { fini = true; confirmer(bouton, '✓ Copié'); } }, repli);
+  navigator.clipboard.writeText(texte).then(() => { if (!fini) { fini = true; confirmer(bouton, trad('✓ Copié')); } }, repli);
 }
 
 function copierSignature(bouton) { copierTexte(texteDuCircuit(), bouton); }
@@ -432,7 +433,7 @@ function enregistrerFichier() {
   if (window.showSaveFilePicker) {
     window.showSaveFilePicker({
       suggestedName: nomDeFichier(),
-      types: [{ description: 'Circuit (texte)', accept: { 'text/plain': ['.txt'] } }]
+      types: [{ description: trad('Circuit (texte)'), accept: { 'text/plain': ['.txt'] } }]
     }).then(async fichier => {
       const flux = await fichier.createWritable();
       await flux.write(texte);
@@ -458,10 +459,10 @@ function telecharger(texte) {
 // montré dans la fenêtre Coller avec les erreurs, pour le corriger
 function ouvrirFichier(fichier) {
   if (!fichier) return;
-  if (fichier.size > 100000) { ouvrirDialogue('coller', '', ['fichier « ' + fichier.name + ' » trop gros pour un circuit']); return; }
+  if (fichier.size > 100000) { ouvrirDialogue('coller', '', [trad('fichier « {a} » trop gros pour un circuit', { a: fichier.name })]); return; }
   fichier.text().then(texte => {
     const erreurs = importerTexte(texte);
-    if (erreurs.length) ouvrirDialogue('coller', texte, ['fichier « ' + fichier.name + ' » :'].concat(erreurs));
+    if (erreurs.length) ouvrirDialogue('coller', texte, [trad('fichier « {a} » :', { a: fichier.name })].concat(erreurs));
   });
 }
 
@@ -497,9 +498,9 @@ function basculerVerrou() {
 
 function majVerrou() {
   const b = document.getElementById('btn-verrou');
-  b.textContent = editeur.verrou ? '🔓 Déverrouiller' : '🔒 Verrouiller';
+  b.textContent = editeur.verrou ? trad('🔓 Déverrouiller') : trad('🔒 Verrouiller');
   b.classList.toggle('active', editeur.verrou);
-  b.title = editeur.verrou ? 'Rendre le circuit modifiable' : 'Empêcher de modifier le circuit (interrupteurs et réglages restent possibles)';
+  b.title = editeur.verrou ? trad('Rendre le circuit modifiable') : trad('Empêcher de modifier le circuit (interrupteurs et réglages restent possibles)');
 }
 
 
@@ -549,7 +550,7 @@ function init() {
   chargerPrereglage(lireHash(), false);
   if (compacte !== null) {
     const erreurs = importerTexte(compacte);
-    if (erreurs.length) ouvrirDialogue('coller', compacte, ['lien illisible :'].concat(erreurs));
+    if (erreurs.length) ouvrirDialogue('coller', compacte, [trad('lien illisible :')].concat(erreurs));
     else { editeur.historique = []; editeur.futur = []; }
   }
 

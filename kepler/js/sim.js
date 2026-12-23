@@ -73,11 +73,11 @@ function posKepler(a, e, M) {
 // Crans du slider « Vitesse d'animation » (jours simulés par seconde réelle),
 // communs aux onglets 1 et 2.
 var SPEED12 = [
-  { v: 10,  label: '10 j/s'  },
-  { v: 30,  label: '30 j/s'  },
-  { v: 60,  label: '60 j/s'  },
-  { v: 120, label: '120 j/s' },
-  { v: 180, label: '180 j/s' }
+  { v: 10,  label: trad('10 j/s')  },
+  { v: 30,  label: trad('30 j/s')  },
+  { v: 60,  label: trad('60 j/s')  },
+  { v: 120, label: trad('120 j/s') },
+  { v: 180, label: trad('180 j/s') }
 ];
 
 // ── 1ʳᵉ loi : planète fictive, a et e réglables ────────────────────────
@@ -155,9 +155,9 @@ var SYSTEMES = [
     // canvas, avec un zoom (échelle log) pour passer de la vue complète
     // (Neptune) aux planètes internes — l'élève « voit » le facteur ~20
     // entre les deux échelles.
-    label: 'Système Solaire',
-    attracteur: { nom: 'Soleil', type: 'soleil' },
-    uniteA: 'ua', uniteT: 'an',
+    label: trad('Système Solaire'),
+    attracteur: { nom: trad('Soleil'), type: 'soleil' },
+    uniteA: trad('ua'), uniteT: trad('an'),
     // zoomMax : borne du slider (échelle log, 1 = système complet).
     // presets : vues prédéfinies (zoom animé) ; le zoom « internes » cadre
     // l'aphélie de Mars (30,07·1,010 / 1,524·1,093 ≈ 18,2), et chaque
@@ -165,18 +165,18 @@ var SYSTEMES = [
     zoomMax: 40,
     ceinture: true,     // ceinture d'astéroïdes décorative entre Mars et Jupiter
     presets: [
-      { label: 'Système complet',   zoom: 1,    speedIdx: 4 },
-      { label: 'Planètes internes', zoom: 18.2, speedIdx: 2 }
+      { label: trad('Système complet'),   zoom: 1,    speedIdx: 4 },
+      { label: trad('Planètes internes'), zoom: 18.2, speedIdx: 2 }
     ],
     // Toute la gamme des deux anciens groupes : les crans « jours » servent
     // zoomé sur les internes, les crans « an » servent en vue complète.
     speeds: [
-      { v: 30 / JOURS_PAR_AN,  label: '30 j/s'   },
-      { v: 60 / JOURS_PAR_AN,  label: '60 j/s'   },
-      { v: 120 / JOURS_PAR_AN, label: '120 j/s'  },
-      { v: 0.5,                label: '6 mois/s' },
-      { v: 1,                  label: '1 an/s'   },
-      { v: 5,                  label: '5 an/s'   }
+      { v: 30 / JOURS_PAR_AN,  label: trad('30 j/s')   },
+      { v: 60 / JOURS_PAR_AN,  label: trad('60 j/s')   },
+      { v: 120 / JOURS_PAR_AN, label: trad('120 j/s')  },
+      { v: 0.5,                label: trad('6 mois/s') },
+      { v: 1,                  label: trad('1 an/s')   },
+      { v: 5,                  label: trad('5 an/s')   }
     ],
     defaultSpeedIdx: 4,
     corps: [
@@ -186,14 +186,14 @@ var SYSTEMES = [
       // invisible sur l'animation, mais garantit k = 1,00 tout rond sur le
       // graphe — au lieu d'un k = 0,999 déroutant pour les élèves alors
       // que k = 1 par définition de l'ua et de l'année.
-      { nom: 'Mercure', a: 0.387,  T: 0.2408, e: 0.206, couleur: '#7a8a96', couleurClair: '#b0bcc6', rayon: 6, type: 'mercure' },
-      { nom: 'Vénus',   a: 0.723,  T: 0.6148, e: 0.007, couleur: '#c08020', couleurClair: '#e8a848', rayon: 8, type: 'venus' },
-      { nom: 'Terre',   a: 1.000,  T: 1.0000, e: 0.017, couleur: '#2a6aaa', couleurClair: '#6aa2e0', rayon: 8, type: 'terre' },
-      { nom: 'Mars',    a: 1.524,  T: 1.8814, e: 0.093, couleur: '#b04020', couleurClair: '#e87850', rayon: 7, type: 'mars' },
-      { nom: 'Jupiter', a: 5.203,  T: 11.87,  e: 0.049, couleur: '#b07040', couleurClair: '#dc9868', rayon: 11, type: 'jupiter' },
-      { nom: 'Saturne', a: 9.537,  T: 29.45,  e: 0.057, couleur: '#c8a050', couleurClair: '#e8c878', rayon: 10, type: 'saturne' },
-      { nom: 'Uranus',  a: 19.19,  T: 84.06,  e: 0.046, couleur: '#4a9aa8', couleurClair: '#70c8d8', rayon: 8, type: 'uranus' },
-      { nom: 'Neptune', a: 30.07,  T: 164.9,  e: 0.010, couleur: '#3a5aaa', couleurClair: '#7a96e0', rayon: 8, type: 'neptune' }
+      { nom: trad('Mercure'), a: 0.387,  T: 0.2408, e: 0.206, couleur: '#7a8a96', couleurClair: '#b0bcc6', rayon: 6, type: 'mercure' },
+      { nom: trad('Vénus'),   a: 0.723,  T: 0.6148, e: 0.007, couleur: '#c08020', couleurClair: '#e8a848', rayon: 8, type: 'venus' },
+      { nom: trad('Terre'),   a: 1.000,  T: 1.0000, e: 0.017, couleur: '#2a6aaa', couleurClair: '#6aa2e0', rayon: 8, type: 'terre' },
+      { nom: trad('Mars'),    a: 1.524,  T: 1.8814, e: 0.093, couleur: '#b04020', couleurClair: '#e87850', rayon: 7, type: 'mars' },
+      { nom: trad('Jupiter'), a: 5.203,  T: 11.87,  e: 0.049, couleur: '#b07040', couleurClair: '#dc9868', rayon: 11, type: 'jupiter' },
+      { nom: trad('Saturne'), a: 9.537,  T: 29.45,  e: 0.057, couleur: '#c8a050', couleurClair: '#e8c878', rayon: 10, type: 'saturne' },
+      { nom: trad('Uranus'),  a: 19.19,  T: 84.06,  e: 0.046, couleur: '#4a9aa8', couleurClair: '#70c8d8', rayon: 8, type: 'uranus' },
+      { nom: trad('Neptune'), a: 30.07,  T: 164.9,  e: 0.010, couleur: '#3a5aaa', couleurClair: '#7a96e0', rayon: 8, type: 'neptune' }
     ]
   },
   {
@@ -202,25 +202,25 @@ var SYSTEMES = [
     // rapport Lune/ISS ≈ 57, plus large que celui du Système Solaire (~18).
     // D'où TROIS presets de zoom (au lieu de deux) pour donner un plan
     // lisible à chaque échelle plutôt qu'un compromis flou.
-    label: 'Satellites terrestres',
+    label: trad('Satellites terrestres'),
     // rayonReel (Mm) : TEST demandé — Terre dessinée à l'échelle réelle du
     // canvas plutôt qu'avec le rayon symbolique habituel (drawSys3). À
     // retirer ce champ pour revenir au rendu stylisé si le test ne
     // convainc pas (rayon terrestre ≈ 94 % du rayon orbital de l'ISS : au
     // zoom « Orbites basses » la Terre frôle les orbites basses ; au zoom
     // « Avec la Lune », dézoomé ×400, elle est réduite à un point).
-    attracteur: { nom: 'Terre', type: 'terre', rayonReel: 6.371 },
-    uniteA: 'Mm', uniteT: 'j',           // Mm = 10³ km (Gm serait illisible ici)
+    attracteur: { nom: trad('Terre'), type: 'terre', rayonReel: 6.371 },
+    uniteA: 'Mm', uniteT: trad('j'),           // Mm = 10³ km (Gm serait illisible ici)
     // nom (dans `corps`) du satellite dont on peut tracer la position à la
     // verticale de la Terre (checkbox « Position du satellite
     // géostationnaire », visible seulement pour les systèmes définissant ce
     // champ).
-    geoNom: 'Géostationnaire',
+    geoNom: trad('Géostationnaire'),
     zoomMax: 60,
     presets: [
-      { label: 'Orbites basses',  zoom: 50,  speedIdx: 1 }, // ISS / Hubble
-      { label: 'Orbites hautes',  zoom: 8.7, speedIdx: 2 }, // GPS / Galileo / géostationnaire
-      { label: 'Orbite lunaire',  zoom: 1,   speedIdx: 3 }
+      { label: trad('Orbites basses'),  zoom: 50,  speedIdx: 1 }, // ISS / Hubble
+      { label: trad('Orbites hautes'),  zoom: 8.7, speedIdx: 2 }, // GPS / Galileo / géostationnaire
+      { label: trad('Orbite lunaire'),  zoom: 1,   speedIdx: 3 }
     ],
     // Non utilisé en pratique (setSysteme() part du 1ᵉʳ preset dès qu'il y
     // en a un) — gardé aligné sur presets[0] par cohérence/filet de sécurité.
@@ -228,12 +228,12 @@ var SYSTEMES = [
     // Crans en « durée simulée par seconde réelle », de la minute (ISS,
     // T ≈ 93 min) au jour (Lune, T ≈ 27 j).
     speeds: [
-      { v: 5 / 1440,   label: '5 min/s'  },
-      { v: 15 / 1440,  label: '15 min/s' },
+      { v: 5 / 1440,   label: trad('5 min/s')  },
+      { v: 15 / 1440,  label: trad('15 min/s') },
       { v: 60 / 1440,  label: '1 h/s'    },
       { v: 180 / 1440, label: '3 h/s'    },
       { v: 720 / 1440, label: '12 h/s'   },
-      { v: 1,          label: '1 j/s'    }
+      { v: 1,          label: trad('1 j/s')    }
     ],
     corps: [
       // T dérivée de a via la 3ᵉ loi idéale autour de la Terre (orbite
@@ -251,9 +251,9 @@ var SYSTEMES = [
       // à l'écran — sans ça, les deux points se superposeraient exactement
       // à t = 0).
       { nom: 'ISS',            a: 6.771,   T: 0.06422, e: 0.0003, M0: 0,        couleur: '#7a8896', couleurClair: '#b4bfc8', rayon: 5 },
-      { nom: 'Hubble',         a: 6.926,   T: 0.06640, e: 0.0002, M0: Math.PI,  couleur: '#c8a030', couleurClair: '#e8cc78', rayon: 5 },
+      { nom: trad('Hubble'),         a: 6.926,   T: 0.06640, e: 0.0002, M0: Math.PI,  couleur: '#c8a030', couleurClair: '#e8cc78', rayon: 5 },
       { nom: 'GPS',            a: 26.560,  T: 0.49871, e: 0.01,   couleur: '#3a6aa8', couleurClair: '#7aa0d8', rayon: 5 },
-      { nom: 'Galileo',        a: 29.600,  T: 0.58664, e: 0.0002, couleur: '#2a9070', couleurClair: '#68c8a0', rayon: 5 },
+      { nom: trad('Galileo'),        a: 29.600,  T: 0.58664, e: 0.0002, couleur: '#2a9070', couleurClair: '#68c8a0', rayon: 5 },
       // Géostationnaire : seul cas où c'est T qui DÉFINIT l'orbite (a en
       // découle), pas l'inverse — un satellite est géostationnaire quand sa
       // période égale exactement le jour SIDÉRAL terrestre (23 h 56 min 04 s
@@ -261,48 +261,48 @@ var SYSTEMES = [
       // proche de 1 mais pas rigoureusement égal — valeur exacte du jour
       // sidéral utilisée ici plutôt que le résultat (0,99739) de la formule
       // ci-dessus appliquée à `a` arrondi à 3 chiffres.
-      { nom: 'Géostationnaire',a: 42.164,  T: 0.99727, e: 0,      couleur: '#8858b0', couleurClair: '#b898d8', rayon: 5 },
-      { nom: 'Lune',           a: 384.4,   T: 27.322,  e: 0.0549, couleur: '#9098a0', couleurClair: '#c8ccd0', rayon: 9 }
+      { nom: trad('Géostationnaire'),a: 42.164,  T: 0.99727, e: 0,      couleur: '#8858b0', couleurClair: '#b898d8', rayon: 5 },
+      { nom: trad('Lune'),           a: 384.4,   T: 27.322,  e: 0.0549, couleur: '#9098a0', couleurClair: '#c8ccd0', rayon: 9 }
     ]
   },
   {
-    label: 'Lunes de Jupiter',
-    attracteur: { nom: 'Jupiter', type: 'jupiter' },
-    uniteA: 'Gm', uniteT: 'j',
+    label: trad('Lunes de Jupiter'),
+    attracteur: { nom: trad('Jupiter'), type: 'jupiter' },
+    uniteA: 'Gm', uniteT: trad('j'),
     speeds: [
       { v: 0.25, label: '6 h/s'  },
       { v: 0.5,  label: '12 h/s' },
-      { v: 1,    label: '1 j/s'  },
-      { v: 2,    label: '2 j/s'  }
+      { v: 1,    label: trad('1 j/s')  },
+      { v: 2,    label: trad('2 j/s')  }
     ],
     defaultSpeedIdx: 2,
     corps: [
       { nom: 'Io',       a: 0.4218, T: 1.769,  e: 0.004, couleur: '#c0a030', couleurClair: '#e8cc58', rayon: 7 },
-      { nom: 'Europe',   a: 0.6711, T: 3.551,  e: 0.009, couleur: '#6a92b8', couleurClair: '#98c0e8', rayon: 6 },
-      { nom: 'Ganymède', a: 1.0704, T: 7.155,  e: 0.001, couleur: '#8a7a68', couleurClair: '#c0ac94', rayon: 8 },
-      { nom: 'Callisto', a: 1.8827, T: 16.69,  e: 0.007, couleur: '#6a5a48', couleurClair: '#a89078', rayon: 7 }
+      { nom: trad('Europe'),   a: 0.6711, T: 3.551,  e: 0.009, couleur: '#6a92b8', couleurClair: '#98c0e8', rayon: 6 },
+      { nom: trad('Ganymède'), a: 1.0704, T: 7.155,  e: 0.001, couleur: '#8a7a68', couleurClair: '#c0ac94', rayon: 8 },
+      { nom: trad('Callisto'), a: 1.8827, T: 16.69,  e: 0.007, couleur: '#6a5a48', couleurClair: '#a89078', rayon: 7 }
     ]
   },
   {
     // Principales lunes glacées + Titan. Mimas et Japet sont volontairement
     // écartées : Japet orbite 15× plus loin qu'Encelade, l'échelle linéaire
     // écraserait toutes les orbites internes.
-    label: 'Lunes de Saturne',
-    attracteur: { nom: 'Saturne', type: 'saturne' },
-    uniteA: 'Gm', uniteT: 'j',
+    label: trad('Lunes de Saturne'),
+    attracteur: { nom: trad('Saturne'), type: 'saturne' },
+    uniteA: 'Gm', uniteT: trad('j'),
     speeds: [
       { v: 0.25, label: '6 h/s'  },
       { v: 0.5,  label: '12 h/s' },
-      { v: 1,    label: '1 j/s'  },
-      { v: 2,    label: '2 j/s'  }
+      { v: 1,    label: trad('1 j/s')  },
+      { v: 2,    label: trad('2 j/s')  }
     ],
     defaultSpeedIdx: 2,
     corps: [
-      { nom: 'Encelade', a: 0.2380, T: 1.370,  e: 0.005, couleur: '#4a90a0', couleurClair: '#78c8d8', rayon: 4 },
-      { nom: 'Téthys',   a: 0.2947, T: 1.888,  e: 0.001, couleur: '#8a8a9a', couleurClair: '#b8b8cc', rayon: 6 },
-      { nom: 'Dioné',    a: 0.3774, T: 2.737,  e: 0.002, couleur: '#9a7a9a', couleurClair: '#c8a8c8', rayon: 6 },
-      { nom: 'Rhéa',     a: 0.5271, T: 4.518,  e: 0.001, couleur: '#a08850', couleurClair: '#d0b878', rayon: 7 },
-      { nom: 'Titan',    a: 1.2219, T: 15.95,  e: 0.029, couleur: '#c07830', couleurClair: '#e8a058', rayon: 10 }
+      { nom: trad('Encelade'), a: 0.2380, T: 1.370,  e: 0.005, couleur: '#4a90a0', couleurClair: '#78c8d8', rayon: 4 },
+      { nom: trad('Téthys'),   a: 0.2947, T: 1.888,  e: 0.001, couleur: '#8a8a9a', couleurClair: '#b8b8cc', rayon: 6 },
+      { nom: trad('Dioné'),    a: 0.3774, T: 2.737,  e: 0.002, couleur: '#9a7a9a', couleurClair: '#c8a8c8', rayon: 6 },
+      { nom: trad('Rhéa'),     a: 0.5271, T: 4.518,  e: 0.001, couleur: '#a08850', couleurClair: '#d0b878', rayon: 7 },
+      { nom: trad('Titan'),    a: 1.2219, T: 15.95,  e: 0.029, couleur: '#c07830', couleurClair: '#e8a058', rayon: 10 }
     ]
   }
 ];
@@ -330,7 +330,7 @@ var sys3 = {
 // ══════════════════════════════════════════════════════════════════════
 
 function fmtFr(x, dec) {
-  return x.toFixed(dec).replace('.', ',');
+  return x.toFixed(dec).replace('.', I18n.virgule);
 }
 
 // Nombre de décimales adapté à l'ordre de grandeur.

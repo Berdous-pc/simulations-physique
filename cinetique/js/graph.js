@@ -79,10 +79,10 @@ function buildChartLegend(s) {
   container.innerHTML = '';
 
   var order = [
-    { key: 'A', label: 'A (réactif)' },
-    { key: 'B', label: 'B (réactif)' },
-    { key: 'C', label: 'C (produit)' },
-    { key: 'D', label: 'D (produit)' }
+    { key: 'A', label: trad('A (réactif)') },
+    { key: 'B', label: trad('B (réactif)') },
+    { key: 'C', label: trad('C (produit)') },
+    { key: 'D', label: trad('D (produit)') }
   ];
 
   order.forEach(function (item) {
@@ -245,7 +245,7 @@ function drawChart(s) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   for (var xv2 = 0; xv2 <= xTop + 1e-9; xv2 += xStep) {
-    ctx.fillText(xv2.toFixed(xStep < 1 ? 1 : 0).replace('.', ','), px(xv2), padT + gh + baseFont * 0.5);
+    ctx.fillText(xv2.toFixed(xStep < 1 ? 1 : 0).replace('.', I18n.virgule), px(xv2), padT + gh + baseFont * 0.5);
   }
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
@@ -270,7 +270,7 @@ function drawChart(s) {
   ctx.save();
   ctx.translate(baseFont * 1.1, padT + gh / 2);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillText('N (molécules)', 0, 0);
+  ctx.fillText(trad('N (molécules)'), 0, 0);
   ctx.restore();
 
   // ── Repère de la simulation (mode 2 simulations uniquement) ──
@@ -279,7 +279,7 @@ function drawChart(s) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.font = 'bold ' + baseFont + 'px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('Simulation ' + s.index, padL + baseFont * 0.4, padT + baseFont * 0.3);
+    ctx.fillText(trad('Simulation {n}', { n: s.index }), padL + baseFont * 0.4, padT + baseFont * 0.3);
   }
 
   // ── Courbes ──
@@ -368,7 +368,7 @@ function _drawChartHover(s, ctx, padL, padT, gw, gh, px, py, xTop, W, H, baseFon
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(bestPx, bestPy, 5, 0, Math.PI * 2); ctx.stroke();
 
-  var label = bestKey + '  |  t = ' + tHover.toFixed(2).replace('.', ',') +
+  var label = bestKey + '  |  t = ' + tHover.toFixed(2).replace('.', I18n.virgule) +
               ' s  |  N = ' + Math.round(bestVal);
   var ttFs  = Math.max(11, Math.round(Math.min(W, H) * 0.038));
   ctx.font  = 'bold ' + ttFs + 'px "Segoe UI", Arial, sans-serif';

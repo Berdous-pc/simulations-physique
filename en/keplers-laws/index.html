@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de kepler/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kepler's Laws Simulation — Orbits, Equal Areas and Periods</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive simulation of Kepler's three laws: elliptical orbits, equal areas in equal times, and T² against a³ for the Solar System, Earth satellites and the moons of Jupiter and Saturn.">
+  <link rel="canonical" href="https://berdouspc.com/en/keplers-laws/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/kepler/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/keplers-laws/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/keplers-laws/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../kepler/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Kepler's laws simulation — elliptical orbits, equal areas and the law of periods</h1>
+
+<main>
+  <div id="left-col">
+    <div class="tab-view" id="view-premiere-loi">
+      <div class="sim-area">
+        <canvas id="canvas-loi1"></canvas>
+      </div>
+    </div>
+    <div class="tab-view" id="view-deuxieme-loi" style="display:none;">
+      <div class="sim-area">
+        <canvas id="canvas-loi2"></canvas>
+      </div>
+    </div>
+    <div class="tab-view duo no-graph" id="view-troisieme-loi" style="display:none;">
+      <div class="sim-area">
+        <canvas id="canvas-sys3"></canvas>
+      </div>
+      <div class="chart-wrap" id="chart-wrap-3">
+        <canvas id="canvas-graph3"></canvas>
+        <div class="axis-sel axis-sel-y">
+          <button id="axeY-1" class="active" onclick="setAxeY(1)">T</button>
+          <button id="axeY-2" onclick="setAxeY(2)">T²</button>
+          <button id="axeY-3" onclick="setAxeY(3)">T³</button>
+        </div>
+        <div class="axis-sel axis-sel-x">
+          <button id="axeX-1" class="active" onclick="setAxeX(1)">a</button>
+          <button id="axeX-2" onclick="setAxeX(2)">a²</button>
+          <button id="axeX-3" onclick="setAxeX(3)">a³</button>
+        </div>
+        <div id="graph3-tooltip"></div>
+        <button class="btn btn-toggle-one" id="btn-model-lin-3" onclick="toggleModelLin3()">Linear fit</button>
+      </div>
+    </div>
+
+  </div>
+  <div id="panel">
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab active" id="tab-premiere-loi"
+              onclick="setMainTab('premiere-loi')">1<sup>st</sup> law <span class="tab-sub">Ellipses</span></button>
+      <button class="panel-main-tab" id="tab-deuxieme-loi"
+              onclick="setMainTab('deuxieme-loi')">2<sup>nd</sup> law <span class="tab-sub">Areas</span></button>
+      <button class="panel-main-tab" id="tab-troisieme-loi"
+              onclick="setMainTab('troisieme-loi')">3<sup>rd</sup> law <span class="tab-sub">Periods</span></button>
+    </div>
+    <div id="panel-body">
+      <div class="panel-main-section" id="section-premiere-loi">
+
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-row">
+            <button id="btn-pp-1" class="btn btn-play" onclick="togglePause1()">▶ Start</button>
+            <button class="btn btn-raz" onclick="razLoi1()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-after-btn">
+            <label>
+              Animation speed
+              <span class="param-value" id="lbl-speed-1">60 d/s</span>
+            </label>
+            <input type="range" id="sl-speed-1" min="0" max="4" step="1" value="2"
+                   oninput="onSliderSpeed1(this.value)">
+            <div class="slider-ticks">
+              <span style="--tick-frac:0;">10 d/s</span>
+              <span style="--tick-frac:0.25;">30 d/s</span>
+              <span style="--tick-frac:0.5;">60 d/s</span>
+              <span style="--tick-frac:0.75;">120 d/s</span>
+              <span style="--tick-frac:1;">180 d/s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Ellipse settings</div>
+          <div class="param-row">
+            <label>
+              Semi-major axis a
+              <span class="param-value"><span id="lbl-a-1">3.0</span> AU</span>
+            </label>
+            <input type="range" id="sl-a-1" min="0.5" max="4" step="0.1" value="3"
+                   oninput="onSliderA1(this.value)">
+          </div>
+          <div class="param-row">
+            <label>
+              Eccentricity e
+              <span class="param-value" id="lbl-e-1">0.50</span>
+            </label>
+            <input type="range" id="sl-e-1" min="0" max="0.95" step="0.01" value="0.5"
+                   oninput="onSliderE1(this.value)">
+            <div class="input-hint">The eccentricity is defined by e = c/a. The semi-minor axis follows from a and e: b = a·√(1 − e²) (from b² = a² − c²).</div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Display</div>
+          <label class="check-row">
+            <input type="checkbox" id="ck-foyers-1" checked
+                   onchange="toggleAffichage1('showFoyers', this.checked)">
+            <span class="cr-dot cr-foyers"></span>
+            Foci F and F′, centre O, distance c
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="ck-grandaxe-1" checked
+                   onchange="toggleAffichage1('showGrandAxe', this.checked)">
+            <span class="cr-swatch cr-grandaxe"></span>
+            Major axis and semi-major axis a
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="ck-petitaxe-1" checked
+                   onchange="toggleAffichage1('showPetitAxe', this.checked)">
+            <span class="cr-swatch cr-petitaxe"></span>
+            Minor axis and semi-minor axis b
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="ck-dist-1"
+                   onchange="toggleAffichage1('showDistances', this.checked)">
+            <span class="cr-swatch cr-dist"></span>
+            Distances r and r′ to the foci
+          </label>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Quantities</div>
+          <div class="readout">
+            <div class="ro-grid">
+              <div class="ro-item">
+                <span class="ro-item-label">Semi-minor axis b</span>
+                <span class="ro-item-val" id="ro-b-1">—</span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-label">Distance c = OF</span>
+                <span class="ro-item-val" id="ro-c-1">—</span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-label">Perihelion</span>
+                <span class="ro-item-val" id="ro-peri-1">—</span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-label">Aphelion</span>
+                <span class="ro-item-val" id="ro-apo-1">—</span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-label">Period T</span>
+                <span class="ro-item-val" id="ro-T-1">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="readout">
+            <div class="ro-label">Distances to the foci</div>
+            <div class="ro-grid">
+              <div class="ro-item">
+                <span class="ro-item-val">r = <span id="ro-r-1">—</span></span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-val">r′ = <span id="ro-rp-1">—</span></span>
+              </div>
+              <div class="ro-item ro-item-full">
+                <span class="ro-item-val">r + r′ = <span id="ro-sum-1">—</span> = 2a</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="panel-main-section" id="section-deuxieme-loi" style="display:none;">
+
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-row">
+            <button id="btn-pp-2" class="btn btn-play" onclick="togglePause2()">▶ Start</button>
+            <button class="btn btn-raz" onclick="razLoi2()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-after-btn">
+            <label>
+              Animation speed
+              <span class="param-value" id="lbl-speed-2">60 d/s</span>
+            </label>
+            <input type="range" id="sl-speed-2" min="0" max="4" step="1" value="2"
+                   oninput="onSliderSpeed2(this.value)">
+            <div class="slider-ticks">
+              <span style="--tick-frac:0;">10 d/s</span>
+              <span style="--tick-frac:0.25;">30 d/s</span>
+              <span style="--tick-frac:0.5;">60 d/s</span>
+              <span style="--tick-frac:0.75;">120 d/s</span>
+              <span style="--tick-frac:1;">180 d/s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Ellipse settings</div>
+          <div class="param-row">
+            <label>
+              Eccentricity e
+              <span class="param-value" id="lbl-e-2">0.60</span>
+            </label>
+            <input type="range" id="sl-e-2" min="0" max="0.95" step="0.01" value="0.6"
+                   oninput="onSliderE2(this.value)">
+            <div class="input-hint">The semi-major axis is fixed: a = 1 AU, so T = 1 yr. Changing e clears the areas.</div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable="ouvert">Law of equal areas</div>
+          <div class="param-row">
+            <label>
+              Sweep time Δt
+              <span class="param-value"><span id="lbl-dt-2">30</span> d</span>
+            </label>
+            <input type="range" id="sl-dt-2" min="5" max="60" step="1" value="30"
+                   oninput="onSliderDeltaT2(this.value)">
+          </div>
+          <div class="btn-stack">
+            <button id="btn-balayer" class="btn btn-primary" onclick="balayerAire()">◔ Sweep an area during Δt</button>
+            <button class="btn btn-raz" onclick="effacerAires()">✕ Clear areas</button>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="ck-ray-2"
+                   onchange="toggleAffichage2('showRayon', this.checked)">
+            <span class="cr-swatch cr-rayon"></span>
+            Position vector r (distance from the Sun)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="ck-vit-2"
+                   onchange="toggleAffichage2('showVitesse', this.checked)">
+            <span class="cr-swatch cr-vitesse"></span>
+            Velocity vector
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="ck-acc-2"
+                   onchange="toggleAffichage2('showAccel', this.checked)">
+            <span class="cr-swatch cr-accel"></span>
+            Acceleration vector
+          </label>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Measurements</div>
+          <div class="readout">
+            <div class="ro-label">Areas swept</div>
+            <div class="aires-list" id="aires-list"></div>
+          </div>
+          <div class="readout">
+            <div class="ro-grid ro-grid-1col">
+              <div class="ro-item">
+                <span class="ro-item-label">Distance from the Sun r</span>
+                <span class="ro-item-val" id="ro-r-2">—</span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-label">Speed v</span>
+                <span class="ro-item-val" id="ro-v-2">—</span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-label">Acceleration a</span>
+                <span class="ro-item-val" id="ro-acc-2">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="panel-main-section" id="section-troisieme-loi" style="display:none;">
+
+        <div class="panel-section">
+          <div class="section-title">System</div>
+          <select class="sys-select" id="sys-select" onchange="setSysteme(parseInt(this.value, 10))">
+            <option value="0">Solar System</option>
+            <option value="1">Earth satellites</option>
+            <option value="2">Moons of Jupiter</option>
+            <option value="3">Moons of Saturn</option>
+          </select>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-row">
+            <button id="btn-pp-3" class="btn btn-play" onclick="togglePause3()">▶ Start</button>
+            <button class="btn btn-raz" onclick="razLoi3()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-after-btn">
+            <label>
+              Animation speed
+              <span class="param-value" id="lbl-speed-3">60 d/s</span>
+            </label>
+            <input type="range" id="sl-speed-3" min="0" max="3" step="1" value="2"
+                   oninput="onSliderSpeed3(this.value)">
+            <div class="slider-ticks" id="speed-ticks-3"></div>
+          </div>
+          <div id="zoom-section-3" style="display:none;">
+            <div class="param-row">
+              <label>
+                Zoom
+                <span class="param-value" id="lbl-zoom-3">× 1.0</span>
+              </label>
+              <input type="range" id="sl-zoom-3" min="0" max="1" step="0.001" value="0"
+                     oninput="onSliderZoom3(this.value)">
+            </div>
+            <div class="sys-toggle sys-toggle-row" id="zoom-presets-3"></div>
+            <label class="check-row">
+              <input type="checkbox" id="ck-zoom-lie-3" checked onchange="toggleZoomLie3(this.checked)">
+              Link the graph zoom
+            </label>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Display</div>
+          <button class="btn btn-toggle-one" id="btn-graph-3" onclick="toggleGraph3()">Show graph</button>
+          <label class="check-row">
+            <input type="checkbox" id="ck-noms-3" checked onchange="toggleNoms3(this.checked)">
+            Names
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="ck-orb-3" checked onchange="toggleOrbites3(this.checked)">
+            Orbits
+          </label>
+          <label class="check-row" id="geo-ligne-row-3" style="display:none;">
+            <input type="checkbox" id="ck-geo-3" onchange="toggleGeoLigne3(this.checked)">
+            Position of the geostationary satellite
+          </label>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>System data</div>
+          <div class="readout" id="sys-table-wrap"></div>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this tab, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../kepler/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../kepler/i18n/en.js"></script>
+<script src="../../kepler/js/sim.js"></script>
+<script src="../../kepler/js/orbites.js"></script>
+<script src="../../kepler/js/graph.js"></script>
+<script src="../../kepler/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../kepler/js/aide-contenu.js"></script>
+<script src="../../kepler/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de radioactivite/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radioactive Decay Simulation — Half-Life, Decay Curve and Dice Model</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive radioactive decay simulation: roll dice to model random decay, plot decay curves and half-lives of real nuclei (iodine-131, carbon-14…), and read activity from the tangent.">
+  <link rel="canonical" href="https://berdouspc.com/en/radioactive-decay/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/radioactivite/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/radioactive-decay/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/radioactive-decay/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../radioactivite/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Radioactive decay simulation with the dice model, half-life and decay curves</h1>
+
+<main id="main-grid">
+  <div id="left-col">
+
+    <div id="left-top">
+      <div id="sim-area">
+        <canvas id="dice-canvas"></canvas>
+      </div>
+      <div id="auto-graph-area">
+        <canvas id="auto-graph-canvas"></canvas>
+        <div id="graph-btns-auto">
+          <button id="btn-tangente-auto" onclick="toggleTangenteAuto()" title="Tangent">Tangent</button>
+          <button id="btn-reticule-auto" onclick="toggleReticuleAuto()" title="Free crosshair">+</button>
+          <button id="btn-prev-auto"     onclick="prevViewAuto()" disabled title="Previous view">←</button>
+          <button id="btn-zoom-auto"     onclick="toggleZoomAuto()" title="Zoom mode">🔍</button>
+          <button id="btn-autoscale"     onclick="autoscale()">🔍 Fit</button>
+        </div>
+        <div id="reticule-tooltip-auto"></div>
+      </div>
+      <div id="continu-graph-area">
+        <canvas id="continu-graph-canvas"></canvas>
+        <div id="graph-btns-continu">
+          <button id="btn-tangente-continu" onclick="toggleTangenteContinu()" title="Tangent">Tangent</button>
+          <button id="btn-reticule-continu" onclick="toggleReticuleContinu()" title="Free crosshair">+</button>
+          <button id="btn-prev-continu"     onclick="prevViewContinu()" disabled title="Previous view">←</button>
+          <button id="btn-zoom-continu"     onclick="toggleZoomContinu()" title="Zoom mode">🔍</button>
+          <button id="btn-autoscale-continu" onclick="autoscaleContinu()">🔍 Fit</button>
+        </div>
+        <div id="reticule-tooltip"></div>
+      </div>
+
+    </div>
+    <div id="left-splitter"></div>
+    <div id="left-bottom">
+
+      <div id="graph-area">
+        <div id="table-wrap">
+          <table id="results-table">
+            <thead>
+              <tr>
+                <th>Roll</th>
+                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6 ★</th>
+                <th>Grey faces</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+        <div id="graph-wrap">
+          <div class="graph-title" id="graph-title">N(i) — Grey-face dice remaining</div>
+          <canvas id="graph-canvas"></canvas>
+        </div>
+      </div>
+      <div id="legend-area">
+        <div class="legend-header">Key</div>
+        <div id="legend-rows"></div>
+      </div>
+      <div id="continu-bottom-area">
+        <div id="recipient-wrap" style="position:relative;">
+          <div id="recipient-label">Radioactive sample</div>
+          <canvas id="recipient-canvas"></canvas>
+          <div id="recipient-info-row">
+            <div id="recipient-time">t = 0 s</div>
+            <div id="recipient-stats">
+              <span class="recipient-stat intact"     id="stat-intact">● 200 undecayed</span>
+              <span class="recipient-stat desintegre" id="stat-desint">● 0 decayed</span>
+            </div>
+          </div>
+          <button id="btn-expand-recipient" onclick="expandRecipient()" title="Enlarge">⛶</button>
+        </div>
+        <div id="continu-legend-area">
+          <div class="legend-header">Key</div>
+          <div id="continu-legend-rows"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div id="recipient-overlay">
+    <button id="btn-close-recipient-overlay" onclick="collapseRecipient()">✕ Collapse</button>
+    <div id="recipient-overlay-label">Radioactive sample</div>
+    <canvas id="recipient-canvas-big"></canvas>
+    <div id="recipient-overlay-info-row">
+      <div id="recipient-overlay-time">t = 0 s</div>
+      <div id="recipient-overlay-stats">
+        <span class="recipient-stat intact"     id="stat-intact-ov">● — undecayed</span>
+        <span class="recipient-stat desintegre" id="stat-desint-ov">● — decayed</span>
+      </div>
+    </div>
+  </div>
+  <div id="panel">
+
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab active" id="tab-discret" onclick="setModePrincipal('discret')">Dice</button>
+      <button class="panel-main-tab"        id="tab-continu" onclick="setModePrincipal('continu')">Continuous</button>
+    </div>
+
+    <div id="panel-body">
+      <div class="panel-main-section visible" id="section-discret">
+
+        <div class="panel-section">
+          <div class="section-title">Mode</div>
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="tab-libre" onclick="setMode('libre')">Manual</button>
+            <button class="mode-tab"        id="tab-auto"  onclick="setMode('auto')">Automatic</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+
+          <div class="mode-section visible" id="controls-libre">
+            <div class="btn-stack">
+              <button class="btn btn-lancer-tous" onclick="lancerTous()">Roll all the dice</button>
+              <button class="btn btn-lancer-gris" id="btn-lancer-gris" onclick="lancerGris()">
+                Roll the grey dice
+              </button>
+              <button class="btn btn-raz"         onclick="razLibre()">Reset</button>
+            </div>
+          </div>
+
+          <div class="mode-section" id="controls-auto">
+            <div class="btn-stack">
+              <button class="btn btn-auto-run" onclick="simulerEtRemplacer()">Simulate and replace</button>
+              <button class="btn btn-ajouter"  id="btn-ajouter" onclick="simulerEtAjouter()">Simulate and add</button>
+              <button class="btn btn-raz"      onclick="razAuto()">Clear all</button>
+            </div>
+          </div>
+          <div class="mode-section" id="sec-auto">
+            <div id="auto-progress"></div>
+            <div id="auto-series-count"></div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Settings</div>
+
+          <div class="mode-section visible" id="params-libre">
+            <div class="param-row">
+              <label>Number of dice N₀</label>
+              <div class="input-hint">Enter a value between 1 and 1,000</div>
+              <input type="number" id="inp-ndice-libre" min="1" max="1000" value="100"
+                     oninput="onNdiceChange(this.value)">
+            </div>
+            <div class="param-row">
+              <label>Probability of rolling a 6 <span id="lbl-pip">1/6 ≈ 16.7%</span></label>
+              <input type="range" id="sl-pip" min="0" max="5" step="1" value="2"
+                     oninput="onPipChange(this.value)">
+            </div>
+          </div>
+
+          <div class="mode-section" id="params-auto">
+            <div class="param-row">
+              <label>Number of dice N₀</label>
+              <div class="input-hint">Enter a value between 1 and 10,000</div>
+              <input type="number" id="inp-ndice-auto" min="1" max="10000" value="100"
+                     oninput="onNdiceChangeAuto(this.value)">
+            </div>
+            <div class="param-row">
+              <label>Probability of rolling a 6 <span id="lbl-pip-auto">1/6 ≈ 16.7%</span></label>
+              <input type="range" id="sl-pip-auto" min="0" max="5" step="1" value="2"
+                     oninput="onPipAutoChange(this.value)">
+            </div>
+            <div class="param-row">
+              <label>Number of simulations</label>
+              <div class="input-hint">Enter a value between 1 and 100</div>
+              <input type="number" id="inp-nsim" min="1" max="100" value="10"
+                     oninput="onNsimChange(this.value)">
+            </div>
+          </div>
+        </div>
+        <div id="bloc-valeurs">
+          <div class="sep"></div>
+          <div class="panel-section">
+            <div class="section-title" data-repliable>Values</div>
+            <div class="mode-section visible" id="sec-libre">
+              <div class="readout">
+                <span class="ro-label">Grey-face dice</span>
+                <span class="ro-value" id="ro-grey">100</span>
+              </div>
+              <div class="readout">
+                <span class="ro-label">Roll no.</span>
+                <span class="ro-value" id="ro-lancer">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <div class="panel-main-section" id="section-continu">
+
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-stack">
+            <button class="btn btn-auto-run" onclick="continuerEtRemplacer()">Simulate and replace</button>
+            <button class="btn btn-ajouter"  id="btn-ajouter-continu" onclick="continuerEtAjouter()">Simulate and add</button>
+            <button class="btn btn-raz"      onclick="razContinu()">Clear all</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title">Simulation</div>
+
+          <button class="btn btn-pause" id="btn-pause" onclick="pauseContinu()" disabled>⏸ Pause</button>
+
+          <div class="param-row param-row-after-btn">
+            <label>Simulated time <span id="lbl-nthalf">10 t½</span></label>
+            <input type="range" id="sl-nthalf" min="1" max="12" step="1" value="10"
+                   oninput="onNthalfChange(this.value)">
+            <div class="input-hint">Total simulated time (in multiples of t½)</div>
+          </div>
+
+          <div class="param-row">
+            <label>Length of the animation <span id="lbl-speed-continu">10 s</span></label>
+            <input type="range" id="sl-speed-continu" min="0" max="4" step="1" value="3"
+                   oninput="onSpeedContinuChange(this.value)">
+            <div class="input-hint">Real length of the animation</div>
+          </div>
+
+          <div id="continu-time-display">t = 0 s  |  N = —</div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Settings</div>
+
+          <div class="param-row">
+            <label class="label-left">Examples of nuclei</label>
+            <select id="sel-noyau" class="select-noyau" onchange="onNoyauSelect(this.value)">
+              <option value="">— Choose a nucleus —</option>
+              <option value="U238">²³⁸U — Uranium-238 (λ = 4.92×10⁻¹⁸ s⁻¹)</option>
+              <option value="Pu239">²³⁹Pu — Plutonium-239 (λ = 9.11×10⁻¹³ s⁻¹)</option>
+              <option value="C14">¹⁴C — Carbon-14 (λ = 3.84×10⁻¹² s⁻¹)</option>
+              <option value="Ra226">²²⁶Ra — Radium-226 (λ = 1.37×10⁻¹¹ s⁻¹)</option>
+              <option value="H3">³H — Tritium (λ = 1.78×10⁻⁹ s⁻¹)</option>
+              <option value="I131">¹³¹I — Iodine-131 (λ = 1.00×10⁻⁶ s⁻¹)</option>
+              <option value="Fr223">²²³Fr — Francium-223 (λ = 5.25×10⁻⁴ s⁻¹)</option>
+              <option value="Po214">²¹⁴Po — Polonium-214 (λ = 4.23×10³ s⁻¹)</option>
+            </select>
+          </div>
+
+          <div class="param-row">
+            <label>Constant λ (s⁻¹)</label>
+            <input type="text" id="inp-lambda" class="input-mono" value="1e-3"
+                   placeholder="e.g. 2.0e-6 or 3.5e-12"
+                   oninput="onLambdaInput(this.value)"
+                   onblur="onLambdaBlur(this.value)">
+            <div class="input-hint" id="hint-lambda">between 10⁻¹⁹ and 10⁴ s⁻¹</div>
+          </div>
+
+          <div class="param-row">
+            <label>Initial amount N₀ <span id="lbl-n0-continu">1 mol</span></label>
+            <input type="range" id="sl-moles" min="0" max="11" step="1" value="2"
+                   oninput="onMolesChange(this.value)">
+            <div class="input-hint">1 mole = 6.02×10²³ nuclei</div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title">Graph</div>
+          <div class="btn-row">
+            <button class="btn btn-toggle-graph active" id="btn-show-nt"
+                    onclick="setContinuGraphMode('N')">N(t)</button>
+            <button class="btn btn-toggle-graph" id="btn-show-at"
+                    onclick="setContinuGraphMode('A')">A(t) = λN(t)</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this tab, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../radioactivite/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../radioactivite/i18n/en.js"></script>
+<script src="../../radioactivite/js/sim.js"></script>
+<script src="../../radioactivite/js/draw.js"></script>
+<script src="../../radioactivite/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../radioactivite/js/aide-contenu.js"></script>
+<script src="../../radioactivite/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

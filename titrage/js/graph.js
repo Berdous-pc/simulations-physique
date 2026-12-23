@@ -255,7 +255,7 @@ function drawTitrageSigmaGraph() {
     ctx.font         = `600 ${fsMsg}px system-ui, sans-serif`;
     ctx.textAlign    = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText("L'électrode n'est pas dans la solution.", W / 2, H / 2);
+    ctx.fillText(trad("L'électrode n'est pas dans la solution."), W / 2, H / 2);
     return;
   }
 
@@ -370,7 +370,7 @@ function drawTitrageSigmaGraph() {
   ctx.font      = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
   ctx.fillStyle = '#2d3748';
   const titleXY = pad.t + gh + 4 + 6 + fs + 6;
-  ctx.fillText('V versé (mL)', pad.l + gw / 2, titleXY);
+  ctx.fillText(trad('V versé (mL)'), pad.l + gw / 2, titleXY);
   ctx.restore();
   }
 
@@ -1245,7 +1245,7 @@ function drawTitragePhGraph() {
     ctx.font         = `600 ${fsMsg}px system-ui, sans-serif`;
     ctx.textAlign    = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText("L'électrode n'est pas dans la solution.", W / 2, H / 2);
+    ctx.fillText(trad("L'électrode n'est pas dans la solution."), W / 2, H / 2);
     return;
   }
 
@@ -1407,8 +1407,8 @@ function drawTitragePhGraph() {
       ctx.fillStyle    = 'rgba(60,60,60,0.75)';
       ctx.textAlign    = 'right';
       ctx.textBaseline = 'middle';
-      ctx.fillText(indic.pHmin.toFixed(1).replace('.', ','), pad.l - 2, pyBot2);
-      ctx.fillText(indic.pHmax.toFixed(1).replace('.', ','), pad.l - 2, pyTop2);
+      ctx.fillText(indic.pHmin.toFixed(1).replace('.', I18n.virgule), pad.l - 2, pyBot2);
+      ctx.fillText(indic.pHmax.toFixed(1).replace('.', I18n.virgule), pad.l - 2, pyTop2);
 
       ctx.restore();
     }
@@ -1444,7 +1444,7 @@ function drawTitragePhGraph() {
   ctx.font      = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
   ctx.fillStyle = '#2d3748';
   const titleXY = pad.t + gh + 4 + 6 + fs + 6;
-  ctx.fillText('V versé (mL)', pad.l + gw / 2, titleXY);
+  ctx.fillText(trad('V versé (mL)'), pad.l + gw / 2, titleXY);
   ctx.restore();
   }
 
@@ -1673,7 +1673,7 @@ function _compactPads(fs, fst, tickLabelW, btnId) {
  */
 function _drawXAxisCompact(ctx, pad, gw, gh, x0, xSpan, xStep, x1, fs, fst) {
   const yRow  = pad.t + gh + 4 + 3;
-  const titre = 'V versé (mL)';
+  const titre = trad('V versé (mL)');
   ctx.save();
   ctx.font = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
   const xTitre = pad.l + gw - ctx.measureText(titre).width - 6;   // bord gauche du titre
@@ -2015,7 +2015,7 @@ function drawTitrageGraph() {
   ctx.textAlign    = 'center';
   ctx.textBaseline = 'top';
   const titleXY = pad.t + gh + 4 + 6 + fs + 6;
-  ctx.fillText('V versé (mL)', pad.l + gw / 2, titleXY);
+  ctx.fillText(trad('V versé (mL)'), pad.l + gw / 2, titleXY);
   ctx.restore();
   }
 
@@ -2202,9 +2202,9 @@ function buildChartLegende() {
   container.innerHTML = '';
 
   const groupes = [
-    { label: 'Réactifs',             roles: ['titree', 'titrante', 'reactif'] },
-    { label: 'Produits',             roles: ['produit', 'precipite'] },
-    { label: 'Espèces spectatrices', roles: ['spectateur'] },
+    { label: trad('Réactifs'),             roles: ['titree', 'titrante', 'reactif'] },
+    { label: trad('Produits'),             roles: ['produit', 'precipite'] },
+    { label: trad('Espèces spectatrices'), roles: ['spectateur'] },
   ];
 
   groupes.forEach(groupe => {

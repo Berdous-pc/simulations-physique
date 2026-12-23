@@ -333,7 +333,7 @@ const ANIM_AIDE = {
 };
 
 Aide.init({
-  titre: onglet => ({ 'champ-pesanteur': 'Champ de pesanteur', 'champ-electrique': 'Champ électrique' })[onglet],
+  titre: onglet => ({ 'champ-pesanteur': trad('Champ de pesanteur'), 'champ-electrique': trad('Champ électrique') })[onglet],
   onglet: () => activeTab,
   pause: { enPause: () => ANIM_AIDE[activeTab].arret(), basculer: () => ANIM_AIDE[activeTab].basculer() },
   notions: NOTIONS_AIDE,

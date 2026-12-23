@@ -467,7 +467,7 @@ function drawBackground(layout, skipTransition) {
     ctx.fillStyle = '#9a8a7a';
     ctx.font = 'bold 16px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('Zone de transition', midX + 10, midY + 6);
+    ctx.fillText(trad('Zone de transition'), midX + 10, midY + 6);
     ctx.restore();
   }
 }

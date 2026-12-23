@@ -21,7 +21,7 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 ## Après une modification d'une page traduite
 
 1. `python i18n/generer.py <page>` (Python d'Anaconda). Rien d'autre si aucun texte n'a changé.
-2. Traduire dans `<page>/i18n/en.js` les textes signalés « sans traduction », retirer les « inutiles », relancer.
+2. Traduire dans `<page>/i18n/en.js` les textes signalés « sans traduction », relancer. Avant de retirer une traduction signalée « inutile », chercher le texte dans la page : dans `ondes/`, `diffraction/` et `radioactivite/`, des textes rangés dans des constantes sont signalés à tort. De même, « à passer par trad() » relève parfois un commentaire ou un identifiant (DEL, ECS, HO⁻).
 3. Si une zone montrée dans l'aide a changé d'aspect : `python aide/captures.py <page> --langue en`.
 
 ## Écrire du code traduisible
@@ -31,6 +31,10 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 - Tout nombre affiché passe par `I18n.decimal(x.toFixed(2))`, jamais par `.replace('.', ',')`. Une saisie accepte la virgule et le point.
 - Dans le HTML, une phrase coupée par des balises (`<i>`, `<sub>`…) reçoit l'attribut `data-trad` sur son élément : elle est alors traduite d'un bloc, balises comprises.
 - Au milieu d'une expression : `x.toFixed(2).replace('.', I18n.virgule)`.
+- Deux-points et point-virgule isolés : `trad(' :')`, `trad(' ;')` (l'anglais ne met pas d'espace avant).
+- Un même mot français à traduire de deux façons : ajouter un paramètre vide à l'une des clés, `trad('Résistance{c}', { c: '' })`.
+- Un module partagé (`editeur-circuits/`) utilise `trad` ; ses textes se traduisent dans le dictionnaire de la page qui le charge.
+- `aide-captures.js` : un libellé qui sert à trouver un bouton passe par `trad`, sinon la capture anglaise échoue.
 - Aucune logique ne doit dépendre d'un texte affiché. Un identifiant (`nom: 'Rouge'`) reste en français, le texte affiché va dans un autre champ (`libelle: trad('Rouge')`).
 - Le HTML et `js/aide-contenu.js` s'écrivent en français normal, sans `trad` : `generer.py` et `aide.js` s'en chargent. Seul un `titre` donné par une fonction a besoin de `trad`.
 

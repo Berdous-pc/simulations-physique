@@ -436,19 +436,19 @@ function _updatePlayBtn() {
     if (!btn) return;
     if (_replaySessionActive) {
         if (_replayPlaying) {
-            btn.textContent = '⏸ Pause';
+            btn.textContent = trad('⏸ Pause');
             btn.className = 'btn btn-pause';
         } else {
-            btn.textContent = '▶ Reprendre';
+            btn.textContent = trad('▶ Reprendre');
             btn.className = 'btn btn-play';
         }
         return;
     }
     if (sim.paused || sim.ended) {
-        btn.textContent = '▶ Lancer';
+        btn.textContent = trad('▶ Lancer');
         btn.className = 'btn btn-play';
     } else {
-        btn.textContent = '⏸ Pause';
+        btn.textContent = trad('⏸ Pause');
         btn.className = 'btn btn-pause';
     }
     var btnSave = document.getElementById('btn-save');
@@ -465,15 +465,14 @@ function _updatePlayBtn() {
    trois lignes dans un panneau à 200 px et décalait toute la colonne.
 ───────────────────────────────────────────────── */
 function _updateSaveBtn(btn, nbSaved, ended) {
-    btn.textContent = '✦ Sauvegarder (' + nbSaved + '/' + MAX_SAVED_RUNS + ')';
+    btn.textContent = trad('✦ Sauvegarder ({a}/{b})', { a: nbSaved, b: MAX_SAVED_RUNS });
     btn.disabled = (nbSaved >= MAX_SAVED_RUNS) || !ended;
     if (nbSaved >= MAX_SAVED_RUNS) {
-        btn.title = 'Maximum de ' + MAX_SAVED_RUNS + ' simulations sauvegardées atteint — ' +
-                    'supprimez-en une (✕ sur son onglet) pour en enregistrer une nouvelle.';
+        btn.title = trad('Maximum de {a} simulations sauvegardées atteint — supprimez-en une (✕ sur son onglet) pour en enregistrer une nouvelle.', { a: MAX_SAVED_RUNS });
     } else if (!ended) {
-        btn.title = 'Disponible une fois la simulation terminée.';
+        btn.title = trad('Disponible une fois la simulation terminée.');
     } else {
-        btn.title = 'Conserver cette simulation pour la comparer aux suivantes.';
+        btn.title = trad('Conserver cette simulation pour la comparer aux suivantes.');
     }
 }
 
@@ -491,8 +490,8 @@ function _updateToutRejouerBtn() {
         : savedRuns.length;
     btn.disabled = (n === 0);
     btn.title = (n === 0)
-        ? 'Sauvegardez au moins une simulation (✦) pour pouvoir les rejouer ensemble.'
-        : 'Rejouer simultanément les simulations sauvegardées.';
+        ? trad('Sauvegardez au moins une simulation (✦) pour pouvoir les rejouer ensemble.')
+        : trad('Rejouer simultanément les simulations sauvegardées.');
 }
 
 /* ─────────────────────────────────────────────────
@@ -555,7 +554,7 @@ function _rewindStop(isE) {
 function onSliderSpeed(v) {
     sim.speedFactor = SPEED_VALUES[parseInt(v)];
     document.getElementById('lbl-speed').textContent =
-        '×' + sim.speedFactor.toFixed(2).replace('.', ',');
+        '×' + sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 }
 
 /* ─────────────────────────────────────────────────
@@ -723,7 +722,7 @@ function _syncAllUI() {
     var slSpeed = document.getElementById('sl-speed');
     if (slSpeed) slSpeed.value = speedIdx;
     document.getElementById('lbl-speed').textContent =
-        '×' + sim.speedFactor.toFixed(2).replace('.', ',');
+        '×' + sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 
     /* Conditions initiales */
     _setSl('sl-mass',  sim.mass);    _setTxt('lbl-mass',  fmt(sim.mass, 2));
@@ -785,16 +784,16 @@ function _setChk(id, val) {
 var _TOOLBAR_DENSITY_LEVELS = ['', 'tb-compact', 'tb-mini'];
 var _TOOLBAR_LABELS = {
     '': {
-        axisOrtho: 'Repère : Orthonormé', axisAdapt: 'Repère : Adapté',
-        vecteurs: 'Vecteurs ▾', pin: 'Épingler 📍', zoomDefault: 'Défaut'
+        axisOrtho: trad('Repère : Orthonormé'), axisAdapt: trad('Repère : Adapté'),
+        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Défaut')
     },
     'tb-compact': {
-        axisOrtho: 'Orthonormé', axisAdapt: 'Adapté',
-        vecteurs: 'Vecteurs ▾', pin: 'Épingler 📍', zoomDefault: 'Défaut'
+        axisOrtho: trad('Orthonormé'), axisAdapt: trad('Adapté'),
+        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Défaut')
     },
     'tb-mini': {
-        axisOrtho: 'Ortho', axisAdapt: 'Adapté',
-        vecteurs: 'Vect. ▾', pin: '📍', zoomDefault: '⟲'
+        axisOrtho: trad('Ortho'), axisAdapt: trad('Adapté'),
+        vecteurs: trad('Vect. ▾'), pin: '📍', zoomDefault: '⟲'
     }
 };
 
@@ -815,9 +814,9 @@ function _applyToolbarDensity(level) {
         if (level) tb.classList.add(level);
     }
     var L = _TOOLBAR_LABELS[level];
-    _setBtnLabel('btn-vecteurs-dropdown', L.vecteurs,    'Affichage des vecteurs');
-    _setBtnLabel('btn-pin-mode',          L.pin,         'Épingler un point de la trajectoire');
-    _setBtnLabel('btn-zoom-default',      L.zoomDefault, "Revenir à l'affichage par défaut");
+    _setBtnLabel('btn-vecteurs-dropdown', L.vecteurs,    trad('Affichage des vecteurs'));
+    _setBtnLabel('btn-pin-mode',          L.pin,         trad('Épingler un point de la trajectoire'));
+    _setBtnLabel('btn-zoom-default',      L.zoomDefault, trad("Revenir à l'affichage par défaut"));
     _updateAxisModeBtn();   /* pioche les libellés dans le niveau courant */
     _lockAxisBtnWidth();
 }
@@ -853,8 +852,8 @@ function _updateAxisModeBtn() {
     var L      = _TOOLBAR_LABELS[_toolbarDensity];
     var isOrtho = (sim.axisMode === 'ortho');
     btn.textContent = isOrtho ? L.axisOrtho : L.axisAdapt;
-    btn.title = 'Repère : ' + (isOrtho ? 'Orthonormé' : 'Adapté') +
-                ' — cliquer pour changer';
+    btn.title = isOrtho ? trad('Repère : Orthonormé — cliquer pour changer')
+                        : trad('Repère : Adapté — cliquer pour changer');
     btn.classList.toggle('active', !isOrtho);
 }
 
@@ -1119,7 +1118,7 @@ function renderSavedRuns() {
     if (savedRuns.length === 0) {
         var empty = document.createElement('span');
         empty.className = 'toolbar-empty';
-        empty.textContent = 'Appuyer sur Sauvegarder à la fin d\'une simulation pour la conserver.';
+        empty.textContent = trad('Appuyer sur Sauvegarder à la fin d\'une simulation pour la conserver.');
         empty.title = empty.textContent;   /* abrégé en … sur barre étroite */
         tabs.appendChild(empty);
         return;
@@ -1138,33 +1137,33 @@ function renderSavedRuns() {
 
             var num = document.createElement('span');
             num.className = 'run-tab-num';
-            num.textContent = 'n°' + (idx + 1);
+            num.textContent = trad('n°{n}', { n: idx + 1 });
             tab.appendChild(num);
 
             var btnHide = document.createElement('button');
             btnHide.className = 'run-tab-btn';
-            btnHide.title = run.hidden ? 'Afficher' : 'Masquer';
+            btnHide.title = run.hidden ? trad('Afficher') : trad('Masquer');
             btnHide.textContent = '👁';
             btnHide.onclick = function(e) { e.stopPropagation(); masquerSauvegardeRun(run.id); };
             tab.appendChild(btnHide);
 
             var btnAdapt = document.createElement('button');
             btnAdapt.className = 'run-tab-btn';
-            btnAdapt.title = 'Adapter la vue à cette simulation';
+            btnAdapt.title = trad('Adapter la vue à cette simulation');
             btnAdapt.textContent = '🔍';
             btnAdapt.onclick = function(e) { e.stopPropagation(); adapterVueRun(run.id); };
             tab.appendChild(btnAdapt);
 
             var btnExp = document.createElement('button');
             btnExp.className = 'run-tab-btn';
-            btnExp.title = 'Détails';
+            btnExp.title = trad('Détails');
             btnExp.textContent = _openDropdownId === run.id ? '▴' : '▾';
             btnExp.onclick = function(e) { e.stopPropagation(); toggleRunDropdown(run.id); };
             tab.appendChild(btnExp);
 
             var btnDel = document.createElement('button');
             btnDel.className = 'run-tab-btn run-tab-del';
-            btnDel.title = 'Supprimer';
+            btnDel.title = trad('Supprimer');
             btnDel.textContent = '✕';
             btnDel.onclick = function(e) { e.stopPropagation(); supprimerSauvegardeRun(run.id); };
             tab.appendChild(btnDel);
@@ -1241,8 +1240,8 @@ function _renderDropdown(run) {
         s.textContent = txt; l1.appendChild(s);
     });
     ['g = ' + fmt(run.g, 2) + ' m/s²',
-     run.useFriction ? 'Frottements' : 'Sans frott.',
-     'Vent : ' + fmt(run.windForce, 1) + ' N'
+     run.useFriction ? trad('Frottements') : trad('Sans frott.'),
+     trad('Vent : {a} N', { a: fmt(run.windForce, 1) })
     ].forEach(function(txt) {
         var s = document.createElement('span'); s.className = 'run-drop-item';
         s.textContent = txt; l2.appendChild(s);
@@ -1328,19 +1327,19 @@ function _updatePlayBtnE() {
     if (!btn) return;
     if (_replaySessionActiveE) {
         if (_replayPlayingE) {
-            btn.textContent = '⏸ Pause';
+            btn.textContent = trad('⏸ Pause');
             btn.className   = 'btn btn-pause';
         } else {
-            btn.textContent = '▶ Reprendre';
+            btn.textContent = trad('▶ Reprendre');
             btn.className   = 'btn btn-play';
         }
         return;
     }
     if (simE.paused || simE.ended) {
-        btn.textContent = '▶ Lancer';
+        btn.textContent = trad('▶ Lancer');
         btn.className   = 'btn btn-play';
     } else {
-        btn.textContent = '⏸ Pause';
+        btn.textContent = trad('⏸ Pause');
         btn.className   = 'btn btn-pause';
     }
     var btnSave = document.getElementById('btn-e-save');
@@ -1385,7 +1384,7 @@ function setDisplayModeE(mode) {
     }
 }
 
-var _SPEED_LABELS_E = ['0,6 ns/s', '1,5 ns/s', '3 ns/s', '6 ns/s'];
+var _SPEED_LABELS_E = [trad('0,6 ns/s'), trad('1,5 ns/s'), '3 ns/s', '6 ns/s'];
 
 function onSliderSpeedE(v) {
     var idx = parseInt(v);
@@ -1396,7 +1395,7 @@ function onSliderSpeedE(v) {
 function onSliderDeltaTE(v) {
     simE.deltaT = parseFloat(v) * 1e-9;
     simE._modeParams[simE.armatureMode].deltaT = simE.deltaT;
-    _setTxt('lbl-e-deltat', parseFloat(v).toFixed(1).replace('.', ','));
+    _setTxt('lbl-e-deltat', parseFloat(v).toFixed(1).replace('.', I18n.virgule));
     if (simE.displayMode === 'chrono' || simE.displayMode === 'both') {
         _regenerateChronoSnapsE();
     }
@@ -1483,7 +1482,7 @@ function onSliderEV0(v) {
        dont 2,20 et 2,35. */
     simE.v0 = val * 1e6;
     simE._modeParams[simE.armatureMode].v0 = simE.v0;
-    _setTxt('lbl-e-v0', (val / 10).toFixed(2).replace('.', ','));
+    _setTxt('lbl-e-v0', (val / 10).toFixed(2).replace('.', I18n.virgule));
     resetSimAnimE();
 }
 
@@ -1537,14 +1536,14 @@ function _restoreEFieldWidget(E) {
 
 function onSliderEL(v) {
     simE.L = parseFloat(v) / 100;
-    _setTxt('lbl-e-L', parseFloat(v).toFixed(1).replace('.', ','));
+    _setTxt('lbl-e-L', parseFloat(v).toFixed(1).replace('.', I18n.virgule));
     resetSimAnimE();
 }
 
 function onSliderEGap(v) {
     simE.e = parseFloat(v);
     simE._modeParams[simE.armatureMode].e = simE.e;
-    _setTxt('lbl-e-gap', parseFloat(v).toFixed(2).replace('.', ','));
+    _setTxt('lbl-e-gap', parseFloat(v).toFixed(2).replace('.', I18n.virgule));
     resetSimAnimE();
 }
 
@@ -1661,7 +1660,7 @@ function renderSavedRunsE() {
     if (visible.length === 0) {
         var empty = document.createElement('span');
         empty.className = 'toolbar-empty';
-        empty.textContent = 'Appuyer sur Sauvegarder à la fin d\'une simulation pour la conserver.';
+        empty.textContent = trad('Appuyer sur Sauvegarder à la fin d\'une simulation pour la conserver.');
         empty.title = empty.textContent;   /* abrégé en … sur barre étroite */
         tabs.appendChild(empty);
         return;
@@ -1680,26 +1679,26 @@ function renderSavedRunsE() {
 
             var num = document.createElement('span');
             num.className = 'run-tab-num';
-            num.textContent = 'n°' + (idx + 1);
+            num.textContent = trad('n°{n}', { n: idx + 1 });
             tab.appendChild(num);
 
             var btnHide = document.createElement('button');
             btnHide.className = 'run-tab-btn';
-            btnHide.title = run.hidden ? 'Afficher' : 'Masquer';
+            btnHide.title = run.hidden ? trad('Afficher') : trad('Masquer');
             btnHide.textContent = '👁';
             btnHide.onclick = function(e) { e.stopPropagation(); masquerSauvegardeRunE(run.id); };
             tab.appendChild(btnHide);
 
             var btnExp = document.createElement('button');
             btnExp.className = 'run-tab-btn';
-            btnExp.title = 'Détails';
+            btnExp.title = trad('Détails');
             btnExp.textContent = _openDropdownIdE === run.id ? '▴' : '▾';
             btnExp.onclick = function(e) { e.stopPropagation(); toggleRunDropdownE(run.id); };
             tab.appendChild(btnExp);
 
             var btnDel = document.createElement('button');
             btnDel.className = 'run-tab-btn run-tab-del';
-            btnDel.title = 'Supprimer';
+            btnDel.title = trad('Supprimer');
             btnDel.textContent = '✕';
             btnDel.onclick = function(e) { e.stopPropagation(); supprimerSauvegardeRunE(run.id); };
             tab.appendChild(btnDel);
@@ -1741,7 +1740,7 @@ function _renderDropdownE(run) {
     dd.style.display = 'block';
     dd.innerHTML = '';
 
-    var pName = PARTICLES[run.particleIdx] ? PARTICLES[run.particleIdx].name : 'Particule';
+    var pName = PARTICLES[run.particleIdx] ? PARTICLES[run.particleIdx].name : trad('Particule');
     var paramsDiv = document.createElement('div');
     paramsDiv.className = 'run-drop-params';
     var l1 = document.createElement('div'); l1.className = 'run-drop-line';
@@ -1754,7 +1753,7 @@ function _renderDropdownE(run) {
         var s = document.createElement('span'); s.className = 'run-drop-item';
         s.textContent = txt; l1.appendChild(s);
     });
-    var modeLabel = run.armatureMode === 'parallel-x' ? 'Parallèles x' : 'Perp. x';
+    var modeLabel = run.armatureMode === 'parallel-x' ? trad('Parallèles x') : trad('Perp. x');
     var dimLabel  = run.armatureMode === 'parallel-x' ? 'L = ' + fmt(run.L, 2) + ' m' : 'e = ' + fmt(run.e, 2) + ' m';
     [modeLabel, dimLabel].forEach(function(txt) {
         var s = document.createElement('span'); s.className = 'run-drop-item';
@@ -1796,14 +1795,14 @@ function toggleSavedVecE(id, key) {
 function _syncModeParamWidgetsE() {
     _setSl('sel-e-particle', simE.particleIdx);
     _setSl('sl-e-v0',    simE.v0 / 1e6);
-    _setTxt('lbl-e-v0', (simE.v0 / 1e7).toFixed(2).replace('.', ','));
+    _setTxt('lbl-e-v0', (simE.v0 / 1e7).toFixed(2).replace('.', I18n.virgule));
     _setSl('sl-e-alpha', simE.alpha);
     _setTxt('lbl-e-alpha', simE.alpha);
     _restoreEFieldWidget(simE.E);
     _setSl('sl-e-gap', simE.e);
-    _setTxt('lbl-e-gap', simE.e.toFixed(2).replace('.', ','));
+    _setTxt('lbl-e-gap', simE.e.toFixed(2).replace('.', I18n.virgule));
     _setSl('sl-e-deltat', simE.deltaT / 1e-9);
-    _setTxt('lbl-e-deltat', (simE.deltaT / 1e-9).toFixed(1).replace('.', ','));
+    _setTxt('lbl-e-deltat', (simE.deltaT / 1e-9).toFixed(1).replace('.', I18n.virgule));
 }
 
 function _syncAllUIE() {
@@ -1816,7 +1815,7 @@ function _syncAllUIE() {
     /* Conditions initiales */
     _syncModeParamWidgetsE();
     _setSl('sl-e-L', simE.L * 100);
-    _setTxt('lbl-e-L', (simE.L * 100).toFixed(1).replace('.', ','));
+    _setTxt('lbl-e-L', (simE.L * 100).toFixed(1).replace('.', I18n.virgule));
 
     /* Armatures */
     setArmatureModeE(simE.armatureMode);

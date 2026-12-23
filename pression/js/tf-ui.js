@@ -79,11 +79,11 @@ var tfCarte = {
 // Champ de la valeur visée, par grandeur : libellé, unité affichée et son
 // facteur (SI × f), décimales, pas des boutons − et +, bornes (SI)
 var TF_VISEE = {
-  volume : { nom: 'Hauteur visée du piston', unite: 'cm', f: 100, dec: 1, pas: 0.01,
+  volume : { nom: trad('Hauteur visée du piston'), unite: 'cm', f: 100, dec: 1, pas: 0.01,
              min: TF_H_VISEE_MIN, max: TF_H_VISEE_MAX },
-  masse  : { nom: 'Masse posée visée', unite: 'kg', f: 1, dec: 2, pas: 5, min: 0, max: TF_MASSE_MAX },
-  Pair   : { nom: 'Pression de l’air visée', unite: 'kPa', f: 1e-3, dec: 1, pas: 1e4, min: 0, max: TF_PAIR_MAX },
-  Text   : { nom: 'Température visée de la source', unite: 'K', f: 1, dec: 1, pas: 10, min: TF_T_SOURCE_MIN, max: TF_T_SOURCE_MAX }
+  masse  : { nom: trad('Masse posée visée'), unite: 'kg', f: 1, dec: 2, pas: 5, min: 0, max: TF_MASSE_MAX },
+  Pair   : { nom: trad('Pression de l’air visée'), unite: 'kPa', f: 1e-3, dec: 1, pas: 1e4, min: 0, max: TF_PAIR_MAX },
+  Text   : { nom: trad('Température visée de la source'), unite: 'K', f: 1, dec: 1, pas: 10, min: TF_T_SOURCE_MIN, max: TF_T_SOURCE_MAX }
 };
 
 function _tfBorner(x, a, b) { return Math.max(a, Math.min(b, x)); }
@@ -103,7 +103,7 @@ function _tfLireNombre(txt) {
 
 // Valeur d'un champ : virgule décimale, sans zéros inutiles (30 ; 0,6)
 function _tfFmtChamp(x, dec) {
-  return String(+x.toFixed(dec)).replace('.', ',');
+  return String(+x.toFixed(dec)).replace('.', I18n.virgule);
 }
 
 // Organe visé : la source seulement si le cylindre est posé sur l'une d'elles
@@ -125,9 +125,9 @@ function _tfCle() { return _tfCleOrgane(_tfOrgane()); }
 // isotherme que lentement (sinon : monotherme ; lent absent : on ne sait
 // pas encore)
 function _tfNature(o, lent) {
-  if (o === 'source') return tf.tenu ? 'isochore' : 'isobare';
-  if (tf.paroi === 'isolant') return 'adiabatique';
-  return lent === undefined ? 'isotherme si lente' : lent ? 'isotherme' : 'monotherme';
+  if (o === 'source') return tf.tenu ? trad('isochore') : trad('isobare');
+  if (tf.paroi === 'isolant') return trad('adiabatique');
+  return lent === undefined ? trad('isotherme si lente') : lent ? trad('isotherme') : trad('monotherme');
 }
 
 function _tfPas(cle) { return TF_PAS_ESC[cle][tfCarte[cle].iPas]; }
@@ -147,7 +147,7 @@ function _tfFmtPression(P) { return _tfFmt(P / 1000, 2) + ' kPa'; }
 // pendant un passage progressif d'un cran à l'autre (×1/140, ×3,5, ×1400)
 function _tfLibelleVitesse(v) {
   if (v < 0.1) return '1/' + (+(1 / v).toPrecision(2));
-  return String(+v.toPrecision(2)).replace('.', ',');
+  return String(+v.toPrecision(2)).replace('.', I18n.virgule);
 }
 
 // Valeur d'une grandeur visée, en clair
@@ -155,8 +155,8 @@ function _tfFmtValeur(cle, x) {
   if (cle === 'volume') return _tfFmt(x * 100, 1) + ' cm (' + _tfFmt(TF_S * x * 1000, 3) + ' L)';
   if (cle === 'masse')  return (x < 0.0005 ? '0' : _tfFmt(x, x % 1 ? 2 : 0)) + ' kg';
   if (cle === 'Pair') {
-    if (x < 500) return 'vide';
-    return Math.abs(x - TF_P_ATM) < 1 ? '100 kPa (atmosphère)' : _tfFmt(x / 1000, x % 1000 ? 1 : 0) + ' kPa';
+    if (x < 500) return trad('vide');
+    return Math.abs(x - TF_P_ATM) < 1 ? trad('100 kPa (atmosphère)') : _tfFmt(x / 1000, x % 1000 ? 1 : 0) + ' kPa';
   }
   return _tfFmt(x, x % 1 ? 1 : 0) + ' K (' + Math.round(x - 273.15) + ' °C)';
 }
@@ -200,9 +200,9 @@ function tfMajAfficheurs() {
   // Temps des graphes : il s'arrête avec eux quand le chrono est figé à
   // l'équilibre (attentes retirées)
   _tfEl['tf-it-P'].innerHTML      = m.Pdef ? _tfFmtPression(m.Pmoy)
-    : _tfNonDefini(_tfFmt(m.Pmin / 1000, 2) + ' à ' + _tfFmtPression(m.Pmax));
+    : _tfNonDefini(trad('{a} à {b}', { a: _tfFmt(m.Pmin / 1000, 2), b: _tfFmtPression(m.Pmax) }));
   _tfEl['tf-it-T'].innerHTML      = m.Tdef ? _tfFmt(m.Tmoy, 1) + ' K'
-    : _tfNonDefini(_tfFmt(m.Tmin, 1) + ' à ' + _tfFmt(m.Tmax, 1) + ' K');
+    : _tfNonDefini(trad('{a} à {b}', { a: _tfFmt(m.Tmin, 1), b: _tfFmt(m.Tmax, 1) + ' K' }));
   _tfEl['tf-it-V'].textContent    = _tfFmt(m.V * 1000, 3) + ' L';
 
   // Extérieur, face au gaz, et signe entre les deux : = condition
@@ -212,18 +212,18 @@ function tfMajAfficheurs() {
   var src = function (t) { return ' <span class="tf-ext-src">' + t + '</span>'; };
   var sigP, sigT;
   if (tf.tenu) {
-    _tfEl['tf-it-Pext'].innerHTML = src('piston tenu');
+    _tfEl['tf-it-Pext'].innerHTML = src(trad('piston tenu'));
     sigP = m.Pdef ? '' : '?';
   } else {
     _tfEl['tf-it-Pext'].innerHTML = _tfFmtPression(m.Pext)
-      + src(m.butee ? 'butée ' + m.butee : (tf.montage === 'masse' ? 'masses' : 'air') + ' + piston');
+      + src(m.butee ? (m.butee === 'haute' ? trad('butée haute') : trad('butée basse')) : tf.montage === 'masse' ? trad('masses + piston') : trad('air + piston'));
     sigP = !m.Pdef ? '?' : m.butee ? '' : Math.abs(m.Pmoy - m.Pext) / m.Pext < TF_SEUIL_P ? '=' : '≠';
   }
   if (tf.paroi === 'isolant') {
-    _tfEl['tf-it-Text'].innerHTML = src('isolant');
+    _tfEl['tf-it-Text'].innerHTML = src(trad('isolant'));
     sigT = m.Tdef ? '' : '?';
   } else {
-    _tfEl['tf-it-Text'].innerHTML = _tfFmt(tf.Text, 1) + ' K' + src('source ' + tf.fond);
+    _tfEl['tf-it-Text'].innerHTML = _tfFmt(tf.Text, 1) + ' K' + src(trad('source {n}', { n: tf.fond }));
     sigT = !m.Tdef ? '?' : Math.abs(m.Tmoy - tf.Text) < TF_SEUIL_T ? '=' : '≠';
   }
   [['P', sigP], ['T', sigT]].forEach(function (q) {
@@ -296,12 +296,12 @@ function _tfBilanEgalite(nom, sym, val, unite, classeDer) {
 }
 
 function _tfMajBilan() {
-  var E = tfEtapes, b = tfBilan(), b0 = null, b1 = null, titreEtape = 'Étape';
+  var E = tfEtapes, b = tfBilan(), b0 = null, b1 = null, titreEtape = trad('Étape');
   var et = E.liste[E.sel >= 0 ? E.sel : E.liste.length - 1];
   if (et) {
     var dep = et.depart !== null ? E.etats[et.depart].lettre : '?';
     var arr = et.arrivee !== null ? E.etats[et.arrivee].lettre : et.statut === 'en cours' ? '…' : '✕';
-    titreEtape = 'Étape ' + dep + ' → ' + arr;
+    titreEtape = trad('Étape {a}', { a: dep + ' → ' + arr });
   }
   var cy = tfEtapesCycle();
   // Un cycle qui se ferme passe au premier plan
@@ -314,7 +314,7 @@ function _tfMajBilan() {
 
   _tfEl['tf-bil-etape'].textContent = titreEtape;
   _tfEl['tf-bil-cycle'].disabled = !cy;
-  _tfEl['tf-bil-cycle'].title = cy ? '' : 'Aucun cycle fermé : revenir à un état déjà noté';
+  _tfEl['tf-bil-cycle'].title = cy ? '' : trad('Aucun cycle fermé : revenir à un état déjà noté');
   ['etape', 'A', 'cycle'].forEach(function (v) {
     _tfEl['tf-bil-' + v].classList.toggle('active', tfBilanVue === v);
   });
@@ -324,19 +324,19 @@ function _tfMajBilan() {
   var enCours = tfBilanVue === 'etape' && et && et.statut === 'en cours';
   var h;
   if (!b0 || !b1) {
-    h = '<div class="tf-bil-vide">Aucune étape pour l’instant.</div>';
+    h = '<div class="tf-bil-vide">' + trad('Aucune étape pour l’instant.') + '</div>';
   } else {
     var W = b1.W - b0.W, Q = b1.Q - b0.Q, dU = b1.U - b0.U;
     var dS = b1.S - b0.S, Se = b1.Se - b0.Se, Sc = _tfScree(b0, b1);
     var J = function (x) { return _tfFmtJ(x).replace(' J', ''); };
     var mJK = function (x) { return _tfFmtmJK(x).replace(' mJ/K', ''); };
     var rev = Sc < TF_SC_REV;
-    h = _tfBilanEgalite('1<sup>er</sup> principe', ['ΔU', 'W', 'Q'], [J(dU), J(W), J(Q)], 'en J')
-      + _tfBilanEgalite('2<sup>e</sup> principe', ['ΔS', 'S<sub>e</sub>', 'S<sub>c</sub>'],
-                        [mJK(dS), mJK(Se), mJK(Sc)], 'en mJ/K', 'sc')
-      + (enCours ? '<div class="tf-bil-verdict encours">Étape en cours : valeurs à cet instant</div>'
+    h = _tfBilanEgalite(trad('1<sup>er</sup> principe'), ['ΔU', 'W', 'Q'], [J(dU), J(W), J(Q)], trad('en J'))
+      + _tfBilanEgalite(trad('2<sup>e</sup> principe'), ['ΔS', 'S<sub>e</sub>', 'S<sub>c</sub>'],
+                        [mJK(dS), mJK(Se), mJK(Sc)], trad('en mJ/K'), 'sc')
+      + (enCours ? '<div class="tf-bil-verdict encours">' + trad('Étape en cours : valeurs à cet instant') + '</div>'
          : '<div class="tf-bil-verdict ' + (rev ? 'rev' : 'irr') + '">'
-         + (rev ? 'S<sub>c</sub> ≈ 0 : réversible' : 'S<sub>c</sub> &gt; 0 : irréversible') + '</div>');
+         + (rev ? trad('S<sub>c</sub> ≈ 0 : réversible') : trad('S<sub>c</sub> &gt; 0 : irréversible')) + '</div>');
   }
   if (h !== _tfBilanHtml) {
     _tfBilanHtml = h;
@@ -360,20 +360,19 @@ function _tfMajBilanCycle(cy) {
       var et = E.liste[k];
       if (et.TsMin !== undefined) { Tmin = Math.min(Tmin, et.TsMin); Tmax = Math.max(Tmax, et.TsMax); }
     }
-    h = '<b>Cycle ' + tfEtapesLettresCycle(cy) + '</b><br>';
+    h = '<b>' + trad('Cycle {a}', { a: tfEtapesLettresCycle(cy) }) + '</b><br>';
     if (Qabs < 1e-6 || Math.abs(W) < 0.01 * Qabs) {
-      h += 'Travail net presque nul (W = ' + _tfFmtJ(W) + ' pour ' + _tfFmtJ(Qabs)
-         + ' de chaleur absorbée) : ni moteur ni récepteur.';
+      h += trad('Travail net presque nul (W = {a} pour {b} de chaleur absorbée) : ni moteur ni récepteur.',
+                { a: _tfFmtJ(W), b: _tfFmtJ(Qabs) });
     } else if (W < 0) {
-      h += 'Moteur : le gaz fournit ' + _tfFmtJ(-W) + ' pour ' + _tfFmtJ(Qabs) + ' de chaleur absorbée.<br>'
-         + 'Rendement η = −W / Q<sub>abs</sub> = <b>' + _tfFmt(-W / Qabs, 2) + '</b>';
-      if (Tmax - Tmin > 0.5) h += ' ; Carnot entre ' + Math.round(Tmin) + ' et ' + Math.round(Tmax) + ' K : '
-         + _tfFmt(1 - Tmin / Tmax, 2);
+      h += trad('Moteur : le gaz fournit {a} pour {b} de chaleur absorbée.', { a: _tfFmtJ(-W), b: _tfFmtJ(Qabs) }) + '<br>'
+         + trad('Rendement η = −W / Q<sub>abs</sub> = <b>{a}</b>', { a: _tfFmt(-W / Qabs, 2) });
+      if (Tmax - Tmin > 0.5) h += trad(' ; Carnot entre {a} et {b} K : {c}', { a: Math.round(Tmin), b: Math.round(Tmax), c: _tfFmt(1 - Tmin / Tmax, 2) });
       h += '.';
     } else {
-      h += 'Récepteur : le gaz reçoit ' + _tfFmtJ(W) + ', absorbe ' + _tfFmtJ(Qabs) + ' et cède '
-         + _tfFmtJ(Qced) + '.<br>Efficacité frigorifique Q<sub>abs</sub> / W = <b>' + _tfFmt(Qabs / W, 2)
-         + '</b> ; de pompe à chaleur Q<sub>cédée</sub> / W = <b>' + _tfFmt(Qced / W, 2) + '</b>.';
+      h += trad('Récepteur : le gaz reçoit {a}, absorbe {b} et cède {c}.', { a: _tfFmtJ(W), b: _tfFmtJ(Qabs), c: _tfFmtJ(Qced) }) + '<br>'
+         + trad('Efficacité frigorifique Q<sub>abs</sub> / W = <b>{a}</b> ; de pompe à chaleur Q<sub>cédée</sub> / W = <b>{b}</b>.',
+                { a: _tfFmt(Qabs / W, 2), b: _tfFmt(Qced / W, 2) });
     }
   }
   if (h === _tfBilanCycleHtml) return;
@@ -394,7 +393,7 @@ function _tfFmtEtat(L) {
 
 function _tfBoutonRevenir(i) {
   var l = tfEtapes.etats[i].lettre;
-  return '<button class="tf-revenir" title="Revenir à l’état ' + l + '" '
+  return '<button class="tf-revenir" title="' + trad('Revenir à l’état {a}', { a: l }) + '" '
        + 'onclick="event.stopPropagation(); tfOnRevenir(' + i + ')">↺ ' + l + '</button>';
 }
 
@@ -404,16 +403,17 @@ function _tfBoutonRevenir(i) {
 // sur le diagramme). Un point fait passer les
 // courbes de référence par son état, ↺ y revient ; un trait met l'étape en
 // évidence et en fait le bilan.
-var TF_PUCE_MANIERE = { brutal: 'brutale', rev: 'réversible', main: 'à la main' };
-function _tfPuce(man, nPas) { return man === 'pas' ? nPas + ' pas' : TF_PUCE_MANIERE[man]; }
+var TF_PUCE_MANIERE = { brutal: trad('brutale'), rev: trad('réversible'), main: trad('à la main') };
+function _tfNPas(n) { return n === 1 ? trad('1 pas') : trad('{n} pas', { n: n }); }
+function _tfPuce(man, nPas) { return man === 'pas' ? _tfNPas(nPas) : TF_PUCE_MANIERE[man]; }
 
 function _tfPointFrise(i, coul, cycle) {
   var E = tfEtapes, L = E.etats[i];
   return '<div class="tf-f-point' + (E.selEtat === i ? ' sel' : '') + '" onclick="tfOnSelEtat(' + i + ')" '
-       + 'title="Faire passer les courbes de référence par l’état ' + L.lettre + '">'
+       + 'title="' + trad('Faire passer les courbes de référence par l’état {a}', { a: L.lettre }) + '">'
        + '<span class="tf-f-noeud" style="border-color:' + coul + '"></span>'
        + '<b class="tf-f-lettre">' + L.lettre + '</b>' + _tfFmtEtat(L)
-       + (cycle ? '<span class="tf-f-cycle" title="Cycle ' + tfEtapesLettresCycle(cycle) + '">⟳ cycle</span>' : '')
+       + (cycle ? '<span class="tf-f-cycle" title="' + trad('Cycle {a}', { a: tfEtapesLettresCycle(cycle) }) + '">' + trad('⟳ cycle') + '</span>' : '')
        + _tfBoutonRevenir(i) + '</div>';
 }
 
@@ -422,11 +422,11 @@ function _tfMajJournal() {
   if (E.etats.length) h += _tfPointFrise(0, TF_COUL_SANS_ETAPE);
   for (var k = 0; k < E.liste.length; k++) {
     var et = E.liste[k], detail = et.detail;
-    if (et.man === 'main' && et.nbHors) detail += ' · ' + et.nbHors + ' pas hors équilibre';
-    if (et.bilan1) detail += ' · S créée ' + _tfFmtmJK(_tfScree(et.bilan0, et.bilan1)).replace(' ', ' ');
+    if (et.man === 'main' && et.nbHors) detail += ' · ' + trad('{pas} hors équilibre', { pas: _tfNPas(et.nbHors) });
+    if (et.bilan1) detail += ' · ' + trad('S créée') + ' ' + _tfFmtmJK(_tfScree(et.bilan0, et.bilan1)).replace(' ', ' ');
     h += '<div class="tf-f-trait' + (et.nonDef || et.cordes || et.statut === 'interrompue' ? ' pointille' : '')
        + (E.sel === k ? ' sel' : '') + '" style="border-left-color:' + et.couleur + '" onclick="tfOnSelEtape(' + k + ')" '
-       + 'title="Mettre l’étape en évidence sur le diagramme et en faire le bilan">'
+       + 'title="' + trad('Mettre l’étape en évidence sur le diagramme et en faire le bilan') + '">'
        + '<div class="tf-f-titre">' + et.titre
        + (et.man ? ' <span class="tf-f-puce tf-f-' + et.man + '">' + _tfPuce(et.man, et.nPas) + '</span>' : '') + '</div>'
        + (detail ? '<div class="tf-f-detail">' + detail.replace(/^ · /, '') + '</div>' : '') + '</div>';
@@ -435,7 +435,7 @@ function _tfMajJournal() {
       var enCours = et.statut === 'en cours';
       h += '<div class="tf-f-point tf-f-' + (enCours ? 'encours' : 'interrompu') + '">'
          + '<span class="tf-f-noeud" style="border-color:' + et.couleur + '"></span>'
-         + '<span class="tf-etat-val">' + (enCours ? 'en cours…' : 'interrompue avant l’équilibre') + '</span></div>';
+         + '<span class="tf-etat-val">' + (enCours ? trad('en cours…') : trad('interrompue avant l’équilibre')) + '</span></div>';
     }
   }
   if (h === _tfJournalHtml) return;
@@ -448,8 +448,8 @@ function _tfMajJournal() {
 
 // Fin des textes du journal : sur quoi le fond est posé
 function _tfSuffixeFond() {
-  return tf.paroi === 'isolant' ? ' · isolant'
-       : ' · source ' + tf.fond + (tf.paroi === 'peu' ? ' (paroi peu conductrice)' : '');
+  return tf.paroi === 'isolant' ? ' · ' + trad('isolant')
+       : ' · ' + trad('source {n}', { n: tf.fond }) + (tf.paroi === 'peu' ? ' (' + trad('paroi peu conductrice') + ')' : '');
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -533,7 +533,12 @@ function _tfPextVisee(cle, vise) {
 
 // Titre d'une étape de la frise : le sens (Compression, Chauffage…) et la
 // nature (_tfNature)
-function _tfTitreEtape(o, sens, lent) { return sens + ' ' + _tfNature(o, !!lent); }
+// « Compression isotherme » : l'ordre des mots dépend de la langue
+function _tfTransfo(sens, nature) {
+  var t = trad('{sens} {nature}', { sens: sens, nature: nature });
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+function _tfTitreEtape(o, sens, lent) { return _tfTransfo(sens, _tfNature(o, !!lent)); }
 
 // Étape faite de pas (1 ou N pas, à la main ; pas sur rev) : une corde par
 // pas sur les diagrammes. Sauf sur la source derrière une paroi peu
@@ -548,14 +553,14 @@ function _tfDescManiere(cle, man, p) {
   var pas = man === 'pas' ? ' · ' + _tfLibNbPas(cle, p.n, Math.abs(tfCarte[cle].vise - _tfActuelle(cle))) : '';
   var vise = tfCarte[cle].vise, sens, consigne;
   if (cle === 'volume') {
-    sens = vise < tf.z[TF_N] ? 'Compression' : 'Détente';
+    sens = vise < tf.z[TF_N] ? trad('Compression') : trad('Détente');
     consigne = 'V → ' + _tfFmt(TF_S * vise * 1000, 3) + ' L';
   } else if (cle === 'Text') {
-    sens = vise > tf.Text ? 'Chauffage' : 'Refroidissement';
-    consigne = 'T_source → ' + Math.round(vise) + ' K';
+    sens = vise > tf.Text ? trad('Chauffage') : trad('Refroidissement');
+    consigne = trad('T_source') + ' → ' + Math.round(vise) + ' K';
   } else {
-    sens = _tfPextVisee(cle, vise) > (tf.tenu ? tfMesures().Pmoy : tfPext()) ? 'Compression' : 'Détente';
-    consigne = (cle === 'masse' ? 'masse → ' : 'P_air → ') + _tfFmtValeur(cle, vise).replace(/ \(.*\)$/, '');
+    sens = _tfPextVisee(cle, vise) > (tf.tenu ? tfMesures().Pmoy : tfPext()) ? trad('Compression') : trad('Détente');
+    consigne = (cle === 'masse' ? trad('masse') : trad('P_air')) + ' → ' + _tfFmtValeur(cle, vise).replace(/ \(.*\)$/, '');
   }
   return {
     titre: _tfTitreEtape(cle === 'Text' ? 'source' : 'piston', sens, man !== 'brutal'),
@@ -636,9 +641,9 @@ function _tfDureeN(cle, N) {
 
 // Libellé d'un nombre de pas pour la grandeur cle, d l'écart à parcourir
 function _tfLibNbPas(cle, N, d) {
-  if (N === 1) return cle === 'masse' ? '1 pas : bloc posé d’un coup' : cle === 'volume' ? '1 pas : course brutale' : '1 pas : échelon';
-  if (!isFinite(N)) return 'pas infinitésimal : réversible';
-  return N + ' pas' + (d > 1e-9 ? ' de ' + _tfFmtPas(cle, d / N) : '');
+  if (N === 1) return cle === 'masse' ? trad('1 pas : bloc posé d’un coup') : cle === 'volume' ? trad('1 pas : course brutale') : trad('1 pas : échelon');
+  if (!isFinite(N)) return trad('pas infinitésimal : réversible');
+  return d > 1e-9 ? trad('{n} pas de {d}', { n: N, d: _tfFmtPas(cle, d / N) }) : _tfNPas(N);
 }
 
 // Curseur Nombre de pas : nombre, taille d'un pas, durée
@@ -657,7 +662,7 @@ function tfOnNbPas(val) {
 // Dernière action lancée, pour la barre de progression : manière, grandeur,
 // valeur de départ ; suite de pas : n, et k pas faits
 var _tfLance = null;
-var TF_NOM_MANIERE = { brutal: 'Brutale', rev: 'Réversible', pas: 'Pas à pas' };
+var TF_NOM_MANIERE = { brutal: trad('Brutale'), rev: trad('Réversible'), pas: trad('Pas à pas') };
 
 // Appliquer : la valeur visée, en N pas (TF_NB_PAS) ; N absent, celui du
 // curseur
@@ -839,7 +844,7 @@ function _tfMajProgres(enCours) {
   if (!visible) return;
   var frac = 0, reste = null, L = _tfLance;
   if (_tfEnAttente) {
-    _tfEl['tf-progres-txt'].textContent = 'Le temps ralentit avant l’action…';
+    _tfEl['tf-progres-txt'].textContent = trad('Le temps ralentit avant l’action…');
     _tfEl['tf-progres-rempli'].style.width = '0%';
     return;
   }
@@ -864,16 +869,16 @@ function _tfMajProgres(enCours) {
   }
   frac = _tfBorner(frac, 0, 1);
   _tfEl['tf-progres-rempli'].style.width = (100 * frac).toFixed(1) + '%';
-  _tfEl['tf-progres-txt'].textContent = L && L.man === 'pas' ? 'Pas ' + L.k + ' / ' + L.n
-    : (L ? TF_NOM_MANIERE[L.man] : 'En cours')
-    + (reste !== null ? ' · reste ' + _tfFmtDuree(Math.max(0, reste)) : '');
+  _tfEl['tf-progres-txt'].textContent = L && L.man === 'pas' ? trad('Pas {a} / {b}', { a: L.k, b: L.n })
+    : (L ? TF_NOM_MANIERE[L.man] : trad('En cours'))
+    + (reste !== null ? ' · ' + trad('reste {d}', { d: _tfFmtDuree(Math.max(0, reste)) }) : '');
 }
 
 // ── État des boutons et des onglets ──
 function _tfMajBoutons() {
   var bp = _tfEl['tf-btn-playpause'];
-  if (tf.paused) { bp.textContent = '▶ Reprendre'; bp.className = 'btn btn-play'; }
-  else           { bp.textContent = '⏸ Pause';     bp.className = 'btn btn-pause'; }
+  if (tf.paused) { bp.textContent = trad('▶ Reprendre'); bp.className = 'btn btn-play'; }
+  else           { bp.textContent = trad('⏸ Pause');     bp.className = 'btn btn-pause'; }
 
   _tfEl['tf-piston-tenu'].classList.toggle('active', tf.tenu);
   _tfEl['tf-piston-libre'].classList.toggle('active', !tf.tenu);
@@ -891,7 +896,7 @@ function _tfMajBoutons() {
   // peut agir : la source est grisée
   var isolant = tf.paroi === 'isolant', bs = _tfEl['tf-organe-source'];
   bs.disabled = isolant;
-  bs.title = isolant ? 'Paroi isolante : la source n’échange rien avec le gaz (Montage)' : '';
+  bs.title = isolant ? trad('Paroi isolante : la source n’échange rien avec le gaz (Montage)') : '';
   _tfEl['tf-organe-piston'].classList.toggle('active', o === 'piston');
   _tfEl['tf-organe-source'].classList.toggle('active', o === 'source');
 
@@ -1006,11 +1011,11 @@ var _tfParoiSource = 'cond';
 function _tfPoser(f, p) {
   var contact = p === 'isolant' ? 'isolant' : f, etape = contact !== tfContact();
   if (_tfPret && etape && !_tfSansEffet({ contact: contact })) {
-    var nom = contact === 'isolant' ? { titre: 'Paroi isolante', detail: '' }
-            : { titre: _tfTitreEtape('source', tfTSource(f) > tfMesures().Tmoy ? 'Chauffage' : 'Refroidissement'),
-                detail: 'fond sur la source ' + f + ' ('
+    var nom = contact === 'isolant' ? { titre: trad('Paroi isolante'), detail: '' }
+            : { titre: _tfTitreEtape('source', tfTSource(f) > tfMesures().Tmoy ? trad('Chauffage') : trad('Refroidissement')),
+                detail: trad('fond sur la source {n}', { n: f }) + ' ('
                       + _tfFmtValeur('Text', tfTSource(f)).replace(/ \(.*\)$/, '') + ')'
-                      + (p === 'peu' ? ', paroi peu conductrice' : ''),
+                      + (p === 'peu' ? ', ' + trad('paroi peu conductrice') : ''),
                 cordes: p === 'cond' };
     var der = tfEtapes.liste[tfEtapes.liste.length - 1];
     if (tfEnCours()) tfGraphDegeler();
@@ -1096,11 +1101,11 @@ function _tfMajPopSource(force) {
   var f = _tfPopSource;
   if (!f) return;
   var dessous = _tfSourceAuContact(f), inp = _tfEl['tf-in-source'];
-  _tfEl['tf-pop-nom'].textContent = 'Source ' + f;
+  _tfEl['tf-pop-nom'].textContent = trad('Source {n}', { n: f });
   inp.disabled = _tfEl['tf-pop-moins'].disabled = _tfEl['tf-pop-plus'].disabled
     = _tfEl['tf-pop-tgaz'].disabled = dessous;
   if (force || document.activeElement !== inp) inp.value = _tfFmtChamp(tfTSource(f), 2);
-  _tfEl['tf-pop-note'].textContent = dessous ? 'Au contact du gaz : elle se règle dans Transformation (agir sur la source).' : '';
+  _tfEl['tf-pop-note'].textContent = dessous ? trad('Au contact du gaz : elle se règle dans Transformation (agir sur la source).') : '';
 }
 
 // Onglets du montage et températures des sources (celle sous le cylindre
@@ -1127,8 +1132,8 @@ function tfBasculerPiston() {
   if (!_tfSansEffet({ tenir: !tf.tenu })) {
     var m = tfMesures();
     _tfOuvrirEtape(tf.tenu
-      ? { titre: _tfTitreEtape('piston', m.Pmoy > m.Pext ? 'Détente' : 'Compression', false), detail: 'piston libéré', cordes: true }
-      : { titre: 'Piston tenu', detail: '', cordes: true });
+      ? { titre: _tfTitreEtape('piston', m.Pmoy > m.Pext ? trad('Détente') : trad('Compression'), false), detail: trad('piston libéré'), cordes: true }
+      : { titre: trad('Piston tenu'), detail: '', cordes: true });
   }
   tfSetTenu(!tf.tenu);
   _tfDemarrerRelax();
@@ -1210,12 +1215,11 @@ function _tfMajSelEtat(cle) {
   var sig = cle + '|' + E.version + '|' + E.etats.length;
   if (sig === _tfSelEtatSig || document.activeElement === sel) return;
   _tfSelEtatSig = sig;
-  var V = TF_VISEE[cle], h = '<option value="">État</option>';
+  var V = TF_VISEE[cle], h = '<option value="">' + trad('État') + '</option>';
   for (var i = 0; i < E.etats.length; i++) {
     var L = E.etats[i];
     if (!L.snap || L.retour !== undefined) continue;
-    h += '<option value="' + i + '">' + L.lettre + ' : '
-       + _tfFmtChamp(_tfValeurEtat(cle, L) * V.f, V.dec) + ' ' + V.unite + '</option>';
+    h += '<option value="' + i + '">' + trad('{a} : {b}', { a: L.lettre, b: _tfFmtChamp(_tfValeurEtat(cle, L) * V.f, V.dec) + ' ' + V.unite }) + '</option>';
   }
   sel.innerHTML = h;
   sel.value = '';
@@ -1289,10 +1293,10 @@ function _tfMajPrevu(cle) {
   var h = '';
   if (P.length) {
     var o = _tfOrgane(), m = tfMesures();
-    var sens = o === 'source' ? (k.vise > tf.Text ? 'Chauffage ' : 'Refroidissement ')
-             : (P[0].V < m.V ? 'Compression ' : 'Détente ');
-    h = _tfPrevuTexte = '<span class="tf-nature">' + sens + _tfNature(o) + '</span><br>→ ' + fmt(P[0])
-                      + (P[1] ? '<br>brutalement → ' + fmt(P[1]) : '');
+    var sens = o === 'source' ? (k.vise > tf.Text ? trad('Chauffage') : trad('Refroidissement'))
+             : (P[0].V < m.V ? trad('Compression') : trad('Détente'));
+    h = _tfPrevuTexte = '<span class="tf-nature">' + _tfTransfo(sens, _tfNature(o)) + '</span><br>→ ' + fmt(P[0])
+                      + (P[1] ? '<br>' + trad('brutalement') + ' → ' + fmt(P[1]) : '');
   } else if (enCours && _tfLance && _tfLance.prevu
              && (_tfEnAttente || _tfLance.etape === tfEtapes.liste.length)) {
     // Action lancée par Appliquer (pas une autre ouverte depuis : contact,
@@ -1300,14 +1304,14 @@ function _tfMajPrevu(cle) {
     h = '<span class="tf-prevu-encours">' + _tfLance.prevu + '</span>';
   } else if (tfCarte.mode === 'viser') {
     if (!enCours) _tfPrevuTexte = '';
-    h = '<span class="tf-prevu-vide">' + (rien ? 'Valeur visée atteinte : en régler une autre.' : '') + '</span>';
+    h = '<span class="tf-prevu-vide">' + (rien ? trad('Valeur visée atteinte : en régler une autre.') : '') + '</span>';
   }
   var sig = h;
   if (sig === _tfPrevuSig) return;
   _tfPrevuSig = sig;
   _tfEl['tf-prevu'].innerHTML = h;
   tfGraph.prevu = P.map(function (p) {
-    return { V: p.V, P: p.P, T: p.T, S: p.S, nom: p.nom === 'brutal' ? 'brutal' : 'prévu' };
+    return { V: p.V, P: p.P, T: p.T, S: p.S, nom: p.nom === 'brutal' ? trad('brutal') : trad('prévu') };
   });
   tfGraph.sale = true;
 }
@@ -1406,7 +1410,7 @@ function _tfPapPas(o, sens) {
 // ── Mode À la main : voyant d'équilibre et cartes des organes ──
 // Le voyant dit quand faire le pas suivant : un pas fait avant l'équilibre
 // rend le chemin non défini (la transformation n'est plus quasi statique).
-var TF_NOM_ORGANE = { volume: 'Vérin', masse: 'Sable', Pair: 'Air de l’enceinte' };
+var TF_NOM_ORGANE = { volume: trad('Vérin'), masse: trad('Sable'), Pair: trad('Air de l’enceinte') };
 
 // Libellé d'un bouton d'un pas : flèche du vérin, ou signe − (-1) ou +
 // (1) remonté par le CSS, puis le pas ; réécrit seulement s'il change
@@ -1425,8 +1429,8 @@ function _tfMajMain() {
   var m = tfMesures(), eq = m.equilibre;
   var voy = _tfEl['tf-voyant'];
   voy.classList.toggle('eq', eq);
-  _tfEl['tf-voyant-txt'].textContent = eq ? 'Équilibre : pas suivant possible'
-                                          : 'Hors équilibre : attendre le vert';
+  _tfEl['tf-voyant-txt'].textContent = eq ? trad('Équilibre : pas suivant possible')
+                                          : trad('Hors équilibre : attendre le vert');
 
   // Piston : vérin (tenu), air ou sable (libre)
   var cle = _tfCleOrgane('piston'), pas = _tfPas(cle), lib = _tfFmtPas(cle, pas);
@@ -1436,15 +1440,15 @@ function _tfMajMain() {
     : cle === 'Pair' ? _tfFmt(tf.Pair / 1000, 1) + ' kPa' : _tfFmt(tf.masse, 2) + ' kg';
   _tfLibPas('tf-main-moins-piston', cle === 'volume' ? '▼' : -1, lib);
   _tfLibPas('tf-main-plus-piston', cle === 'volume' ? '▲' : 1, lib);
-  _tfEl['tf-main-moins-piston'].title = cle === 'volume' ? 'Descendre le piston (compression)'
-    : cle === 'masse' ? 'Retirer un grain de sable' : 'Diminuer la pression de l’air';
-  _tfEl['tf-main-plus-piston'].title = cle === 'volume' ? 'Monter le piston (détente)'
-    : cle === 'masse' ? 'Verser un grain de sable' : 'Augmenter la pression de l’air';
+  _tfEl['tf-main-moins-piston'].title = cle === 'volume' ? trad('Descendre le piston (compression)')
+    : cle === 'masse' ? trad('Retirer un grain de sable') : trad('Diminuer la pression de l’air');
+  _tfEl['tf-main-plus-piston'].title = cle === 'volume' ? trad('Monter le piston (détente)')
+    : cle === 'masse' ? trad('Verser un grain de sable') : trad('Augmenter la pression de l’air');
 
   // Source : seulement si le cylindre est posé sur l'une d'elles
   var src = tf.paroi !== 'isolant', libT = _tfFmtPas('Text', _tfPas('Text'));
   _tfEl['tf-carte-source'].classList.toggle('inactif', !src);
-  _tfEl['tf-main-nom-source'].textContent = src ? 'Source ' + tf.fond : 'Source';
+  _tfEl['tf-main-nom-source'].textContent = src ? trad('Source {n}', { n: tf.fond }) : trad('Source');
   _tfEl['tf-main-nature-source'].textContent = src ? _tfNature('source') : '';
   _tfEl['tf-main-val-source'].textContent = src ? _tfFmt(tf.Text, 1) + ' K' : '';
   _tfLibPas('tf-main-moins-source', -1, libT);
@@ -1456,22 +1460,23 @@ function _tfMajMain() {
   // Pas de l'étape en cours
   var E = tfEtapes, der = E.liste[E.liste.length - 1], txt = '';
   if (der && der.pap && der.nbPas) {
-    txt = 'Étape en cours : ' + der.nbPas + ' pas';
-    if (der.nbHors) txt += ', dont ' + der.nbHors + ' sans attendre l’équilibre';
+    txt = trad('Étape en cours : {pas}', { pas: _tfNPas(der.nbPas) });
+    if (der.nbHors) txt += trad(', dont {n} sans attendre l’équilibre', { n: der.nbHors });
   }
   _tfEl['tf-main-compte'].textContent = txt;
 }
 
 function _tfDescPap(cle, v0, v, nbHors) {
-  var d, sens = cle === 'Text' ? (v >= v0 ? 'Chauffage' : 'Refroidissement')
-    : (cle === 'volume' ? v < v0 : v >= v0) ? 'Compression' : 'Détente';
+  var d, sens = cle === 'Text' ? (v >= v0 ? trad('Chauffage') : trad('Refroidissement'))
+    : (cle === 'volume' ? v < v0 : v >= v0) ? trad('Compression') : trad('Détente');
   if (cle === 'masse') {
     var nb = Math.round(Math.abs(v - v0) / _tfPas('masse'));
-    d = 'Sable ' + (v >= v0 ? 'versé' : 'retiré') + ' grain à grain (' + nb + (nb > 1 ? ' grains' : ' grain')
-      + ' de ' + _tfFmtPas('masse', _tfPas('masse')) + ')';
+    var gr = { n: nb, m: _tfFmtPas('masse', _tfPas('masse')) };
+    d = (v >= v0 ? trad('Sable versé grain à grain') : trad('Sable retiré grain à grain'))
+      + ' (' + (nb > 1 ? trad('{n} grains de {m}', gr) : trad('{n} grain de {m}', gr)) + ')';
   } else {
-    var nom = { volume: 'Hauteur', Pair: 'P_air', Text: 'T_source' }[cle];
-    d = nom + ' pas à pas (' + (v >= v0 ? '+' : '−') + _tfFmtPas(cle, Math.abs(v - v0)) + ')';
+    var nom = { volume: trad('Hauteur'), Pair: trad('P_air'), Text: trad('T_source') }[cle];
+    d = trad('{nom} pas à pas', { nom: nom }) + ' (' + (v >= v0 ? '+' : '−') + _tfFmtPas(cle, Math.abs(v - v0)) + ')';
   }
   return { titre: _tfTitreEtape(cle === 'Text' ? 'source' : 'piston', sens, !nbHors),
            detail: d + _tfSuffixeFond(), man: 'main', cordes: _tfCordes(cle, true) };
@@ -1670,11 +1675,11 @@ function _tfArreterLog(R) {
 // Phase que suit la vitesse adaptée ('' : Auto coupé, ou gaz au repos)
 function tfPhaseAuto() {
   if (!tfCarte.auto) return '';
-  if (_tfEnAttente) return 'avant l’action';
-  if (tfEnCours()) return 'pendant l’action';
+  if (_tfEnAttente) return trad('avant l’action');
+  if (tfEnCours()) return trad('pendant l’action');
   var R = _tfRelax;
   if (!R || R.fin !== null) return '';
-  return R.meca > 0 ? 'équilibre thermique' : tf.tenu ? 'ondes' : 'ondes et piston';
+  return R.meca > 0 ? trad('équilibre thermique') : tf.tenu ? trad('ondes') : trad('ondes et piston');
 }
 
 // À 10 Hz : phase nommée, fin à l'équilibre, passage au temps
@@ -1819,9 +1824,8 @@ function _tfMajDepart(force) {
     _tfEl['tf-plus-' + cle].disabled = D[cle] >= b[1] * (1 - 1e-9);
   });
   var n = D.P0 * D.V0 / (TF_R * D.T0);
-  _tfEl['tf-dep-info'].textContent = 'n = ' + _tfFmt(n * 1000, 1) + ' mmol · hauteur '
-    + _tfFmtChamp(D.V0 / TF_S * 100, 1) + ' cm'
-    + (D.montage === 'masse' ? ' · masse posée ' + _tfFmtChamp(tfMasseDepart(D.P0), 2) + ' kg' : '');
+  _tfEl['tf-dep-info'].textContent = 'n = ' + _tfFmt(n * 1000, 1) + ' mmol · ' + trad('hauteur {h} cm', { h: _tfFmtChamp(D.V0 / TF_S * 100, 1) })
+    + (D.montage === 'masse' ? ' · ' + trad('masse posée {m} kg', { m: _tfFmtChamp(tfMasseDepart(D.P0), 2) }) : '');
   _tfEl['tf-dep-attente'].style.display = _tfDepartModifie() ? '' : 'none';
   _tfMajResume();
 }
@@ -1832,7 +1836,7 @@ function _tfMajResume() {
   var g = tf.gamma, nom = Math.abs(g - 5 / 3) < 2e-3 ? 'mono' : Math.abs(g - 1.4) < 2e-3 ? 'di'
     : Math.abs(g - 4 / 3) < 2e-3 ? 'poly' : 'γ ' + _tfFmt(g, 2);
   _tfEl['tf-resume-init'].textContent = (_tfDepartModifie() ? '✎ ' : '')
-    + (tf.montage === 'masse' ? 'masses' : 'enceinte') + ' · ' + nom
+    + (tf.montage === 'masse' ? trad('masses') : trad('enceinte')) + ' · ' + nom
     + ' · ' + _tfFmtChamp(tf.P0 / 1000, 0) + ' kPa · ' + _tfFmtChamp(tf.V0 * 1000, 2) + ' L · '
     + Math.round(tf.T0) + ' K';
 }

@@ -13,7 +13,7 @@ let optionsImage = null;
 const CASES_IMAGE = ['noms', 'valeurs', 'points', 'mesures', 'lueur', 'tensions', 'tensionsNom', 'tensionsValeur', 'sens', 'noeuds', 'titre'];
 
 function ouvrirExportImage() {
-  if (!editeur.circuit.elements.length) { alert('Le circuit est vide : rien à exporter.'); return; }
+  if (!editeur.circuit.elements.length) { alert(trad('Le circuit est vide : rien à exporter.')); return; }
   if (!optionsImage) {
     const a = editeur.affichage;
     optionsImage = {
@@ -28,7 +28,7 @@ function ouvrirExportImage() {
   for (const k of CASES_IMAGE) document.getElementById('img-' + k).checked = !!o[k];
   const t = document.getElementById('img-titre');
   t.disabled = !titreCircuit;
-  t.parentNode.title = titreCircuit ? '« ' + titreCircuit + ' »' : 'Le circuit n\'a pas de nom (champ Nom du menu Exporter)';
+  t.parentNode.title = titreCircuit ? '« ' + titreCircuit + ' »' : trad('Le circuit n\'a pas de nom (champ Nom du menu Exporter)');
   document.getElementById('dialogue-image').hidden = false;
   majApercuImage();
   document.getElementById('img-copier').focus();
@@ -74,7 +74,7 @@ function imageDuCircuit(echelle) {
 function majApercuImage() {
   const cv = imageDuCircuit(2), zone = document.getElementById('img-apercu');
   zone.innerHTML = '';
-  if (!cv) { zone.textContent = 'Rien à dessiner.'; return; }
+  if (!cv) { zone.textContent = trad('Rien à dessiner.'); return; }
   cv.className = 'apercu-image';
   zone.appendChild(cv);
   document.getElementById('img-tensions-options').hidden = !optionsImage.tensions;
@@ -103,7 +103,7 @@ function enregistrerPNG() {
   // La fenêtre « Enregistrer sous » doit s'ouvrir pendant le clic : le
   // fichier est écrit une fois l'image prête
   if (window.showSaveFilePicker) {
-    window.showSaveFilePicker({ suggestedName: nomImage('png'), types: [{ description: 'Image PNG', accept: { 'image/png': ['.png'] } }] })
+    window.showSaveFilePicker({ suggestedName: nomImage('png'), types: [{ description: trad('Image PNG'), accept: { 'image/png': ['.png'] } }] })
       .then(async f => { const blob = await blobPNG(cv); const flux = await f.createWritable(); await flux.write(blob); await flux.close(); })
       .catch(async e => { if (e && e.name !== 'AbortError') telechargerBlob(await blobPNG(cv), nomImage('png')); });
     return;
@@ -119,13 +119,13 @@ function copierImage() {
   // Promesse passée directement à ClipboardItem : Safari exige que l'écriture
   // parte pendant le clic
   navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPNG(cv) })])
-    .then(() => confirmer(bouton, '✓ Copiée'), () => echecCopieImage(bouton));
+    .then(() => confirmer(bouton, trad('✓ Copiée')), () => echecCopieImage(bouton));
 }
 
 function echecCopieImage(bouton) {
-  confirmer(bouton, 'Copie refusée');
+  confirmer(bouton, trad('Copie refusée'));
   const aide = document.getElementById('img-aide');
-  aide.textContent = 'Le navigateur n\'a pas permis la copie : enregistrer l\'image puis l\'insérer dans le document.';
+  aide.textContent = trad('Le navigateur n\'a pas permis la copie : enregistrer l\'image puis l\'insérer dans le document.');
   aide.hidden = false;
 }
 
@@ -188,7 +188,7 @@ function enregistrerPDF() {
   if (!cv) return;
   const nom = nomImage('pdf');
   if (window.showSaveFilePicker) {
-    window.showSaveFilePicker({ suggestedName: nom, types: [{ description: 'Document PDF', accept: { 'application/pdf': ['.pdf'] } }] })
+    window.showSaveFilePicker({ suggestedName: nom, types: [{ description: trad('Document PDF'), accept: { 'application/pdf': ['.pdf'] } }] })
       .then(async f => { const blob = await pdfDeCanvas(cv); const flux = await f.createWritable(); await flux.write(blob); await flux.close(); })
       .catch(async e => { if (e && e.name !== 'AbortError') telechargerBlob(await pdfDeCanvas(cv), nom); });
     return;

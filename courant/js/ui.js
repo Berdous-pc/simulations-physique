@@ -95,7 +95,7 @@ function updateReadouts() {
   // exactement, sans laisser transparaître le bruit résiduel de la mesure.
   var on = sim.circuitOn && sim.U_V !== 0;
 
-  _el['ro-U'].textContent = sim.circuitOn ? _fmtNum(sim.U_V, 1) + ' V' : '0,0 V';
+  _el['ro-U'].textContent = sim.circuitOn ? _fmtNum(sim.U_V, 1) + ' V' : '0' + I18n.virgule + '0 V';
 
   // Isolant : l'intensité n'est non nulle que le temps d'un changement de
   // tension, y compris à l'ouverture du circuit — on l'affiche telle quelle.
@@ -105,22 +105,22 @@ function updateReadouts() {
     : _fmtNum(I, 0) + ' mA';
 
   if (sim.material === 'semi') {
-    _el['ro-n'].textContent = sim.free.length + ' sur ' + sim.nSites + ' atomes';
+    _el['ro-n'].textContent = trad('{a} sur {b} atomes', { a: sim.free.length, b: sim.nSites });
   }
 
   var v = on ? sim.vd_mm : 0;
   if (Math.abs(v) < 0.005) {
-    _el['ro-v'].textContent = '≈ 0 mm/s';
+    _el['ro-v'].textContent = trad('≈ 0 mm/s');
   } else {
     // Le signe est porté par une flèche, plus parlante qu'un « − » devant
     // une vitesse : les électrons remontent le courant.
-    _el['ro-v'].textContent = (v < 0 ? '← ' : '→ ') + _fmtNum(Math.abs(v), 2) + ' mm/s';
+    _el['ro-v'].textContent = (v < 0 ? '← ' : '→ ') + _fmtNum(Math.abs(v), 2) + ' ' + trad('mm/s');
   }
 }
 
 // Nombre à la française : virgule décimale et signe explicite conservé.
 function _fmtNum(x, dec) {
-  return x.toFixed(dec).replace('.', ',');
+  return x.toFixed(dec).replace('.', I18n.virgule);
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -136,7 +136,7 @@ function syncUIToSim() {
   _updateLabelU();
   _updateLabelGene();
   _updateLabelTemp();
-  _el['lbl-speed'].textContent = sim.speedFactor.toFixed(2).replace('.', ',');
+  _el['lbl-speed'].textContent = sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 
   _updateMaterialUI();
   _updateCircuitBtn();
@@ -180,10 +180,10 @@ function _updateMaterialUI() {
 function _updateCircuitBtn() {
   var b = _el['btn-circuit'];
   if (sim.circuitOn) {
-    b.textContent = 'Ouvrir le circuit';
+    b.textContent = trad('Ouvrir le circuit');
     b.className   = 'btn btn-pause';
   } else {
-    b.textContent = 'Fermer le circuit';
+    b.textContent = trad('Fermer le circuit');
     b.className   = 'btn btn-green';
   }
 }
@@ -191,10 +191,10 @@ function _updateCircuitBtn() {
 function _updatePlayPauseBtn() {
   var b = _el['btn-playpause'];
   if (sim.paused) {
-    b.textContent = '▶ Reprendre';
+    b.textContent = trad('▶ Reprendre');
     b.className   = 'btn btn-play';
   } else {
-    b.textContent = '⏸ Pause';
+    b.textContent = trad('⏸ Pause');
     b.className   = 'btn btn-pause';
   }
 }
@@ -202,20 +202,20 @@ function _updatePlayPauseBtn() {
 function _updateTraceBtn() {
   var b = _el['btn-trace'];
   var on = traceActive();
-  b.textContent = on ? 'Ne plus suivre' : 'Suivre un électron';
+  b.textContent = on ? trad('Ne plus suivre') : trad('Suivre un électron');
   b.classList.toggle('active', on);
 }
 
 function _updateHoleBtn() {
   var b = _el['btn-hole'];
   var on = (sim.tracedHole >= 0);
-  b.textContent = on ? 'Ne plus suivre' : 'Suivre une lacune';
+  b.textContent = on ? trad('Ne plus suivre') : trad('Suivre une lacune');
   b.classList.toggle('active', on);
 }
 
 function _updateArrowsBtn() {
   var b = _el['btn-arrows'];
-  b.textContent = sim.showArrows ? 'Masquer le sens' : 'Sens des électrons';
+  b.textContent = sim.showArrows ? trad('Masquer le sens') : trad('Sens des électrons');
   b.classList.toggle('active', sim.showArrows);
 }
 
@@ -294,7 +294,7 @@ function onSliderTemp(val) {
 // ── Vitesse d'animation ──
 function onSliderSpeed(val) {
   sim.speedFactor = SPEED_STEPS[parseInt(val, 10)];
-  _el['lbl-speed'].textContent = sim.speedFactor.toFixed(2).replace('.', ',');
+  _el['lbl-speed'].textContent = sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 }
 
 // ── Pause ──

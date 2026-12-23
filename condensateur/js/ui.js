@@ -32,7 +32,7 @@ function setPhase(p) {
   document.getElementById('btn-charge').classList.toggle('active',    p === 'charge');
   document.getElementById('btn-discharge').classList.toggle('active', p === 'discharge');
   const el = document.getElementById('state-text');
-  el.textContent = p === 'charge' ? 'Phase de charge en cours…' : 'Phase de décharge en cours…';
+  el.textContent = p === 'charge' ? trad('Phase de charge en cours…') : trad('Phase de décharge en cours…');
   el.style.color = p === 'charge' ? '#4a90d9' : '#e86020';
 }
 
@@ -43,10 +43,10 @@ function togglePause() {
   sim.paused = !sim.paused;
   const btn = document.getElementById('btn-playpause');
   if (sim.paused) {
-    btn.textContent = '▶ Lancer';
+    btn.textContent = trad('▶ Lancer');
     btn.className   = 'btn btn-play';
   } else {
-    btn.textContent = '⏸ Pause';
+    btn.textContent = trad('⏸ Pause');
     btn.className   = 'btn btn-pause';
   }
 }
@@ -55,7 +55,7 @@ function togglePause() {
 //  Slider Vitesse d'animation.
 // ─────────────────────────────────────────────────────────────────────
 var SPEED_STEPS  = [0.1, 0.5, 1, 2, 5];
-var SPEED_LABELS = ['0,1', '0,5', '1,0', '2,0', '5,0'];
+var SPEED_LABELS = ['0,1', '0,5', '1,0', '2,0', '5,0'].map(function (s) { return s.replace(',', I18n.virgule); });
 
 function onSliderSpeed(val) {
   const idx = parseInt(val, 10);
@@ -91,7 +91,7 @@ function resetSim() {
   document.getElementById('btn-charge').classList.remove('active');
   document.getElementById('btn-discharge').classList.remove('active');
   const el = document.getElementById('state-text');
-  el.textContent = '— En attente —';
+  el.textContent = trad('— En attente —');
   el.style.color = '#4a6a9a';
   updateReadouts();
 }
@@ -146,10 +146,10 @@ function updateReadouts() {
   if (sim.phase !== 'idle' && wireSettled) {
     const el = document.getElementById('state-text');
     if (sim.phase === 'charge') {
-      el.textContent = 'Condensateur chargé';
+      el.textContent = trad('Condensateur chargé');
       el.style.color = '#2a7a40';
     } else {
-      el.textContent = 'Condensateur déchargé';
+      el.textContent = trad('Condensateur déchargé');
       el.style.color = '#888';
     }
   }

@@ -99,30 +99,30 @@ function expRendre(o) {
 
 ExportSchema.init({
   nom:   () => 'lunette-astronomique',
-  titre: () => 'Lunette astronomique',
+  titre: () => trad('Lunette astronomique'),
   groupes: [
-    { titre: 'Fond', choix: 'fond', valeurs: [['blanc', 'Blanc'], ['carreaux', 'Carreaux']] },
-    { titre: 'Rayons', choix: 'rayons', valeurs: [['aucun', 'Aucun'], ['L1', 'Avant L₁'], ['L2', 'Avant L₂'], ['complets', 'Complets']] },
-    { titre: 'Rayons tracés', cases: [
-      ['rCentre',       'Passant par O₁'],
-      ['rHaut',         'Au-dessus de O₁'],
-      ['rBas',          'Au-dessous de O₁'],
-      ['prolongements', 'Prolongements en pointillés', 'Avec les rayons complets'],
-      ['droite',        'Droite (B₁O₂)', 'Rayon passant par O₂, parallèle aux rayons émergents d\'une lunette afocale'],
+    { titre: trad('Fond'), choix: 'fond', valeurs: [['blanc', trad('Blanc')], ['carreaux', trad('Carreaux')]] },
+    { titre: trad('Rayons'), choix: 'rayons', valeurs: [['aucun', trad('Aucun')], ['L1', trad('Avant L₁')], ['L2', trad('Avant L₂')], ['complets', trad('Complets')]] },
+    { titre: trad('Rayons tracés'), cases: [
+      ['rCentre',       trad('Passant par O₁')],
+      ['rHaut',         trad('Au-dessus de O₁')],
+      ['rBas',          trad('Au-dessous de O₁')],
+      ['prolongements', trad('Prolongements en pointillés'), trad('Avec les rayons complets')],
+      ['droite',        trad('Droite (B₁O₂)'), trad('Rayon passant par O₂, parallèle aux rayons émergents d\'une lunette afocale')],
     ] },
-    { titre: 'Afficher', cases: [
-      ['objet',   'Objet A∞, B∞ et angle α'],
-      ['image1',  'Image intermédiaire A₁B₁', 'Cochée quand les rayons vont jusqu\'à L₂, décochée sinon ; modifiable ensuite'],
-      ['image2',  'Image finale', 'A₂B₂, ou A\'∞ et B\'∞ pour une lunette afocale. Cochée avec les rayons complets, décochée sinon ; modifiable ensuite'],
-      ['alpha2',  'Angle α\'', 'Pour une lunette afocale'],
-      ['foyers',  'Foyers'],
-      ['noms',    'Noms des points'],
-      ['legende', 'Objectif, Oculaire', 'Écrits sous les lentilles, en mode Lunette'],
-      ['oeil',    'Œil', 'Si l\'œil est ajouté sur la page'],
-      ['echelle', 'Échelle'],
+    { titre: trad('Afficher'), cases: [
+      ['objet',   trad('Objet A∞, B∞ et angle α')],
+      ['image1',  trad('Image intermédiaire A₁B₁'), trad('Cochée quand les rayons vont jusqu\'à L₂, décochée sinon ; modifiable ensuite')],
+      ['image2',  trad('Image finale'), trad('A₂B₂, ou A\'∞ et B\'∞ pour une lunette afocale. Cochée avec les rayons complets, décochée sinon ; modifiable ensuite')],
+      ['alpha2',  trad('Angle α\''), trad('Pour une lunette afocale')],
+      ['foyers',  trad('Foyers')],
+      ['noms',    trad('Noms des points')],
+      ['legende', trad('Objectif, Oculaire'), trad('Écrits sous les lentilles, en mode Lunette')],
+      ['oeil',    'Œil', trad('Si l\'œil est ajouté sur la page')],
+      ['echelle', trad('Échelle')],
     ] },
-    { titre: 'Cadrage', choix: 'cadrage', valeurs: [['schema', 'Au plus près'], ['page', 'Comme la page']] },
-    { titre: 'Impression', cases: [['nb', 'Noir et blanc']] },
+    { titre: trad('Cadrage'), choix: 'cadrage', valeurs: [['schema', trad('Au plus près')], ['page', trad('Comme la page')]] },
+    { titre: trad('Impression'), cases: [['nb', trad('Noir et blanc')]] },
   ],
   defauts: () => ({
     fond: 'blanc', rayons: 'complets', rCentre: true, rHaut: true, rBas: true, prolongements: true, droite: false,
@@ -148,7 +148,7 @@ ExportSchema.init({
     if (!o.image2 || !expImageFinie()) return '';
     const x = xToPx(sim.x2 + sim.O2A2), y = hToPx(sim.h2), c = expCadre(o);
     return x < c.x0 || x > c.x1 || y < c.y0 || y > c.y1
-      ? 'L\'image A₂B₂ sort du cadre : fermer cette fenêtre, dézoomer avec la molette, puis exporter.' : '';
+      ? trad('L\'image A₂B₂ sort du cadre : fermer cette fenêtre, dézoomer avec la molette, puis exporter.') : '';
   },
   rendre: expRendre,
 });

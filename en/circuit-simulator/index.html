@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de circuits-continu/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DC Circuit Simulator — Build Electric Circuits Online</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free online DC circuit simulator: build circuits with batteries, bulbs, resistors, switches, capacitors, diodes and LEDs, and measure current and voltage in real time with ammeters and voltmeters.">
+  <link rel="canonical" href="https://berdouspc.com/en/circuit-simulator/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/circuits-continu/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/circuit-simulator/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/circuit-simulator/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../circuits-continu/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">DC circuit simulator — build and test circuits with bulbs, resistors, switches, capacitors, diodes and meters</h1>
+
+<main>
+  <div class="dialogue dialogue-fenetre" id="dialogue-image" hidden>
+    <div class="dialogue-boite dialogue-image" role="dialog" aria-modal="true" aria-labelledby="img-titre-fenetre">
+      <div class="dialogue-titre" id="img-titre-fenetre">Export as an image</div>
+      <div class="image-corps">
+        <div class="image-apercu" id="img-apercu" aria-label="Image preview"></div>
+        <div class="image-options">
+          <div class="image-groupe">Style</div>
+          <div class="btn-row btn-row-egal" role="group" aria-label="Image style">
+            <button class="btn btn-toggle-one" id="img-vue-schema" onclick="optionImage('vue', 'schema')">Diagram</button>
+            <button class="btn btn-toggle-one" id="img-vue-montage" onclick="optionImage('vue', 'montage')">Realistic</button>
+          </div>
+          <div class="image-groupe">Show</div>
+          <label><input type="checkbox" id="img-noms"> Component names</label>
+          <label><input type="checkbox" id="img-valeurs"> Component values</label>
+          <label title="Names given to points of the circuit (A, B…)"><input type="checkbox" id="img-points"> Point labels</label>
+          <label title="Meter readings, lit bulbs and LEDs, charged capacitors, voltage values. Unticked: worksheet image, with meters showing “— — —”."><input type="checkbox" id="img-mesures"> Measurements</label>
+          <label title="Halo around lit bulbs and LEDs; in Diagram style, their symbol is coloured too. Only with measurements."><input type="checkbox" id="img-lueur"> Glow of bulbs and LEDs</label>
+          <label><input type="checkbox" id="img-tensions"> Voltages</label>
+          <div class="sous-options" id="img-tensions-options">
+            <label><input type="checkbox" id="img-tensionsNom"> Name</label>
+            <label title="Only with measurements"><input type="checkbox" id="img-tensionsValeur"> Value</label>
+          </div>
+          <label><input type="checkbox" id="img-sens"> Current direction</label>
+          <label title="Wires joined together, and so at the same potential, share a colour"><input type="checkbox" id="img-noeuds"> Colour by potential</label>
+          <label><input type="checkbox" id="img-titre"> Circuit name at the top</label>
+        </div>
+      </div>
+      <div class="dialogue-aide" id="img-aide" hidden></div>
+      <div class="dialogue-boutons">
+        <button class="btn btn-green" id="img-copier" onclick="copierImage()" title="To paste into a document or a slideshow">Copy image</button>
+        <button class="btn btn-green" onclick="enregistrerPNG()">Save image (.png)</button>
+        <button class="btn btn-green" onclick="enregistrerPDF()">Save as PDF</button>
+        <button class="btn btn-raz" onclick="fermerExportImage()" title="Esc">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="left-col">
+    <div id="sim-area">
+      <div id="palette" aria-label="Components"></div>
+      <div id="zone-schema">
+        <canvas id="schema"></canvas>
+        <div class="dialogue" id="dialogue" hidden>
+          <div class="dialogue-boite" role="dialog" aria-modal="true" aria-labelledby="dialogue-titre">
+            <div class="dialogue-titre" id="dialogue-titre">Paste a circuit</div>
+            <div class="dialogue-aide" id="dialogue-aide"></div>
+            <textarea id="dialogue-texte" spellcheck="false" autocomplete="off"></textarea>
+            <div class="dialogue-erreurs" id="dialogue-erreurs" role="alert" hidden></div>
+            <div class="dialogue-boutons">
+              <button class="btn btn-green" id="dialogue-charger" onclick="chargerDialogue()" title="Ctrl+Enter">Load</button>
+              <button class="btn btn-raz" onclick="fermerDialogue()" title="Esc">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="panel">
+    <div id="panel-body">
+      <div class="panel-title">Electric circuits</div>
+
+      <div class="panel-section">
+        <div class="section-title">Controls</div>
+        <div class="btn-stack">
+          <button class="btn btn-pause" id="btn-pause" onclick="basculerPause()" title="Freeze the circuit to read the displays">⏸ Pause</button>
+          <div class="btn-row btn-row-egal">
+            <button class="btn btn-raz" id="btn-annuler" onclick="editeur.annuler()" title="Ctrl+Z">↶ Undo</button>
+            <button class="btn btn-raz" id="btn-refaire" onclick="editeur.refaire()" title="Ctrl+Y">Redo ↷</button>
+          </div>
+          <button class="btn btn-toggle-one" id="btn-decharger" onclick="toutDecharger()" title="Bring the voltage of every capacitor down to 0" hidden>Discharge the capacitors</button>
+        </div>
+        <div class="messages" id="messages" role="status" hidden></div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section">
+        <div class="section-title">Circuit</div>
+        <div class="param-row">
+          <label for="sel-prereglage">Ready-made circuits</label>
+          <select id="sel-prereglage" onchange="choisirPrereglage(this.value)"></select>
+        </div>
+        <div class="btn-stack">
+          <button class="btn btn-toggle-one" onclick="choisirPrereglage('vide')">New circuit</button>
+          <div class="btn-row menus-echange">
+            <div class="menu-conteneur">
+              <button class="btn btn-toggle-one" id="btn-importer" aria-haspopup="true" aria-expanded="false" aria-controls="menu-importer" onclick="basculerMenu('importer')">Import ▾</button>
+              <div class="menu" id="menu-importer" role="menu" hidden>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => ouvrirDialogue('coller'))" data-trad>Paste text or a link…<span>the code of a circuit, or a link to this page</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => document.getElementById('fichier').click())" data-trad>Open a file…<span>a .txt file saved by this page</span></button>
+                <div class="menu-note">or drop a .txt file onto the diagram</div>
+              </div>
+            </div>
+            <div class="menu-conteneur">
+              <button class="btn btn-toggle-one" id="btn-exporter" aria-haspopup="true" aria-expanded="false" aria-controls="menu-exporter" onclick="basculerMenu('exporter')">Export ▾</button>
+              <div class="menu menu-droite" id="menu-exporter" role="menu" hidden>
+                <label class="menu-champ">Circuit name
+                  <input type="text" id="champ-titre" placeholder="Untitled" spellcheck="false" autocomplete="off">
+                </label>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => copierSignature(document.getElementById('btn-exporter')))" data-trad>Copy as text<span>to paste into a message or a document</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => copierLien(document.getElementById('btn-exporter')))" data-trad>Copy the link<span>an address that opens this page with the circuit</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(enregistrerFichier)">Save to a file…<span>a .txt file, to reopen with Import</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(ouvrirExportImage)">Export as an image…<span>for a lesson or a worksheet: image or PDF, on a white background</span></button>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="fichier" accept=".txt,text/plain" hidden>
+          <button class="btn btn-toggle-one" id="btn-verrou" onclick="basculerVerrou()">🔒 Lock</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Display</div>
+        <div class="btn-stack">
+          <div class="btn-row btn-row-egal" role="group" aria-label="Display style">
+            <button class="btn btn-toggle-one active" id="btn-vue-schema" onclick="choisirVue('schema')" title="Standard circuit symbols">Diagram</button>
+            <button class="btn btn-toggle-one" id="btn-vue-montage" onclick="choisirVue('montage')" title="Components drawn as they look on the lab bench">Realistic</button>
+          </div>
+          <button class="btn btn-toggle-one active" id="btn-noms" onclick="basculerAffichage('noms')">Component names</button>
+          <button class="btn btn-toggle-one active" id="btn-valeurs" onclick="basculerAffichage('valeurs')">Component values</button>
+          <button class="btn btn-toggle-one" id="btn-sens" onclick="basculerAffichage('sens')" title="Arrows showing conventional current along the wires">Current direction</button>
+          <button class="btn btn-toggle-one" id="btn-tensions" onclick="basculerAffichage('tensions')" title="Voltage arrow across each component">Voltages</button>
+          <div class="sous-options" id="options-tensions" hidden>
+            <label title="Name of the voltage: U_AB if both terminals are on named points, otherwise the name of the component (U_L1)"><input type="checkbox" id="btn-tensionsNom" checked onchange="basculerAffichage('tensionsNom')"> Name</label>
+            <label title="Value of the voltage"><input type="checkbox" id="btn-tensionsValeur" checked onchange="basculerAffichage('tensionsValeur')"> Value</label>
+          </div>
+          <button class="btn btn-toggle-one" id="btn-noeuds" onclick="basculerAffichage('noeuds')" title="Wires joined together, and so at the same potential, share a colour">Colour by potential</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this page, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../circuits-continu/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+  </div>
+
+</main>
+
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../circuits-continu/i18n/en.js"></script>
+<script src="../../editeur-circuits/js/valeurs.js"></script>
+<script src="../../editeur-circuits/js/catalogue.js"></script>
+<script src="../../editeur-circuits/js/netlist.js"></script>
+<script src="../../editeur-circuits/js/signature.js"></script>
+<script src="../../editeur-circuits/js/edition.js"></script>
+<script src="../../editeur-circuits/js/symboles.js"></script>
+<script src="../../editeur-circuits/js/editeur.js"></script>
+<script src="../../circuits-continu/js/sim.js"></script>
+<script src="../../circuits-continu/js/moteur.js"></script>
+<script src="../../circuits-continu/js/prereglages.js"></script>
+<script src="../../circuits-continu/js/ui.js"></script>
+<script src="../../circuits-continu/js/export-image.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../circuits-continu/js/aide-contenu.js"></script>
+<script src="../../circuits-continu/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -59,7 +59,7 @@ function init() {
   renderTable();
   setMode('libre');
   updateContinuReadouts();
-  document.getElementById('hint-lambda').textContent = 'entre 10⁻¹⁹ et 10⁴ s⁻¹';
+  document.getElementById('hint-lambda').textContent = trad('entre 10⁻¹⁹ et 10⁴ s⁻¹');
   document.getElementById('hint-lambda').style.color = '#7a8a96';
   drawGraphContinu();
   drawRecipient();
@@ -512,18 +512,18 @@ function simulerEtRemplacer() {
     newSerie.showIndiv = last.showIndiv;   // garde les courbes individuelles affichées
     state.series[state.series.length - 1] = newSerie;
   }
-  document.getElementById('auto-progress').textContent = 'Série remplacée.';
+  document.getElementById('auto-progress').textContent = trad('Série remplacée.');
   updateSeriesCount(); renderLegend(); drawGraphAuto();
 }
 
 function simulerEtAjouter() {
   if (state.series.length >= MAX_SERIES) {
-    document.getElementById('auto-progress').textContent = 'Maximum de ' + MAX_SERIES + ' séries atteint.';
+    document.getElementById('auto-progress').textContent = trad('Maximum de {a} séries atteint.', { a: MAX_SERIES });
     return;
   }
   const results = runSims();
   state.series.push(buildSerie(results, pickColor()));
-  document.getElementById('auto-progress').textContent = 'Série ajoutée.';
+  document.getElementById('auto-progress').textContent = trad('Série ajoutée.');
   updateSeriesCount(); renderLegend(); drawGraphAuto();
 }
 
@@ -620,7 +620,7 @@ function animStepContinu(now) {
   if (tSim >= totalDuree) {
     tSim = totalDuree;
     state.animPlaying = false;
-    document.getElementById('btn-pause').textContent = '⏸ Pause';
+    document.getElementById('btn-pause').textContent = trad('⏸ Pause');
     document.getElementById('btn-pause').disabled = true;
     if (state.animCurrentSerie) {
       const s = state.animCurrentSerie;
@@ -665,7 +665,7 @@ function animStepContinu(now) {
 function pauseContinu() {
   if (state.animPlaying) {
     state.animPlaying = false;
-    document.getElementById('btn-pause').textContent = '▶ Reprendre';
+    document.getElementById('btn-pause').textContent = trad('▶ Reprendre');
   } else {
     if (!state.animCurrentSerie) return;
     const totalDuree = getTotalDureeContinu();
@@ -673,7 +673,7 @@ function pauseContinu() {
     state.animPlaying        = true;
     state.animStartTime      = performance.now();
     state.animSimTimeAtStart = state.animSimTime;
-    document.getElementById('btn-pause').textContent = '⏸ Pause';
+    document.getElementById('btn-pause').textContent = trad('⏸ Pause');
     requestAnimationFrame(animStepContinu);
   }
 }
@@ -698,7 +698,7 @@ function _finalizeCurrent() {
 function continuerEtRemplacer() {
   state.animPlaying = false;
   document.getElementById('btn-pause').disabled = true;
-  document.getElementById('btn-pause').textContent = '⏸ Pause';
+  document.getElementById('btn-pause').textContent = trad('⏸ Pause');
 
   const color = state.seriesContinu.length > 0
     ? state.seriesContinu[state.seriesContinu.length - 1].color
@@ -723,7 +723,7 @@ function continuerEtRemplacer() {
   state.animPlaying   = true;
   state.animStartTime = performance.now();
   document.getElementById('btn-pause').disabled = false;
-  document.getElementById('btn-pause').textContent = '⏸ Pause';
+  document.getElementById('btn-pause').textContent = trad('⏸ Pause');
   requestAnimationFrame(animStepContinu);
 }
 
@@ -733,7 +733,7 @@ function continuerEtAjouter() {
   }
   state.animPlaying = false;
   document.getElementById('btn-pause').disabled = true;
-  document.getElementById('btn-pause').textContent = '⏸ Pause';
+  document.getElementById('btn-pause').textContent = trad('⏸ Pause');
 
   if (state.animCurrentSerie) { _finalizeCurrent(); state.animCurrentSerie = null; }
 
@@ -754,7 +754,7 @@ function continuerEtAjouter() {
   state.animPlaying   = true;
   state.animStartTime = performance.now();
   document.getElementById('btn-pause').disabled = false;
-  document.getElementById('btn-pause').textContent = '⏸ Pause';
+  document.getElementById('btn-pause').textContent = trad('⏸ Pause');
   requestAnimationFrame(animStepContinu);
 }
 
@@ -777,7 +777,7 @@ function razContinu() {
   state.viewContinu = null;
   state.tangentesFigContinu = [];
   document.getElementById('btn-pause').disabled = true;
-  document.getElementById('btn-pause').textContent = '⏸ Pause';
+  document.getElementById('btn-pause').textContent = trad('⏸ Pause');
   renderLegendContinu(); drawGraphContinu(); drawRecipient();
   updateContinuTimeDisplay(0);
 }
@@ -858,8 +858,8 @@ function updateContinuTimeDisplay(t) {
     nDesintSph  = Math.round((1 - frac) * nSpheres);
     nIntactSph  = nSpheres - nDesintSph;
   }
-  const intactStr = nIntactSph + ' intacts';
-  const desintStr = nDesintSph + ' désintégrés';
+  const intactStr = trad('{a} intacts', { a: nIntactSph });
+  const desintStr = trad('{a} désintégrés', { a: nDesintSph });
   document.getElementById('stat-intact').textContent    = '● ' + intactStr;
   document.getElementById('stat-desint').textContent    = '● ' + desintStr;
   document.getElementById('stat-intact-ov').textContent = '● ' + intactStr;
@@ -1002,10 +1002,10 @@ function onLambdaInput(val) {
   if (v) {
     state.lambda = v;
     document.getElementById('sel-noyau').value = '';
-    document.getElementById('hint-lambda').textContent = 'entre 10⁻¹⁹ et 10⁴ s⁻¹';
+    document.getElementById('hint-lambda').textContent = trad('entre 10⁻¹⁹ et 10⁴ s⁻¹');
     document.getElementById('hint-lambda').style.color = '#7a8a96';
   } else {
-    document.getElementById('hint-lambda').textContent = 'valeur invalide (entre 10⁻¹⁹ et 10⁴ s⁻¹)';
+    document.getElementById('hint-lambda').textContent = trad('valeur invalide (entre 10⁻¹⁹ et 10⁴ s⁻¹)');
     document.getElementById('hint-lambda').style.color = '#c05020';
   }
 }
@@ -1016,7 +1016,7 @@ function onLambdaBlur(val) {
     const inp = document.getElementById('inp-lambda');
     inp.value = state.lambda.toExponential(2);
     inp.style.borderColor = '#c8c0b4';
-    document.getElementById('hint-lambda').textContent = 'entre 10⁻¹⁹ et 10⁴ s⁻¹';
+    document.getElementById('hint-lambda').textContent = trad('entre 10⁻¹⁹ et 10⁴ s⁻¹');
     document.getElementById('hint-lambda').style.color = '#7a8a96';
   }
 }
@@ -1029,7 +1029,7 @@ function onNoyauSelect(key) {
   const inp = document.getElementById('inp-lambda');
   inp.value = n.lambda.toExponential(3);
   inp.style.borderColor = '#c8c0b4';
-  document.getElementById('hint-lambda').textContent = 'entre 10⁻¹⁹ et 10⁴ s⁻¹';
+  document.getElementById('hint-lambda').textContent = trad('entre 10⁻¹⁹ et 10⁴ s⁻¹');
   document.getElementById('hint-lambda').style.color = '#7a8a96';
   updateContinuReadouts();
 }

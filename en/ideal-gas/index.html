@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de pression/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ideal Gas Simulation — Pressure, PV Diagrams and Carnot Cycle</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive ideal gas simulator: see how molecular collisions create pressure and test PV = nRT, then compress, expand, heat or cool a gas in a cylinder, with PV and TS diagrams, Carnot, Stirling and Lenoir cycles, energy and entropy.">
+  <link rel="canonical" href="https://berdouspc.com/en/ideal-gas/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/pression/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/ideal-gas/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/ideal-gas/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../pression/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Ideal gas simulation: kinetic model of pressure and thermodynamic processes</h1>
+
+<main>
+  <div id="left-col">
+    <div id="info-panel">
+      <table class="info-table" id="it-macro">
+        <colgroup>
+          <col class="it-col-lbl">
+          <col class="it-col-val">
+        </colgroup>
+        <tr>
+          <td class="it-lbl">Temperature</td>
+          <td class="it-val" id="it-T">—</td>
+        </tr>
+        <tr>
+          <td class="it-lbl it-wrap">Amount of gas</td>
+          <td class="it-val" id="it-n">—</td>
+        </tr>
+        <tr>
+          <td class="it-lbl">Volume</td>
+          <td class="it-val" id="it-V">—</td>
+        </tr>
+      </table>
+      <table class="info-table" id="it-chocs">
+        <colgroup>
+          <col class="it-col-chocs-lbl">
+          <col class="it-col-chocs-val">
+        </colgroup>
+        <tr>
+          <td class="it-lbl">Collisions</td>
+          <td class="it-choc-sub">
+            <table class="it-choc-inner">
+              <tr>
+                <td class="it-choc-lbl">Top:</td>
+                <td class="it-val" id="it-top">—</td>
+              </tr>
+              <tr>
+                <td class="it-choc-lbl">Bottom:</td>
+                <td class="it-val" id="it-bot">—</td>
+              </tr>
+              <tr>
+                <td class="it-choc-lbl">Left:</td>
+                <td class="it-val" id="it-lft">—</td>
+              </tr>
+              <tr>
+                <td class="it-choc-lbl">Right:</td>
+                <td class="it-val" id="it-rgt">—</td>
+              </tr>
+              <tr class="it-mean-row">
+                <td class="it-choc-lbl it-mean-lbl">Average:</td>
+                <td class="it-val it-mean-val" id="it-mean">—</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+
+    <div id="sim-area">
+      <canvas id="recipient-canvas"></canvas>
+    </div>
+
+  </div>
+  <div id="tf-left-col" style="display:none">
+
+    <div id="tf-graph-col">
+      <div class="tf-barre-vues">
+        <div class="tf-graphe-btns tf-choix-vues" id="tf-choix-vues">
+          <button id="tf-vue-pv" onclick="tfGraphBasculerVue('pv')" title="PV diagram">P = f(V)</button>
+          <button id="tf-vue-ts" onclick="tfGraphBasculerVue('ts')" title="TS diagram">T = f(S)</button>
+          <button id="tf-vue-temps" onclick="tfGraphBasculerVue('temps')" title="Temperature, pressure and volume against time">T, P, V = f(t)</button>
+          <button id="tf-vue-bilans" onclick="tfGraphBasculerVue('bilans')" title="Energy and entropy balances against time">Balances = f(t)</button>
+          <button id="tf-vue-tableau" onclick="tfGraphBasculerVue('tableau')" title="Table of values">Table</button>
+        </div>
+        <div class="tf-options" id="tf-options">
+          <div class="tf-graphe-btns">
+            <button id="tf-btn-options" onclick="tfGraphMenu()" title="Graph options" aria-haspopup="true" aria-expanded="false">Options ▾</button>
+          </div>
+          <div class="tf-options-menu" id="tf-options-menu" hidden>
+            <div class="tf-sous-titre">P(V) and T(S) diagrams</div>
+            <label class="check-row">
+              <input type="checkbox" id="tf-ckg-tranches" checked onchange="tfOnAffGraphe('tranches', this.checked)">
+              Each slice (P on P(V), T on T(S))
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="tf-ckg-piston" onchange="tfOnAffGraphe('piston', this.checked)">
+              Pressure on the piston (P(V))
+            </label>
+            <div class="tf-sous-titre">Curves through the starting state</div>
+            <div class="tf-options-grille">
+              <label class="check-row">
+                <input type="checkbox" id="tf-ckg-isotherme" onchange="tfOnAffGraphe('isotherme', this.checked)">
+                Isothermal
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="tf-ckg-adiabatique" onchange="tfOnAffGraphe('adiabatique', this.checked)">
+                Reversible adiabatic
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="tf-ckg-isochore" onchange="tfOnAffGraphe('isochore', this.checked)">
+                Isochoric
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="tf-ckg-isobare" onchange="tfOnAffGraphe('isobare', this.checked)">
+                Isobaric
+              </label>
+            </div>
+            <div class="tf-sous-titre">Against time</div>
+            <label class="check-row">
+              <input type="checkbox" id="tf-ckg-gel" checked onchange="tfOnAffGraphe('gel', this.checked)">
+              Clock stopped at equilibrium (┊: waiting time removed)
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="tf-graphe" id="tf-pv-zone" data-vue="pv">
+        <div class="tf-graphe-barre">
+          <span class="tf-graphe-titre">PV diagram</span>
+          <div class="tf-graphe-btns">
+            <button onclick="tfGraphPrecedente('pv')" title="Previous view">↶</button>
+            <button onclick="tfGraphAjuster('pv')" title="Fit closely around the path">Fit</button>
+            <button onclick="tfGraphChamp('pv')" title="Go back to automatic framing, which follows the gas">Auto</button>
+            <button id="tf-btn-zoom-pv" onclick="tfGraphZoomZone('pv')" title="Zoom: draw a rectangle on the graph around the part to enlarge">Zoom</button>
+            <button class="tf-btn-reticule" onclick="tfGraphReticule()" title="Crosshair">+</button>
+          </div>
+        </div>
+        <div class="tf-graphe-zone">
+          <canvas id="tf-canvas-pv" aria-label="PV diagram: pressure against volume"></canvas>
+        </div>
+      </div>
+
+      <div class="tf-split-h" id="tf-hsplit-pv" title="Drag to share out the height"></div>
+
+      <div class="tf-graphe" id="tf-ts-zone" data-vue="ts">
+        <div class="tf-graphe-barre">
+          <span class="tf-graphe-titre">TS diagram</span>
+          <div class="tf-graphe-btns">
+            <button onclick="tfGraphPrecedente('ts')" title="Previous view">↶</button>
+            <button onclick="tfGraphAjuster('ts')" title="Fit closely around the path">Fit</button>
+            <button onclick="tfGraphChamp('ts')" title="Go back to automatic framing, which follows the gas">Auto</button>
+            <button id="tf-btn-zoom-ts" onclick="tfGraphZoomZone('ts')" title="Zoom: draw a rectangle on the graph around the part to enlarge">Zoom</button>
+            <button class="tf-btn-reticule" onclick="tfGraphReticule()" title="Crosshair">+</button>
+          </div>
+        </div>
+        <div class="tf-graphe-zone">
+          <canvas id="tf-canvas-ts" aria-label="TS diagram: temperature against entropy"></canvas>
+        </div>
+      </div>
+
+      <div class="tf-split-h" id="tf-hsplit-ts" title="Drag to share out the height"></div>
+
+      <div class="tf-graphe" id="tf-temps-zone" data-vue="temps">
+        <div class="tf-graphe-barre">
+          <span class="tf-graphe-titre">Against time</span>
+          <div class="tf-graphe-btns">
+            <button onclick="tfGraphPrecedente('t')" title="Previous view">↶</button>
+            <button onclick="tfGraphSuivre()" title="Go back to automatic framing: everything since Reset">Auto</button>
+            <button onclick="tfGraphToutVoir()" title="Whole history">See all</button>
+            <button id="tf-btn-zoom-t" onclick="tfGraphZoomZone('t')" title="Zoom: draw the time interval to enlarge on the graph">Zoom</button>
+            <button class="tf-btn-reticule" onclick="tfGraphReticule()" title="Crosshair">+</button>
+          </div>
+        </div>
+        <div class="tf-graphe-zone">
+          <canvas id="tf-canvas-temps" aria-label="Temperature, pressure and volume against time"></canvas>
+        </div>
+      </div>
+
+      <div class="tf-split-h" id="tf-hsplit-temps" title="Drag to share out the height"></div>
+      <div class="tf-graphe" id="tf-bilans-zone" data-vue="bilans">
+        <div class="tf-graphe-barre">
+          <span class="tf-graphe-titre">Balances against time</span>
+          <div class="tf-graphe-btns">
+            <button onclick="tfGraphPrecedente('b')" title="Previous view">↶</button>
+            <button onclick="tfGraphSuivre()" title="Go back to automatic framing: everything since Reset">Auto</button>
+            <button onclick="tfGraphToutVoir()" title="Whole history, balances since the initial state">See all</button>
+            <button id="tf-btn-zoom-b" onclick="tfGraphZoomZone('b')" title="Zoom: draw the time interval to enlarge on the graph">Zoom</button>
+            <button class="tf-btn-reticule" onclick="tfGraphReticule()" title="Crosshair">+</button>
+          </div>
+        </div>
+        <div class="tf-graphe-zone">
+          <canvas id="tf-canvas-bilans" aria-label="Energy and entropy received by the gas against time"></canvas>
+          <div class="tf-legende" id="tf-leg-0">
+            <div class="tf-leg-titre">Energy (J)</div>
+            <label class="tf-leg-item">
+              <input type="checkbox" id="tf-ckg-bilU" checked onchange="tfOnAffGraphe('bilU', this.checked)">
+              <span class="tf-leg-swatch epais" style="background:#2c3e50"></span>
+              <span class="tf-leg-text">ΔU <span class="tf-leg-sens">(internal energy)</span></span>
+            </label>
+            <label class="tf-leg-item">
+              <input type="checkbox" id="tf-ckg-bilW" checked onchange="tfOnAffGraphe('bilW', this.checked)">
+              <span class="tf-leg-swatch" style="background:#c08020"></span>
+              <span class="tf-leg-text">W <span class="tf-leg-sens">(work received)</span></span>
+            </label>
+            <label class="tf-leg-item">
+              <input type="checkbox" id="tf-ckg-bilQ" checked onchange="tfOnAffGraphe('bilQ', this.checked)">
+              <span class="tf-leg-swatch" style="background:#c0503a"></span>
+              <span class="tf-leg-text">Q <span class="tf-leg-sens">(heat received)</span></span>
+            </label>
+          </div>
+          <div class="tf-legende" id="tf-leg-1">
+            <div class="tf-leg-titre">Entropy (mJ/K)</div>
+            <label class="tf-leg-item">
+              <input type="checkbox" id="tf-ckg-bilS" checked onchange="tfOnAffGraphe('bilS', this.checked)">
+              <span class="tf-leg-swatch epais" style="background:#2c3e50"></span>
+              <span class="tf-leg-text">ΔS <span class="tf-leg-sens">(entropy of the gas)</span></span>
+            </label>
+            <label class="tf-leg-item">
+              <input type="checkbox" id="tf-ckg-bilSe" checked onchange="tfOnAffGraphe('bilSe', this.checked)">
+              <span class="tf-leg-swatch" style="background:#c0503a"></span>
+              <span class="tf-leg-text">S<sub>ex</sub> <span class="tf-leg-sens">(exchanged)</span></span>
+            </label>
+            <label class="tf-leg-item">
+              <input type="checkbox" id="tf-ckg-bilSc" checked onchange="tfOnAffGraphe('bilSc', this.checked)">
+              <span class="tf-leg-swatch" style="background:#8a3ab0"></span>
+              <span class="tf-leg-text">S<sub>c</sub> <span class="tf-leg-sens">(created)</span></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="tf-info">
+        <table class="info-table tf-info-table">
+          <colgroup>
+            <col class="tf-col-lbl">
+            <col class="tf-col-gaz">
+            <col class="tf-col-sig">
+            <col class="tf-col-ext">
+          </colgroup>
+          <tr class="tf-face-tete">
+            <td></td>
+            <td>Gas</td>
+            <td></td>
+            <td>Surroundings</td>
+          </tr>
+          <tr>
+            <td class="it-lbl">P</td>
+            <td class="it-val" id="tf-it-P">—</td>
+            <td class="tf-sig" id="tf-sig-P"></td>
+            <td class="tf-ext" id="tf-it-Pext">—</td>
+          </tr>
+          <tr>
+            <td class="it-lbl">T</td>
+            <td class="it-val" id="tf-it-T">—</td>
+            <td class="tf-sig" id="tf-sig-T"></td>
+            <td class="tf-ext" id="tf-it-Text">—</td>
+          </tr>
+          <tr>
+            <td class="it-lbl">V</td>
+            <td class="it-val" id="tf-it-V">—</td>
+            <td></td>
+            <td></td>
+          </tr>
+        </table>
+        <div class="tf-voyants">
+          <span class="tf-voy" id="tf-voy-meca"><span class="tf-voy-pt"></span>Mechanical equilibrium</span>
+          <span class="tf-voy" id="tf-voy-th"><span class="tf-voy-pt"></span>Thermal equilibrium</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tf-split-v" id="tf-vsplit" title="Drag to share out the width"></div>
+
+    <div id="tf-sim-area">
+      <canvas id="tf-canvas"></canvas>
+      <label class="tf-prof-amp" id="tf-prof-amp" style="display:none">
+        <input type="checkbox" id="tf-ck-amplifie" onchange="tfOnAffichage('amplifie', this.checked)">
+        <span>Amplified profile (deviation from the mean)</span>
+      </label>
+    </div>
+
+  </div>
+  <div id="panel">
+
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab active" id="tab-pression"
+              onclick="setMainTab('pression')">Pressure</button>
+      <button class="panel-main-tab" id="tab-transformations"
+              onclick="setMainTab('transformations')">Processes</button>
+    </div>
+
+    <div id="panel-body">
+      <div class="panel-main-section" id="section-pression">
+      <div class="panel-section">
+        <div class="section-title">Controls</div>
+        <div class="btn-stack">
+          <button id="btn-playpause" class="btn btn-pause" onclick="togglePause()">▮▮ Pause</button>
+          <button class="btn btn-raz" onclick="resetSim()">■ Reset</button>
+        </div>
+        <div class="param-row param-row-speed">
+          <label for="sl-speed">Speed
+            <span class="param-value">×<span id="lbl-speed">1.00</span></span>
+          </label>
+          <input type="range" id="sl-speed" min="0" max="3" step="1" value="3"
+                 oninput="onSliderSpeed(this.value)">
+          <div class="speed-ticks">
+            <span>×0.10</span>
+            <span>×0.25</span>
+            <span>×0.50</span>
+            <span>×1.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Settings</div>
+        <div class="param-row">
+          <label for="sl-T">Temperature
+            <span class="param-value"><span id="lbl-T">300</span> K</span>
+          </label>
+          <input type="range" id="sl-T" min="10" max="1000" step="10" value="300"
+                 oninput="onSliderT(this.value)">
+        </div>
+        <div class="param-row">
+          <label for="sl-n">Amount of gas
+            <span class="param-value">n = <span id="lbl-n">0.10</span> mol</span>
+          </label>
+          <input type="range" id="sl-n" min="20" max="300" step="10" value="100"
+                 oninput="onSliderN(this.value)">
+          <span class="input-hint" id="lbl-n-molecules">100 molecules drawn for 0.10 mol</span>
+        </div>
+        <div class="param-row">
+          <label for="sl-V">Volume
+            <span class="param-value">V = <span id="lbl-V">7.0</span> L</span>
+          </label>
+          <input type="range" id="sl-V" min="10" max="100" step="5" value="70"
+                 oninput="onSliderV(this.value)">
+          <span class="input-hint">Changes the position of the piston</span>
+        </div>
+        <div class="param-row">
+          <label for="sl-gravity">Gravity (g = 9.81 m/s²)
+            <span class="param-value"><span id="lbl-gravity">0 g</span></span>
+          </label>
+          <input type="range" id="sl-gravity" min="0" max="4" step="1" value="0"
+                 oninput="onSliderGravity(this.value)">
+          <div class="slider-ticks">
+            <span>0</span>
+            <span>0.5g</span>
+            <span>1g</span>
+            <span>2g</span>
+            <span>3g</span>
+          </div>
+        </div>
+
+      </div>
+
+      </div>
+      <div class="panel-main-section" id="section-transformations" style="display:none">
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-row">
+            <button id="tf-btn-playpause" class="btn btn-pause" onclick="tfBasculerPause()">▮▮ Pause</button>
+            <button class="btn btn-raz" onclick="tfReinitialiser()">↺ Reset</button>
+          </div>
+          <div class="tf-vitesse-ligne">
+            <label class="tf-vit-lbl" for="tf-sl-vitesse">Speed</label>
+            <input type="range" id="tf-sl-vitesse" min="0" max="10" step="1" value="4"
+                   oninput="tfOnVitesseCurseur(this.value)">
+            <span class="tf-vit-val">×<span id="tf-lbl-vitesse">1</span></span>
+            <button class="tf-mini-btn tf-auto active" id="tf-btn-auto" onclick="tfBasculerAuto()"
+                    title="Speed adapted to each process">Auto</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable><span>Initial state</span><span class="tf-resume" id="tf-resume-init"></span></div>
+          <div class="tf-sous-titre">Set-up</div>
+          <div class="tf-dep-sous">Pressure exerted by</div>
+          <div class="mode-tabs tf-mini-tabs">
+            <button class="mode-tab active" id="tf-montage-Pair" onclick="tfOnMontage('Pair')">Air in the chamber</button>
+            <button class="mode-tab" id="tf-montage-masse" onclick="tfOnMontage('masse')">Added masses</button>
+          </div>
+          <div class="tf-dep-sous">Gas <span class="tf-dep-gamma" id="tf-gamma"></span></div>
+          <div class="mode-tabs tf-mini-tabs">
+            <button class="mode-tab" id="tf-gaz-mono" onclick="tfOnGamma(5 / 3)">Mon­atomic</button>
+            <button class="mode-tab active" id="tf-gaz-di" onclick="tfOnGamma(1.4)">Di­atomic</button>
+            <button class="mode-tab" id="tf-gaz-poly" onclick="tfOnGamma(4 / 3)">Poly­atomic</button>
+          </div>
+          <div class="tf-sous-titre">Starting point A</div>
+          <div class="tf-dep-ligne">
+            <span class="tf-dep-lbl">P₀</span>
+            <div class="tf-visee-ligne">
+              <button class="tf-pm" id="tf-moins-P0" onclick="tfOnDepartPas('P0', -1)" aria-label="Decrease"><span class="tf-signe" aria-hidden="true">−</span></button>
+              <span class="tf-champ"><input id="tf-in-P0" class="tf-saisie" inputmode="decimal" aria-label="Starting pressure"
+                     onchange="tfOnDepartSaisie('P0', this.value)" onkeydown="if (event.key === 'Enter') this.blur()"><span class="tf-unite">kPa</span></span>
+              <button class="tf-pm" id="tf-plus-P0" onclick="tfOnDepartPas('P0', 1)" aria-label="Increase"><span class="tf-signe" aria-hidden="true">+</span></button>
+            </div>
+          </div>
+          <div class="tf-dep-ligne">
+            <span class="tf-dep-lbl">V₀</span>
+            <div class="tf-visee-ligne">
+              <button class="tf-pm" id="tf-moins-V0" onclick="tfOnDepartPas('V0', -1)" aria-label="Decrease"><span class="tf-signe" aria-hidden="true">−</span></button>
+              <span class="tf-champ"><input id="tf-in-V0" class="tf-saisie" inputmode="decimal" aria-label="Starting volume"
+                     onchange="tfOnDepartSaisie('V0', this.value)" onkeydown="if (event.key === 'Enter') this.blur()"><span class="tf-unite">L</span></span>
+              <button class="tf-pm" id="tf-plus-V0" onclick="tfOnDepartPas('V0', 1)" aria-label="Increase"><span class="tf-signe" aria-hidden="true">+</span></button>
+            </div>
+          </div>
+          <div class="tf-dep-ligne">
+            <span class="tf-dep-lbl">T₀</span>
+            <div class="tf-visee-ligne">
+              <button class="tf-pm" id="tf-moins-T0" onclick="tfOnDepartPas('T0', -1)" aria-label="Decrease"><span class="tf-signe" aria-hidden="true">−</span></button>
+              <span class="tf-champ"><input id="tf-in-T0" class="tf-saisie" inputmode="decimal" aria-label="Starting temperature"
+                     onchange="tfOnDepartSaisie('T0', this.value)" onkeydown="if (event.key === 'Enter') this.blur()"><span class="tf-unite">K</span></span>
+              <button class="tf-pm" id="tf-plus-T0" onclick="tfOnDepartPas('T0', 1)" aria-label="Increase"><span class="tf-signe" aria-hidden="true">+</span></button>
+            </div>
+          </div>
+          <span class="input-hint tf-dep-info" id="tf-dep-info"></span>
+          <div class="tf-dep-attente" id="tf-dep-attente" style="display:none">
+            <span class="input-hint">Not applied yet: some steps have already been made.</span>
+            <div class="tf-btn-ligne">
+              <button class="tf-dep-recommencer" onclick="tfReinitialiser()">↺ Start again from A</button>
+              <button class="tf-mini-btn" onclick="tfDepartRetablir()">Restore</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section tf-conditions">
+          <div class="section-title">Apparatus</div>
+          <div class="tf-ligne-etat">
+            <span class="tf-etat-lbl">Piston</span>
+            <div class="mode-tabs tf-mini-tabs">
+              <button class="mode-tab" id="tf-piston-libre" onclick="tfOnPiston(false)">Free</button>
+              <button class="mode-tab" id="tf-piston-tenu" onclick="tfOnPiston(true)">Held</button>
+            </div>
+          </div>
+          <div class="tf-ligne-etat tf-ligne-fond">
+            <span class="tf-etat-lbl">Source</span>
+            <div class="mode-tabs tf-mini-tabs tf-fonds">
+              <button class="mode-tab tf-fond-src" id="tf-fond-1" onclick="tfOnFond('1')">Source 1
+                <span class="tf-t-source" id="tf-t-1"></span></button>
+              <button class="mode-tab tf-fleche" id="tf-fleche-1" onclick="tfBasculerSource('1', event)"
+                      aria-label="Temperature of source 1" title="Set the temperature of source 1">▾</button>
+              <button class="mode-tab tf-fond-src" id="tf-fond-2" onclick="tfOnFond('2')">Source 2
+                <span class="tf-t-source" id="tf-t-2"></span></button>
+              <button class="mode-tab tf-fleche" id="tf-fleche-2" onclick="tfBasculerSource('2', event)"
+                      aria-label="Temperature of source 2" title="Set the temperature of source 2">▾</button>
+            </div>
+            <div class="tf-pop-source" id="tf-pop-source" style="display:none">
+              <div class="tf-pop-titre" id="tf-pop-nom">Source 1</div>
+              <div class="tf-visee-ligne">
+                <button class="tf-pm" id="tf-pop-moins" onclick="tfOnTSourcePM(-1)" aria-label="Decrease"><span class="tf-signe" aria-hidden="true">−</span></button>
+                <span class="tf-champ"><input id="tf-in-source" class="tf-saisie" inputmode="decimal"
+                       aria-label="Source temperature" onchange="tfOnTSourceSaisie(this.value)"
+                       onkeydown="if (event.key === 'Enter') this.blur(); else if (event.key === 'Escape') tfFermerSource()"><span class="tf-unite">K</span></span>
+                <button class="tf-pm" id="tf-pop-plus" onclick="tfOnTSourcePM(1)" aria-label="Increase"><span class="tf-signe" aria-hidden="true">+</span></button>
+                <button class="tf-mini-btn" id="tf-pop-tgaz" onclick="tfOnSourceTgaz()"
+                        title="Bring the source to the temperature of the gas">= T gas</button>
+              </div>
+              <span class="input-hint" id="tf-pop-note"></span>
+            </div>
+          </div>
+          <div class="tf-ligne-etat">
+            <span class="tf-etat-lbl">Wall</span>
+            <div class="mode-tabs tf-mini-tabs tf-fonds">
+              <button class="mode-tab" id="tf-paroi-isolant" onclick="tfOnParoi('isolant')"
+                      title="A layer of insulation separates the base from the source: no heat is exchanged">Insulator</button>
+              <button class="mode-tab" id="tf-paroi-peu" onclick="tfOnParoi('peu')"
+                      title="The base slows heat down: the gas follows the source slowly (a few hours) while staying uniform">Poor conductor</button>
+              <button class="mode-tab" id="tf-paroi-cond" onclick="tfOnParoi('cond')"
+                      title="The base lets heat through: equilibrium with the source in about 15 s">Conductor</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section tf-transfo">
+          <div class="section-title">Process</div>
+          <div class="mode-tabs tf-modes">
+            <button class="mode-tab active" id="tf-mode-viser" onclick="tfOnMode('viser')">Aim for a value</button>
+            <button class="mode-tab" id="tf-mode-main" onclick="tfOnMode('main')">By hand</button>
+          </div>
+          <div id="tf-viser">
+            <div class="mode-tabs tf-mini-tabs" id="tf-organes">
+              <button class="mode-tab active" id="tf-organe-piston" onclick="tfOnOrgane('piston')">Act on the piston</button>
+              <button class="mode-tab" id="tf-organe-source" onclick="tfOnOrgane('source')">Act on the source</button>
+            </div>
+            <div class="tf-visee">
+              <label class="tf-visee-lbl" for="tf-in-vise" id="tf-lbl-vise">Target height</label>
+              <div class="tf-visee-ligne">
+                <button class="tf-pm" id="tf-pm-moins" onpointerdown="tfPmDebut(-1, event)"
+                        onclick="tfPmClavier(-1, event)" aria-label="Decrease"><span class="tf-signe" aria-hidden="true">−</span></button>
+                <span class="tf-champ"><input id="tf-in-vise" class="tf-saisie" inputmode="decimal"
+                       oninput="tfOnSaisieVise(this.value, false)" onchange="tfOnSaisieVise(this.value, true)"
+                       onkeydown="if (event.key === 'Enter') this.blur()"><span class="tf-unite" id="tf-unite-vise">cm</span></span>
+                <button class="tf-pm" id="tf-pm-plus" onpointerdown="tfPmDebut(1, event)"
+                        onclick="tfPmClavier(1, event)" aria-label="Increase"><span class="tf-signe" aria-hidden="true">+</span></button>
+                <select class="tf-etats" id="tf-sel-etat" onchange="tfOnCopierEtat(this.value)"
+                        title="Use the value of a state from the log"></select>
+              </div>
+              <div class="tf-prevu" id="tf-prevu"></div>
+            </div>
+            <div class="tf-manieres" id="tf-manieres">
+              <div class="tf-nbpas">
+                <label for="tf-sl-nbpas">Number of steps</label>
+                <input type="range" id="tf-sl-nbpas" min="0" max="7" step="1" value="3"
+                       oninput="tfOnNbPas(this.value)">
+                <div class="tf-nbpas-crans" aria-hidden="true"><span>1</span><span>2</span><span>5</span><span>10</span><span>20</span><span>50</span><span>100</span><span>∞</span></div>
+              </div>
+              <div class="tf-lancer">
+                <button id="tf-btn-appliquer" class="tf-maniere tf-appliquer" onclick="tfLancerPas()">
+                  <span class="tf-maniere-nom">Apply</span>
+                  <span class="tf-maniere-duree"><span id="tf-lbl-nbpas"></span><br><span id="tf-duree-nbpas"></span></span></button>
+                <div class="tf-progres" id="tf-progres" style="display:none">
+                  <div class="tf-progres-barre">
+                    <div class="tf-progres-rempli" id="tf-progres-rempli"></div>
+                    <span class="tf-progres-txt" id="tf-progres-txt"></span>
+                  </div>
+                  <button class="tf-stop" id="tf-btn-interrompre" onclick="tfOnInterrompre()"
+                          title="Stop" aria-label="Stop">■</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="tf-main" style="display:none">
+            <div class="tf-voyant" id="tf-voyant">
+              <span class="tf-voyant-pt"></span><span id="tf-voyant-txt"></span>
+            </div>
+            <div class="tf-organe" id="tf-carte-piston">
+              <div class="tf-organe-tete">
+                <span class="tf-organe-nom" id="tf-main-nom-piston">Actuator</span>
+                <span class="tf-organe-nature" id="tf-main-nature-piston"></span>
+                <span class="tf-organe-val" id="tf-main-val-piston"></span>
+              </div>
+              <div class="tf-organe-btns">
+                <button class="tf-pas-btn" id="tf-main-moins-piston" onpointerdown="tfMainDebut('piston', -1, event)"
+                        onclick="tfMainClavier('piston', -1, event)"></button>
+                <button class="tf-pas-btn" id="tf-main-plus-piston" onpointerdown="tfMainDebut('piston', 1, event)"
+                        onclick="tfMainClavier('piston', 1, event)"></button>
+              </div>
+              <div class="tf-organe-pas">
+                <label for="tf-main-sl-piston">Step</label>
+                <input type="range" id="tf-main-sl-piston" min="0" max="5" step="1" value="3"
+                       oninput="tfOnPasMain('piston', this.value)">
+              </div>
+            </div>
+            <div class="tf-organe" id="tf-carte-source">
+              <div class="tf-organe-tete">
+                <span class="tf-organe-nom" id="tf-main-nom-source">Source</span>
+                <span class="tf-organe-nature" id="tf-main-nature-source"></span>
+                <span class="tf-organe-val" id="tf-main-val-source"></span>
+              </div>
+              <div class="tf-organe-btns">
+                <button class="tf-pas-btn" id="tf-main-moins-source" onpointerdown="tfMainDebut('source', -1, event)"
+                        onclick="tfMainClavier('source', -1, event)"></button>
+                <button class="tf-pas-btn" id="tf-main-plus-source" onpointerdown="tfMainDebut('source', 1, event)"
+                        onclick="tfMainClavier('source', 1, event)"></button>
+              </div>
+              <div class="tf-organe-pas">
+                <label for="tf-main-sl-source">Step</label>
+                <input type="range" id="tf-main-sl-source" min="0" max="7" step="1" value="3"
+                       oninput="tfOnPasMain('source', this.value)">
+              </div>
+              <span class="tf-organe-note" id="tf-main-note-source">Insulating wall: the source exchanges nothing with the gas (Apparatus).</span>
+            </div>
+            <span class="input-hint tf-main-compte" id="tf-main-compte"></span>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Cycles</div>
+          <div class="mode-tabs tf-mini-tabs tf-cy-onglets">
+            <button class="mode-tab" id="tf-cy-allerretour" onclick="tfOnCycle('allerretour')">There and back</button>
+            <button class="mode-tab" id="tf-cy-carnot" onclick="tfOnCycle('carnot')">Carnot</button>
+            <button class="mode-tab" id="tf-cy-stirling" onclick="tfOnCycle('stirling')">Stirling</button>
+            <button class="mode-tab" id="tf-cy-lenoir" onclick="tfOnCycle('lenoir')">Lenoir</button>
+          </div>
+          <div id="tf-cy-corps" style="display:none">
+            <div class="tf-dep-ligne">
+              <span class="tf-dep-lbl" id="tf-cy-lbl-0"></span>
+              <div class="tf-visee-ligne">
+                <button class="tf-pm" id="tf-cy-moins-0" onclick="tfCyPas(0, -1)" aria-label="Decrease"><span class="tf-signe" aria-hidden="true">−</span></button>
+                <span class="tf-champ"><input id="tf-cy-in-0" class="tf-saisie" inputmode="decimal" aria-label="Cycle settings"
+                       onchange="tfCySaisie(0, this.value)" onkeydown="if (event.key === 'Enter') this.blur()"><span class="tf-unite" id="tf-cy-unite-0"></span></span>
+                <button class="tf-pm" id="tf-cy-plus-0" onclick="tfCyPas(0, 1)" aria-label="Increase"><span class="tf-signe" aria-hidden="true">+</span></button>
+              </div>
+            </div>
+            <div class="tf-dep-ligne">
+              <span class="tf-dep-lbl" id="tf-cy-lbl-1"></span>
+              <div class="tf-visee-ligne">
+                <button class="tf-pm" id="tf-cy-moins-1" onclick="tfCyPas(1, -1)" aria-label="Decrease"><span class="tf-signe" aria-hidden="true">−</span></button>
+                <span class="tf-champ"><input id="tf-cy-in-1" class="tf-saisie" inputmode="decimal" aria-label="Cycle settings"
+                       onchange="tfCySaisie(1, this.value)" onkeydown="if (event.key === 'Enter') this.blur()"><span class="tf-unite" id="tf-cy-unite-1"></span></span>
+                <button class="tf-pm" id="tf-cy-plus-1" onclick="tfCyPas(1, 1)" aria-label="Increase"><span class="tf-signe" aria-hidden="true">+</span></button>
+              </div>
+            </div>
+            <span class="input-hint tf-dep-info" id="tf-cy-info"></span>
+            <div class="tf-dep-attente" id="tf-cy-attente" style="display:none">
+              <span class="input-hint">Point A of this cycle has not been applied yet: some steps have already been made.</span>
+              <div class="tf-btn-ligne">
+                <button class="tf-dep-recommencer" onclick="tfReinitialiser()">↺ Start again from A</button>
+              </div>
+            </div>
+            <div class="tf-journal tf-cy-liste" id="tf-cy-liste"></div>
+            <div class="tf-cy-tout" id="tf-cy-tout">
+              <div class="tf-nbpas">
+                <label for="tf-cy-sl-nbpas">Number of steps per stage</label>
+                <input type="range" id="tf-cy-sl-nbpas" min="0" max="7" step="1" value="3"
+                       oninput="tfCyOnNbPas(this.value)">
+                <div class="tf-nbpas-crans" aria-hidden="true"><span>1</span><span>2</span><span>5</span><span>10</span><span>20</span><span>50</span><span>100</span><span>∞</span></div>
+                <span class="input-hint" id="tf-cy-lbl-nbpas"></span>
+              </div>
+              <div class="tf-lancer">
+                <div class="tf-cy-btns">
+                  <button class="tf-cy-m tf-appliquer" id="tf-cy-etape-btn" onclick="tfCyEtape()">Next stage</button>
+                  <button class="tf-cy-m tf-appliquer" id="tf-cy-tout-btn" onclick="tfCyTout()">Whole cycle</button>
+                </div>
+                <div class="tf-progres" id="tf-cy-encours" style="display:none">
+                  <div class="tf-progres-barre"><span class="tf-progres-txt" id="tf-cy-encours-txt"></span></div>
+                  <button class="tf-stop" onclick="tfCyArreter()" title="Stop" aria-label="Stop">■</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title tf-titre-etapes"><span>Stages</span>
+            <button class="tf-mini-btn" id="tf-btn-annuler" onclick="tfOnAnnuler()" disabled
+                    title="Go back to the starting state of the last stage">↶ Undo the last one</button></div>
+          <div class="tf-journal" id="tf-journal"></div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Balance</div>
+          <div class="mode-tabs tf-mini-tabs" id="tf-bilan-onglets">
+            <button class="mode-tab" id="tf-bil-etape" onclick="tfOnBilanVue('etape')">Stage</button>
+            <button class="mode-tab" id="tf-bil-A" onclick="tfOnBilanVue('A')">Since A</button>
+            <button class="mode-tab" id="tf-bil-cycle" onclick="tfOnBilanVue('cycle')">Cycle</button>
+          </div>
+          <div class="tf-bilan" id="tf-bilan"></div>
+          <div class="tf-bilan-cycle" id="tf-bilan-cycle" style="display:none"></div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+          <label class="check-row">
+            <input type="checkbox" id="tf-ck-molecules" checked onchange="tfOnAffichage('molecules', this.checked)">
+            Molecules
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="tf-ck-couleurT" checked onchange="tfOnAffichage('couleurT', this.checked)">
+            Colour by temperature
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="tf-ck-sondes" onchange="tfOnAffichage('sondes', this.checked)">
+            Probes (T and P at three heights)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="tf-ck-profil" onchange="tfOnAffichage('profil', this.checked)">
+            Pressure profile
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="tf-ck-profilT" onchange="tfOnAffichage('profilT', this.checked)">
+            Temperature profile
+          </label>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Explore a concept, how to use">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../pression/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../pression/i18n/en.js"></script>
+<script src="../../pression/js/sim.js"></script>
+<script src="../../pression/js/recipient.js"></script>
+<script src="../../pression/js/tf-sim.js"></script>
+<script src="../../pression/js/tf-molecules.js"></script>
+<script src="../../pression/js/tf-scene.js"></script>
+<script src="../../pression/js/tf-graph.js"></script>
+<script src="../../pression/js/tf-etapes.js"></script>
+<script src="../../pression/js/tf-ui.js"></script>
+<script src="../../pression/js/tf-cycles.js"></script>
+<script src="../../pression/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../pression/js/aide-contenu.js"></script>
+<script src="../../pression/js/sections-repliables.js"></script>
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

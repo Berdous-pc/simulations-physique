@@ -33,24 +33,24 @@
 // ══════════════════════════════════════════════════════════════════════
 
 var METAUX = {
-  Mg: { sym: 'Mg', nom: 'magnésium', de: 'de magnésium', le: 'le magnésium', du: 'du magnésium', charge: 2, E0: -2.37,
+  Mg: { sym: 'Mg', nom: trad('magnésium'), de: trad('de magnésium'), le: trad('le magnésium'), du: trad('du magnésium'), charge: 2, E0: -2.37,
         atome: '#c9ccd1', ion: '#b49ad6', solution: null,
-        nomIon: 'ions magnésium', nomSolution: 'sulfate de magnésium', anion: 'SO4',
+        nomIon: trad('ions magnésium'), nomSolution: trad('sulfate de magnésium'), anion: 'SO4',
         depot: 'gris' },
-  Al: { sym: 'Al', nom: 'aluminium', de: 'd’aluminium', le: 'l’aluminium', du: 'de l’aluminium', charge: 3, E0: -1.66,
+  Al: { sym: 'Al', nom: trad('aluminium'), de: trad('d’aluminium'), le: trad('l’aluminium'), du: trad('de l’aluminium'), charge: 3, E0: -1.66,
         atome: '#d8dce1', ion: '#e3a9c0', solution: null,
-        nomIon: 'ions aluminium', nomSolution: 'sulfate d’aluminium', anion: 'SO4',
+        nomIon: trad('ions aluminium'), nomSolution: trad('sulfate d’aluminium'), anion: 'SO4',
         depot: 'gris' },
-  Zn: { sym: 'Zn', nom: 'zinc', de: 'de zinc', le: 'le zinc', du: 'du zinc', charge: 2, E0: -0.76,
+  Zn: { sym: 'Zn', nom: trad('zinc'), de: trad('de zinc'), le: trad('le zinc'), du: trad('du zinc'), charge: 2, E0: -0.76,
         atome: '#9aa6b3', ion: '#8fc7b6', solution: null,
-        nomIon: 'ions zinc', nomSolution: 'sulfate de zinc', anion: 'SO4',
+        nomIon: trad('ions zinc'), nomSolution: trad('sulfate de zinc'), anion: 'SO4',
         depot: 'gris' },
-  Fe: { sym: 'Fe', nom: 'fer', de: 'de fer', le: 'le fer', du: 'du fer', charge: 2, E0: -0.44,
+  Fe: { sym: 'Fe', nom: trad('fer'), de: trad('de fer'), le: trad('le fer'), du: trad('du fer'), charge: 2, E0: -0.44,
         // rampe : concentration en dessous de laquelle la teinte se fond
         // dans l'eau (0,1 par défaut, cf. C_RAMPE de becher.js) ; plus
         // longue ici pour que le vert s'installe progressivement
         atome: '#77716b', ion: '#93c060', solution: ['#e4f4d6', '#a4d488', '#5a9c40'], rampe: 0.4,
-        nomIon: 'ions fer(II)', nomSolution: 'sulfate de fer(II)', anion: 'SO4',
+        nomIon: trad('ions fer(II)'), nomSolution: trad('sulfate de fer(II)'), anion: 'SO4',
         depot: 'noir' },
 
   // Cobalt, nickel, étain : montages libres de l'onglet Pile et
@@ -58,24 +58,24 @@ var METAUX = {
   // (ORDRE_METAUX), pas le cobalt. Solution rose de Co²⁺, vert émeraude
   // de Ni²⁺ (plus bleuté que le vert de Fe²⁺) ; Sn²⁺ incolore (en vrai, la
   // solution doit être acidifiée pour ne pas s'hydrolyser : non modélisé)
-  Co: { sym: 'Co', nom: 'cobalt', de: 'de cobalt', le: 'le cobalt', du: 'du cobalt', charge: 2, E0: -0.28,
+  Co: { sym: 'Co', nom: trad('cobalt'), de: trad('de cobalt'), le: trad('le cobalt'), du: trad('du cobalt'), charge: 2, E0: -0.28,
         atome: '#8f99a8', ion: '#d4567f', solution: ['#f8e1e8', '#eeaac0', '#d8688e'],
-        nomIon: 'ions cobalt(II)', nomSolution: 'sulfate de cobalt(II)', anion: 'SO4',
+        nomIon: trad('ions cobalt(II)'), nomSolution: trad('sulfate de cobalt(II)'), anion: 'SO4',
         depot: 'gris' },
-  Ni: { sym: 'Ni', nom: 'nickel', de: 'de nickel', le: 'le nickel', du: 'du nickel', charge: 2, E0: -0.25,
+  Ni: { sym: 'Ni', nom: trad('nickel'), de: trad('de nickel'), le: trad('le nickel'), du: trad('du nickel'), charge: 2, E0: -0.25,
         atome: '#b4b1a6', ion: '#3fae78', solution: ['#d9f2e3', '#8fd6ae', '#3cab78'],
-        nomIon: 'ions nickel(II)', nomSolution: 'sulfate de nickel(II)', anion: 'SO4',
+        nomIon: trad('ions nickel(II)'), nomSolution: trad('sulfate de nickel(II)'), anion: 'SO4',
         depot: 'gris' },
-  Sn: { sym: 'Sn', nom: 'étain', de: 'd’étain', le: 'l’étain', du: 'de l’étain', charge: 2, E0: -0.14,
+  Sn: { sym: 'Sn', nom: trad('étain'), de: trad('d’étain'), le: trad('l’étain'), du: trad('de l’étain'), charge: 2, E0: -0.14,
         atome: '#bfc2c6', ion: '#e39a78', solution: null,
-        nomIon: 'ions étain(II)', nomSolution: 'sulfate d’étain(II)', anion: 'SO4',
+        nomIon: trad('ions étain(II)'), nomSolution: trad('sulfate d’étain(II)'), anion: 'SO4',
         depot: 'aiguilles' },
 
-  Pb: { sym: 'Pb', nom: 'plomb', de: 'de plomb', le: 'le plomb', du: 'du plomb', charge: 2, E0: -0.13,
+  Pb: { sym: 'Pb', nom: trad('plomb'), de: trad('de plomb'), le: trad('le plomb'), du: trad('du plomb'), charge: 2, E0: -0.13,
         atome: '#626977', ion: '#d2b37e', solution: null,
-        nomIon: 'ions plomb(II)', nomSolution: 'nitrate de plomb(II)', anion: 'NO3',
+        nomIon: trad('ions plomb(II)'), nomSolution: trad('nitrate de plomb(II)'), anion: 'NO3',
         depot: 'aiguilles' },
-  Cu: { sym: 'Cu', nom: 'cuivre', de: 'de cuivre', le: 'le cuivre', du: 'du cuivre', charge: 2, E0: 0.34,
+  Cu: { sym: 'Cu', nom: trad('cuivre'), de: trad('de cuivre'), le: trad('le cuivre'), du: trad('du cuivre'), charge: 2, E0: 0.34,
         // Bleu azur vif, légèrement turquoise, d'une vraie solution de
         // sulfate de cuivre (Cu²⁺ absorbe le rouge-orangé : il transmet le
         // bleu et un peu de vert), du plus dilué au plus concentré. Le bleu
@@ -83,34 +83,34 @@ var METAUX = {
         // Teinte diluée assez soutenue pour qu'une solution presque épuisée
         // se distingue encore de l'eau à l'œil nu.
         atome: '#c26a32', ion: '#3a80d4', solution: ['#74cdf7', '#33bdf2', '#0096e2'],
-        nomIon: 'ions cuivre(II)', nomSolution: 'sulfate de cuivre(II)', anion: 'SO4',
+        nomIon: trad('ions cuivre(II)'), nomSolution: trad('sulfate de cuivre(II)'), anion: 'SO4',
         depot: 'eponge' },
-  Ag: { sym: 'Ag', nom: 'argent', de: 'd’argent', le: 'l’argent', du: 'de l’argent', charge: 1, E0: 0.80,
+  Ag: { sym: 'Ag', nom: trad('argent'), de: trad('d’argent'), le: trad('l’argent'), du: trad('de l’argent'), charge: 1, E0: 0.80,
         atome: '#c7ccd2', ion: '#dcc25e', solution: null,
-        nomIon: 'ions argent', nomSolution: 'nitrate d’argent', anion: 'NO3',
+        nomIon: trad('ions argent'), nomSolution: trad('nitrate d’argent'), anion: 'NO3',
         depot: 'aiguilles' },
 
   // Électrodes inertes (onglet Pile et électrolyse) : jamais oxydées, elles
   // portent les couples gazeux et reçoivent les dépôts. Absentes des listes
   // de l'onglet Oxydoréduction (ORDRE_METAUX).
-  C:  { sym: 'C', nom: 'graphite', de: 'de graphite', le: 'le graphite', du: 'du graphite', inerte: true,
+  C:  { sym: 'C', nom: trad('graphite'), de: trad('de graphite'), le: trad('le graphite'), du: trad('du graphite'), inerte: true,
         atome: '#4b4f56', depot: 'gris' },
-  Pt: { sym: 'Pt', nom: 'platine', de: 'de platine', le: 'le platine', du: 'du platine', inerte: true,
+  Pt: { sym: 'Pt', nom: trad('platine'), de: trad('de platine'), le: trad('le platine'), du: trad('du platine'), inerte: true,
         atome: '#cfd3d8', depot: 'gris' },
   // Électrodes de référence (tube de verre, cf. pile.js) : jamais vues à la loupe
-  ECS:  { sym: 'ECS', nom: 'ECS', de: 'au calomel saturé (ECS)', le: 'l’ECS', du: 'de l’ECS', inerte: true,
+  ECS:  { sym: 'ECS', nom: trad('ECS'), de: trad('au calomel saturé (ECS)'), le: 'l’ECS', du: 'de l’ECS', inerte: true,
           atome: '#e9ecef', depot: 'gris' },
-  AgCl: { sym: 'AgCl', nom: 'Ag/AgCl', de: 'Ag/AgCl', le: 'l’électrode Ag/AgCl', du: 'de l’électrode Ag/AgCl',
+  AgCl: { sym: 'AgCl', nom: 'Ag/AgCl', de: 'Ag/AgCl', le: trad('l’électrode Ag/AgCl'), du: trad('de l’électrode Ag/AgCl'),
           inerte: true, atome: '#e9ecef', depot: 'gris' },
 
   // Solides de l'accumulateur au plomb (plaque positive, sulfate formé sur
   // les deux plaques) : jamais oxydés comme un métal ; formule écrite dans
   // la loupe et les équations
-  PbO2:  { sym: 'PbO2', nom: 'dioxyde de plomb', de: 'de dioxyde de plomb', le: 'le dioxyde de plomb',
-           du: 'du dioxyde de plomb', inerte: true, formule: 'PbO₂', formuleHTML: 'PbO<sub>2</sub>',
+  PbO2:  { sym: 'PbO2', nom: trad('dioxyde de plomb'), de: trad('de dioxyde de plomb'), le: trad('le dioxyde de plomb'),
+           du: trad('du dioxyde de plomb'), inerte: true, formule: 'PbO₂', formuleHTML: 'PbO<sub>2</sub>',
            atome: '#6b4330', depot: 'gris' },
-  PbSO4: { sym: 'PbSO4', nom: 'sulfate de plomb', de: 'de sulfate de plomb', le: 'le sulfate de plomb',
-           du: 'du sulfate de plomb', inerte: true, formule: 'PbSO₄', formuleHTML: 'PbSO<sub>4</sub>',
+  PbSO4: { sym: 'PbSO4', nom: trad('sulfate de plomb'), de: trad('de sulfate de plomb'), le: trad('le sulfate de plomb'),
+           du: trad('du sulfate de plomb'), inerte: true, formule: 'PbSO₄', formuleHTML: 'PbSO<sub>4</sub>',
            atome: '#ecebe2', depot: 'gris' }
 };
 
@@ -123,8 +123,8 @@ var ORDRE_METAUX = ['Mg', 'Al', 'Zn', 'Fe', 'Ni', 'Sn', 'Pb', 'Cu', 'Ag'];
 // l'aluminium) ; Fe³⁺ en fait partie (ion métallique, réduit en Fe²⁺ et
 // non en métal : pas de dépôt) ; autres oxydants (H⁺, I₂)
 var GROUPES_SOLUTIONS = [
-  { titre: 'Ions métalliques', cles: ['Mg', 'Zn', 'Fe', 'Ni', 'Sn', 'Pb', 'Cu', 'Fe3', 'Ag'] },
-  { titre: 'Autres oxydants',  cles: ['H', 'I2'] }
+  { titre: trad('Ions métalliques'), cles: ['Mg', 'Zn', 'Fe', 'Ni', 'Sn', 'Pb', 'Cu', 'Fe3', 'Ag'] },
+  { titre: trad('Autres oxydants'),  cles: ['H', 'I2'] }
 ];
 var ORDRE_SOLUTIONS = GROUPES_SOLUTIONS[0].cles.concat(GROUPES_SOLUTIONS[1].cles);
 
@@ -148,26 +148,26 @@ var AUTRES_OXYDANTS = {
   // 2 H⁺ + 2 e⁻ = H₂ : le dihydrogène se dégage (pas de dépôt)
   H: { sym: 'H', charge: 1, E0: 0, forme: 'gaz', demi: { nOx: 2, a: 2, nRed: 1 },
        atome: '#eef1f4', ion: '#e8879a', solution: null,
-       nomIon: 'ions hydrogène', nomSolution: 'acide chlorhydrique', deSolution: 'd’acide chlorhydrique',
+       nomIon: trad('ions hydrogène'), nomSolution: trad('acide chlorhydrique'), deSolution: trad('d’acide chlorhydrique'),
        anion: 'Cl', etatRed: 'g', redHTML: 'H<sub>2</sub>',
-       couple: 'H<sup>+</sup>/H<sub>2</sub>', reduction: 'Réduction des ions hydrogène' },
+       couple: 'H<sup>+</sup>/H<sub>2</sub>', reduction: trad('Réduction des ions hydrogène') },
   // Fe³⁺ + e⁻ = Fe²⁺ : gravure du cuivre des circuits imprimés par le
   // « perchlorure de fer » ; la solution passe du jaune-orangé au vert
   Fe3: { sym: 'Fe3', charge: 3, E0: 0.77, forme: 'dissous', demi: { nOx: 1, a: 1, nRed: 1 },
          texte: 'Fe³⁺', html: 'Fe<sup>3+</sup>',
          ion: '#d98a2b', solution: ['#f6e7b8', '#e6b956', '#c2801c'],
-         nomIon: 'ions fer(III)', nomSolution: 'chlorure de fer(III)', anion: 'Cl',
+         nomIon: trad('ions fer(III)'), nomSolution: trad('chlorure de fer(III)'), anion: 'Cl',
          red: { sym: 'Fe', k: 'cation' }, redTexte: 'Fe²⁺', redHTML: 'Fe<sup>2+</sup>', etatRed: 'aq',
          redSolution: ['#e4f4d6', '#a4d488', '#5a9c40'], redRampe: 0.4,
-         couple: 'Fe<sup>3+</sup>/Fe<sup>2+</sup>', reduction: 'Réduction des ions fer(III)' },
+         couple: 'Fe<sup>3+</sup>/Fe<sup>2+</sup>', reduction: trad('Réduction des ions fer(III)') },
   // I₂ + 2 e⁻ = 2 I⁻ : l'eau iodée, jaune-brun, se décolore. Diiode
   // dissous seul (pas d'iodure de potassium : aucun ion spectateur)
   I2: { sym: 'I2', charge: 0, E0: 0.54, forme: 'dissous', demi: { nOx: 1, a: 2, nRed: 2 },
         texte: 'I₂', html: 'I<sub>2</sub>', molecule: true,
         ion: '#7b4a9e', solution: ['#f6e6b4', '#e8b45a', '#b8641e'],
-        nomIon: 'molécules de diiode', nomSolution: 'eau iodée', titre: 'Eau iodée', anion: null,
+        nomIon: trad('molécules de diiode'), nomSolution: trad('eau iodée'), titre: trad('Eau iodée'), anion: null,
         red: { sym: 'I', k: 'anion' }, redTexte: 'I⁻', redHTML: 'I<sup>−</sup>', etatRed: 'aq', redSolution: null,
-        couple: 'I<sub>2</sub>/I<sup>−</sup>', reduction: 'Réduction du diiode', nFond: 8 }
+        couple: 'I<sub>2</sub>/I<sup>−</sup>', reduction: trad('Réduction du diiode'), nFond: 8 }
 };
 // Acide : en dessous de ce potentiel seulement, le métal est attaqué de
 // façon visible : le plomb (−0,13 V) est en principe oxydé par H⁺, mais le

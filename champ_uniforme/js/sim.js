@@ -437,7 +437,7 @@ function computeScale(canvasW, canvasH) {
 
 /* ── Formatage nombre français ── */
 function fmt(v, dec) {
-    return v.toFixed(dec).replace('.', ',');
+    return v.toFixed(dec).replace('.', I18n.virgule);
 }
 
 /* ── Écriture scientifique française, sig chiffres significatifs (défaut 3) ── */
@@ -455,7 +455,7 @@ function fmtSci(v, sig) {
     var mant = av / Math.pow(10, exp);
     mant = parseFloat(mant.toFixed(dec));
     if (mant >= 10) { mant /= 10; exp += 1; }
-    return sign + mant.toFixed(dec).replace('.', ',') + '×10' + _toSup(exp);
+    return sign + mant.toFixed(dec).replace('.', I18n.virgule) + '×10' + _toSup(exp);
 }
 
 /* ── Runs sauvegardées ── */
@@ -486,11 +486,11 @@ var DELTAT_DEFAULT_PARALLEL = 1e-9;
 var DELTAT_DEFAULT_PERP     = 0.6e-9;
 
 var PARTICLES = [
-    { name: 'Électron',    q: -1.602e-19, m: 9.109e-31  },
-    { name: 'Positon',     q:  1.602e-19, m: 9.109e-31  },
-    { name: 'Proton',      q:  1.602e-19, m: 1.673e-27  },
-    { name: 'Noyau He²⁺', q:  3.204e-19, m: 6.644e-27  },
-    { name: 'Ion H⁻',     q: -1.602e-19, m: 1.674e-27  },
+    { name: trad('Électron'),    q: -1.602e-19, m: 9.109e-31  },
+    { name: trad('Positon'),     q:  1.602e-19, m: 9.109e-31  },
+    { name: trad('Proton'),      q:  1.602e-19, m: 1.673e-27  },
+    { name: trad('Noyau He²⁺'), q:  3.204e-19, m: 6.644e-27  },
+    { name: trad('Ion H⁻'),     q: -1.602e-19, m: 1.674e-27  },
 ];
 
 var PHYS_DT_E      = 5e-12;

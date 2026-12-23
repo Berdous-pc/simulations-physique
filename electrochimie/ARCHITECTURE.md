@@ -14,6 +14,7 @@ electrochimie/
 ├── aide-captures.js         ← description des images fléchées de l'aide (non chargé par la page)
 ├── images/aide/             ← ces images, fabriquées par `../aide/captures.py`
 ├── index.html               ← structure ; panneau canonique à onglets (CONTEXTE_PROJET.md §5)
+├── i18n/en.js       ← textes anglais ; `../i18n/i18n.js` est le premier script de la page, `en/electrochemistry/` est fabriquée par `../i18n/generer.py`
 ├── css/style.css            ← tout le CSS (repris de pression/ + onglets, listes, bloc #equations)
 └── js/
     ├── sim.js               ← table METAUX (couples Mⁿ⁺/M, dont Co, Ni, Sn ; Co pour l'onglet Pile seulement), ANIONS, écriture chimique, réactivité, état `sim`

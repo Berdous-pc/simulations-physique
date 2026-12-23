@@ -19,7 +19,7 @@ function surSchema(id, dx, dy, borne) {
 }
 // Lampe repérée par sa tension nominale
 function lampe(U) { return () => editeur.circuit.elements.find(e => e.type === 'LAMPE' && Object.values(e).includes(parseFloat(U))).id; }
-function bouton(ou, texte) { return () => [...document.querySelectorAll(ou + ' button')].find(b => b.textContent.includes(texte)); }
+function bouton(ou, texte) { return () => [...document.querySelectorAll(ou + ' button')].find(b => b.textContent.includes(trad(texte))); }
 const page = () => ({ x: 0, y: 0, w: 1280, h: 690 });
 
 var CAPTURES_AIDE = [
@@ -32,7 +32,7 @@ var CAPTURES_AIDE = [
               [3, () => editeur.bulle, 'droite', 50], [4, surSchema('K1', 0, -0.4), 'haut', 50], [5, '#sel-prereglage', 'droite']] },
   { id: 'modifier', largeur: 640, haut: 690, cadre: page, marge: 0,
     preparer() { chargerPrereglage('moteur'); editeur.basculer('K1'); choisir('M1'); },
-    fleches: [[1, surSchema('M1', -0.5, 0), 'gauche', 60], [2, bouton('.bulle', 'Pivoter'), 'droite', 50], [3, bouton('.bulle', 'Inverser'), 'gauche', 50],
+    fleches: [[1, surSchema('M1', -0.5, 0), 'gauche', 60], [2, bouton('.bulle', '⟳ Pivoter'), 'droite', 50], [3, bouton('.bulle', '⇄ Inverser'), 'gauche', 50],
               [4, bouton('.bulle', 'Supprimer'), 'bas', 50], [5, '#btn-annuler', 'gauche', 50]] },
   { id: 'vue', largeur: 580, haut: 560, cadre: '#zone-schema', marge: 0, preparer() { chargerPrereglage('moteur'); editeur.basculer('K1'); },
     fleches: [[1, bouton('.zoom-vue', '+'), 'gauche', 40], [1, bouton('.zoom-vue', '−'), 'droite'], [2, bouton('.zoom-vue', '⤢'), 'gauche', 40]] },
@@ -51,5 +51,5 @@ var CAPTURES_AIDE = [
   { id: 'partager', haut: 820, cadre: () => ({ x: 999, y: 0, w: 281, h: 690 }), marge: 0,
     preparer() { chargerPrereglage('moteur'); preparerPanneauAide(['Circuit']); basculerMenu('exporter'); },
     fleches: [[1, '#champ-titre', 'gauche'], [2, bouton('#menu-exporter', 'Copier le texte'), 'droite'], [2, bouton('#menu-exporter', 'Copier le lien'), 'droite'],
-              [2, bouton('#menu-exporter', 'Enregistrer'), 'droite'], [3, bouton('#menu-exporter', 'image'), 'gauche'], [4, '#btn-importer', 'gauche']] }
+              [2, '#menu-exporter [onclick*=enregistrerFichier]', 'droite'], [3, bouton('#menu-exporter', 'image'), 'gauche'], [4, '#btn-importer', 'gauche']] }
 ];

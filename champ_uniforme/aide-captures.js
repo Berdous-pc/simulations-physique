@@ -37,8 +37,8 @@ const communes = [PES, ELE].flatMap(o => [
   { id: 'sauvegardes-' + o, largeur: 620, preparer() { return sauverDeux(o); },
     cadre: () => coin(document.getElementById('saved-runs-label').getBoundingClientRect().left - 8,
                       998 - document.getElementById('saved-runs-label').getBoundingClientRect().left + 8, 130),
-    fleches: [[1, '.run-tab:first-child .run-tab-btn[title="Masquer"]', 'haut'],
-              [2, '.run-tab:first-child .run-tab-btn[title="Détails"]', 'bas', 40],
+    fleches: [[1, `.run-tab:first-child .run-tab-btn[title="${trad('Masquer')}"]`, 'haut'],
+              [2, `.run-tab:first-child .run-tab-btn[title="${trad('Détails')}"]`, 'bas', 40],
               [3, '#btn-tout-rejouer', 'haut']] }
 ]);
 

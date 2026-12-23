@@ -123,7 +123,7 @@ const RUBRIQUES_AIDE = [
 ];
 
 Aide.init({
-  titre: o => ({ equilibrage: 'Équilibrage', limitant: 'Réactif limitant' })[o],
+  titre: o => ({ equilibrage: trad('Équilibrage'), limitant: trad('Réactif limitant') })[o],
   onglet: () => state.onglet,
   pause: { enPause: animationEnPauseAide, basculer: basculerAnimationAide },
   rubriques: RUBRIQUES_AIDE

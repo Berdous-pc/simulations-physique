@@ -115,7 +115,7 @@ function reglerOngletAide(onglet, r) {
     else {   // transition interrompue par la RAZ : bouton remis d'accord avec la vue
       const btn = document.getElementById('btn-view-coupe-vagues');
       btn.classList.toggle('active', !!r.coupe);
-      btn.textContent = r.coupe ? 'Vue du dessus' : 'Vue en coupe';
+      btn.textContent = r.coupe ? trad('Vue du dessus') : trad('Vue en coupe');
     }
   }
 
@@ -588,7 +588,7 @@ const RUBRIQUES_AIDE = [
 ];
 
 Aide.init({
-  titre: onglet => ({ son: 'Onde sonore', corde: 'Onde le long d\'une corde', vagues: 'Ondes de surface' })[onglet],
+  titre: onglet => ({ son: trad('Onde sonore'), corde: trad('Onde le long d\'une corde'), vagues: trad('Ondes de surface') })[onglet],
   onglet: () => activeTab,
   pause: {
     enPause: () => ETATS_AIDE[activeTab]().paused,

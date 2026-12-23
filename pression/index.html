@@ -13,6 +13,9 @@
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulation interactive du gaz parfait (Terminale, CPGE) : modèle cinétique et loi PV = nRT ; transformations dans un cylindre à piston, diagrammes de Clapeyron et entropique, cycles de Carnot, Stirling et Lenoir, bilans d'énergie et d'entropie.">
   <link rel="canonical" href="https://berdouspc.com/pression/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/pression/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/ideal-gas/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/ideal-gas/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="../aide/aide.css" />
@@ -235,7 +238,7 @@
             <label class="tf-leg-item">
               <input type="checkbox" id="tf-ckg-bilU" checked onchange="tfOnAffGraphe('bilU', this.checked)">
               <span class="tf-leg-swatch epais" style="background:#2c3e50"></span>
-              <span class="tf-leg-text">ΔU <span class="tf-leg-sens">(énergie interne)</span></span>
+              <span class="tf-leg-text" data-trad>ΔU <span class="tf-leg-sens">(énergie interne)</span></span>
             </label>
             <label class="tf-leg-item">
               <input type="checkbox" id="tf-ckg-bilW" checked onchange="tfOnAffGraphe('bilW', this.checked)">
@@ -253,7 +256,7 @@
             <label class="tf-leg-item">
               <input type="checkbox" id="tf-ckg-bilS" checked onchange="tfOnAffGraphe('bilS', this.checked)">
               <span class="tf-leg-swatch epais" style="background:#2c3e50"></span>
-              <span class="tf-leg-text">ΔS <span class="tf-leg-sens">(entropie du gaz)</span></span>
+              <span class="tf-leg-text" data-trad>ΔS <span class="tf-leg-sens">(entropie du gaz)</span></span>
             </label>
             <label class="tf-leg-item">
               <input type="checkbox" id="tf-ckg-bilSe" checked onchange="tfOnAffGraphe('bilSe', this.checked)">
@@ -802,6 +805,7 @@
     <div class="panel-pied">
       <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
       <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Explorer une notion, mode d'emploi">? Aide</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../en/ideal-gas/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
     </div>
 
   </div><!-- fin #panel -->
@@ -811,6 +815,7 @@
 <!-- Ordre de chargement : onglet Pression (sim → recipient), onglet
      Transformations (tf-sim → tf-molecules → tf-scene → tf-graph → tf-etapes → tf-ui), puis ui (onglets, boucle,
      initialisation), aide (../aide/aide.js, js/aide-contenu.js) et sections repliables (en dernier) -->
+<script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/recipient.js"></script>
 <script src="js/tf-sim.js"></script>

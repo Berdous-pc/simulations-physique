@@ -152,7 +152,7 @@ let champsTextureBlancheTimer = null;
 // enveloppes 3D, pour voir si une synthèse additive à 3 couleurs suffit à redonner du blanc
 // (moitié moins de FFT que 6, donc moins de lag) — référence de normalisation dédiée (propre
 // à ce sous-ensemble, pas BLANCHE_REF qui suppose les 6).
-const ENVELOPPE_COULEURS_TEST = BLANCHE_COULEURS.filter(c => ['Rouge', 'Vert', 'Bleu'].includes(c.nom));
+const ENVELOPPE_COULEURS_TEST = BLANCHE_COULEURS.filter(c => [660, 520, 460].includes(c.lambda));   // rouge, vert, bleu
 const ENVELOPPE_REF_TEST = (() => {
   let r = 0, g = 0, b = 0;
   for (const c of ENVELOPPE_COULEURS_TEST) {
@@ -752,7 +752,7 @@ let x1CmCourantCouleurs = [];
 //  Formate un nombre en notation française (virgule décimale).
 // ─────────────────────────────────────────────────────────────────────
 function formatFr(valeur, decimales) {
-  return valeur.toFixed(decimales).replace('.', ',');
+  return valeur.toFixed(decimales).replace('.', I18n.virgule);
 }
 
 // ─────────────────────────────────────────────────────────────────────

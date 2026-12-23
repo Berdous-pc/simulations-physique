@@ -128,7 +128,7 @@ var _animHoverSnap = null;
    pouvait pas distinguer « limite atteinte » de « clic mal visé ».
 ─────────────────────────────────────────────────────────────── */
 var MAX_ANALYSIS_POINTS = 10;
-var MSG_MAX_PINS = 'Maximum de ' + MAX_ANALYSIS_POINTS + ' points épinglés — cliquez un point existant pour le retirer';
+var MSG_MAX_PINS = trad('Maximum de {a} points épinglés — cliquez un point existant pour le retirer', { a: MAX_ANALYSIS_POINTS });
 
 /* ── Message temporaire dessiné sur le canvas d'animation ───────
    Pas d'élément HTML : la zone d'animation est un canvas plein cadre, et un
@@ -1092,10 +1092,10 @@ function _drawAxes(ctx) {
             var smallFs = _animFontSize(10, 13, 0.027);
             ctx.font      = 'bold ' + smallFs + 'px Segoe UI, Arial';
             ctx.textAlign = 'center';
-            ctx.fillText('↑ Montée',   _phaseOx(1),  yEnd + aLen + 3);
-            ctx.fillText('↓ Descente', _phaseOx(-1), yEnd + aLen + 3);
-            _reserveTextBox(ctx, "↑ Montée",   _phaseOx(1),  yEnd + aLen + 3, smallFs, INK_GRAD);
-            _reserveTextBox(ctx, "↓ Descente", _phaseOx(-1), yEnd + aLen + 3, smallFs, INK_GRAD);
+            ctx.fillText(trad('↑ Montée'),   _phaseOx(1),  yEnd + aLen + 3);
+            ctx.fillText(trad('↓ Descente'), _phaseOx(-1), yEnd + aLen + 3);
+            _reserveTextBox(ctx, trad("↑ Montée"),   _phaseOx(1),  yEnd + aLen + 3, smallFs, INK_GRAD);
+            _reserveTextBox(ctx, trad("↓ Descente"), _phaseOx(-1), yEnd + aLen + 3, smallFs, INK_GRAD);
         } else {
             ctx.textAlign = 'right';
             ctx.fillText('y (m)', origin.cx - 6, yEnd + aLen + 3);
@@ -3593,7 +3593,7 @@ function _drawViewLabel(ctx) {
     }
     var opacity   = maxAngle / (Math.PI / 2);
     var isProj_y  = ty > tx;
-    var label     = isProj_y ? 'Vue de face' : 'Vue du dessus';
+    var label     = isProj_y ? trad('Vue de face') : trad('Vue du dessus');
     var fontSize  = _animFontSize(12, 16, 0.033);
 
     ctx.save();

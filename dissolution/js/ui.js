@@ -226,10 +226,10 @@ function _updatePlayBtn() {
   const btn = document.getElementById('btn-playpause');
   if (btn) {
     if (state.paused || state.ended) {
-      btn.textContent = '▶ Lancer';
+      btn.textContent = trad('▶ Lancer');
       btn.className = 'btn btn-play';
     } else {
-      btn.textContent = '⏸ Pause';
+      btn.textContent = trad('⏸ Pause');
       btn.className = 'btn btn-pause';
     }
   }

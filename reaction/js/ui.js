@@ -46,7 +46,7 @@ function buildThead(mode) {
     const th = document.createElement('th');
     th.className = 'col-adv';
     th.style.width = '200px';
-    th.textContent = 'Molécule';
+    th.textContent = trad('Molécule');
     row.appendChild(th);
   }
 
@@ -59,14 +59,14 @@ function buildThead(mode) {
 
     if (!isActive) {
       th.className = 'col-inactive';
-      th.textContent = isR ? `Réactif ${idx + 1}` : `Produit ${idx + 1}`;
+      th.textContent = isR ? trad('Réactif {n}', { n: idx + 1 }) : trad('Produit {n}', { n: idx + 1 });
     } else {
       th.className = isR ? 'col-reactif' : 'col-produit';
       if (mode === 'eq') {
         // Deux morceaux insécables : si la colonne est trop étroite, le retour à la
         // ligne se fait entre « Réactif 1 — » et la formule, jamais dans la formule.
         const a = document.createElement('span'); a.className = 'th-part';
-        a.textContent = `${isR ? 'Réactif' : 'Produit'} ${idx + 1} —`;
+        a.textContent = `${isR ? trad('Réactif {n}', { n: idx + 1 }) : trad('Produit {n}', { n: idx + 1 })} —`;
         const b = document.createElement('span'); b.className = 'th-part';
         b.textContent = formula;
         th.append(a, ' ', b);
@@ -92,7 +92,7 @@ function buildTbody(mode) {
 
     const tdAdv = document.createElement('td');
     tdAdv.className = 'td-adv row-label';
-    tdAdv.textContent = 'Quantités initiales';
+    tdAdv.textContent = trad('Quantités initiales');
     trQ.appendChild(tdAdv);
 
     for (let i = 0; i < N_COLS; i++) {
@@ -123,7 +123,7 @@ function buildTbody(mode) {
   if (mode === 'lim') {
     const tdLbl = document.createElement('td');
     tdLbl.className = 'td-adv row-label row-canvas-label';
-    tdLbl.textContent = 'Modèles moléculaires';
+    tdLbl.textContent = trad('Modèles moléculaires');
     trC.appendChild(tdLbl);
   }
 
@@ -147,7 +147,7 @@ function buildTfoot(rxn) {
   const tdAdv = document.createElement('td');
   tdAdv.className = 'td-adv';
   tdAdv.style.width = '200px';
-  tdAdv.innerHTML = '<span class="foot-row-label">Avancement et quantités</span><span id="foot-avancement">x = 0&nbsp;mol</span>';
+  tdAdv.innerHTML = '<span class="foot-row-label">' + trad('Avancement et quantités') + '</span><span id="foot-avancement">x = 0&nbsp;mol</span>';
   tr.appendChild(tdAdv);
 
   for (let i = 0; i < N_COLS; i++) {
@@ -425,14 +425,14 @@ function pauseAnimEq() {
   const anim = state.animEq; if (!anim||anim.paused||anim.done) return;
   cancelAnimationFrame(anim.rafId); anim.rafId=null;
   anim.paused=true; anim.pausedAt=performance.now();
-  setBtnTesterState('▶ Reprendre','btn-green');
+  setBtnTesterState(trad('▶ Reprendre'),'btn-green');
 }
 
 function resumeAnimEq() {
   const anim = state.animEq; if (!anim||!anim.paused) return;
   if (anim.t0!==null) anim.t0 += performance.now()-anim.pausedAt;
   anim.paused=false;
-  setBtnTesterState('⏸ Pause','btn-orange');
+  setBtnTesterState(trad('⏸ Pause'),'btn-orange');
   anim.rafId=requestAnimationFrame(t=>tickAnimEq(t));
 }
 
@@ -776,7 +776,7 @@ function lancerAnimEquilibrage(coeffsR, coeffsP) {
 
   const anim={phase:0,subPhase:null,t0:null,atoms,layoutInit,layoutFinal,layoutGhost,queue,queueIdx:0,countsPossible,coeffsP,parfait:atoms.every(a=>a.assigned),doneCount:rxn.produits.map(()=>0),ghostSlots:ghostCounts,rafId:null,done:false,rxn,coeffsR,scMid,paused:false,pausedAt:null};
   state.animEq=anim;
-  setBtnTesterState('⏸ Pause','btn-orange');
+  setBtnTesterState(trad('⏸ Pause'),'btn-orange');
   if (testState.actif) document.getElementById('btn-raz-eq').disabled=true;
   anim.rafId=requestAnimationFrame(t=>tickAnimEq(t));
 }
@@ -1290,7 +1290,7 @@ function setStatus(msg,cls) { const el=document.getElementById('status-msg'); el
 function clearStatus()      { const el=document.getElementById('status-msg'); el.className=''; el.textContent=''; updatePopupSpacer(); }
 
 function stopAnimations() {
-  if (state.animEq) { cancelAnimationFrame(state.animEq.rafId); state.animEq=null; document.getElementById('btn-tester').disabled=false; setBtnTesterState('▶ Tester','btn-primary'); }
+  if (state.animEq) { cancelAnimationFrame(state.animEq.rafId); state.animEq=null; document.getElementById('btn-tester').disabled=false; setBtnTesterState(trad('▶ Tester'),'btn-primary'); }
   if (state.animLim) { cancelAnimationFrame(state.animLim.rafId); state.animLim=null; document.getElementById('btn-reagir-max').disabled=false; document.getElementById('btn-reagir-step').disabled=false; }
 }
 function clearSnapshots() { state.lastFrameEq=null; state.lastFrameLim=null; state.stepCache=null; }
@@ -1357,7 +1357,7 @@ function changeQteLim(i,delta) {
 /* ══════════════════════════════════════════════════════════════════════════
    COMPARAISON
 ══════════════════════════════════════════════════════════════════════════ */
-const CMP_LABELS=['Désactivée','Comparaison brute','Comparaison avec coefficients stœch.'];
+const CMP_LABELS=[trad('Désactivée'),trad('Comparaison brute'),trad('Comparaison avec coefficients stœch.')];
 
 function rebuildExtraRows(resize=true) {
   invalidateGeomCache();
@@ -1383,7 +1383,7 @@ function rebuildExtraRows(resize=true) {
     const rxn=REACTIONS[state.reactionLimIdx], mode=state.comparaisonMode;
     const tr=document.createElement('tr'); tr.className='cmp-row';
     const tdLbl=document.createElement('td'); tdLbl.className='td-adv cmp-label';
-    tdLbl.innerHTML=mode===1?'Comparaison<br>brute':'Comparaison avec<br>coefficients<br>stœchiométriques';
+    tdLbl.innerHTML=mode===1?trad('Comparaison<br>brute'):trad('Comparaison avec<br>coefficients<br>stœchiométriques');
     tr.appendChild(tdLbl);
     const tdCnt=document.createElement('td'); tdCnt.className='cmp-content'; tdCnt.colSpan=N_COLS;
     tdCnt.innerHTML=buildCmpText(rxn,mode); tr.appendChild(tdCnt);
@@ -1413,9 +1413,9 @@ function buildCmpText(rxn,mode) {
   });
   const minRatio=Math.min(...parts.map(p=>p.ratio));
   const lims=parts.filter(p=>Math.abs(p.ratio-minRatio)<1e-9);
-  if (lims.length===parts.length) html+=` &nbsp;— <span class="cmp-limitant">Les deux réactifs sont limitants, mélange initial stœchiométrique.</span>`;
-  else if (lims.length===1) html+=` &nbsp;— <span class="cmp-limitant">${lims[0].formula} est le réactif limitant</span>`;
-  else html+=` &nbsp;— <span class="cmp-limitant">Les deux réactifs sont limitants, mélange initial stœchiométrique.</span>`;
+  if (lims.length===parts.length) html+=` &nbsp;— <span class="cmp-limitant">${trad('Les deux réactifs sont limitants, mélange initial stœchiométrique.')}</span>`;
+  else if (lims.length===1) html+=` &nbsp;— <span class="cmp-limitant">${trad('{a} est le réactif limitant', { a: lims[0].formula })}</span>`;
+  else html+=` &nbsp;— <span class="cmp-limitant">${trad('Les deux réactifs sont limitants, mélange initial stœchiométrique.')}</span>`;
   return html;
 }
 
@@ -1430,7 +1430,7 @@ function togglePrediction() {
   state.predictionMode=!state.predictionMode;
   const btn=document.getElementById('btn-prediction');
   btn.classList.toggle('active',state.predictionMode);
-  btn.textContent=state.predictionMode?'Mode prédiction : Activé':'Mode prédiction : Désactivé';
+  btn.textContent=state.predictionMode?trad('Mode prédiction : Activé'):trad('Mode prédiction : Désactivé');
   rebuildExtraRows();
 }
 
@@ -1504,7 +1504,7 @@ function predictionComplete() {
 
 function lancerReactionMax() {
   stopAnimations(); clearStatus();
-  if (!predictionComplete()) { setStatus('Renseignez toutes les cases de la ligne Prédiction avant de lancer la réaction.','nok'); return; }
+  if (!predictionComplete()) { setStatus(trad('Renseignez toutes les cases de la ligne Prédiction avant de lancer la réaction.'),'nok'); return; }
   lockPrediction();
   const rxn=REACTIONS[state.reactionLimIdx];
   const nMax=Math.floor(Math.min(...rxn.reactifs.map((mol,i)=>state.qtesR[i]/mol.coeff)));
@@ -1513,9 +1513,9 @@ function lancerReactionMax() {
       state.xmax=0; updateTableFoot(0,state.qtesR.slice(),state.qtesP.slice(),0);
       afficherResultatPrediction(state.qtesR.slice(),state.qtesP.slice(),0);
       const ok=predictionEstCorrecte(state.qtesR.slice(),state.qtesP.slice(),0);
-      if (ok) { testState.score+=1; majBarreProgression(); afficherPopupTest('✓ Bonne prédiction ! (+1 point)','ok',`<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`); }
-      else    { afficherPopupTest('✗ Prédiction incorrecte (0 point)','nok',`<button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`); }
-    } else { setStatus('Aucune réaction possible — vérifiez les quantités.','nok'); }
+      if (ok) { testState.score+=1; majBarreProgression(); afficherPopupTest(trad('✓ Bonne prédiction ! (+1 point)'),'ok',`<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`); }
+      else    { afficherPopupTest(trad('✗ Prédiction incorrecte (0 point)'),'nok',`<button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`); }
+    } else { setStatus(trad('Aucune réaction possible — vérifiez les quantités.'),'nok'); }
     return;
   }
   const cache=state.stepCache;
@@ -1543,11 +1543,11 @@ function lancerReactionMax() {
 
 function lancerReactionStep() {
   stopAnimations(); clearStatus();
-  if (!predictionComplete()) { setStatus('Renseignez toutes les cases de la ligne Prédiction avant de lancer la réaction.','nok'); return; }
+  if (!predictionComplete()) { setStatus(trad('Renseignez toutes les cases de la ligne Prédiction avant de lancer la réaction.'),'nok'); return; }
   lockPrediction();
   const rxn=REACTIONS[state.reactionLimIdx];
   const nMaxTotal=state.stepCache?state.stepCache.nMaxTotal:Math.floor(Math.min(...rxn.reactifs.map((mol,i)=>state.qtesR[i]/mol.coeff)));
-  if (nMaxTotal===0) { setStatus('Aucune réaction possible — vérifiez les quantités.','nok'); return; }
+  if (nMaxTotal===0) { setStatus(trad('Aucune réaction possible — vérifiez les quantités.'),'nok'); return; }
   const qtesRInitGlobal=state.stepCache?state.stepCache.qtesRInitGlobal:state.qtesR.slice();
   const qtesR_fin=rxn.reactifs.map((mol,i)=>qtesRInitGlobal[i]-mol.coeff*nMaxTotal);
   const qtesP_initGlobal=state.stepCache?state.stepCache.qtesP_initGlobal:state.qtesP.slice();
@@ -1576,7 +1576,7 @@ function finirAnimEq() {
   const anim=state.animEq; if (!anim) return;
   anim.done=true; state.animEq=null;
   document.getElementById('btn-tester').disabled=false;
-  setBtnTesterState('▶ Tester','btn-primary');
+  setBtnTesterState(trad('▶ Tester'),'btn-primary');
   document.getElementById('btn-raz-eq').disabled=false;
   state.lastFrameEq={
     coeffsR:anim.coeffsR.slice(),
@@ -1592,19 +1592,19 @@ function finirAnimEq() {
   const equilOk=anim.parfait&&coeffsCorrectes;
   if (!testState.actif||testState.mode!=='eq') {
     if (equilOk) {
-      setStatus('✓ Réaction équilibrée — tous les atomes sont utilisés !','ok');
+      setStatus(trad('✓ Réaction équilibrée — tous les atomes sont utilisés !'),'ok');
     } else {
       const formes=anim.countsPossible.reduce((s,c)=>s+c,0);
       const demandes=anim.coeffsP.reduce((s,c)=>s+c,0);
       const orphelins={};
       anim.atoms.filter(a=>!a.assigned).forEach(a=>{orphelins[a.el]=(orphelins[a.el]||0)+1;});
-      let msg=`✗ Réaction non équilibrée`;
+      let msg=trad('✗ Réaction non équilibrée');
       if (!coeffsCorrectes) {
-        const details=anim.countsPossible.map((c,j)=>{if(c!==anim.coeffsP[j]) return `${anim.rxn.produits[j].formula} : ${c} formé(s) / ${anim.coeffsP[j]} demandé(s)`;return null;}).filter(Boolean).join(', ');
-        msg+=` — coefficients produits incorrects (${details})`;
-      } else if (formes<demandes) { msg+=` (${formes}/${demandes} molécules produits formées)`; }
+        const details=anim.countsPossible.map((c,j)=>{if(c!==anim.coeffsP[j]) return trad('{a} : {b} formé(s) / {c} demandé(s)', { a: anim.rxn.produits[j].formula, b: c, c: anim.coeffsP[j] });return null;}).filter(Boolean).join(', ');
+        msg+=' ' + trad('— coefficients produits incorrects ({a})', { a: details });
+      } else if (formes<demandes) { msg+=' ' + trad('({a}/{b} molécules produits formées)', { a: formes, b: demandes }); }
       const exc=Object.entries(orphelins).map(([el,n])=>`${n} ${el}`).join(', ');
-      if (exc) msg+=` — atomes restants : ${exc}`;
+      if (exc) msg+=' ' + trad('— atomes restants : {a}', { a: exc });
       setStatus(msg,'nok');
     }
     document.getElementById('eq-progress').textContent='';
@@ -1614,18 +1614,18 @@ function finirAnimEq() {
   requestAnimationFrame(()=>fixAndRedraw('eq'));
   if (equilOk) {
     if (testState.essais>=2) {
-      afficherPopupTest('✗ Deux essais épuisés','nok',`<button class="btn-test-confirm btn-test-orange" onclick="voirReponseTest()">Voir la réponse</button><button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`);
+      afficherPopupTest(trad('✗ Deux essais épuisés'),'nok',`<button class="btn-test-confirm btn-test-orange" onclick="voirReponseTest()">${trad('Voir la réponse')}</button><button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`);
       return;
     }
     const pts=testState.essais===0?1:0.5;
     testState.score+=pts; majBarreProgression();
-    afficherPopupTest(`✓ Bravo ! Réaction équilibrée (${pts===1?'+1 point':'+0,5 point'})`,'ok',`<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`);
+    afficherPopupTest(pts===1?trad('✓ Bravo ! Réaction équilibrée (+1 point)'):trad('✓ Bravo ! Réaction équilibrée (+0,5 point)'),'ok',`<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`);
   } else {
     testState.essais++;
     if (testState.essais>=2) {
-      afficherPopupTest('✗ Deux essais épuisés','nok',`<button class="btn-test-confirm btn-test-orange" onclick="voirReponseTest()">Voir la réponse</button><button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`);
+      afficherPopupTest(trad('✗ Deux essais épuisés'),'nok',`<button class="btn-test-confirm btn-test-orange" onclick="voirReponseTest()">${trad('Voir la réponse')}</button><button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`);
     } else {
-      setStatus('✗ Pas encore équilibré — dernier essai !','nok');
+      setStatus(trad('✗ Pas encore équilibré — dernier essai !'),'nok');
     }
   }
 }
@@ -1658,15 +1658,15 @@ function finirAnimLim() {
   if (!testState.actif||testState.mode!=='lim') {
     if (!rxnTerminee&&anim.isStep) return;
     afficherResultatPrediction(anim.qtesR.slice(),anim.qtesP.slice(),state.xmax);
-    if (!state.predictionMode) { setStatus('Réaction terminée','ok'); }
-    else { const ok=predictionEstCorrecte(anim.qtesR.slice(),anim.qtesP.slice(),state.xmax); if(ok) setStatus('Réaction terminée, prédiction réussie !','ok'); else setStatus('Réaction terminée, prédiction manquée !','nok'); }
+    if (!state.predictionMode) { setStatus(trad('Réaction terminée'),'ok'); }
+    else { const ok=predictionEstCorrecte(anim.qtesR.slice(),anim.qtesP.slice(),state.xmax); if(ok) setStatus(trad('Réaction terminée, prédiction réussie !'),'ok'); else setStatus(trad('Réaction terminée, prédiction manquée !'),'nok'); }
     return;
   }
   if (!rxnTerminee&&anim.isStep) return;
   afficherResultatPrediction(anim.qtesR.slice(),anim.qtesP.slice(),state.xmax);
   const ok=predictionEstCorrecte(anim.qtesR.slice(),anim.qtesP.slice(),state.xmax);
-  if (ok) { testState.score+=1; majBarreProgression(); afficherPopupTest('✓ Bonne prédiction ! (+1 point)','ok',`<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`); }
-  else    { afficherPopupTest('✗ Prédiction incorrecte (0 point)','nok',`<button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`); }
+  if (ok) { testState.score+=1; majBarreProgression(); afficherPopupTest(trad('✓ Bonne prédiction ! (+1 point)'),'ok',`<button class="btn-test-confirm btn-test-green" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`); }
+  else    { afficherPopupTest(trad('✗ Prédiction incorrecte (0 point)'),'nok',`<button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`); }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -1700,7 +1700,7 @@ function majBarreProgression() {
   const bar=document.getElementById('test-progress-bar');
   if (!testState.actif) { bar.classList.remove('visible'); bar.innerHTML=''; ajusterEquation(); return; }
   const scoreAff=testState.score%1===0?testState.score:testState.score.toFixed(1);
-  bar.innerHTML=`<div>Réaction : ${testState.questionIdx+1} / 5</div><div>Score : ${scoreAff} pt${testState.score>1?'s':''}</div>`;
+  bar.innerHTML=`<div>${trad('Réaction : {n} / 5', { n: testState.questionIdx+1 })}</div><div>${testState.score>1?trad('Score : {n} pts', { n: scoreAff }):trad('Score : {n} pt', { n: scoreAff })}</div>`;
   bar.classList.add('visible');
   ajusterEquation();   // la colonne du score réduit la place de l'équation
 }
@@ -1713,11 +1713,11 @@ function setTestUI(actif,mode) {
   if (selLim) selLim.disabled=actif;
   const btnEq=document.getElementById('btn-test-mode-eq'), btnLim=document.getElementById('btn-test-mode-lim');
   if (actif) {
-    if (btnEq) { btnEq.textContent='✕ Sortir du mode test'; btnEq.className='btn btn-quitter-test'; btnEq.onclick=quitterModeTest; }
-    if (btnLim) { btnLim.textContent='✕ Sortir du mode test'; btnLim.className='btn btn-quitter-test'; btnLim.onclick=quitterModeTest; }
+    if (btnEq) { btnEq.textContent=trad('✕ Sortir du mode test'); btnEq.className='btn btn-quitter-test'; btnEq.onclick=quitterModeTest; }
+    if (btnLim) { btnLim.textContent=trad('✕ Sortir du mode test'); btnLim.className='btn btn-quitter-test'; btnLim.onclick=quitterModeTest; }
   } else {
-    if (btnEq) { btnEq.textContent='⚙ Mode test'; btnEq.className='btn btn-test-mode'; btnEq.onclick=()=>ouvrirConfirmTest('eq'); }
-    if (btnLim) { btnLim.textContent='⚙ Mode test'; btnLim.className='btn btn-test-mode'; btnLim.onclick=()=>ouvrirConfirmTest('lim'); }
+    if (btnEq) { btnEq.textContent=trad('⚙ Mode test'); btnEq.className='btn btn-test-mode'; btnEq.onclick=()=>ouvrirConfirmTest('eq'); }
+    if (btnLim) { btnLim.textContent=trad('⚙ Mode test'); btnLim.className='btn btn-test-mode'; btnLim.onclick=()=>ouvrirConfirmTest('lim'); }
   }
   if (mode==='lim') {
     const btnStep=document.getElementById('btn-reagir-step');
@@ -1732,9 +1732,9 @@ function setTestUI(actif,mode) {
 
 function ouvrirConfirmTest(mode) {
   if (state.onglet!==(mode==='eq'?'equilibrage':'limitant')) setOnglet(mode==='eq'?'equilibrage':'limitant');
-  if (REACTIONS.length<5) { alert('Pas assez de réactions disponibles pour un test (minimum 5).'); return; }
-  const msg=mode==='eq'?"Se tester en essayant d'équilibrer 5 réactions ?":"Se tester en essayant de prédire 5 états finaux ?";
-  afficherOverlay(`<h2>Mode test</h2><p>${msg}</p><div class="test-modal-btns"><button class="btn-test-confirm btn-test-oui" onclick="lancerTest('${mode}')">Oui</button><button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">Non</button></div>`);
+  if (REACTIONS.length<5) { alert(trad('Pas assez de réactions disponibles pour un test (minimum 5).')); return; }
+  const msg=mode==='eq'?trad("Se tester en essayant d'équilibrer 5 réactions ?"):trad("Se tester en essayant de prédire 5 états finaux ?");
+  afficherOverlay(`<h2>${trad('Mode test')}</h2><p>${msg}</p><div class="test-modal-btns"><button class="btn-test-confirm btn-test-oui" onclick="lancerTest('${mode}')">${trad('Oui')}</button><button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">${trad('Non')}</button></div>`);
 }
 
 function tirerReactionsTest() {
@@ -1783,11 +1783,11 @@ function chargerReactionTest() {
     state.avancement=0; state.xmax=null; state.predictions={};
     state.predictionMode=true;
     const btnPred=document.getElementById('btn-prediction');
-    if (btnPred) { btnPred.classList.add('active'); btnPred.textContent='Mode prédiction : Activé'; }
+    if (btnPred) { btnPred.classList.add('active'); btnPred.textContent=trad('Mode prédiction : Activé'); }
     state.comparaisonMode=0;
     const btnCmp=document.getElementById('btn-comparaison'), lblCmp=document.getElementById('btn-comparaison-label');
     if (btnCmp) btnCmp.classList.remove('active');
-    if (lblCmp) lblCmp.textContent='Désactivée';
+    if (lblCmp) lblCmp.textContent=trad('Désactivée');
     buildEquationUI('lim'); buildThead('lim'); buildTbody('lim');
     document.querySelectorAll('.qty-cell-btn, .qty-cell-input').forEach(el=>{el.disabled=true; el.style.opacity='0.5';});
     document.getElementById('lim-progress').textContent='';
@@ -1806,7 +1806,7 @@ function voirReponseTest() {
   const btnProd=document.getElementById('btn-show-products-eq');
   if (btnProd) btnProd.classList.add('active');
   buildEquationUI('eq'); clearSnapshots(); clearStatus(); redraw();
-  afficherPopupTest('Réponse affichée','ok',`<button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">Réaction suivante ➜</button>`);
+  afficherPopupTest(trad('Réponse affichée'),'ok',`<button class="btn-test-confirm btn-test-non" onclick="prochainQuestionTest()">${trad('Réaction suivante ➜')}</button>`);
 }
 
 function prochainQuestionTest() {
@@ -1820,13 +1820,13 @@ function prochainQuestionTest() {
 function afficherScoreFinal() {
   const score=testState.score, scoreAff=score%1===0?score:score.toFixed(1);
   let message='';
-  if      (score>=5)   message='Parfait ! Maîtrise totale.';
-  else if (score>=4)   message='Très bien ! Tu maîtrises le sujet.';
-  else if (score>=3)   message='Bien. Quelques points à retravailler.';
-  else if (score>=1.5) message='Passable. Il faut revoir ce thème.';
-  else                 message='Insuffisant. Reprends le cours !';
-  const modeLabel=testState.mode==='eq'?'Équilibrage':'Réactif limitant';
-  afficherOverlay(`<h2>Résultat du test — ${modeLabel}</h2><div id="test-score-display">${scoreAff} / 5</div><p>${message}</p><div class="test-modal-btns"><button class="btn-test-confirm btn-test-oui" onclick="relancerTest()">Réessayer</button><button class="btn-test-confirm btn-test-non" onclick="quitterModeTest()">Sortir</button></div>`);
+  if      (score>=5)   message=trad('Parfait ! Maîtrise totale.');
+  else if (score>=4)   message=trad('Très bien ! Tu maîtrises le sujet.');
+  else if (score>=3)   message=trad('Bien. Quelques points à retravailler.');
+  else if (score>=1.5) message=trad('Passable. Il faut revoir ce thème.');
+  else                 message=trad('Insuffisant. Reprends le cours !');
+  const modeLabel=testState.mode==='eq'?trad('Équilibrage'):trad('Réactif limitant');
+  afficherOverlay(`<h2>${trad('Résultat du test —')} ${modeLabel}</h2><div id="test-score-display">${scoreAff} / 5</div><p>${message}</p><div class="test-modal-btns"><button class="btn-test-confirm btn-test-oui" onclick="relancerTest()">${trad('Réessayer')}</button><button class="btn-test-confirm btn-test-non" onclick="quitterModeTest()">${trad('Sortir')}</button></div>`);
 }
 
 function relancerTest() {
@@ -1854,10 +1854,10 @@ function quitterModeTest() {
   } else {
     state.predictionMode=false; state.comparaisonMode=0;
     const btnPred=document.getElementById('btn-prediction'), lblCmp=document.getElementById('btn-comparaison-label');
-    if (btnPred) { btnPred.classList.remove('active'); btnPred.textContent='Mode prédiction : Désactivé'; btnPred.disabled=false; }
+    if (btnPred) { btnPred.classList.remove('active'); btnPred.textContent=trad('Mode prédiction : Désactivé'); btnPred.disabled=false; }
     const btnCmp=document.getElementById('btn-comparaison');
     if (btnCmp)  { btnCmp.classList.remove('active'); btnCmp.disabled=false; }
-    if (lblCmp)  lblCmp.textContent='Désactivée';
+    if (lblCmp)  lblCmp.textContent=trad('Désactivée');
     document.getElementById('btn-reagir-step').disabled=false;
     initQtesLim(); buildEquationUI('lim'); buildThead('lim'); buildTbody('lim');
   }

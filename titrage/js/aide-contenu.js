@@ -349,7 +349,7 @@ const RUBRIQUES_AIDE = [
 ];
 
 Aide.init({
-  titre: o => ({ principe: 'Principe du titrage', titrage: 'Titrage' })[o],
+  titre: o => ({ principe: trad('Principe du titrage'), titrage: trad('Titrage') })[o],
   onglet: () => state.onglet,
   // Seul le vidage automatique avance sans l'utilisateur
   pause: { enPause: () => !_vidageAutoInterval, basculer: () => toggleVidageAuto() },

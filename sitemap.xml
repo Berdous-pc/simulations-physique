@@ -2,31 +2,50 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://berdouspc.com/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/en/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://berdouspc.com/atome/</loc><lastmod>2026-10-08</lastmod></url>
-  <url><loc>https://berdouspc.com/champ_uniforme/</loc><lastmod>2026-09-11</lastmod></url>
-  <url><loc>https://berdouspc.com/cinematique/</loc><lastmod>2026-09-26</lastmod></url>
-  <url><loc>https://berdouspc.com/cinetique/</loc><lastmod>2026-09-11</lastmod></url>
-  <url><loc>https://berdouspc.com/circuits-continu/</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://berdouspc.com/condensateur/</loc><lastmod>2026-09-11</lastmod></url>
-  <url><loc>https://berdouspc.com/courant/</loc><lastmod>2026-10-12</lastmod></url>
-  <url><loc>https://berdouspc.com/derivee/</loc><lastmod>2026-09-11</lastmod></url>
-  <url><loc>https://berdouspc.com/diffraction/</loc><lastmod>2026-09-13</lastmod></url>
-  <url><loc>https://berdouspc.com/dissolution/</loc><lastmod>2026-10-08</lastmod></url>
+  <url><loc>https://berdouspc.com/atome/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/atomic-structure/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/champ_uniforme/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/projectile-motion/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/cinematique/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/motion-graphs/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/cinetique/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/reaction-kinetics/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/circuits-continu/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/circuit-simulator/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/condensateur/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/rc-circuit/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/courant/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/electric-current/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/derivee/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/derivative/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/diffraction/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/diffraction/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/dissolution/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/dissolving/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/doppler/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/en/doppler-effect/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://berdouspc.com/electrochimie/</loc><lastmod>2026-10-27</lastmod></url>
-  <url><loc>https://berdouspc.com/equilibre/</loc><lastmod>2026-09-11</lastmod></url>
+  <url><loc>https://berdouspc.com/electrochimie/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/electrochemistry/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/equilibre/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/chemical-equilibrium/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/interferences/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/en/wave-interference/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://berdouspc.com/kepler/</loc><lastmod>2026-09-11</lastmod></url>
+  <url><loc>https://berdouspc.com/kepler/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/keplers-laws/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/lentille/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/en/converging-lens/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://berdouspc.com/lunette/</loc><lastmod>2026-09-11</lastmod></url>
-  <url><loc>https://berdouspc.com/ondes/</loc><lastmod>2026-09-18</lastmod></url>
-  <url><loc>https://berdouspc.com/pression/</loc><lastmod>2026-11-03</lastmod></url>
-  <url><loc>https://berdouspc.com/radioactivite/</loc><lastmod>2026-09-11</lastmod></url>
-  <url><loc>https://berdouspc.com/reaction/</loc><lastmod>2026-09-11</lastmod></url>
+  <url><loc>https://berdouspc.com/lunette/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/refracting-telescope/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/ondes/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/mechanical-waves/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/pression/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/ideal-gas/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/radioactivite/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/radioactive-decay/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/reaction/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/chemical-reactions/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/refraction/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://berdouspc.com/en/refraction/</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://berdouspc.com/titrage/</loc><lastmod>2026-10-10</lastmod></url>
+  <url><loc>https://berdouspc.com/titrage/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://berdouspc.com/en/titration/</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>

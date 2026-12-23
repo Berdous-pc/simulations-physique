@@ -321,7 +321,7 @@ function computeEye() {
    tracer l'image depuis longtemps. */
 function fmt(val, unit='cm', dec=1) {
   if (!isFinite(val) || Math.abs(val) > FAR_CM) return (val >= 0 ? '+' : '−') + '∞';
-  return (val >= 0 ? '+' : '−') + Math.abs(val).toFixed(dec).replace('.', ',') + ' ' + unit;
+  return (val >= 0 ? '+' : '−') + Math.abs(val).toFixed(dec).replace('.', I18n.virgule) + ' ' + unit;
 }
 
 function updatePanel() {
@@ -343,10 +343,10 @@ function updatePanel() {
     const alphaRad  = alpha * Math.PI / 180;
     const tanAlpha2 = f1/f2 * Math.abs(Math.tan(alphaRad));
     const alpha2Deg = Math.atan(tanAlpha2) * 180 / Math.PI;
-    document.getElementById('res-alpha2').textContent = alpha2Deg.toFixed(1).replace('.', ',') + '°';
+    document.getElementById('res-alpha2').textContent = alpha2Deg.toFixed(1).replace('.', I18n.virgule) + '°';
     document.getElementById('res-O2Ainf').textContent = '−∞';
     const G = f1 / f2;
-    document.getElementById('res-gross-afocal').textContent = G.toFixed(2).replace('.', ',');
+    document.getElementById('res-gross-afocal').textContent = G.toFixed(2).replace('.', I18n.virgule);
   } else {
     document.getElementById('res-box-O2A2').style.display        = '';
     document.getElementById('res-box-h2').style.display          = '';
@@ -360,7 +360,7 @@ function updatePanel() {
     if (h1 !== 0 && isFinite(h2)) {
       const gamma = h2 / h1;
       const gsign = gamma >= 0 ? '+' : '−';
-      document.getElementById('res-gamma').textContent = gsign + Math.abs(gamma).toFixed(2).replace('.', ',');
+      document.getElementById('res-gamma').textContent = gsign + Math.abs(gamma).toFixed(2).replace('.', I18n.virgule);
       document.getElementById('res-box-gamma').style.display = '';
     } else {
       document.getElementById('res-gamma').textContent = '—';
@@ -369,10 +369,10 @@ function updatePanel() {
   }
 
   if (isAfocal) {
-    document.getElementById('res-systeme').textContent = 'Afocal (lunette réglée)';
+    document.getElementById('res-systeme').textContent = trad('Afocal (lunette réglée)');
     document.getElementById('res-systeme').style.color = '#2a6aaa';
   } else {
-    document.getElementById('res-systeme').textContent = `Non afocal (Δ = ${fmt(d - (f1 + f2))})`;
+    document.getElementById('res-systeme').textContent = trad('Non afocal (Δ = {a})', { a: fmt(d - (f1 + f2)) });
     document.getElementById('res-systeme').style.color = '#b04020';
   }
 }

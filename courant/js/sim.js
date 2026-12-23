@@ -71,7 +71,7 @@ var RE_FRAC = 0.055;
 // demi-pas sur toute la plage, sinon le réseau fermerait complètement les
 // couloirs et plus aucun électron ne passerait.
 var GENE_STEPS   = [0.105, 0.155, 0.21, 0.26, 0.30]; // rayon cation / pas
-var GENE_LABELS  = ['Très faible', 'Faible', 'Moyenne', 'Forte', 'Très forte'];
+var GENE_LABELS  = [trad('Très faible'), trad('Faible'), trad('Moyenne'), trad('Forte'), trad('Très forte')];
 var GENE_DEFAULT = 0;
 
 // ── Désordre du réseau ─────────────────────────────────────────────────

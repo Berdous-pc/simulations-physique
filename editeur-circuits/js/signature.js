@@ -123,7 +123,7 @@ function lireSignature(texte, options) {
   const lignes = compacte
     ? _compacteVersLignes(brut, opt)
     : brut.split(/\r?\n/).map((l, i) => ({ no: i + 1, texte: l.replace(/#.*$/, '').trim() }));
-  const lieu = no => (compacte ? 'élément ' : 'ligne ') + no;
+  const lieu = no => (compacte ? trad('élément') + ' ' : trad('ligne') + ' ') + no;
 
   const circuit = { version: SIGNATURE.VERSION, verrou: false, elements: [], noeuds: [] };
   const ligneDuNom = new Map();   // nom → numéro de ligne (pour les erreurs)
@@ -140,12 +140,12 @@ function lireSignature(texte, options) {
     // ── En-tête ──
     if (!enTete) {
       if (mot !== 'CIRCUIT' || !/^v\d+$/i.test(jetons[1] || '')) {
-        err('la signature doit commencer par « CIRCUIT v1 »');
+        err(trad('la signature doit commencer par « CIRCUIT v1 »'));
         break;
       }
       const v = parseInt(jetons[1].slice(1), 10);
       if (v > SIGNATURE.VERSION) {
-        erreurs.push('circuit créé par une version plus récente de la page (v' + v + ')');
+        erreurs.push(trad('circuit créé par une version plus récente de la page (v{a})', { a: v }));
         break;
       }
       enTete = true;
@@ -156,15 +156,15 @@ function lireSignature(texte, options) {
     // Style d'affichage : schéma (par défaut) ou montage
     if (mot === 'VUE') {
       const vue = (jetons[1] || '').toLowerCase().replace('é', 'e');
-      if (jetons.length !== 2 || (vue !== 'schema' && vue !== 'montage')) { err('attendu : VUE schema ou VUE montage'); continue; }
+      if (jetons.length !== 2 || (vue !== 'schema' && vue !== 'montage')) { err(trad('attendu : VUE schema ou VUE montage')); continue; }
       circuit.vue = vue;
       continue;
     }
     if (mot === 'TITRE') {
       const titre = ligne.slice(jetons[0].length).trim();
-      if (!titre) { err('attendu : TITRE puis le nom du circuit'); continue; }
-      if (titre.length > SIGNATURE.TITRE_MAX) { err('titre trop long (' + titre.length + ' caractères, au plus ' + SIGNATURE.TITRE_MAX + ')'); continue; }
-      if (circuit.titre) { err('titre déjà donné'); continue; }
+      if (!titre) { err(trad('attendu : TITRE puis le nom du circuit')); continue; }
+      if (titre.length > SIGNATURE.TITRE_MAX) { err(trad('titre trop long ({a} caractères, au plus {b})', { a: titre.length, b: SIGNATURE.TITRE_MAX })); continue; }
+      if (circuit.titre) { err(trad('titre déjà donné')); continue; }
       circuit.titre = titre;
       continue;
     }
@@ -172,12 +172,12 @@ function lireSignature(texte, options) {
     // déjà partagés ; un nœud, au sens du programme, est un embranchement)
     if (mot === 'POINT' || mot === 'NOEUD') {
       const m = jetons.length === 3 ? RE_POINT.exec(jetons[2]) : null;
-      if (!m) { err('attendu : POINT, le nom puis le point (ex. « POINT A 4,2 »)'); continue; }
+      if (!m) { err(trad('attendu : POINT, le nom puis le point (ex. « POINT A 4,2 »)')); continue; }
       const nom = jetons[1], p = [parseInt(m[1], 10), parseInt(m[2], 10)];
-      if (!RE_NOM_NOEUD.test(nom)) { err('nom de point « ' + nom + ' » : une lettre, puis au plus deux lettres ou chiffres (ex. A, B1, A\')'); continue; }
-      if (p[0] < 0 || p[1] < 0 || p[0] > opt.grilleX || p[1] > opt.grilleY) { err('point « ' + jetons[2] + ' » hors de la grille'); continue; }
-      if (circuit.noeuds.some(n => n.nom === nom)) { err('nom de point « ' + nom + ' » déjà donné'); continue; }
-      if (circuit.noeuds.some(n => n.p[0] === p[0] && n.p[1] === p[1])) { err('point « ' + jetons[2] + ' » déjà nommé'); continue; }
+      if (!RE_NOM_NOEUD.test(nom)) { err(trad('nom de point « {a} » : une lettre, puis au plus deux lettres ou chiffres (ex. A, B1, A\')', { a: nom })); continue; }
+      if (p[0] < 0 || p[1] < 0 || p[0] > opt.grilleX || p[1] > opt.grilleY) { err(trad('point « {a} » hors de la grille', { a: jetons[2] })); continue; }
+      if (circuit.noeuds.some(n => n.nom === nom)) { err(trad('nom de point « {a} » déjà donné', { a: nom })); continue; }
+      if (circuit.noeuds.some(n => n.p[0] === p[0] && n.p[1] === p[1])) { err(trad('point « {a} » déjà nommé', { a: jetons[2] })); continue; }
       circuit.noeuds.push({ nom, p });
       ligneDuNom.set(nom, no);
       continue;
@@ -188,8 +188,8 @@ function lireSignature(texte, options) {
     }
 
     const entree = CATALOGUE[mot];
-    if (!entree) { err('type inconnu « ' + jetons[0] + ' »'); continue; }
-    if (!opt.types.includes(mot)) { err('composant « ' + entree.nom + ' » non disponible sur cette page'); continue; }
+    if (!entree) { err(trad('type inconnu « {a} »', { a: jetons[0] })); continue; }
+    if (!opt.types.includes(mot)) { err(trad('composant « {a} » non disponible sur cette page', { a: entree.nom })); continue; }
 
     // ── Points ──
     const nPts = _nombreDePoints(entree, jetons.slice(1));
@@ -197,10 +197,10 @@ function lireSignature(texte, options) {
     let ptsOk = true;
     for (let p = 0; p < nPts; p++) {
       const m = RE_POINT.exec(jetons[1 + p] || '');
-      if (!m) { err('point ' + (p + 1) + ' illisible (attendu « x,y »)'); ptsOk = false; break; }
+      if (!m) { err(trad('point {a} illisible (attendu « x,y »)', { a: p + 1 })); ptsOk = false; break; }
       const x = parseInt(m[1], 10), y = parseInt(m[2], 10);
       if (x < 0 || y < 0 || x > opt.grilleX || y > opt.grilleY) {
-        err('point « ' + jetons[1 + p] + ' » hors de la grille (0 à ' + opt.grilleX + ', 0 à ' + opt.grilleY + ')');
+        err(trad('point « {a} » hors de la grille (0 à {b}, 0 à {c})', { a: jetons[1 + p], b: opt.grilleX, c: opt.grilleY }));
         ptsOk = false; break;
       }
       pts.push([x, y]);
@@ -213,23 +213,23 @@ function lireSignature(texte, options) {
     const longueur = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
     const el = { id: null, type: mot };
     if (entree.geometrie === 'fil') {
-      if (!aligne(pts[0], pts[1]) || longueur(pts[0], pts[1]) < 1) { err('un fil doit être horizontal ou vertical, de longueur 1 au moins'); continue; }
+      if (!aligne(pts[0], pts[1]) || longueur(pts[0], pts[1]) < 1) { err(trad('un fil doit être horizontal ou vertical, de longueur 1 au moins')); continue; }
       el.a = pts[0]; el.b = pts[1];
     } else if (entree.geometrie === 'point') {
       el.p = pts[0];
     } else if (nPts === 3) {
       const [c, p1, p2] = pts.map(cleDePoint);
-      if (c === p1 || c === p2 || p1 === p2) { err('les trois bornes d\'un inverseur doivent être distinctes'); continue; }
+      if (c === p1 || c === p2 || p1 === p2) { err(trad('les trois bornes d\'un inverseur doivent être distinctes')); continue; }
       el.c = pts[0]; el.p1 = pts[1]; el.p2 = pts[2];
     } else {
-      if (!aligne(pts[0], pts[1]) || longueur(pts[0], pts[1]) !== 2) { err('un composant occupe 2 pas de grille, horizontalement ou verticalement'); continue; }
+      if (!aligne(pts[0], pts[1]) || longueur(pts[0], pts[1]) !== 2) { err(trad('un composant occupe 2 pas de grille, horizontalement ou verticalement')); continue; }
       el.a = pts[0]; el.b = pts[1];
     }
 
     // ── Vue Montage : dessin à droite du sens a → b (dipôle seulement) ──
     const iRet = args.findIndex(a => a.toLowerCase() === 'retourne');
     if (iRet >= 0) {
-      if (!el.a || el.type === 'W') { err('« retourne » ne s\'applique qu\'à un dipôle'); continue; }
+      if (!el.a || el.type === 'W') { err(trad('« retourne » ne s\'applique qu\'à un dipôle')); continue; }
       el.retourne = true;
       args.splice(iRet, 1);
     }
@@ -250,7 +250,7 @@ function lireSignature(texte, options) {
         return r.valeur;
       },
       attendre: (n, aide) => {
-        if (positionnels.length !== n) { echec = true; err('attendu : ' + aide); return false; }
+        if (positionnels.length !== n) { echec = true; err(trad('attendu : {a}', { a: aide })); return false; }
         return true;
       }
     };
@@ -260,22 +260,22 @@ function lireSignature(texte, options) {
     circuit.elements.push(el);
   }
 
-  if (!enTete && erreurs.length === 0) erreurs.push('signature vide');
+  if (!enTete && erreurs.length === 0) erreurs.push(trad('signature vide'));
 
   // ── Noms de nœuds : chacun sur un fil ou une borne ──
   for (const n of circuit.noeuds) {
     const egal = q => q[0] === n.p[0] && q[1] === n.p[1];
     const sur = circuit.elements.some(el => bornesDe(el).some(egal)
       || (el.type === 'W' && pointsDuTrace(el.a, el.b).some(egal)));
-    if (!sur) erreurs.push(lieu(ligneDuNom.get(n.nom)) + ' : le point « ' + n.nom + ' » (' + n.p.join(',') + ') n\'est sur aucun fil ni aucune borne');
+    if (!sur) erreurs.push(trad('{a} : le point « {b} » ({c}) n\'est sur aucun fil ni aucune borne', { a: lieu(ligneDuNom.get(n.nom)), b: n.nom, c: n.p.join(',') }));
   }
 
   // ── Limites ──
   const nComp = circuit.elements.filter(e => e.type !== 'W' && e.type !== 'M').length;
   const nFils = circuit.elements.filter(e => e.type === 'W').length;
-  if (nComp > opt.maxComposants) erreurs.push('trop de composants (' + nComp + ', maximum ' + opt.maxComposants + ')');
-  if (nFils > opt.maxFils) erreurs.push('trop de fils (' + nFils + ', maximum ' + opt.maxFils + ')');
-  if (circuit.elements.filter(e => e.type === 'M').length > 1) erreurs.push('une seule masse par circuit');
+  if (nComp > opt.maxComposants) erreurs.push(trad('trop de composants ({a}, maximum {b})', { a: nComp, b: opt.maxComposants }));
+  if (nFils > opt.maxFils) erreurs.push(trad('trop de fils ({a}, maximum {b})', { a: nFils, b: opt.maxFils }));
+  if (circuit.elements.filter(e => e.type === 'M').length > 1) erreurs.push(trad('une seule masse par circuit'));
 
   return { ok: erreurs.length === 0, circuit: erreurs.length === 0 ? circuit : null, erreurs };
 }

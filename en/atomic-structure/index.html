@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de atome/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atomic Structure Simulation — Electron Configuration (H to Ar)</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive atomic structure simulation: explore the nucleus, electron shells and subshells, electron configurations and ions of the first 18 elements, from hydrogen to argon.">
+  <link rel="canonical" href="https://berdouspc.com/en/atomic-structure/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/atome/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/atomic-structure/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/atomic-structure/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../atome/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Atomic structure simulation: electron configuration of the first 18 elements, from hydrogen to argon</h1>
+
+<main>
+  <div id="left-col">
+    <div id="atom-zone">
+      <div id="atom-title">
+        <span id="atom-title-a"></span>
+        <span id="atom-title-b"></span>
+      </div>
+
+      <div id="atom-main">
+
+        <div id="atom-canvas-wrap">
+          <canvas id="atom-canvas"></canvas>
+        </div>
+        <div class="atom-nav" id="atom-nav-main">
+          <button type="button" class="atom-nav-btn" id="btn-nav-prev-main"
+                  title="Previous element" onclick="navElement('main', -1)"><span
+            class="atom-nav-chev">◀</span><span
+            class="atom-nav-lab">Previous element</span></button>
+          <button type="button" class="atom-nav-btn" id="btn-nav-next-main"
+                  title="Next element" onclick="navElement('main', 1)"><span
+            class="atom-nav-lab">Next element</span><span
+            class="atom-nav-chev">▶</span></button>
+        </div>
+
+        <div class="atom-nav" id="atom-nav-cmp">
+          <button type="button" class="atom-nav-btn" id="btn-nav-prev-cmp"
+                  title="Previous element (compared atom)"
+                  onclick="navElement('cmp', -1)"><span
+            class="atom-nav-chev">◀</span><span
+            class="atom-nav-lab">Previous element</span></button>
+          <button type="button" class="atom-nav-btn" id="btn-nav-next-cmp"
+                  title="Next element (compared atom)"
+                  onclick="navElement('cmp', 1)"><span
+            class="atom-nav-lab">Next element</span><span
+            class="atom-nav-chev">▶</span></button>
+        </div>
+        <div id="test-progress-bar"></div>
+        <div id="test-popup">
+          <div id="test-popup-msg"></div>
+          <div id="test-popup-btns"></div>
+        </div>
+
+      </div>
+
+    </div>
+    <div id="left-bottom">
+    <div id="test-bar">
+
+      <div class="test-bar-row">
+        <div class="test-q">
+          <label class="test-q-lab" for="ti-p">Protons</label>
+          <input class="test-input" id="ti-p" type="text" inputmode="numeric"
+                 maxlength="2" autocomplete="off">
+        </div>
+        <div class="test-q">
+          <label class="test-q-lab" for="ti-n">Neutrons</label>
+          <input class="test-input" id="ti-n" type="text" inputmode="numeric"
+                 maxlength="2" autocomplete="off">
+        </div>
+        <div class="test-q">
+          <label class="test-q-lab" for="ti-e">Electrons</label>
+          <input class="test-input" id="ti-e" type="text" inputmode="numeric"
+                 maxlength="2" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="test-bar-row">
+        <span class="test-q-lab">Electron configuration</span>
+        <span id="test-bar-cfg"></span>
+      </div>
+      <div class="test-bar-row">
+        <div class="test-q mode-constit">
+          <label class="test-q-lab" for="ti-vn">Valence shell</label>
+          <input class="test-input" id="ti-vn" type="text"
+                 maxlength="2" autocomplete="off">
+        </div>
+        <div class="test-q mode-constit">
+          <label class="test-q-lab" for="ti-ve">Valence electrons</label>
+          <input class="test-input" id="ti-ve" type="text" inputmode="numeric"
+                 maxlength="2" autocomplete="off">
+        </div>
+        <div class="test-q mode-stab">
+          <label class="test-q-lab" for="ti-charge">Symbol of the stable ion</label>
+          <span class="ion-formule">
+            <span id="ti-sym"></span><input class="cfg-exp ion-charge" id="ti-charge"
+                   type="text" maxlength="3" autocomplete="off"
+                   aria-label="Charge of the stable ion">
+          </span>
+        </div>
+
+        <button class="btn btn-primary btn-valider-test" id="btn-test-valider"
+                onclick="validerTest()">Check</button>
+      </div>
+
+    </div>
+    <div id="tp-zone">
+      <div id="tp-head">
+        <span id="tp-head-lab">Periodic table</span>
+        <button type="button" id="tp-toggle" onclick="toggleTP()"
+                aria-expanded="true" aria-controls="tp-grid"
+                title="Collapse the periodic table"><span
+          id="tp-toggle-lab">Collapse</span></button>
+      </div>
+      <div id="tp-grid">
+      </div>
+    </div>
+
+    </div>
+
+  </div>
+  <div id="panel">
+    <div id="panel-body">
+      <div class="panel-title">Structure of atoms and ions</div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Controls</div>
+
+        <div class="btn-stack">
+          <button class="btn btn-primary" id="btn-eclater"
+                  title="Move the nucleons out one by one to count them"
+                  onclick="toggleEclate()">Spread out the nucleus</button>
+          <button class="btn btn-primary" id="btn-charge"
+                  title="Move the protons and electrons out to count them"
+                  onclick="toggleCharge()">See the charge</button>
+        </div>
+
+        <div class="ion-title">Ionise</div>
+        <div class="ion-row" id="ion-row">
+
+          <div class="ion-atom" id="ion-atom-main">
+            <span class="ion-sym" id="ion-sym-main"></span>
+            <div class="ion-widget">
+              <div class="ion-value" id="ion-count-main">0</div>
+              <div class="ion-arrows">
+                <button class="ion-arrow-btn" id="btn-ion-add-main"
+                        title="Add an electron" aria-label="Add an electron"
+                        onclick="addElectron('main')">▲</button>
+                <button class="ion-arrow-btn" id="btn-ion-sub-main"
+                        title="Remove an electron" aria-label="Remove an electron"
+                        onclick="removeElectron('main')">▼</button>
+              </div>
+            </div>
+            <span class="ion-unit">e⁻</span>
+          </div>
+
+          <div class="ion-sep" id="ion-sep" style="display:none;"></div>
+
+          <div class="ion-atom" id="ion-atom-cmp" style="display:none;">
+            <span class="ion-sym" id="ion-sym-cmp"></span>
+            <div class="ion-widget">
+              <div class="ion-value" id="ion-count-cmp">0</div>
+              <div class="ion-arrows">
+                <button class="ion-arrow-btn" id="btn-ion-add-cmp"
+                        title="Add an electron (compared atom)" aria-label="Add an electron (compared atom)"
+                        onclick="addElectron('cmp')">▲</button>
+                <button class="ion-arrow-btn" id="btn-ion-sub-cmp"
+                        title="Remove an electron (compared atom)" aria-label="Remove an electron (compared atom)"
+                        onclick="removeElectron('cmp')">▼</button>
+              </div>
+            </div>
+            <span class="ion-unit">e⁻</span>
+          </div>
+
+        </div>
+        <div class="hint-text">Max. gain/loss: 3e⁻.</div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Comparison</div>
+        <button class="btn btn-toggle-one" id="btn-comparer"
+                aria-pressed="false"
+                onclick="toggleCompare()">Compare</button>
+        <label class="cmp-label" for="cmp-select">Compare with:</label>
+        <select class="cmp-select" id="cmp-select"
+                onchange="setCompareZ(this.value)">
+        </select>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Options</div>
+        <div class="btn-stack">
+          <button class="btn btn-toggle-one" id="btn-empty"
+                  aria-pressed="false"
+                  onclick="toggleEmpty()">Show empty subshells</button>
+          <button class="btn btn-toggle-one" id="btn-stable"
+                  aria-pressed="false"
+                  title="Say whether the valence shell is full (duet/octet rule)"
+                  onclick="toggleStable()">Show stability</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Key</div>
+        <div id="atom-legend">
+          <div class="leg-item"><span class="leg-dot leg-neutron"></span>Neutron</div>
+          <div class="leg-item"><span class="leg-dot leg-proton"></span>Proton</div>
+          <div class="leg-item"><span class="leg-dot leg-electron">−</span>Electron</div>
+          <div class="leg-item"><span class="leg-line leg-s"></span>s subshell <span class="leg-cap">(max. 2 electrons)</span></div>
+          <div class="leg-item"><span class="leg-line leg-p"></span>p subshell <span class="leg-cap">(max. 6 electrons)</span></div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <button class="btn btn-test-mode" id="btn-test-mode"
+                onclick="ouvrirConfirmTest()">⚙ Test mode</button>
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../atome/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<div id="test-overlay">
+  <div class="test-modal" id="test-modal-content"></div>
+</div>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../atome/i18n/en.js"></script>
+<script src="../../atome/js/sim.js"></script>
+<script src="../../atome/js/draw.js"></script>
+<script src="../../atome/js/ui.js"></script>
+<script src="../../atome/js/test.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../atome/js/aide-contenu.js"></script>
+<script src="../../atome/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

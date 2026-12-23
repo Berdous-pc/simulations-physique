@@ -356,7 +356,7 @@ function drawScaleBar() {
   const y     = H - fs(20);
   const tickH = fs(6);
 
-  const label = (stepCm < 1 ? stepCm.toFixed(1).replace('.', ',') : String(stepCm)) + ' cm';
+  const label = (stepCm < 1 ? stepCm.toFixed(1).replace('.', I18n.virgule) : String(stepCm)) + ' cm';
 
   ctx.save();
   ctx.strokeStyle = '#7a6a52';
@@ -389,7 +389,7 @@ function drawScaleBar() {
   if (Math.abs(sim.zoom - 1) > 0.02) {
     ctx.fillStyle = 'rgba(122,106,82,0.65)';
     ctx.font = `${fs(11).toFixed(1)}px "Segoe UI", Arial, sans-serif`;
-    ctx.fillText('×' + sim.zoom.toFixed(2).replace('.', ','), x0, y + tickH + fs(12));
+    ctx.fillText('×' + sim.zoom.toFixed(2).replace('.', I18n.virgule), x0, y + tickH + fs(12));
   }
   ctx.restore();
 
@@ -591,7 +591,7 @@ function drawLens(xCm, label, isFirst) {
 
   if (sim.legendeActif && sim.systemMode === 'lunette') {
     pushLabel({
-      text: isFirst ? 'Objectif' : 'Oculaire', x: lensX, y: bot + fs(6),
+      text: isFirst ? trad('Objectif') : trad('Oculaire'), x: lensX, y: bot + fs(6),
       color: col, fontPx: fs(20), family: '"Segoe UI", Arial',
       placements: [
         { dx: 0,       dy: 0, align: 'center', baseline: 'top' },
@@ -934,7 +934,7 @@ function drawEye() {
   ctx.moveTo(crystalX - aw, axisY + lensH - ah); ctx.lineTo(crystalX, axisY + lensH); ctx.lineTo(crystalX + aw, axisY + lensH - ah);
   ctx.stroke();
   pushLabel({
-    text: 'Cristallin', x: crystalX, y: axisY - lensH - fs(5),
+    text: trad('Cristallin'), x: crystalX, y: axisY - lensH - fs(5),
     color: '#5a3a8a', fontPx: fs(20), family: '"Segoe UI", Arial',
     placements: cornerPlacements(fs(6), 0, -1, -1),
     priority: 50,
@@ -952,7 +952,7 @@ function drawEye() {
   ctx.moveTo(retinaX, axisY - eyeR); ctx.lineTo(retinaX, axisY + eyeR);
   ctx.stroke();
   pushLabel({
-    text: 'Rétine', x: retinaX, y: axisY - eyeR - fs(5),
+    text: trad('Rétine'), x: retinaX, y: axisY - eyeR - fs(5),
     color: '#c05020', fontPx: fs(20), family: '"Segoe UI", Arial',
     placements: cornerPlacements(fs(6), 0, 1, -1),
     priority: 50,

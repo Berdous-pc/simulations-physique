@@ -112,7 +112,7 @@ function graphDefFor(key) {
 function toggleGraphMode() {
   sim.graphMode = sim.graphMode === 'continuous' ? 'sync' : 'continuous';
   const btn = document.getElementById('btn-graph-mode');
-  btn.textContent = sim.graphMode === 'sync' ? 'Mode : Synchronisé' : 'Mode : Continu';
+  btn.textContent = sim.graphMode === 'sync' ? trad('Mode : Synchronisé') : trad('Mode : Continu');
   btn.classList.toggle('active', sim.graphMode === 'sync');
 }
 
@@ -266,7 +266,7 @@ function axisFormat(step, maxAbs) {
       // toFixed(-0.0001) rend « -0,0 » : une graduation zéro affichée
       // négative sur l'axe de i(t) sauterait aux yeux.
       if (parseFloat(out) === 0) out = (0).toFixed(dec);
-      return out.replace('.', ',');
+      return out.replace('.', I18n.virgule);
     }
   };
 }

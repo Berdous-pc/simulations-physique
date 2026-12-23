@@ -365,8 +365,8 @@ class Moteur {
       if (!ideale) continue;
       if (!uf.unir(c.n[0], c.n[1])) {
         sources.push(c.id);
-        erreurs.push('Court-circuit ' + (c.type === 'G' ? 'du générateur ' : 'de la pile ') + c.id +
-          ' (ou boucle de générateurs).');
+        erreurs.push(c.type === 'G' ? trad('Court-circuit du générateur {id} (ou boucle de générateurs).', { id: c.id })
+          : trad('Court-circuit de la pile {id} (ou boucle de générateurs).', { id: c.id }));
       }
     }
     this.erreurs = erreurs;
@@ -888,16 +888,16 @@ class Moteur {
     if (!this.valide) return av;
     for (const c of this.netlist.composants) {
       if (c.type === 'PILE' && c.el.r > 0 && this.courant(c.id) > MOTEUR.PILE_COURT * Math.abs(c.el.E) / c.el.r) {
-        av.push('La pile ' + c.id + ' est en court-circuit : elle s\'use très vite.');
+        av.push(trad('La pile {a} est en court-circuit : elle s\'use très vite.', { a: c.id }));
       }
     }
     for (const c of this._moteurs) {
       const i = Math.abs(this.courant(c.id));
-      if (c.bloque && i > 1e-4) av.push('Le moteur ' + c.id + ' est bloqué : le courant est bien plus fort, il chauffe.');
-      else if (!c.bloque && c.omega === 0 && i > 1e-4) av.push('Le moteur ' + c.id + ' est parcouru par un courant trop faible pour démarrer.');
+      if (c.bloque && i > 1e-4) av.push(trad('Le moteur {a} est bloqué : le courant est bien plus fort, il chauffe.', { a: c.id }));
+      else if (!c.bloque && c.omega === 0 && i > 1e-4) av.push(trad('Le moteur {a} est parcouru par un courant trop faible pour démarrer.', { a: c.id }));
     }
-    if (this.nonConvergence) av.push('Le calcul des diodes n\'a pas convergé : valeurs approchées.');
-    if (this.erreurNumerique) av.push('Calcul impossible sur ce circuit.');
+    if (this.nonConvergence) av.push(trad('Le calcul des diodes n\'a pas convergé : valeurs approchées.'));
+    if (this.erreurNumerique) av.push(trad('Calcul impossible sur ce circuit.'));
     return av;
   }
 }

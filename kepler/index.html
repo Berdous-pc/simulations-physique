@@ -13,6 +13,9 @@
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulation interactive (Terminale) : les trois lois de Kepler, orbites elliptiques, loi des aires et loi des périodes T²/a³, sur le système solaire, les satellites terrestres et les lunes de Jupiter ou Saturne.">
   <link rel="canonical" href="https://berdouspc.com/kepler/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/kepler/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/keplers-laws/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/keplers-laws/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="../aide/aide.css" />
@@ -75,17 +78,17 @@
     <!-- ── Onglets principaux ─────────────────── -->
     <div class="panel-main-tabs">
       <button class="panel-main-tab active" id="tab-premiere-loi"
-              onclick="setMainTab('premiere-loi')">
+              onclick="setMainTab('premiere-loi')" data-trad>
         1<sup>re</sup> loi
         <span class="tab-sub">Ellipse</span>
       </button>
       <button class="panel-main-tab" id="tab-deuxieme-loi"
-              onclick="setMainTab('deuxieme-loi')">
+              onclick="setMainTab('deuxieme-loi')" data-trad>
         2<sup>e</sup> loi
         <span class="tab-sub">Aires</span>
       </button>
       <button class="panel-main-tab" id="tab-troisieme-loi"
-              onclick="setMainTab('troisieme-loi')">
+              onclick="setMainTab('troisieme-loi')" data-trad>
         3<sup>e</sup> loi
         <span class="tab-sub">Périodes</span>
       </button>
@@ -413,6 +416,7 @@
     <div class="panel-pied">
       <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
       <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de l'onglet et notions à explorer">? Aide</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../en/keplers-laws/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
     </div>
 
   </div><!-- fin #panel -->
@@ -422,6 +426,7 @@
 <!-- ════════════════════════════════════════════════
      Ordre de chargement : sim → orbites → graph → ui → aide
 ════════════════════════════════════════════════ -->
+<script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/orbites.js"></script>
 <script src="js/graph.js"></script>

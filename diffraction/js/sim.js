@@ -41,11 +41,11 @@ const A_MIN = 20, A_MAX = 500;
 // représentation 3D de la diapo étant de toute façon schématique, cf. largeurFenteVisuelle dans
 // scene.js, pas à l'échelle réelle).
 const MASK_SHAPES = {
-  fente:    { label: 'Fente verticale',            aLabel: "Largeur de la fente a" },
-  fente_h:  { label: 'Fente horizontale',          aLabel: "Hauteur de la fente a" },
-  carre:    { label: 'Trou carré',                 aLabel: "Côté du trou carré a" },
-  cercle:   { label: 'Trou circulaire',            aLabel: "Rayon du trou circulaire a" },
-  fil:      { label: 'Fil (fente complémentaire)', aLabel: "Diamètre du fil a" }
+  fente:    { label: trad('Fente verticale'),            aLabel: trad("Largeur de la fente a") },
+  fente_h:  { label: trad('Fente horizontale'),          aLabel: trad("Hauteur de la fente a") },
+  carre:    { label: trad('Trou carré'),                 aLabel: trad("Côté du trou carré a") },
+  cercle:   { label: trad('Trou circulaire'),            aLabel: trad("Rayon du trou circulaire a") },
+  fil:      { label: trad('Fil (fente complémentaire)'), aLabel: trad("Diamètre du fil a") }
 };
 
 // ── Bornes du réglage de distance laser-fente d (m) et longueur totale du banc ──
@@ -513,12 +513,12 @@ function longueurOndeVersCss(nm) {
 //  graphe correspond exactement à une composante visible dans la figure sur l'écran.
 // ═══════════════════════════════════════════════════════════════════════
 const BLANCHE_COULEURS = [
-  { nom: 'Violet', lambda: 420 },
-  { nom: 'Bleu',   lambda: 460 },
-  { nom: 'Vert',   lambda: 520 },
-  { nom: 'Jaune',  lambda: 580 },
-  { nom: 'Orange', lambda: 610 },
-  { nom: 'Rouge',  lambda: 660 }
+  { nom: 'Violet', libelle: trad('Violet'), lambda: 420 },
+  { nom: 'Bleu',   libelle: trad('Bleu'),   lambda: 460 },
+  { nom: 'Vert',   libelle: trad('Vert'),   lambda: 520 },
+  { nom: 'Jaune',  libelle: trad('Jaune'),  lambda: 580 },
+  { nom: 'Orange', libelle: trad('Orange'), lambda: 610 },
+  { nom: 'Rouge',  libelle: trad('Rouge'),  lambda: 660 }
 ];
 for (const c of BLANCHE_COULEURS) sim.blancheVisibles[c.nom] = true;
 

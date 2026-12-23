@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de cinetique/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reaction Kinetics Simulation — Collision Theory and Rates of Reaction</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive rates of reaction simulation: watch molecules collide in A + B → C + D, and see how temperature, concentration and a catalyst change the reaction rate.">
+  <link rel="canonical" href="https://berdouspc.com/en/reaction-kinetics/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/cinetique/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/reaction-kinetics/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/reaction-kinetics/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../cinetique/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Reaction kinetics simulation — collision theory for A + B → C + D</h1>
+
+<main>
+  <div id="left-col">
+
+    <div class="sim-area">
+      <canvas id="recipient-canvas-1"></canvas>
+    </div>
+
+    <div class="graph-area">
+      <div id="cinetique-equation">
+        <span id="eq-A">A</span> + <span id="eq-B">B</span> → <span id="eq-C">C</span> + <span id="eq-D">D</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="cinetique-chart-1"></canvas>
+        <div class="cinetique-legende" id="cinetique-legende-1"></div>
+      </div>
+    </div>
+    <div class="sim-area duo-only">
+      <canvas id="recipient-canvas-2"></canvas>
+    </div>
+
+    <div class="graph-area duo-only">
+      <div class="chart-wrap">
+        <canvas id="cinetique-chart-2"></canvas>
+        <div class="cinetique-legende" id="cinetique-legende-2"></div>
+      </div>
+    </div>
+
+  </div>
+  <div id="panel">
+    <div id="panel-body">
+      <div class="panel-title">Reaction kinetics</div>
+      <div class="panel-section">
+        <div class="section-title">Controls</div>
+        <div class="btn-row">
+          <button id="btn-playpause" class="btn btn-play" onclick="togglePause()">▶ Start</button>
+          <button class="btn btn-raz" onclick="resetSim()">↺ Reset</button>
+        </div>
+
+        <div class="param-row param-row-after-btn">
+          <label>Animation speed
+            <span class="param-value">×<span id="lbl-speed">1.00</span></span>
+          </label>
+          <input type="range" id="sl-speed" min="0" max="3" step="1" value="2"
+                 oninput="onSliderSpeed(this.value)">
+          <div class="slider-ticks">
+            <span style="--tick-frac:0">×0.10</span>
+            <span style="--tick-frac:0.3333">×0.50</span>
+            <span style="--tick-frac:0.6667">×1.00</span>
+            <span style="--tick-frac:1">×2.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Settings</div>
+        <div class="param-row">
+          <label>Number of simulations</label>
+          <div class="nsim-toggle">
+            <button class="nsim-btn active" id="btn-nsim-1" onclick="setSimCount(1)">1</button>
+            <button class="nsim-btn" id="btn-nsim-2" onclick="setSimCount(2)">2</button>
+          </div>
+        </div>
+        <div class="sim-group-title duo-only">Simulation 1</div>
+        <div class="param-row">
+          <label>Temperature
+            <span class="param-value"><span id="lbl-T-1">20</span> °C</span>
+          </label>
+          <input type="range" id="sl-T-1" min="1" max="90" step="1" value="20"
+                 oninput="onSliderT(1, this.value)">
+        </div>
+        <div class="param-row">
+          <label><span><span class="param-swatch" id="swatch-NA-1"></span>A molecules</span>
+            <span class="param-value"><span id="lbl-NA-1">50</span></span>
+          </label>
+          <input type="range" id="sl-NA-1" min="0" max="150" step="5" value="50"
+                 oninput="onSliderNA(1, this.value)">
+        </div>
+        <div class="param-row">
+          <label><span><span class="param-swatch" id="swatch-NB-1"></span>B molecules</span>
+            <span class="param-value"><span id="lbl-NB-1">50</span></span>
+          </label>
+          <input type="range" id="sl-NB-1" min="0" max="150" step="5" value="50"
+                 oninput="onSliderNB(1, this.value)">
+        </div>
+        <div class="param-row">
+          <label><span><span class="param-swatch" id="swatch-CATA-1"></span>Catalysts</span>
+            <span class="param-value"><span id="lbl-CATA-1">0</span></span>
+          </label>
+          <input type="range" id="sl-CATA-1" min="0" max="10" step="1" value="0"
+                 oninput="onSliderCata(1, this.value)">
+          <label class="check-row" id="ck-radius-row-1">
+            <input type="checkbox" id="ck-radius-1" disabled
+                   onchange="onToggleRadius(1, this.checked)">
+            Show the range of action
+          </label>
+        </div>
+        <div class="duo-only">
+          <div class="sim-group-title">Simulation 2</div>
+
+          <div class="param-row">
+            <label>Temperature
+              <span class="param-value"><span id="lbl-T-2">20</span> °C</span>
+            </label>
+            <input type="range" id="sl-T-2" min="1" max="90" step="1" value="20"
+                   oninput="onSliderT(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label><span><span class="param-swatch" id="swatch-NA-2"></span>A molecules</span>
+              <span class="param-value"><span id="lbl-NA-2">50</span></span>
+            </label>
+            <input type="range" id="sl-NA-2" min="0" max="150" step="5" value="50"
+                   oninput="onSliderNA(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label><span><span class="param-swatch" id="swatch-NB-2"></span>B molecules</span>
+              <span class="param-value"><span id="lbl-NB-2">50</span></span>
+            </label>
+            <input type="range" id="sl-NB-2" min="0" max="150" step="5" value="50"
+                   oninput="onSliderNB(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label><span><span class="param-swatch" id="swatch-CATA-2"></span>Catalysts</span>
+              <span class="param-value"><span id="lbl-CATA-2">0</span></span>
+            </label>
+            <input type="range" id="sl-CATA-2" min="0" max="10" step="1" value="0"
+                   oninput="onSliderCata(2, this.value)">
+            <label class="check-row" id="ck-radius-row-2">
+              <input type="checkbox" id="ck-radius-2" disabled
+                     onchange="onToggleRadius(2, this.checked)">
+              Show the range of action
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Amounts</div>
+
+        <div class="sim-group-title duo-only">Simulation 1</div>
+        <div class="readout">
+          <div class="ro-label">Current amounts</div>
+          <div class="ro-chocs-grid">
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-A-1">A</span>
+              <span class="ro-choc-val" id="ro-A-1">50</span>
+            </div>
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-B-1">B</span>
+              <span class="ro-choc-val" id="ro-B-1">50</span>
+            </div>
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-C-1">C</span>
+              <span class="ro-choc-val" id="ro-C-1">0</span>
+            </div>
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-D-1">D</span>
+              <span class="ro-choc-val" id="ro-D-1">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="duo-only">
+          <div class="sim-group-title">Simulation 2</div>
+          <div class="readout">
+            <div class="ro-label">Current amounts</div>
+            <div class="ro-chocs-grid">
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-A-2">A</span>
+                <span class="ro-choc-val" id="ro-A-2">50</span>
+              </div>
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-B-2">B</span>
+                <span class="ro-choc-val" id="ro-B-2">50</span>
+              </div>
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-C-2">C</span>
+                <span class="ro-choc-val" id="ro-C-2">0</span>
+              </div>
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-D-2">D</span>
+                <span class="ro-choc-val" id="ro-D-2">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../cinetique/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../cinetique/i18n/en.js"></script>
+<script src="../../cinetique/js/sim.js"></script>
+<script src="../../cinetique/js/recipient.js"></script>
+<script src="../../cinetique/js/graph.js"></script>
+<script src="../../cinetique/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../cinetique/js/aide-contenu.js"></script>
+<script src="../../cinetique/js/sections-repliables.js"></script>
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

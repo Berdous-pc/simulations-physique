@@ -98,7 +98,7 @@ function fmtCompact(value, unit) {
   // 0,9995 et non 1 : 999,9 s'arrondit à 1000, donc au préfixe suivant
   const [f, p] = PREFIXES.find(([f]) => value >= f * 0.9995) || PREFIXES[PREFIXES.length - 1];
   const n = Number((value / f).toPrecision(3));
-  return String(n).replace('.', ',') + '\u00a0' + p + unit;
+  return String(n).replace('.', I18n.virgule) + '\u00a0' + p + unit;
 }
 
 // Hauteur d'une majuscule. Les étiquettes sont calées sur elle et non sur le

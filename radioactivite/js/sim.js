@@ -27,7 +27,8 @@
 
 const PIP_PROBS  = [1/24, 1/12, 1/6, 1/4, 1/3, 1/2];
 const PIP_LABELS = ['1/24 ≈ 4,2 %', '1/12 ≈ 8,3 %', '1/6 ≈ 16,7 %',
-                    '1/4 = 25,0 %',  '1/3 ≈ 33,3 %', '1/2 = 50,0 %'];
+                    '1/4 = 25,0 %',  '1/3 ≈ 33,3 %', '1/2 = 50,0 %']
+  .map(s => trad(s));
 
 const SERIE_COLORS = [
   '#2a6aaa', '#b04020', '#2a8a50', '#8a50b0', '#c08020',
@@ -41,7 +42,7 @@ const MAX_SERIES = 10;
 ══════════════════════════════════════════════════ */
 
 const SPEED_LEVELS = [0.5, 1, 5, 10, 30];
-const SPEED_LABELS = ['0,5 s', '1 s', '5 s', '10 s', '30 s'];
+const SPEED_LABELS = ['0,5 s', '1 s', '5 s', '10 s', '30 s'].map(function (s) { return s.replace(',', I18n.virgule); });
 
 const N_DISQUES_BASE  = 200;
 const MOLES_REF_INDEX = 2;
@@ -50,14 +51,14 @@ const AVOGADRO        = 6.022e23;
 const MOLES_VALUES = [0.1, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 const NOYAUX = {
-  U238:  { nom: '²³⁸U — Uranium 238',    lambda: 4.916e-18 },
-  Pu239: { nom: '²³⁹Pu — Plutonium 239', lambda: 9.110e-13 },
-  C14:   { nom: '¹⁴C — Carbone 14',      lambda: 3.836e-12 },
-  Ra226: { nom: '²²⁶Ra — Radium 226',    lambda: 1.374e-11 },
-  H3:    { nom: '³H — Tritium',           lambda: 1.782e-9  },
-  I131:  { nom: '¹³¹I — Iode 131',       lambda: 1.000e-6  },
-  Fr223: { nom: '²²³Fr — Francium 223',  lambda: 5.247e-4  },
-  Po214: { nom: '²¹⁴Po — Polonium 214',  lambda: 4.228e3   },
+  U238:  { nom: trad('²³⁸U — Uranium 238'),    lambda: 4.916e-18 },
+  Pu239: { nom: trad('²³⁹Pu — Plutonium 239'), lambda: 9.110e-13 },
+  C14:   { nom: trad('¹⁴C — Carbone 14'),      lambda: 3.836e-12 },
+  Ra226: { nom: trad('²²⁶Ra — Radium 226'),    lambda: 1.374e-11 },
+  H3:    { nom: trad('³H — Tritium'),           lambda: 1.782e-9  },
+  I131:  { nom: trad('¹³¹I — Iode 131'),       lambda: 1.000e-6  },
+  Fr223: { nom: trad('²²³Fr — Francium 223'),  lambda: 5.247e-4  },
+  Po214: { nom: trad('²¹⁴Po — Polonium 214'),  lambda: 4.228e3   },
 };
 
 /* ══════════════════════════════════════════════════
@@ -244,7 +245,7 @@ function formatTime(t) {
   if (t < 60)    return t.toFixed(2) + ' s';
   if (t < 3600)  return (t / 60).toFixed(2)   + ' min';
   if (t < 86400) return (t / 3600).toFixed(2)  + ' h';
-  return (t / 86400).toFixed(2) + ' j';
+  return (t / 86400).toFixed(2) + ' ' + trad('j');
 }
 
 function formatTimeInUnit(t, factor) {
@@ -281,8 +282,8 @@ function unitSuffix(factor) {
   if (factor === 1)         return 's';
   if (factor === 60)        return 'min';
   if (factor === 3600)      return 'h';
-  if (factor === 86400)     return 'j';
-  if (factor === 3.1536e7)  return 'ans';
+  if (factor === 86400)     return trad('j');
+  if (factor === 3.1536e7)  return trad('ans');
   if (factor === 3.1536e10) return 'ka';
   if (factor === 3.1536e13) return 'Ma';
   if (factor === 3.1536e16) return 'Ga';

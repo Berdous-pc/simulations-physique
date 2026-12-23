@@ -1796,35 +1796,35 @@ function _dessinerTextesLoupeP(ctx) {
 
   if (_estElectrode()) {
     var i = _indiceElectrode(), role = roleElectrode(i), r = reactionEnCours(i), c = compElectrode(i);
-    titre = 'Électrode ' + METAUX[pile.lames[i].sym].de + ' vue à l’échelle des atomes';
+    titre = trad('Électrode {de} vue à l’échelle des atomes', { de: METAUX[pile.lames[i].sym].de });
     // Facteur de la demi-équation dans l'équation de fonctionnement (cycles par groupe)
     var k = multiplicateurCycle(i), fois = k > 1 ? '   (× ' + k + ')' : '';
     if (role === 'anode' && r) {
-      lignes.push({ txt: 'Anode : oxydation  ' + texteDemiEquation(r, c) + fois, col: '#b04020' });
-      lignes.push({ txt: 'Les électrons partent dans le fil' + (sensForce() ? ', vers le générateur' : ''), col: '#5a6a78' });
+      lignes.push({ txt: trad('Anode : oxydation') + '  ' + texteDemiEquation(r, c) + fois, col: '#b04020' });
+      lignes.push({ txt: sensForce() ? trad('Les électrons partent dans le fil, vers le générateur') : trad('Les électrons partent dans le fil'), col: '#5a6a78' });
     } else if (role === 'cathode' && r) {
-      lignes.push({ txt: 'Cathode : réduction  ' + texteDemiEquation(r, c) + fois, col: '#2a6aaa' });
-      lignes.push({ txt: 'Les électrons arrivent par le fil' + (sensForce() ? ', venant du générateur' : ''), col: '#5a6a78' });
+      lignes.push({ txt: trad('Cathode : réduction') + '  ' + texteDemiEquation(r, c) + fois, col: '#2a6aaa' });
+      lignes.push({ txt: sensForce() ? trad('Les électrons arrivent par le fil, venant du générateur') : trad('Les électrons arrivent par le fil'), col: '#5a6a78' });
     } else {
-      lignes.push({ txt: 'Pas de courant : aucun échange d’électrons', col: '#5a6a78' });
+      lignes.push({ txt: trad('Pas de courant : aucun échange d’électrons'), col: '#5a6a78' });
     }
   } else if (ploupe.zone === 'pont' && enPac()) {
-    titre = 'Membrane vue à l’échelle des ions';
-    if (I === 0) lignes.push({ txt: 'Pas de courant : agitation sans déplacement d’ensemble', col: '#5a6a78' });
-    else lignes.push({ txt: 'Les ions H⁺ traversent la membrane vers la cathode (côté ' + (I > 0 ? 'O₂' : 'H₂') + ')', col: '#5a6a78' });
-    cotes = ['côté H₂', 'côté O₂'];
+    titre = trad('Membrane vue à l’échelle des ions');
+    if (I === 0) lignes.push({ txt: trad('Pas de courant : agitation sans déplacement d’ensemble'), col: '#5a6a78' });
+    else lignes.push({ txt: trad('Les ions H⁺ traversent la membrane vers la cathode (côté {gaz})', { gaz: I > 0 ? 'O₂' : 'H₂' }), col: '#5a6a78' });
+    cotes = [trad('côté {nom}', { nom: 'H₂' }), trad('côté {nom}', { nom: 'O₂' })];
   } else if (ploupe.zone === 'pont') {
-    titre = 'Pont salin vu à l’échelle des ions';
-    if (!pile.pont) lignes.push({ txt: 'Pont salin sorti des solutions', col: '#5a6a78' });
-    else if (I === 0) lignes.push({ txt: 'Pas de courant : agitation sans déplacement d’ensemble', col: '#5a6a78' });
+    titre = trad('Pont salin vu à l’échelle des ions');
+    if (!pile.pont) lignes.push({ txt: trad('Pont salin sorti des solutions'), col: '#5a6a78' });
+    else if (I === 0) lignes.push({ txt: trad('Pas de courant : agitation sans déplacement d’ensemble'), col: '#5a6a78' });
     else {
       var cat = METAUX[pile.lames[I > 0 ? 1 : 0].sym].nom, an = METAUX[pile.lames[I > 0 ? 0 : 1].sym].nom;
-      lignes.push({ txt: 'K⁺ vers la cathode (' + cat + '), NO₃⁻ vers l’anode (' + an + ')', col: '#5a6a78' });
+      lignes.push({ txt: trad('K⁺ vers la cathode ({c}), NO₃⁻ vers l’anode ({a})', { c: cat, a: an }), col: '#5a6a78' });
     }
-    if (pile.pont) cotes = ['côté ' + METAUX[pile.lames[0].sym].nom, 'côté ' + METAUX[pile.lames[1].sym].nom];
+    if (pile.pont) cotes = [trad('côté {nom}', { nom: METAUX[pile.lames[0].sym].nom }), trad('côté {nom}', { nom: METAUX[pile.lames[1].sym].nom })];
   } else {
-    titre = 'Fil de connexion en cuivre vu à l’échelle des atomes';
-    if (I === 0) lignes.push({ txt: 'Pas de courant : les électrons s’agitent sans se déplacer dans l’ensemble', col: '#5a6a78' });
+    titre = trad('Fil de connexion en cuivre vu à l’échelle des atomes');
+    if (I === 0) lignes.push({ txt: trad('Pas de courant : les électrons s’agitent sans se déplacer dans l’ensemble'), col: '#5a6a78' });
     else lignes.push({ fleches: true });
   }
 
@@ -1868,7 +1868,7 @@ function _flechesFil(ctx, y, fs) {
   var droite = pile.I > 0;          // électrons vers la droite si I > 0
   var L = dispP.lr * 0.5, x1 = dispP.lx - dispP.lr * 0.55, x2 = dispP.lx + dispP.lr * 0.55;
   _flecheH(ctx, x1, y, L, droite ? -1 : 1, '#cc2200', 'courant', fs);
-  _flecheH(ctx, x2, y, L, droite ? 1 : -1, '#2a6aaa', 'électrons', fs);
+  _flecheH(ctx, x2, y, L, droite ? 1 : -1, '#2a6aaa', trad('électrons'), fs);
 }
 
 function _flecheH(ctx, xc, y, L, sens, couleur, txt, fs) {

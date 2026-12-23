@@ -526,7 +526,7 @@ function _drawDptGraph(ctx, W, H) {
         ctx.font      = 'italic ' + Math.round(W * 0.025 + 10) + 'px "Segoe UI", Arial, sans-serif';
         ctx.textAlign    = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Activez une balise pour afficher le graphe', W / 2, H / 2);
+        ctx.fillText(trad('Activez une balise pour afficher le graphe'), W / 2, H / 2);
         return;
     }
 
@@ -665,13 +665,13 @@ function _drawLegend(ctx, W, pH) {
     if (sim.beacon1.active) {
         ctx.fillStyle = '#e07020';
         ctx.fillRect(x, y - fs * 0.4, fs * 1.3, 3);
-        ctx.fillText('Balise 1', x + fs * 1.3 + 5, y);
+        ctx.fillText(trad('Balise 1'), x + fs * 1.3 + 5, y);
         y += fs + 6;
     }
     if (sim.beacon2.active) {
         ctx.fillStyle = '#2a8a50';
         ctx.fillRect(x, y - fs * 0.4, fs * 1.3, 3);
-        ctx.fillText('Balise 2', x + fs * 1.3 + 5, y);
+        ctx.fillText(trad('Balise 2'), x + fs * 1.3 + 5, y);
     }
 }
 
@@ -996,7 +996,7 @@ function _drawAxisLabels_dpx(ctx, W, H, GM, pW, pH, xMin, xMax, yMin, yMax, px, 
     ctx.textBaseline = 'bottom';
 
     // Titre X : version courte si le canvas est trop étroit pour le texte long
-    var labelX = pW < 260 ? 'Distance (cm)' : 'Distance depuis la membrane (cm)';
+    var labelX = pW < 260 ? trad('Distance (cm)') : trad('Distance depuis la membrane (cm)');
     ctx.fillText(labelX, GM.left + pW / 2, H - 2);
 
     // Label axe Y (vertical)
@@ -1016,7 +1016,7 @@ function _drawAxisLabels_dpt(ctx, W, H, GM, pW, pH, xMin, xMax, yMin, yMax, px, 
     ctx.font         = _gFontTitle + 'px "Segoe UI", Arial, sans-serif';
     ctx.textAlign    = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('Temps (s)', GM.left + pW / 2, H - 2);
+    ctx.fillText(trad('Temps (s)'), GM.left + pW / 2, H - 2);
 
     ctx.save();
     ctx.translate(_yAxisTitleX(ctx, GM, yMin, yMax), GM.top + pH / 2);
@@ -1178,7 +1178,7 @@ function _drawYtGraph(ctx, W, H) {
         ctx.font      = 'italic ' + Math.round(W * 0.025 + 10) + 'px "Segoe UI", Arial, sans-serif';
         ctx.textAlign    = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Activez une balise pour afficher le graphe', W / 2, H / 2);
+        ctx.fillText(trad('Activez une balise pour afficher le graphe'), W / 2, H / 2);
         return;
     }
 
@@ -1292,13 +1292,13 @@ function _drawLegendCorde(ctx, W, pH) {
     if (simCorde.beacon1.active) {
         ctx.fillStyle = '#e07020';
         ctx.fillRect(x, y - fs * 0.4, fs * 1.3, 3);
-        ctx.fillText('Balise 1', x + fs * 1.3 + 5, y);
+        ctx.fillText(trad('Balise 1'), x + fs * 1.3 + 5, y);
         y += fs + 6;
     }
     if (simCorde.beacon2.active) {
         ctx.fillStyle = '#2a8a50';
         ctx.fillRect(x, y - fs * 0.4, fs * 1.3, 3);
-        ctx.fillText('Balise 2', x + fs * 1.3 + 5, y);
+        ctx.fillText(trad('Balise 2'), x + fs * 1.3 + 5, y);
     }
 }
 
@@ -1309,7 +1309,7 @@ function _drawAxisLabels_yx(ctx, W, H, GM, pW, pH, yMin, yMax) {
     ctx.font         = _gFontTitle + 'px "Segoe UI", Arial, sans-serif';
     ctx.textAlign    = 'center';
     ctx.textBaseline = 'bottom';
-    var labelX = pW < 260 ? 'Distance (m)' : 'Distance depuis le pot (m)';
+    var labelX = pW < 260 ? trad('Distance (m)') : trad('Distance depuis le pot (m)');
     ctx.fillText(labelX, GM.left + pW / 2, H - 2);
     ctx.save();
     ctx.translate(_yAxisTitleX(ctx, GM, yMin, yMax), GM.top + pH / 2);
@@ -1328,7 +1328,7 @@ function _drawAxisLabels_yt(ctx, W, H, GM, pW, pH, yMin, yMax) {
     ctx.font         = _gFontTitle + 'px "Segoe UI", Arial, sans-serif';
     ctx.textAlign    = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('Temps (s)', GM.left + pW / 2, H - 2);
+    ctx.fillText(trad('Temps (s)'), GM.left + pW / 2, H - 2);
     ctx.save();
     ctx.translate(_yAxisTitleX(ctx, GM, yMin, yMax), GM.top + pH / 2);
     ctx.rotate(-Math.PI / 2);
@@ -1662,11 +1662,11 @@ function _updateGraphBtnLabels(tab) {
     var btnDpx  = document.getElementById('btn-graph-dpx');
     var btnDpt  = document.getElementById('btn-graph-dpt');
     if (tab === 'corde' || tab === 'vagues') {
-        if (btnDpx) btnDpx.textContent = 'y(x) — spatial';
-        if (btnDpt) btnDpt.textContent = 'y(t) — temporel';
+        if (btnDpx) btnDpx.textContent = trad('y(x) — spatial');
+        if (btnDpt) btnDpt.textContent = trad('y(t) — temporel');
     } else {
-        if (btnDpx) btnDpx.textContent = 'ΔP(x) — spatial';
-        if (btnDpt) btnDpt.textContent = 'ΔP(t) — temporel';
+        if (btnDpx) btnDpx.textContent = trad('ΔP(x) — spatial');
+        if (btnDpt) btnDpt.textContent = trad('ΔP(t) — temporel');
     }
 }
 

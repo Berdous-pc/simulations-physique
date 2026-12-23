@@ -566,14 +566,14 @@ function _tfgAnimer(cle, cible) {
 function _tfgNb(v, pas) {
   if (Math.abs(v) < pas * 1e-6) v = 0;
   var d = Math.max(0, Math.ceil(-Math.log10(pas) - 1e-9));
-  return _tfFixe(v, Math.min(d, 6)).replace('.', ',').replace('-', '−');
+  return _tfFixe(v, Math.min(d, 6)).replace('.', I18n.virgule).replace('-', '−');
 }
 
 // Valeur lue au réticule : trois chiffres significatifs au moins
 function _tfgNbLu(v) {
   var a = Math.abs(v);
   var d = a >= 100 ? 1 : a >= 10 ? 2 : 3;
-  return _tfFixe(v, d).replace('.', ',').replace('-', '−');
+  return _tfFixe(v, d).replace('.', I18n.virgule).replace('-', '−');
 }
 
 // Graduations comprises dans [lo, hi] (comptées par indice : v += pas
@@ -695,10 +695,10 @@ function _tfgDef(s, ser) { return !ser.def || s[ser.def]; }
 // échange de la chaleur ; P_ext piston libre ; pression mesurée par
 // le vérin piston tenu, si l'option est cochée
 function _tfgRepere(ser) {
-  if (ser.m === 'Tm') return tf.G > 0 ? { cle: 'Text', nom: 'T_ext' } : null;
+  if (ser.m === 'Tm') return tf.G > 0 ? { cle: 'Text', nom: trad('T_ext') } : null;
   if (ser.m === 'Pm') {
-    if (!tf.tenu) return { cle: 'Ppt', nom: 'P_ext' };
-    return tfGraphAff.piston ? { cle: 'Ppt', nom: 'sur le piston' } : null;
+    if (!tf.tenu) return { cle: 'Ppt', nom: trad('P_ext') };
+    return tfGraphAff.piston ? { cle: 'Ppt', nom: trad('sur le piston') } : null;
   }
   return null;
 }
@@ -746,12 +746,12 @@ function _tfgAxeTemps(c, F, ML, pw, MT, yAxe, fs) {
   }
   c.textAlign = 'right';
   c.font = _tfgPolice(fs, true);
-  c.fillText((F.unite === 1000 ? 't (ms)' : 't (s)') + (F.lt ? ' depuis ' + F.lt : ''), ML + pw, yAxe + fs * 1.45);
+  c.fillText((F.unite === 1000 ? 't (ms)' : 't (s)') + (F.lt ? ' ' + trad('depuis {a}', { a: F.lt }) : ''), ML + pw, yAxe + fs * 1.45);
   c.textAlign = 'left';
   c.font = _tfgPolice(fs, false);
   c.fillStyle = TF_G_MUET;
-  if (tfGraph.vueT) c.fillText('vue figée (« Auto » pour revenir)', ML, yAxe + fs * 1.45);
-  else if (tfGraph.gele) c.fillText('chrono figé (équilibre)', ML, yAxe + fs * 1.45);
+  if (tfGraph.vueT) c.fillText(trad('vue figée (« Auto » pour revenir)'), ML, yAxe + fs * 1.45);
+  else if (tfGraph.gele) c.fillText(trad('chrono figé (équilibre)'), ML, yAxe + fs * 1.45);
 }
 
 // Réticule d'un graphe au cours du temps ('t' ou 'b') : trait vertical au
@@ -772,7 +772,7 @@ function _tfgReticuleT(c, F, cible, ML, pw, MT, yAxe) {
   c.stroke();
   c.setLineDash([]);
   return { s: e[j], so: so, ligne: 't = ' + _tfgNbLu((e[j].t - F.org) * F.unite) + (F.unite === 1000 ? ' ms' : ' s')
-                                   + (F.lt ? ' depuis ' + F.lt : '') };
+                                   + (F.lt ? ' ' + trad('depuis {a}', { a: F.lt }) : '') };
 }
 
 // Fond des graphes (celui des cartes du panneau)
@@ -821,10 +821,8 @@ function _tfgDessinerTemps() {
       var osc = (s[ser.hi] - s[ser.lo]) * ser.f > ser.span / 100;
       lignes.push(_tfgDef(s, ser)
         ? nom + ' = ' + _tfgNbLu(s[ser.t] * ser.f) + ' ' + uni
-          + (osc ? ' (oscille de ' + _tfgNbLu(s[ser.lo] * ser.f) + ' à '
-                   + _tfgNbLu(s[ser.hi] * ser.f) + ')' : '')
-        : nom + ' non définie (' + _tfgNbLu(s[ser.min] * ser.f) + ' à '
-          + _tfgNbLu(s[ser.max] * ser.f) + ' ' + uni + ')');
+          + (osc ? ' ' + trad('(oscille de {a} à {b})', { a: _tfgNbLu(s[ser.lo] * ser.f), b: _tfgNbLu(s[ser.hi] * ser.f) }) : '')
+        : trad('{nom} non définie ({a} à {b} {u})', { nom: nom, a: _tfgNbLu(s[ser.min] * ser.f), b: _tfgNbLu(s[ser.max] * ser.f), u: uni }));
     }
     _tfgBulle(c, lignes, R.so.x, R.so.y, W, H, fs);
   }
@@ -1118,9 +1116,9 @@ function _tfgBoite(o, ser, b, x0, y0, w, h, i1, i2, xDe, gradT, xGrad, fs) {
   c.textAlign = 'left';
   c.textBaseline = 'middle';
   c.fillText(ser.titre, x0 + 6, y0 + 2 + fs * 0.65);
-  if (nd) _tfgEtiquette(c, 'hachures : non définie (étendue des tranches)',
+  if (nd) _tfgEtiquette(c, trad('hachures : non définie (étendue des tranches)'),
                         x0 + w - 6, y0 + 2 + fs * 0.65, fs - 1, TF_G_ND, 'right');
-  if (oscil) _tfgEtiquette(c, 'bande claire : oscillation trop rapide pour l\'échelle',
+  if (oscil) _tfgEtiquette(c, trad('bande claire : oscillation trop rapide pour l\'échelle'),
                            x0 + w - 6, y0 + 2 + fs * (nd ? 1.95 : 0.65), fs - 1, TF_G_MUET, 'right');
   if (rep && i2 >= i1) {
     var yr = yDe(e[i2][rep.cle] * ser.f);
@@ -1152,7 +1150,7 @@ var TF_G_BILANS = [
   ] },
   { unite: 'mJ/K', f: 1e3, span: 0.2, courbes: [
     { nom: 'ΔS', coul: TF_G_ENCRE, opt: 'bilS', v: function (s, r) { return s.S - r.S; } },
-    { nom: 'S_éch', coul: '#c0503a', opt: 'bilSe', v: function (s, r) { return s.Se - r.Se; } },
+    { nom: trad('S_éch'), coul: '#c0503a', opt: 'bilSe', v: function (s, r) { return s.Se - r.Se; } },
     { nom: 'S_c', coul: '#8a3ab0', opt: 'bilSc', v: function (s, r) { return s.S - r.S - (s.Se - r.Se); } }
   ] }
 ];
@@ -1290,7 +1288,7 @@ var TF_G_DIAGS = {
     yMin: function (m) { return m.Pmin * 1e-3; },
     yMax: function (m) { return m.Pmax * 1e-3; },
     tranche: function (j) { return tf.P[j] * 1e-3; },
-    nd: 'Pression du gaz non définie',
+    nd: trad('Pression du gaz non définie'),
     lu: function (x, y) { return ['V = ' + _tfgNbLu(x) + ' L', 'P = ' + _tfgNbLu(y) + ' kPa']; }
   },
   ts: {
@@ -1304,7 +1302,7 @@ var TF_G_DIAGS = {
     yMin: function (m) { return m.Tmin; },
     yMax: function (m) { return m.Tmax; },
     tranche: function (j) { return tfTTranche(j); },
-    nd: 'Température du gaz non définie',
+    nd: trad('Température du gaz non définie'),
     lu: function (x, y) { return ['ΔS = ' + _tfgNbLu(x) + ' mJ/K', 'T = ' + _tfgNbLu(y) + ' K']; }
   }
 };
@@ -1320,16 +1318,16 @@ function _tfgCourbesRef(d, ref) {
   var c = [], A = tfGraphAff, n = tf.n, Cv = tf.Cv, g = tf.gamma;
   if (d === 'pv') {
     var Vr = ref.V * 1e3, Pr = ref.Pm * 1e-3;
-    if (A.isotherme)   c.push({ f: function (V) { return Pr * Vr / V; }, coul: TF_G_ISOT, nom: 'isotherme' });
-    if (A.adiabatique) c.push({ f: function (V) { return Pr * Math.pow(Vr / V, g); }, coul: TF_G_ADIA, nom: 'adiabatique réversible' });
-    if (A.isochore)    c.push({ vert: Vr, coul: TF_G_ISOC, nom: 'isochore' });
-    if (A.isobare)     c.push({ horiz: Pr, coul: TF_G_ISOB, nom: 'isobare' });
+    if (A.isotherme)   c.push({ f: function (V) { return Pr * Vr / V; }, coul: TF_G_ISOT, nom: trad('isotherme') });
+    if (A.adiabatique) c.push({ f: function (V) { return Pr * Math.pow(Vr / V, g); }, coul: TF_G_ADIA, nom: trad('adiabatique réversible') });
+    if (A.isochore)    c.push({ vert: Vr, coul: TF_G_ISOC, nom: trad('isochore') });
+    if (A.isobare)     c.push({ horiz: Pr, coul: TF_G_ISOB, nom: trad('isobare') });
   } else {
     var Sr = ref.S * 1e3, Tr = ref.Tm;
-    if (A.isotherme)   c.push({ horiz: Tr, coul: TF_G_ISOT, nom: 'isotherme' });
-    if (A.adiabatique) c.push({ vert: Sr, coul: TF_G_ADIA, nom: 'adiabatique réversible' });
-    if (A.isochore)    c.push({ f: function (S) { return Tr * Math.exp((S - Sr) * 1e-3 / (n * Cv)); }, coul: TF_G_ISOC, nom: 'isochore' });
-    if (A.isobare)     c.push({ f: function (S) { return Tr * Math.exp((S - Sr) * 1e-3 / (n * Cv * g)); }, coul: TF_G_ISOB, nom: 'isobare' });
+    if (A.isotherme)   c.push({ horiz: Tr, coul: TF_G_ISOT, nom: trad('isotherme') });
+    if (A.adiabatique) c.push({ vert: Sr, coul: TF_G_ADIA, nom: trad('adiabatique réversible') });
+    if (A.isochore)    c.push({ f: function (S) { return Tr * Math.exp((S - Sr) * 1e-3 / (n * Cv)); }, coul: TF_G_ISOC, nom: trad('isochore') });
+    if (A.isobare)     c.push({ f: function (S) { return Tr * Math.exp((S - Sr) * 1e-3 / (n * Cv * g)); }, coul: TF_G_ISOB, nom: trad('isobare') });
   }
   return c;
 }
@@ -1869,12 +1867,12 @@ function _tfgCourbe(c, T, xDe, yDe, vue, cr) {
 // (seules les options du menu en ajoutent), sur une ligne, ou deux si la
 // largeur manque. dessiner faux : renvoie seulement la hauteur de la bande.
 function _tfgLegende(c, d, x0, y0, largeur, fs, dessiner) {
-  var items = [{ type: 'ligne', coul: TF_G_CHEMIN, nom: 'chemin' },
-               { type: 'tirets', coul: '#9aa4ac', nom: 'non défini' },
-               { type: 'point', coul: TF_G_CHEMIN, nom: 'équilibre' },
-               { type: 'actuel', nom: 'actuel' }];
-  if (tfGraphAff.tranches) items.push({ type: 'tranches', nom: 'tranches' });
-  if (d === 'pv' && tfGraphAff.piston) items.push({ type: 'tirets', coul: TF_G_PISTON, nom: 'P piston' });
+  var items = [{ type: 'ligne', coul: TF_G_CHEMIN, nom: trad('chemin') },
+               { type: 'tirets', coul: '#9aa4ac', nom: trad('non défini') },
+               { type: 'point', coul: TF_G_CHEMIN, nom: trad('équilibre') },
+               { type: 'actuel', nom: trad('actuel') }];
+  if (tfGraphAff.tranches) items.push({ type: 'tranches', nom: trad('tranches') });
+  if (d === 'pv' && tfGraphAff.piston) items.push({ type: 'tirets', coul: TF_G_PISTON, nom: trad('P piston') });
 
   c.font = _tfgPolice(fs, false);
   var sw = fs * 1.5, lh = fs * 1.35, ecart = fs * 1.1;

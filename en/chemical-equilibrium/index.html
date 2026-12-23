@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de equilibre/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chemical Equilibrium Simulation — Reversible Reaction and Reaction Quotient</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive chemical equilibrium simulation: follow the reversible reaction A + B ⇌ C + D molecule by molecule, compare Q with K, and explore dynamic equilibrium and yield.">
+  <link rel="canonical" href="https://berdouspc.com/en/chemical-equilibrium/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/equilibre/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/chemical-equilibrium/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/chemical-equilibrium/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../equilibre/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Chemical equilibrium simulation — reversible reaction A + B ⇌ C + D</h1>
+
+<main>
+  <div id="left-col">
+
+    <div class="sim-area">
+      <canvas id="recipient-canvas-1"></canvas>
+    </div>
+    <div class="graph-area" id="graph-area-1">
+      <div id="equilibre-equation">
+        <span id="eq-A">A</span> + <span id="eq-B">B</span> ⇌ <span id="eq-C">C</span> + <span id="eq-D">D</span>
+      </div>
+
+      <div class="view-tabs duo-only">
+        <button class="view-tab active" id="tab-graphe-1" onclick="setView(1, 'graphe')">Graph</button>
+        <button class="view-tab" id="tab-frise-1" onclick="setView(1, 'frise')">Scale Q<sub>r</sub></button>
+      </div>
+      <div class="view-body">
+        <div class="chart-wrap">
+          <canvas id="equilibre-chart-1"></canvas>
+          <div class="equilibre-legende" id="equilibre-legende-1"></div>
+        </div>
+
+        <div class="frise-block">
+          <div class="frise-formulas">
+            <div class="frise-formula">
+              <span>Q<sub>r</sub></span>
+              <span>=</span>
+              <span class="ff-frac">
+                <span class="ff-num"><span class="sp-C">N<sub>C</sub></span> × <span class="sp-D">N<sub>D</sub></span></span>
+                <span class="ff-den"><span class="sp-A">N<sub>A</sub></span> × <span class="sp-B">N<sub>B</sub></span></span>
+              </span>
+            </div>
+            <div class="frise-sep"></div>
+            <div class="frise-formula frise-formula-k">
+              <span>K</span>
+              <span>=</span>
+              <span class="ff-frac">
+                <span class="ff-num">p(<span class="sp-A">A</span> + <span class="sp-B">B</span>)</span>
+                <span class="ff-den">p(<span class="sp-C">C</span> + <span class="sp-D">D</span>)</span>
+              </span>
+              <span>=</span>
+              <span class="ff-val" id="frise-K-val-1">1.00</span>
+            </div>
+          </div>
+          <div class="frise-wrap">
+            <canvas id="frise-canvas-1"></canvas>
+          </div>
+          <label class="frise-check">
+            <input type="checkbox" id="ck-qr-inst-1" checked
+                   onchange="onToggleQrInstant(1, this.checked)">
+            <span>Show live Q<sub>r</sub></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="sim-area duo-only">
+      <canvas id="recipient-canvas-2"></canvas>
+    </div>
+
+    <div class="graph-area duo-only" id="graph-area-2">
+      <div class="view-tabs duo-only">
+        <button class="view-tab active" id="tab-graphe-2" onclick="setView(2, 'graphe')">Graph</button>
+        <button class="view-tab" id="tab-frise-2" onclick="setView(2, 'frise')">Scale Q<sub>r</sub></button>
+      </div>
+
+      <div class="view-body">
+        <div class="chart-wrap">
+          <canvas id="equilibre-chart-2"></canvas>
+          <div class="equilibre-legende" id="equilibre-legende-2"></div>
+        </div>
+
+        <div class="frise-block">
+          <div class="frise-formulas">
+            <div class="frise-formula">
+              <span>Q<sub>r</sub></span>
+              <span>=</span>
+              <span class="ff-frac">
+                <span class="ff-num"><span class="sp-C">N<sub>C</sub></span> × <span class="sp-D">N<sub>D</sub></span></span>
+                <span class="ff-den"><span class="sp-A">N<sub>A</sub></span> × <span class="sp-B">N<sub>B</sub></span></span>
+              </span>
+            </div>
+            <div class="frise-sep"></div>
+            <div class="frise-formula frise-formula-k">
+              <span>K</span>
+              <span>=</span>
+              <span class="ff-frac">
+                <span class="ff-num">p(<span class="sp-A">A</span> + <span class="sp-B">B</span>)</span>
+                <span class="ff-den">p(<span class="sp-C">C</span> + <span class="sp-D">D</span>)</span>
+              </span>
+              <span>=</span>
+              <span class="ff-val" id="frise-K-val-2">1.00</span>
+            </div>
+          </div>
+          <div class="frise-wrap">
+            <canvas id="frise-canvas-2"></canvas>
+          </div>
+          <label class="frise-check">
+            <input type="checkbox" id="ck-qr-inst-2" checked
+                   onchange="onToggleQrInstant(2, this.checked)">
+            <span>Show live Q<sub>r</sub></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div id="panel">
+    <div id="panel-body">
+      <div class="panel-title">Chemical equilibrium</div>
+      <div class="panel-section">
+        <div class="section-title">Controls</div>
+        <div class="btn-row">
+          <button id="btn-playpause" class="btn btn-play" onclick="togglePause()">▶ Start</button>
+          <button class="btn btn-raz" onclick="resetSim()">↺ Reset</button>
+        </div>
+
+        <div class="param-row param-row-after-btn">
+          <label>Animation speed
+            <span class="param-value">×<span id="lbl-speed">1.00</span></span>
+          </label>
+          <input type="range" id="sl-speed" min="0" max="3" step="1" value="2"
+                 oninput="onSliderSpeed(this.value)">
+          <div class="slider-ticks">
+            <span style="--tick-frac:0">×0.10</span>
+            <span style="--tick-frac:0.3333">×0.50</span>
+            <span style="--tick-frac:0.6667">×1.00</span>
+            <span style="--tick-frac:1">×2.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Settings</div>
+        <div class="param-row">
+          <label>Number of simulations</label>
+          <div class="nsim-toggle">
+            <button class="nsim-btn active" id="btn-nsim-1" onclick="setSimCount(1)">1</button>
+            <button class="nsim-btn" id="btn-nsim-2" onclick="setSimCount(2)">2</button>
+          </div>
+        </div>
+        <div class="sim-group-title duo-only">Simulation 1</div>
+        <div class="param-row">
+          <label><span><span class="param-swatch" id="swatch-NA-1"></span>Initial A molecules</span>
+            <span class="param-value"><span id="lbl-NA-1">40</span></span>
+          </label>
+          <input type="range" id="sl-NA-1" min="0" max="300" step="5" value="40"
+                 oninput="onSliderNA(1, this.value)">
+        </div>
+
+        <div class="param-row">
+          <label><span><span class="param-swatch" id="swatch-NB-1"></span>Initial B molecules</span>
+            <span class="param-value"><span id="lbl-NB-1">40</span></span>
+          </label>
+          <input type="range" id="sl-NB-1" min="0" max="300" step="5" value="40"
+                 oninput="onSliderNB(1, this.value)">
+        </div>
+
+        <div class="param-row">
+          <label><span><span class="param-swatch" id="swatch-NC-1"></span>Initial C molecules</span>
+            <span class="param-value"><span id="lbl-NC-1">10</span></span>
+          </label>
+          <input type="range" id="sl-NC-1" min="0" max="300" step="5" value="10"
+                 oninput="onSliderNC(1, this.value)">
+        </div>
+
+        <div class="param-row">
+          <label><span><span class="param-swatch" id="swatch-ND-1"></span>Initial D molecules</span>
+            <span class="param-value"><span id="lbl-ND-1">10</span></span>
+          </label>
+          <input type="range" id="sl-ND-1" min="0" max="300" step="5" value="10"
+                 oninput="onSliderND(1, this.value)">
+        </div>
+        <div class="param-row">
+          <label>Probability A + B
+            <span class="param-value"><span id="lbl-probAB-1">50</span> %</span>
+          </label>
+          <input type="range" id="sl-probAB-1" min="0" max="100" step="1" value="50"
+                 oninput="onSliderProbAB(1, this.value)">
+        </div>
+
+        <div class="param-row">
+          <label>Probability C + D
+            <span class="param-value"><span id="lbl-probCD-1">50</span> %</span>
+          </label>
+          <input type="range" id="sl-probCD-1" min="0" max="100" step="1" value="50"
+                 oninput="onSliderProbCD(1, this.value)">
+        </div>
+        <div class="duo-only">
+          <div class="sim-group-title">Simulation 2</div>
+
+          <div class="param-row">
+            <label><span><span class="param-swatch" id="swatch-NA-2"></span>Initial A molecules</span>
+              <span class="param-value"><span id="lbl-NA-2">40</span></span>
+            </label>
+            <input type="range" id="sl-NA-2" min="0" max="300" step="5" value="40"
+                   oninput="onSliderNA(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label><span><span class="param-swatch" id="swatch-NB-2"></span>Initial B molecules</span>
+              <span class="param-value"><span id="lbl-NB-2">40</span></span>
+            </label>
+            <input type="range" id="sl-NB-2" min="0" max="300" step="5" value="40"
+                   oninput="onSliderNB(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label><span><span class="param-swatch" id="swatch-NC-2"></span>Initial C molecules</span>
+              <span class="param-value"><span id="lbl-NC-2">10</span></span>
+            </label>
+            <input type="range" id="sl-NC-2" min="0" max="300" step="5" value="10"
+                   oninput="onSliderNC(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label><span><span class="param-swatch" id="swatch-ND-2"></span>Initial D molecules</span>
+              <span class="param-value"><span id="lbl-ND-2">10</span></span>
+            </label>
+            <input type="range" id="sl-ND-2" min="0" max="300" step="5" value="10"
+                   oninput="onSliderND(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label>Probability A + B
+              <span class="param-value"><span id="lbl-probAB-2">50</span> %</span>
+            </label>
+            <input type="range" id="sl-probAB-2" min="0" max="100" step="1" value="50"
+                   oninput="onSliderProbAB(2, this.value)">
+          </div>
+
+          <div class="param-row">
+            <label>Probability C + D
+              <span class="param-value"><span id="lbl-probCD-2">50</span> %</span>
+            </label>
+            <input type="range" id="sl-probCD-2" min="0" max="100" step="1" value="50"
+                   oninput="onSliderProbCD(2, this.value)">
+          </div>
+        </div>
+
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Amounts</div>
+
+        <div class="sim-group-title duo-only">Simulation 1</div>
+        <button class="btn btn-toggle-one" id="btn-theo-1"
+                onclick="toggleTheoretical(1)">Theoretical final amounts</button>
+
+        <div class="readout">
+          <div class="ro-label">Current amounts</div>
+          <div class="ro-chocs-grid">
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-A-1">A</span>
+              <span class="ro-choc-val" id="ro-A-1">40</span>
+            </div>
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-B-1">B</span>
+              <span class="ro-choc-val" id="ro-B-1">40</span>
+            </div>
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-C-1">C</span>
+              <span class="ro-choc-val" id="ro-C-1">10</span>
+            </div>
+            <div class="ro-choc-item">
+              <span class="ro-choc-label" id="ro-lbl-D-1">D</span>
+              <span class="ro-choc-val" id="ro-D-1">10</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="duo-only">
+          <div class="sim-group-title">Simulation 2</div>
+          <button class="btn btn-toggle-one" id="btn-theo-2"
+                  onclick="toggleTheoretical(2)">Theoretical final amounts</button>
+
+          <div class="readout">
+            <div class="ro-label">Current amounts</div>
+            <div class="ro-chocs-grid">
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-A-2">A</span>
+                <span class="ro-choc-val" id="ro-A-2">40</span>
+              </div>
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-B-2">B</span>
+                <span class="ro-choc-val" id="ro-B-2">40</span>
+              </div>
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-C-2">C</span>
+                <span class="ro-choc-val" id="ro-C-2">10</span>
+              </div>
+              <div class="ro-choc-item">
+                <span class="ro-choc-label" id="ro-lbl-D-2">D</span>
+                <span class="ro-choc-val" id="ro-D-2">10</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../equilibre/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../equilibre/i18n/en.js"></script>
+<script src="../../equilibre/js/sim.js"></script>
+<script src="../../equilibre/js/recipient.js"></script>
+<script src="../../equilibre/js/graph.js"></script>
+<script src="../../equilibre/js/frise.js"></script>
+<script src="../../equilibre/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../equilibre/js/aide-contenu.js"></script>
+<script src="../../equilibre/js/sections-repliables.js"></script>
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

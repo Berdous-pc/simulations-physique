@@ -66,7 +66,7 @@ function animLoop(ts) {
 
   sim.animRunning = false; sim.animPaused = true;
   const btn = document.getElementById('btn-pause-play');
-  if (btn) { btn.textContent = '▶ Lancer'; btn.classList.remove('active'); }
+  if (btn) { btn.textContent = trad('▶ Lancer'); btn.classList.remove('active'); }
   draw();
   return false;
 }
@@ -403,7 +403,7 @@ function setRayMode(mode) {
     // l'utilisateur garde le zoom et le recadrage qu'il vient de choisir.
     sim.animPaused = true;
     const btn = document.getElementById('btn-pause-play');
-    if (btn) { btn.textContent = '▶ Lancer'; btn.classList.remove('active'); }
+    if (btn) { btn.textContent = trad('▶ Lancer'); btn.classList.remove('active'); }
     startAnim();
   }
 }
@@ -412,14 +412,14 @@ function toggleOeil(forceOff) {
   sim.oeilActif = forceOff ? false : !sim.oeilActif;
   const btn = document.getElementById('btn-oeil');
   if (sim.oeilActif) {
-    btn.textContent = 'Ajouter un œil : OUI';
+    btn.textContent = trad('Ajouter un œil : OUI');
     btn.classList.add('active');
     // On restitue l'écart choisi par l'utilisateur : masquer puis réafficher
     // l'œil replaçait l'observateur à 20 cm, réglage perdu.
     sim.xOeil = sim.x2 + Math.max(MIN_EYE_GAP_CM, sim.eyeGapCm);
   } else {
     sim.eyeGapCm = Math.max(MIN_EYE_GAP_CM, sim.xOeil - sim.x2);
-    btn.textContent = 'Ajouter un œil : NON';
+    btn.textContent = trad('Ajouter un œil : NON');
     btn.classList.remove('active');
   }
   compute();
@@ -430,10 +430,10 @@ function toggleLegende() {
   sim.legendeActif = !sim.legendeActif;
   const btn = document.getElementById('btn-legende');
   if (sim.legendeActif) {
-    btn.textContent = 'Légende : OUI';
+    btn.textContent = trad('Légende : OUI');
     btn.classList.add('active');
   } else {
-    btn.textContent = 'Légende : NON';
+    btn.textContent = trad('Légende : NON');
     btn.classList.remove('active');
   }
   sim.rayMode === 'instant' ? draw() : restartAnim();
@@ -443,10 +443,10 @@ function togglePausePlay() {
   sim.animPaused = !sim.animPaused;
   const btn = document.getElementById('btn-pause-play');
   if (sim.animPaused) {
-    btn.textContent = '▶ Lancer'; btn.classList.remove('active');
+    btn.textContent = trad('▶ Lancer'); btn.classList.remove('active');
     stopAnimLoop();
   } else {
-    btn.textContent = '⏸ Pause'; btn.classList.add('active');
+    btn.textContent = trad('⏸ Pause'); btn.classList.add('active');
     // L'animation terminée reste à animT = 1 : sans remise à zéro, Lancer
     // n'avait plus aucun effet une fois la propagation arrivée au bout.
     if (sim.animT >= 1.0) sim.animT = 0;
@@ -476,7 +476,7 @@ function resetAnim() {
    par un facteur 2 en dur dans la marche avant de animLoop — que la branche
    de rembobinage, elle, n'avait pas. */
 const SPEED_VALS   = [0.1, 0.25, 0.5, 0.75, 1.0];
-const SPEED_LABELS = ['×0,1', '×0,25', '×0,5', '×0,75', '×1'];
+const SPEED_LABELS = ['×0.1', '×0.25', '×0.5', '×0.75', '×1'].map(I18n.decimal);
 
 (function() {
   let isDragging = false, isRewind = false;
@@ -596,7 +596,7 @@ const SPEED_LABELS = ['×0,1', '×0,25', '×0,5', '×0,75', '×1'];
 for (const [n, regler] of [['f1', onSliderF1], ['f2', onSliderF2]]) {
   Saisie.lier({
     champ: 'num-' + n, curseur: 'sl-' + n, min: 5, max: 100,
-    lire: () => '+' + sim[n].toFixed(1).replace('.', ','),
+    lire: () => '+' + sim[n].toFixed(1).replace('.', I18n.virgule),
     regler: v => { document.getElementById('sl-' + n).value = v; regler(v); },
   });
 }
@@ -604,7 +604,7 @@ Saisie.lier({
   champ: 'num-alpha', curseur: 'sl-alpha', min: -30, max: 30, sansZero: () => sim.rayMode === 'construction',
   // sim.alpha reste signé (sens d'inclinaison du faisceau) ; l'angle affiché
   // est compté en valeur absolue.
-  lire: () => String(Math.abs(sim.alpha)).replace('.', ','),
+  lire: () => String(Math.abs(sim.alpha)).replace('.', I18n.virgule),
   regler: (v, txt) => {
     if (v === 0 && sim.rayMode === 'construction') return;   // rien à construire
     // Sans signe écrit, le sens d'inclinaison ne change pas

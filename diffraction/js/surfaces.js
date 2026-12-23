@@ -346,8 +346,8 @@ var simSurf = {
 
 // Options de graphe disponibles pour l'onglet Ondes de surfaces
 var SURF_GRAPH_TABS = [
-    { key: 'amp-t', label: 'Hauteur(t)', title: 'Hauteur de l\'eau au point M en fonction du temps' },
-    { key: 'amp-y', label: 'Amplitude(y)', title: 'Amplitude des vagues le long de l\'axe y' }
+    { key: 'amp-t', label: trad('Hauteur(t)'), title: trad('Hauteur de l\'eau au point M en fonction du temps') },
+    { key: 'amp-y', label: trad('Amplitude(y)'), title: trad('Amplitude des vagues le long de l\'axe y') }
 ];
 
 // ══════════════════════════════════════════════════════════════════════
@@ -1252,7 +1252,7 @@ function _drawSurfAmpT(ctx, x0, y0, W, H) {
     for (var v = -1; v <= 1; v += 0.5) {
         var yc = py(v);
         ctx.beginPath(); ctx.moveTo(x0 + GL, yc); ctx.lineTo(x0 + GL + pW, yc); ctx.stroke();
-        ctx.fillText(v.toFixed(1).replace('.', ','), x0 + GL - 8, yc);
+        ctx.fillText(v.toFixed(1).replace('.', I18n.virgule), x0 + GL - 8, yc);
     }
     ctx.strokeStyle = '#b0a898';
     ctx.lineWidth = 1;
@@ -1301,14 +1301,14 @@ function _drawSurfAmpT(ctx, x0, y0, W, H) {
     ctx.font = 'bold 15px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText('Temps (s)', x0 + GL + pW / 2, y0 + H - 2);
+    ctx.fillText(trad('Temps (s)'), x0 + GL + pW / 2, y0 + H - 2);
 
     ctx.save();
     ctx.translate(x0 + 12, y0 + GT + pH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('Hauteur', 0, 0);
+    ctx.fillText(trad('Hauteur'), 0, 0);
     ctx.restore();
 }
 
@@ -1366,7 +1366,7 @@ function _drawSurfAmpY(ctx, x0, y0, W, H) {
         var vyr = Math.round(vy / yStep) * yStep;
         var yc = py(vyr);
         ctx.beginPath(); ctx.moveTo(x0 + GL, yc); ctx.lineTo(x0 + GL + pW, yc); ctx.stroke();
-        ctx.fillText(vyr.toFixed(2).replace('.', ','), x0 + GL - 8, yc);
+        ctx.fillText(vyr.toFixed(2).replace('.', I18n.virgule), x0 + GL - 8, yc);
     }
     ctx.strokeStyle = '#b0a898';
     ctx.lineWidth = 1;
@@ -1416,7 +1416,7 @@ function _drawSurfAmpY(ctx, x0, y0, W, H) {
     ctx.rotate(-Math.PI / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('Amplitude', 0, 0);
+    ctx.fillText(trad('Amplitude'), 0, 0);
     ctx.restore();
 }
 
@@ -1482,7 +1482,7 @@ function _buildSurfGraphCtrl() {
 function _surfMakeDualBtn() {
     var btn = document.createElement('button');
     btn.className = 'graph-mode-btn' + (simSurf.graphMode === 'dual' ? ' active' : '');
-    btn.textContent = simSurf.graphMode === 'dual' ? '2 graphes' : '1 graphe';
+    btn.textContent = simSurf.graphMode === 'dual' ? trad('2 graphes') : trad('1 graphe');
     btn.style.cssText = 'flex-shrink:0';
     btn.onclick = function () { toggleSurfDualGraph(); };
     return btn;
@@ -1629,7 +1629,7 @@ function _surfSetViewCm(cm, syncSlider) {
     // (cf. bornes SURF_VIEW_*). La largeur de vue en cm, elle, se lit sur la barre d'échelle
     // dessinée dans le bassin (cf. _drawSurfScaleBar).
     var lbl = document.getElementById('lbl-zoom-surf');
-    if (lbl) lbl.textContent = (SURF_VIEW_DEFAULT_CM / s.viewCm).toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = (SURF_VIEW_DEFAULT_CM / s.viewCm).toFixed(1).replace('.', I18n.virgule);
     if (syncSlider) {
         var sl = document.getElementById('sl-zoom-surf');
         if (sl) sl.value = _surfSliderFromView(s.viewCm);
@@ -1726,8 +1726,8 @@ function togglePauseSurfaces() {
     simSurf.paused = !simSurf.paused;
     var btn = document.getElementById('btn-playpause-surf');
     if (!btn) return;
-    if (simSurf.paused) { btn.textContent = '▶ Reprendre'; btn.className = 'btn btn-play'; }
-    else                { btn.textContent = '⏸ Pause';     btn.className = 'btn btn-pause'; }
+    if (simSurf.paused) { btn.textContent = trad('▶ Reprendre'); btn.className = 'btn btn-play'; }
+    else                { btn.textContent = trad('⏸ Pause');     btn.className = 'btn btn-pause'; }
 }
 
 var SURF_SPEED_STEPS = [0.10, 0.25, 0.50, 1.00];
@@ -1736,13 +1736,13 @@ function onSliderSpeedSurf(v) {
     var idx = parseInt(v, 10);
     simSurf.speedFactor = SURF_SPEED_STEPS[idx];
     var lbl = document.getElementById('lbl-speed-surf');
-    if (lbl) lbl.textContent = simSurf.speedFactor.toFixed(2).replace('.', ',');
+    if (lbl) lbl.textContent = simSurf.speedFactor.toFixed(2).replace('.', I18n.virgule);
 }
 
 function onSliderLambdaSurf(v) {
     simSurf.lambda = parseFloat(v);
     var lbl = document.getElementById('lbl-lambda-surf');
-    if (lbl) lbl.textContent = simSurf.lambda.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simSurf.lambda.toFixed(1).replace('.', I18n.virgule);
     updateSurfGeometry();
     _updateSurfRatioReadout();
 }
@@ -1750,7 +1750,7 @@ function onSliderLambdaSurf(v) {
 function onSliderASurf(v) {
     simSurf.a = parseFloat(v);
     var lbl = document.getElementById('lbl-a-surf');
-    if (lbl) lbl.textContent = simSurf.a.toFixed(1).replace('.', ',');
+    if (lbl) lbl.textContent = simSurf.a.toFixed(1).replace('.', I18n.virgule);
     updateSurfGeometry();
     _updateSurfRatioReadout();
 }
@@ -1774,13 +1774,13 @@ function _updateSurfRatioReadout() {
     var el = document.getElementById('ro-a-lambda-surf');
     if (el) {
         var ratio = simSurf.lambda / simSurf.a;
-        el.textContent = ratio.toFixed(2).replace('.', ',');
+        el.textContent = ratio.toFixed(2).replace('.', I18n.virgule);
     }
     var elRad = document.getElementById('ro-theta-rad-surf');
     var elDeg = document.getElementById('ro-theta-deg-surf');
     var theta = _surfFindFirstMinTheta(simSurf.lambda, simSurf.a);
-    if (elRad) elRad.textContent = theta.toFixed(4).replace('.', ',');
-    if (elDeg) elDeg.textContent = (theta * 180 / Math.PI).toFixed(2).replace('.', ',');
+    if (elRad) elRad.textContent = theta.toFixed(4).replace('.', I18n.virgule);
+    if (elDeg) elDeg.textContent = (theta * 180 / Math.PI).toFixed(2).replace('.', I18n.virgule);
     _syncSurfAngleWarning();
 }
 
@@ -1873,8 +1873,8 @@ function resetSurfaces() {
     if (slA)      slA.value = simSurf.a;
     var lblLambda = document.getElementById('lbl-lambda-surf');
     var lblA      = document.getElementById('lbl-a-surf');
-    if (lblLambda) lblLambda.textContent = simSurf.lambda.toFixed(1).replace('.', ',');
-    if (lblA)      lblA.textContent = simSurf.a.toFixed(1).replace('.', ',');
+    if (lblLambda) lblLambda.textContent = simSurf.lambda.toFixed(1).replace('.', I18n.virgule);
+    if (lblA)      lblA.textContent = simSurf.a.toFixed(1).replace('.', I18n.virgule);
 
     simSurf.showGraph = false;
     syncSurfGraphUI();

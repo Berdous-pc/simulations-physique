@@ -41,7 +41,7 @@ var TF_CY_CHAMPS = {
 // isochores (Stirling), volume de l'isochore et pression de l'isobare
 // (Lenoir, les deux coordonnées de A)
 var TF_CYCLES = {
-  allerretour : { nom: 'Aller-retour', champs: ['Pmin', 'Pmax'], defaut: { Pmin: 100e3, Pmax: 250e3 } },
+  allerretour : { nom: trad('Aller-retour'), champs: ['Pmin', 'Pmax'], defaut: { Pmin: 100e3, Pmax: 250e3 } },
   carnot      : { nom: 'Carnot',       champs: ['Pmin', 'Pmax'], defaut: { Pmin: 20e3, Pmax: 100e3 } },
   stirling    : { nom: 'Stirling',     champs: ['Vmin', 'Vmax'], defaut: { Vmin: 0.3e-3, Vmax: 0.6e-3 } },
   lenoir      : { nom: 'Lenoir',       champs: ['Vmin', 'PA'],   defaut: { Vmin: 0.3e-3, PA: 100e3 } }
@@ -88,43 +88,43 @@ function _tfCyCalculer() {
     d.etapes.push({ titre: titre, type: type, tenu: tenu, fond: fond, loi: loi, V: V, T: T });
   };
   if (C.cle !== 'allerretour' && Th - Tc < 1) {
-    d.erreur = 'Il faut deux sources à des températures différentes (Montage, flèche ▾).';
+    d.erreur = trad('Il faut deux sources à des températures différentes (Montage, flèche ▾).');
     return d;
   }
   if (C.cle === 'allerretour') {
     // A : plus grand volume, à P min ; compression jusqu'à P max
     var T0 = tfDepart.T0, VB = TF_CY_VGRAND * Math.pow(v.Pmin / v.Pmax, 1 / g);
-    if (v.Pmax < 1.2 * v.Pmin) d.erreur = 'P max doit dépasser ' + _tfCyFmtP(1.2 * v.Pmin) + '.';
+    if (v.Pmax < 1.2 * v.Pmin) d.erreur = trad('P max doit dépasser {p}.', { p: _tfCyFmtP(1.2 * v.Pmin) });
     d.A = { V: TF_CY_VGRAND, T: T0, P: v.Pmin };
-    et('Compression adiabatique', 'P', false, 'isolant', 'adia', VB, T0 * Math.pow(TF_CY_VGRAND / VB, g - 1));
-    et('Détente adiabatique', 'P', false, 'isolant', 'adia', TF_CY_VGRAND, T0);
+    et(trad('Compression adiabatique'), 'P', false, 'isolant', 'adia', VB, T0 * Math.pow(TF_CY_VGRAND / VB, g - 1));
+    et(trad('Détente adiabatique'), 'P', false, 'isolant', 'adia', TF_CY_VGRAND, T0);
   } else if (C.cle === 'carnot') {
     // A à P max et T chaude, C à P min et T froide (plus grand volume) ;
     // adiabatiques entre Th et Tc : P·T^(−γ/(γ−1)) constant
     var rP = Math.pow(Th / Tc, g / (g - 1));
-    if (v.Pmax < 1.05 * rP * v.Pmin) d.erreur = 'Pour ces deux sources, P max doit dépasser ' + _tfCyFmtP(1.05 * rP * v.Pmin) + '.';
+    if (v.Pmax < 1.05 * rP * v.Pmin) d.erreur = trad('Pour ces deux sources, P max doit dépasser {p}.', { p: _tfCyFmtP(1.05 * rP * v.Pmin) });
     n = v.Pmin * TF_CY_VGRAND / (TF_R * Tc);
     d.A = { V: n * TF_R * Th / v.Pmax, T: Th, P: v.Pmax };
-    et('Détente isotherme', 'P', false, ch, 'isoT', n * TF_R * Th / (v.Pmin * rP), Th);
-    et('Détente adiabatique', 'P', false, 'isolant', 'adia', TF_CY_VGRAND, Tc);
-    et('Compression isotherme', 'P', false, fr, 'isoT', n * TF_R * Tc / (v.Pmax / rP), Tc);
-    et('Compression adiabatique', 'P', false, 'isolant', 'adia', d.A.V, Th);
+    et(trad('Détente isotherme'), 'P', false, ch, 'isoT', n * TF_R * Th / (v.Pmin * rP), Th);
+    et(trad('Détente adiabatique'), 'P', false, 'isolant', 'adia', TF_CY_VGRAND, Tc);
+    et(trad('Compression isotherme'), 'P', false, fr, 'isoT', n * TF_R * Tc / (v.Pmax / rP), Tc);
+    et(trad('Compression adiabatique'), 'P', false, 'isolant', 'adia', d.A.V, Th);
   } else if (C.cle === 'stirling') {
     // Pression de A : celle du point de départ
-    if (v.Vmax < 1.2 * v.Vmin) d.erreur = 'V max doit dépasser ' + _tfCyFmtV(1.2 * v.Vmin) + '.';
+    if (v.Vmax < 1.2 * v.Vmin) d.erreur = trad('V max doit dépasser {v}.', { v: _tfCyFmtV(1.2 * v.Vmin) });
     d.A = { V: v.Vmin, T: Th, P: tfDepart.P0 };
-    et('Détente isotherme', 'P', false, ch, 'isoT', v.Vmax, Th);
-    et('Refroidissement isochore', 'fond', true, fr, 'isoV', v.Vmax, Tc);
-    et('Compression isotherme', 'P', false, fr, 'isoT', v.Vmin, Tc);
-    et('Chauffage isochore', 'fond', true, ch, 'isoV', v.Vmin, Th);
+    et(trad('Détente isotherme'), 'P', false, ch, 'isoT', v.Vmax, Th);
+    et(trad('Refroidissement isochore'), 'fond', true, fr, 'isoV', v.Vmax, Tc);
+    et(trad('Compression isotherme'), 'P', false, fr, 'isoT', v.Vmin, Tc);
+    et(trad('Chauffage isochore'), 'fond', true, ch, 'isoV', v.Vmin, Th);
   } else {
     // Lenoir : chauffage à volume constant, détente adiabatique jusqu'à la
     // pression de A, refroidissement à pression constante (piston libre)
     var Vc = v.Vmin * Math.pow(Th / Tc, 1 / g);
     d.A = { V: v.Vmin, T: Tc, P: v.PA };
-    et('Chauffage isochore', 'fond', true, ch, 'isoV', v.Vmin, Th);
-    et('Détente adiabatique', 'P', false, 'isolant', 'adia', Vc, Th * Math.pow(v.Vmin / Vc, g - 1));
-    et('Refroidissement isobare', 'fond', false, fr, 'isoP', v.Vmin, Tc);
+    et(trad('Chauffage isochore'), 'fond', true, ch, 'isoV', v.Vmin, Th);
+    et(trad('Détente adiabatique'), 'P', false, 'isolant', 'adia', Vc, Th * Math.pow(v.Vmin / Vc, g - 1));
+    et(trad('Refroidissement isobare'), 'fond', false, fr, 'isoP', v.Vmin, Tc);
   }
   n = d.A.P * d.A.V / (TF_R * d.A.T);
   d.etapes.forEach(function (s) { s.P = n * TF_R * s.T / s.V; });
@@ -132,10 +132,10 @@ function _tfCyCalculer() {
   var pts = [d.A].concat(d.etapes);
   for (k = 0; k < pts.length && !d.erreur; k++) {
     if (pts[k].V > TF_CY_VMAX * (1 + 1e-9) || pts[k].V < TF_CY_VMIN * (1 - 1e-9)) {
-      d.erreur = 'Le cycle sortirait du cylindre (' + _tfCyFmtV(TF_CY_VMIN) + ' à ' + _tfCyFmtV(TF_CY_VMAX)
-               + ') : rapprochez les réglages.';
+      d.erreur = trad('Le cycle sortirait du cylindre ({a} à {b}) : rapprochez les réglages.',
+                      { a: _tfCyFmtV(TF_CY_VMIN), b: _tfCyFmtV(TF_CY_VMAX) });
     } else if (pts[k].P > TF_CY_PMAX * (1 + 1e-9)) {
-      d.erreur = 'La pression dépasserait ' + _tfCyFmtP(TF_CY_PMAX) + ' : baissez les réglages.';
+      d.erreur = trad('La pression dépasserait {p} : baissez les réglages.', { p: _tfCyFmtP(TF_CY_PMAX) });
     }
   }
   return d;
@@ -263,9 +263,9 @@ function tfCyOnNbPas(val) {
 }
 
 function _tfCyLibN(N) {
-  return N === 1 ? '1 pas : chaque étape brutale (échelon)'
-       : isFinite(N) ? N + ' pas par étape, retour à l’équilibre entre deux pas'
-       : 'pas infinitésimal : chaque étape réversible';
+  return N === 1 ? trad('1 pas : chaque étape brutale (échelon)')
+       : isFinite(N) ? trad('{n} pas par étape, retour à l’équilibre entre deux pas', { n: N })
+       : trad('pas infinitésimal : chaque étape réversible');
 }
 
 function tfCyArreter() {
@@ -394,10 +394,10 @@ function _tfCyTic() {
 
 // ── Affichage ──
 function _tfCyDetail(d, s) {
-  var src = function (f) { return 'source ' + f + ' (' + Math.round(_tfCyTSource(f)) + ' K)'; };
+  var src = function (f) { return trad('source {n}', { n: f }) + ' (' + Math.round(_tfCyTSource(f)) + ' K)'; };
   if (s.type === 'P') return '→ ' + _tfFmt(s.P / 1e3, 1) + ' kPa (' + _tfCyFmtV(s.V) + ') · '
-                           + (s.fond === 'isolant' ? 'paroi isolante' : src(s.fond));
-  return '→ ' + Math.round(s.T) + ' K · ' + (s.tenu ? 'piston tenu, ' : 'piston libre, ') + src(s.fond);
+                           + (s.fond === 'isolant' ? trad('paroi isolante') : src(s.fond));
+  return '→ ' + Math.round(s.T) + ' K · ' + (s.tenu ? trad('piston tenu') : trad('piston libre')) + ', ' + src(s.fond);
 }
 
 function _tfMajCycle(force) {
@@ -423,8 +423,8 @@ function _tfMajCycle(force) {
   });
 
   var info = d.erreur ? d.erreur
-    : C.cle === 'allerretour' ? 'Sur l’isolant, piston libre.'
-    : 'Source chaude : ' + d.ch + ' (' + Math.round(d.Th) + ' K) · froide : ' + d.fr + ' (' + Math.round(d.Tc) + ' K)';
+    : C.cle === 'allerretour' ? trad('Sur l’isolant, piston libre.')
+    : trad('Source chaude : {a} ({b} K) · froide : {c} ({d} K)', { a: d.ch, b: Math.round(d.Th), c: d.fr, d: Math.round(d.Tc) });
   var attente = !d.erreur && _tfDepartModifie();
 
   // Étapes : faites (manière), à faire (boutons), à venir
@@ -442,8 +442,8 @@ function _tfMajCycle(force) {
   });
   // Ligne de fin de tour toujours présente (vide pendant le tour) : la
   // suite du panneau ne bouge pas quand le tour finit
-  h += '<div class="tf-cy-fin">' + (!C.tour ? '&nbsp;' : tfEtapesCycle() ? '⟳ Revenu en A : bilan du cycle dans Bilan.'
-       : 'Tour fini, mais le gaz n’est pas revenu en A.') + '</div>';
+  h += '<div class="tf-cy-fin">' + (!C.tour ? '&nbsp;' : tfEtapesCycle() ? trad('⟳ Revenu en A : bilan du cycle dans Bilan.')
+       : trad('Tour fini, mais le gaz n’est pas revenu en A.')) + '</div>';
 
   var sig = [h, info, attente, pret, repos, !!C.run, C.k].join('#');
   if (!force && sig === _tfCyHtml) { _tfCyMajEnCours(); return; }
@@ -465,8 +465,8 @@ function _tfCyMajEnCours() {
   E.encours.style.display = C.run ? '' : 'none';
   if (!C.run) return;
   var n = C.def.etapes.length;
-  E.encoursTxt.textContent = (C.run.seul ? 'Étape ' : (isFinite(C.run.N) ? C.run.N + ' pas' : 'Pas infinitésimal') + ' · étape ')
-    + (C.k + 1) + ' / ' + n + '…';
+  E.encoursTxt.textContent = (C.run.seul ? trad('Étape {a} / {b}', { a: C.k + 1, b: n })
+    : (isFinite(C.run.N) ? _tfNPas(C.run.N) : trad('Pas infinitésimal')) + ' · ' + trad('étape {a} / {b}', { a: C.k + 1, b: n })) + '…';
 }
 
 function tfCyclesInit() {

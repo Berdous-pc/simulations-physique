@@ -35,6 +35,7 @@ plusieurs fonctions au choix, une animation `Δt → 0` et le graphe de `f′`.
 ```
 derivee/
 ├── index.html         ← structure HTML uniquement
+├── i18n/en.js       ← textes anglais ; `../i18n/i18n.js` est le premier script de la page, `en/derivative/` est fabriquée par `../i18n/generer.py`
 ├── ARCHITECTURE.md    ← ce fichier
 ├── aide-captures.js   ← description des images fléchées de l'aide (non chargé par la page)
 ├── images/aide/       ← ces images, fabriquées par `../aide/captures.py`

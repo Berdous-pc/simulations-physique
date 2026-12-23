@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de ondes/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mechanical Waves Simulation — Wave on a String, Sound and Water Waves</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive simulation of mechanical waves: pulses and sine waves on a string, sound waves in a tube of gas, and circular water waves, with graphs, stopwatch and wavelength.">
+  <link rel="canonical" href="https://berdouspc.com/en/mechanical-waves/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/ondes/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/mechanical-waves/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/mechanical-waves/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../ondes/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+  <script>
+    var _hash = location.hash.replace('#', '');
+    if (_hash === 'corde' || _hash === 'son' || _hash === 'vagues' || _hash === '') {
+      document.documentElement.classList.add('init-graph-hidden');
+    }
+  </script>
+</head>
+<body>
+<h1 class="sr-only">Mechanical waves simulation — wave on a string, sound wave and water waves</h1>
+
+<main>
+  <div id="left-col">
+    <div id="anim-area">
+      <div id="anim-source-spacer"></div>
+      <div id="tube-top-btns">
+        <button class="btn-tube-top son-only"
+                id="btn-pressure-color" onclick="togglePressureColor()">
+          Colour by pressure
+        </button>
+        <button class="btn-tube-top son-only"
+                id="btn-select" onclick="toggleSelect()">
+          Select particles
+        </button>
+        <button class="btn-tube-top vagues-only" style="display:none;"
+                id="btn-view-coupe-vagues" onclick="toggleViewVagues()">
+          Side view
+        </button>
+        <button class="btn-tube-top beacon1-btn"
+                id="btn-beacon1" onclick="toggleBeaconActive(1)">
+          Marker 1
+        </button>
+        <button class="btn-tube-top beacon2-btn"
+                id="btn-beacon2" onclick="toggleBeaconActive(2)">
+          Marker 2
+        </button>
+      </div>
+      <div id="orbites-btns">
+        <button class="btn-tube-top" id="btn-orbites-vagues"
+                onclick="toggleOrbitesVagues()"
+                title="Show the elliptical paths of the water molecules at different depths">
+          Paths of the water molecules
+        </button>
+      </div>
+      <div id="source-col">
+        <div class="chrono-box" id="chrono-son">
+          <div class="chrono-display">
+            <span class="chrono-value" id="chrono-value-son">0.00</span>
+            <span class="chrono-unit-lbl" id="chrono-unit-lbl-son">s</span>
+          </div>
+          <div class="chrono-ctrl">
+            <button class="chrono-btn" id="btn-chrono-start-son"
+                    onclick="toggleChrono('son')" title="Start the stopwatch"><svg
+                    class="chrono-ico" viewBox="0 0 12 12" aria-hidden="true"><polygon
+                    points="3.5,2 10,6 3.5,10"/></svg></button>
+            <button class="chrono-btn" id="btn-chrono-reset-son"
+                    onclick="resetChrono('son')" title="Reset the stopwatch">⟲</button>
+            <label class="chrono-link"
+                   title="Start the stopwatch together with the source.">
+              <input type="checkbox" id="chk-chrono-link-son">Link
+            </label>
+            <span class="chrono-units">
+              <button class="chrono-unit active" id="btn-chrono-unit-s-son"
+                      onclick="setChronoUnit('son', 's')"
+                      title="Measure in seconds">s</button>
+              <button class="chrono-unit" id="btn-chrono-unit-T-son"
+                      onclick="setChronoUnit('son', 'T')"
+                      title="Measure in multiples of the period T">T</button>
+            </span>
+          </div>
+        </div>
+
+        <div class="chrono-box" id="chrono-corde" style="display:none;">
+          <div class="chrono-display">
+            <span class="chrono-value" id="chrono-value-corde">0.00</span>
+            <span class="chrono-unit-lbl" id="chrono-unit-lbl-corde">s</span>
+          </div>
+          <div class="chrono-ctrl">
+            <button class="chrono-btn" id="btn-chrono-start-corde"
+                    onclick="toggleChrono('corde')" title="Start the stopwatch"><svg
+                    class="chrono-ico" viewBox="0 0 12 12" aria-hidden="true"><polygon
+                    points="3.5,2 10,6 3.5,10"/></svg></button>
+            <button class="chrono-btn" id="btn-chrono-reset-corde"
+                    onclick="resetChrono('corde')" title="Reset the stopwatch">⟲</button>
+            <label class="chrono-link"
+                   title="Start the stopwatch together with the source.">
+              <input type="checkbox" id="chk-chrono-link-corde">Link
+            </label>
+            <span class="chrono-units">
+              <button class="chrono-unit active" id="btn-chrono-unit-s-corde"
+                      onclick="setChronoUnit('corde', 's')"
+                      title="Measure in seconds">s</button>
+              <button class="chrono-unit" id="btn-chrono-unit-T-corde"
+                      onclick="setChronoUnit('corde', 'T')"
+                      title="Measure in multiples of the period T">T</button>
+            </span>
+          </div>
+        </div>
+
+        <div class="chrono-box" id="chrono-vagues" style="display:none;">
+          <div class="chrono-display">
+            <span class="chrono-value" id="chrono-value-vagues">0.00</span>
+            <span class="chrono-unit-lbl" id="chrono-unit-lbl-vagues">s</span>
+          </div>
+          <div class="chrono-ctrl">
+            <button class="chrono-btn" id="btn-chrono-start-vagues"
+                    onclick="toggleChrono('vagues')" title="Start the stopwatch"><svg
+                    class="chrono-ico" viewBox="0 0 12 12" aria-hidden="true"><polygon
+                    points="3.5,2 10,6 3.5,10"/></svg></button>
+            <button class="chrono-btn" id="btn-chrono-reset-vagues"
+                    onclick="resetChrono('vagues')" title="Reset the stopwatch">⟲</button>
+            <label class="chrono-link"
+                   title="Start the stopwatch together with the source.">
+              <input type="checkbox" id="chk-chrono-link-vagues">Link
+            </label>
+            <span class="chrono-units">
+              <button class="chrono-unit active" id="btn-chrono-unit-s-vagues"
+                      onclick="setChronoUnit('vagues', 's')"
+                      title="Measure in seconds">s</button>
+              <button class="chrono-unit" id="btn-chrono-unit-T-vagues"
+                      onclick="setChronoUnit('vagues', 'T')"
+                      title="Measure in multiples of the period T">T</button>
+            </span>
+          </div>
+        </div>
+
+      <div id="source-box">
+        <div id="source-son">
+          <div class="section-title">Source</div>
+          <div class="source-btns">
+            <button class="btn btn-toggle-one" id="btn-source-active-son"
+                    onclick="toggleSourceActiveSon()">
+              Turn on
+            </button>
+            <select class="select-mode" id="sel-mode-son"
+                    onchange="onSourceModeChangeSon()">
+              <option value="impulse">Pulse</option>
+              <option value="sinus">Sinusoidal</option>
+            </select>
+          </div>
+          <div class="param-row" id="freq-row">
+            <label>
+              Frequency
+              <span class="param-value"><span id="lbl-freq">0.75</span> Hz</span>
+            </label>
+            <input type="range" id="sl-freq"
+                   min="0.25" max="2.5" step="0.05" value="0.75"
+                   oninput="onSliderFreq(this.value)">
+          </div>
+        </div>
+        <div id="source-corde" style="display:none;">
+          <div class="section-title">Source</div>
+          <div class="source-btns">
+            <button class="btn btn-toggle-one" id="btn-source-active-corde"
+                    onclick="toggleSourceActiveCorde()">
+              Turn on
+            </button>
+            <select class="select-mode" id="sel-mode-corde"
+                    onchange="onSourceModeChangeCorde(this.value)">
+              <option value="impulse">Pulse</option>
+              <option value="sinus">Sinusoidal</option>
+              <option value="periodic">Periodic</option>
+              <option value="free">By hand</option>
+            </select>
+          </div>
+          <div class="param-row" id="freq-row-corde">
+            <label>
+              Frequency
+              <span class="param-value"><span id="lbl-freq-corde">1.5</span> Hz</span>
+            </label>
+            <input type="range" id="sl-freq-corde"
+                   min="0.5" max="5" step="0.1" value="1.5"
+                   oninput="onSliderFreqCorde(this.value)">
+          </div>
+          <div class="param-row" id="ampl-row-corde">
+            <label>
+              Amplitude
+              <span class="param-value"><span id="lbl-ampl-corde">2.0</span> cm</span>
+            </label>
+            <input type="range" id="sl-ampl-corde"
+                   min="1" max="5" step="0.1" value="2"
+                   oninput="onSliderAmplCorde(this.value)">
+          </div>
+        </div>
+        <div id="source-vagues" style="display:none;">
+          <div class="section-title">Source</div>
+          <div class="source-btns">
+            <button class="btn btn-toggle-one" id="btn-source-active-vagues"
+                    onclick="toggleSourceActiveVagues()">
+              Turn on
+            </button>
+            <select class="select-mode" id="sel-mode-vagues"
+                    onchange="onSourceModeChangeVagues()">
+              <option value="impulse" selected>Pulse</option>
+              <option value="sinus">Sinusoidal</option>
+            </select>
+          </div>
+          <div class="param-row" id="freq-row-vagues">
+            <label>
+              Frequency
+              <span class="param-value"><span id="lbl-freq-vagues">1.5</span> Hz</span>
+            </label>
+            <input type="range" id="sl-freq-vagues"
+                   min="0.5" max="5" step="0.1" value="1.5"
+                   oninput="onSliderFreqVagues(this.value)">
+          </div>
+          <div class="param-row" id="ampl-row-vagues">
+            <label>
+              Amplitude
+              <span class="param-value"><span id="lbl-ampl-vagues">2.0</span></span>
+            </label>
+            <input type="range" id="sl-ampl-vagues"
+                   min="0.5" max="3.0" step="0.1" value="2.0"
+                   oninput="onSliderAmplVagues(this.value)">
+          </div>
+        </div>
+
+      </div>
+
+      </div>
+      <div id="tube-canvas-wrap">
+        <canvas id="tube-canvas"></canvas>
+      </div>
+
+    </div>
+    <div id="left-splitter"></div>
+    <div id="graph-area">
+      <div id="graph-hover-tooltip"></div>
+      <div id="graph-ctrl">
+        <div id="graph-btns-left">
+          <button class="graph-mode-btn active"
+                  id="btn-graph-dpx" onclick="setGraphMode('dpx')">
+            ΔP(x) — in space
+          </button>
+          <button class="graph-mode-btn"
+                  id="btn-graph-dpt" onclick="setGraphMode('dpt')">
+            ΔP(t) — in time
+          </button>
+          <button class="graph-mode-btn"
+                  id="btn-graph-both" onclick="setGraphMode('both')">
+            Both
+          </button>
+        </div>
+        <div id="graph-btns-right">
+          <button id="btn-graph-cursor"
+                  onclick="toggleGraphCursor()" title="Free crosshair">+</button>
+        </div>
+      </div>
+      <div id="graph-canvas-wrap">
+        <canvas id="graph-canvas"></canvas>
+      </div>
+
+    </div>
+
+  </div>
+  <div id="panel">
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab" id="tab-corde"  onclick="setMainTab('corde')">String</button>
+      <button class="panel-main-tab active" id="tab-son" onclick="setMainTab('son')">Sound</button>
+      <button class="panel-main-tab" id="tab-vagues" onclick="setMainTab('vagues')">Water</button>
+    </div>
+    <div id="panel-body">
+      <div class="panel-main-section" id="section-son">
+        <div class="panel-section">
+          <div class="section-title">Animation</div>
+          <div class="btn-row">
+            <button id="btn-playpause" class="btn btn-pause"
+                    onclick="togglePause()">⏸ Pause</button>
+            <button class="btn btn-raz"
+                    onclick="resetSimAnim()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-after-btn">
+            <label>
+              Speed
+              <span class="param-value">×<span id="lbl-speed">1.00</span></span>
+            </label>
+            <input type="range" id="sl-speed"
+                   min="0" max="3" step="1" value="3"
+                   oninput="onSliderSpeed(this.value)">
+            <div class="speed-ticks">
+              <span>×0.10</span>
+              <span>×0.25</span>
+              <span>×0.50</span>
+              <span>×1.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Properties of the medium</div>
+          <div class="param-row">
+            <label>
+              Density ρ
+              <span class="param-value"><span id="lbl-rho">1.0</span> kg/m³</span>
+            </label>
+            <input type="range" id="sl-rho"
+                   min="0.5" max="3.0" step="0.1" value="1.0"
+                   oninput="onSliderRho(this.value)">
+            <span class="input-hint">Mass of the molecules: the heavier they are, the harder they are to move. The size of the dots represents it.</span>
+          </div>
+          <div class="param-row">
+            <label>
+              Stiffness of the medium κ
+              <span class="param-value"><span id="lbl-kappa">0.35</span></span>
+            </label>
+            <input type="range" id="sl-kappa"
+                   min="0" max="1" step="0.01" value="0.35"
+                   oninput="onSliderKappa(this.value)">
+            <span class="input-hint">From 0 (gas: molecules move freely) to 1 (solid: molecules almost fixed in a lattice). Corresponding bulk modulus: K = <span id="ro-K">6.2</span> Pa.</span>
+          </div>
+          <div class="param-row">
+            <label>
+              Damping
+              <span class="param-value"><span id="lbl-atten">0.30</span></span>
+            </label>
+            <input type="range" id="sl-atten"
+                   min="0" max="1.0" step="0.05" value="0"
+                   oninput="onSliderAtten(this.value)">
+            <span class="input-hint">0 = no damping.</span>
+          </div>
+
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+
+          <div class="btn-stack">
+            <button class="btn btn-toggle-one" id="btn-show-graph-son"
+                    onclick="toggleShowGraphSon()">
+              Show graph
+            </button>
+            <button class="btn btn-toggle-one" id="btn-lambda-son"
+                    onclick="toggleLambdaSon()">
+              Show the wavelength
+            </button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section" id="section-props-son">
+          <div class="section-title" data-repliable>Wave properties</div>
+          <div class="readout" id="readout-simple" style="display:none;">
+            <div class="ro-label">Wave speed c = √(K / ρ)</div>
+            <div class="ro-value">
+              <span id="ro-c">24.5</span>
+              <span class="ro-unit">cm/s</span>
+            </div>
+          </div>
+          <div class="readout" id="readout-props" style="display:none;">
+
+            <div class="ro-label-section">Set by the medium</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">c = √(K/ρ)</span>
+              <span><span id="ro-c-ext">24.5</span> <span class="ro-unit">cm/s</span></span>
+            </div>
+
+            <div class="ro-label-section">Set by the vibrator</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">f</span>
+              <span><span id="ro-f">1.5</span> <span class="ro-unit">Hz</span></span>
+            </div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">T = 1/f</span>
+              <span><span id="ro-T">0.67</span> <span class="ro-unit">s</span></span>
+            </div>
+
+            <div class="ro-label-section">Resulting wave</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">λ = c·T</span>
+              <span><span id="ro-lambda">13.3</span> <span class="ro-unit">cm</span></span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+      <div class="panel-main-section" id="section-corde" style="display:none;">
+        <div class="panel-section">
+          <div class="section-title">Animation</div>
+          <div class="btn-row">
+            <button id="btn-playpause-corde" class="btn btn-pause"
+                    onclick="togglePauseCorde()">⏸ Pause</button>
+            <button class="btn btn-raz"
+                    onclick="resetSimAnimCorde()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-after-btn">
+            <label>
+              Speed
+              <span class="param-value">×<span id="lbl-speed-corde">1.00</span></span>
+            </label>
+            <input type="range" id="sl-speed-corde"
+                   min="0" max="3" step="1" value="3"
+                   oninput="onSliderSpeedCorde(this.value)">
+            <div class="speed-ticks">
+              <span>×0.10</span>
+              <span>×0.25</span>
+              <span>×0.50</span>
+              <span>×1.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Properties of the string</div>
+          <div class="param-row">
+            <label>Appearance of the string</label>
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="btn-aspect-continu"
+                      onclick="setCordeAspect('continu')">Continuous</button>
+              <button class="seg-btn" id="btn-aspect-discret"
+                      onclick="setCordeAspect('discret')">Beads</button>
+            </div>
+          </div>
+          <div class="param-row">
+            <label>
+              Mass per unit length μ
+              <span class="param-value"><span id="lbl-mu">1.0</span> kg/m</span>
+            </label>
+            <input type="range" id="sl-mu"
+                   min="0.1" max="4.0" step="0.1" value="1.0"
+                   oninput="onSliderMu(this.value)">
+            <span class="input-hint">Mass of one metre of string.</span>
+          </div>
+          <div class="param-row">
+            <label>
+              Tension T
+              <span class="param-value"><span id="lbl-T-tension">4.0</span> N</span>
+            </label>
+            <input type="range" id="sl-T-tension"
+                   min="0.5" max="10.0" step="0.5" value="4.0"
+                   oninput="onSliderTension(this.value)">
+            <span class="input-hint">Force pulling on the string.</span>
+          </div>
+          <div class="param-row">
+            <label>
+              Damping
+              <span class="param-value"><span id="lbl-atten-corde">0.00</span></span>
+            </label>
+            <input type="range" id="sl-atten-corde"
+                   min="0" max="1.0" step="0.05" value="0"
+                   oninput="onSliderAttenCorde(this.value)">
+          </div>
+
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+
+          <div class="btn-stack">
+            <button class="btn btn-toggle-one" id="btn-show-graph-corde"
+                    onclick="toggleShowGraphCorde()">
+              Show graph
+            </button>
+            <button class="btn btn-toggle-one" id="btn-lambda-corde"
+                    onclick="toggleLambdaCorde()">
+              Show the wavelength
+            </button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section" id="section-props-corde">
+          <div class="section-title" data-repliable>Wave properties</div>
+          <div class="readout" id="readout-simple-corde" style="display:none;">
+            <div class="ro-label">Wave speed c = √(T / μ)</div>
+            <div class="ro-value">
+              <span id="ro-c-corde">2.00</span>
+              <span class="ro-unit">m/s</span>
+            </div>
+          </div>
+          <div class="readout" id="readout-props-corde" style="display:none;">
+
+            <div class="ro-label-section">Set by the string</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">c = √(T/μ)</span>
+              <span><span id="ro-c-ext-corde">2.00</span> <span class="ro-unit">m/s</span></span>
+            </div>
+
+            <div class="ro-label-section">Set by the vibrator</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">f</span>
+              <span><span id="ro-f-corde">1.5</span> <span class="ro-unit">Hz</span></span>
+            </div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">T = 1/f</span>
+              <span><span id="ro-T-corde">0.67</span> <span class="ro-unit">s</span></span>
+            </div>
+
+            <div class="ro-label-section">Resulting wave</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">λ = c·T</span>
+              <span><span id="ro-lambda-corde">1.33</span> <span class="ro-unit">m</span></span>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+      <div class="panel-main-section" id="section-vagues" style="display:none;">
+        <div class="panel-section">
+          <div class="section-title">Animation</div>
+          <div class="btn-row">
+            <button id="btn-playpause-vagues" class="btn btn-pause"
+                    onclick="togglePauseVagues()">⏸ Pause</button>
+            <button class="btn btn-raz"
+                    onclick="resetSimAnimVagues()">↺ Reset</button>
+          </div>
+          <div class="param-row param-row-after-btn">
+            <label>
+              Speed
+              <span class="param-value">×<span id="lbl-speed-vagues">1.00</span></span>
+            </label>
+            <input type="range" id="sl-speed-vagues"
+                   min="0" max="3" step="1" value="3"
+                   oninput="onSliderSpeedVagues(this.value)">
+            <div class="speed-ticks">
+              <span>×0.10</span>
+              <span>×0.25</span>
+              <span>×0.50</span>
+              <span>×1.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Properties of the medium</div>
+
+          <div class="param-row">
+            <label>
+              Depth h
+              <span class="param-value"><span id="lbl-h-vagues">3.0</span> mm</span>
+            </label>
+            <input type="range" id="sl-h-vagues"
+                   min="0.002" max="0.010" step="0.001" value="0.003"
+                   oninput="onSliderHVagues(this.value)">
+            <span class="input-hint">Shallow water (h ≪ λ).</span>
+          </div>
+
+          <div class="param-row">
+            <label>
+              Gravity g
+              <span class="param-value"><span id="lbl-g-vagues">9.81</span> m/s²</span>
+            </label>
+            <input type="range" id="sl-g-vagues"
+                   min="5.0" max="25.0" step="0.1" value="9.81"
+                   list="g-vagues-ticks"
+                   oninput="onSliderGVagues(this.value)">
+            <datalist id="g-vagues-ticks">
+              <option value="9.81"></option>
+            </datalist>
+            <span class="input-hint">Gravitational field strength.</span>
+          </div>
+
+          <div class="param-row">
+            <label>
+              Damping
+              <span class="param-value"><span id="lbl-atten-vagues">0.00</span></span>
+            </label>
+            <input type="range" id="sl-atten-vagues"
+                   min="0" max="1.0" step="0.05" value="0"
+                   oninput="onSliderAttenVagues(this.value)">
+            <span class="input-hint">0 = no damping.</span>
+          </div>
+
+          <button class="btn btn-toggle-one" id="btn-geo-atten-vagues"
+                  onclick="toggleGeoAttenVagues()">
+            Geometric spreading (1/√r)
+          </button>
+
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Options</div>
+
+          <div class="btn-stack">
+            <button class="btn btn-toggle-one" id="btn-show-graph-vagues"
+                    onclick="toggleShowGraphVagues()">
+              Show graph
+            </button>
+            <button class="btn btn-toggle-one" id="btn-lambda-vagues"
+                    onclick="toggleLambdaVagues()">
+              Show the wavelength
+            </button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section" id="section-props-vagues">
+          <div class="section-title" data-repliable>Wave properties</div>
+
+          <div class="readout" id="readout-simple-vagues" style="display:none;">
+            <div class="ro-label">Wave speed c = √(g × h)</div>
+            <div class="ro-value">
+              <span id="ro-c-vagues">99.0</span>
+              <span class="ro-unit">cm/s</span>
+            </div>
+          </div>
+
+          <div class="readout" id="readout-props-vagues" style="display:none;">
+            <div class="ro-label-section">Set by the medium</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">c = √(g·h)</span>
+              <span><span id="ro-c-ext-vagues">99.0</span> <span class="ro-unit">cm/s</span></span>
+            </div>
+            <div class="ro-label-section">Set by the source</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">f</span>
+              <span><span id="ro-f-vagues">1.50</span> <span class="ro-unit">Hz</span></span>
+            </div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">T = 1/f</span>
+              <span><span id="ro-T-vagues">0.67</span> <span class="ro-unit">s</span></span>
+            </div>
+            <div class="ro-label-section">Resulting wave</div>
+            <div class="ro-value ro-props-row">
+              <span class="ro-props-name">λ = c·T</span>
+              <span><span id="ro-lambda-vagues">66.0</span> <span class="ro-unit">cm</span></span>
+            </div>
+          </div>
+
+
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this tab, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../ondes/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../ondes/i18n/en.js"></script>
+<script src="../../ondes/js/sim.js"></script>
+<script src="../../ondes/js/tube.js"></script>
+<script src="../../ondes/js/graph.js"></script>
+<script src="../../ondes/js/vagues.js"></script>
+<script src="../../ondes/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../ondes/js/aide-contenu.js"></script>
+<script src="../../ondes/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -17,6 +17,6 @@ var CAPTURES_AIDE = [
   { id: 'mesures', async preparer() { toggleCircuit(); await attendre(2500); }, panneau: ['Mesures'],
     fleches: [[1, '#measures .readout:nth-child(1)', 'gauche', 45], [2, '#measures .readout:nth-child(2)', 'gauche', 45], [3, '#measures .readout:nth-child(3)', 'gauche', 45]] },
   { id: 'options', panneau: ['Options'], fleches: [[1, '#btn-trace', 'gauche'], [2, '#btn-arrows', 'gauche']] },
-  { id: 'trajet', ...scene, async preparer() { toggleCircuit(); toggleTrace(); toggleArrows(); await attendre(3500); togglePause(); },
+  { id: 'trajet', ...scene, async preparer() { toggleCircuit(); toggleArrows(); await attendre(2500); toggleTrace(); await attendre(600); togglePause(); },
     fleches: [[3, () => { const p = tracedPosition(), r = document.getElementById('scene-canvas').getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y + 14 }; }, 'bas', 60]] }
 ];

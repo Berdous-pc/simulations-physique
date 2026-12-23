@@ -268,7 +268,7 @@ function arrondi(x) { return Math.round(x * 1000) / 1000; }
 function fmtNombre(x) {
   var s = String(arrondi(x));
   if (s.indexOf('e') >= 0) s = x.toFixed(3);
-  return s.replace('.', ',');
+  return s.replace('.', I18n.virgule);
 }
 
 // Saisie clavier : virgule ou point, signe moins typographique accepté.
@@ -290,7 +290,7 @@ function fmtTick(v, step) {
   var dec = step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step) - 1e-9));
   var s = v.toFixed(dec);
   if (parseFloat(s) === 0) s = (0).toFixed(dec);   // évite « -0 »
-  return s.replace('.', ',');
+  return s.replace('.', I18n.virgule);
 }
 
 // Nombre à décimales fixées, virgule française.
@@ -298,7 +298,7 @@ function fmtFr(x, dec) {
   if (!isFinite(x)) return '—';
   var s = x.toFixed(dec);
   if (parseFloat(s) === 0) s = (0).toFixed(dec);
-  return s.replace('.', ',');
+  return s.replace('.', I18n.virgule);
 }
 
 // Nombre de décimales adapté à l'ordre de grandeur (afficheurs, étiquettes).

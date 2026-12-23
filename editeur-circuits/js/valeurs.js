@@ -60,33 +60,33 @@ function lireValeur(texte, options) {
   const opt = options || {};
   // Espaces ordinaires, insécables et fines ignorés ; virgule décimale → point
   const brut = String(texte == null ? '' : texte).replace(/[\s\u00a0\u202f]+/g, '');
-  if (brut === '') return { ok: false, valeur: NaN, erreur: 'valeur vide' };
+  if (brut === '') return { ok: false, valeur: NaN, erreur: trad('valeur vide') };
 
   const m = RE_VALEUR.exec(brut.replace(',', '.'));
-  if (!m) return { ok: false, valeur: NaN, erreur: 'valeur illisible (« ' + brut + ' »)' };
+  if (!m) return { ok: false, valeur: NaN, erreur: trad('valeur illisible (« {a} »)', { a: brut }) };
 
   const [, mantisse, expTexte, prefixe, reste] = m;
 
   // ── Unité éventuelle ──
   if (reste !== '') {
     const unite = UNITES_CANONIQUES[reste === 'Ω' ? 'Ω' : reste.toUpperCase()];
-    if (!unite) return { ok: false, valeur: NaN, erreur: 'valeur illisible (« ' + brut + ' »)' };
+    if (!unite) return { ok: false, valeur: NaN, erreur: trad('valeur illisible (« {a} »)', { a: brut }) };
     if (opt.unite && unite !== opt.unite) {
-      return { ok: false, valeur: NaN, erreur: 'unité attendue : ' + opt.unite + ' (« ' + brut + ' »)' };
+      return { ok: false, valeur: NaN, erreur: trad('unité attendue : {a} (« {b} »)', { a: opt.unite, b: brut }) };
     }
   }
 
   // ── Valeur : exposant total = exposant écrit + exposant du préfixe ──
   const exposant = (expTexte ? parseInt(expTexte, 10) : 0) + (prefixe ? EXPOSANT_PREFIXE[prefixe] : 0);
   const valeur = parseFloat(mantisse + 'e' + exposant);
-  if (!isFinite(valeur)) return { ok: false, valeur: NaN, erreur: 'valeur illisible (« ' + brut + ' »)' };
+  if (!isFinite(valeur)) return { ok: false, valeur: NaN, erreur: trad('valeur illisible (« {a} »)', { a: brut }) };
 
   // ── Bornes ──
   if (opt.min != null && valeur < opt.min) {
-    return { ok: false, valeur, erreur: 'valeur trop petite (minimum ' + fmtValeur(opt.min, opt.unite || '') + ')' };
+    return { ok: false, valeur, erreur: trad('valeur trop petite (minimum {a})', { a: fmtValeur(opt.min, opt.unite || '') }) };
   }
   if (opt.max != null && valeur > opt.max) {
-    return { ok: false, valeur, erreur: 'valeur trop grande (maximum ' + fmtValeur(opt.max, opt.unite || '') + ')' };
+    return { ok: false, valeur, erreur: trad('valeur trop grande (maximum {a})', { a: fmtValeur(opt.max, opt.unite || '') }) };
   }
   return { ok: true, valeur, erreur: null };
 }
@@ -126,7 +126,7 @@ function fmtValeur(v, unite, chiffres) {
   if (v === 0) return '0' + (u ? ' ' + u : '');
   const r = _mantissePrefixe(v, chiffres || 4);
   const suffixe = r.prefixe + u;
-  return r.texte.replace('.', ',') + (suffixe ? ' ' + suffixe : '');
+  return r.texte.replace('.', I18n.virgule) + (suffixe ? ' ' + suffixe : '');
 }
 
 // Valeur écrite dans une signature lisible : « 139,5n », « 1µ », « 100m ».
@@ -164,6 +164,6 @@ function fmtSig3(value) {
     if (parseFloat(mStr) >= 10) { exp += 1; mStr = (av / Math.pow(10, exp)).toFixed(2); }
     out = mStr + '×10' + toSuperscript(exp);
   }
-  out = out.replace('.', ',');
+  out = out.replace('.', I18n.virgule);
   return neg ? '-' + out : out;
 }

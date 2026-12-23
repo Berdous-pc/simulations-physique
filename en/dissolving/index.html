@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de dissolution/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dissolving Simulation — How Salt Dissolves in Water at the Molecular Level</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive dissolving simulation: see how water molecules pull sodium chloride apart (dissociation, hydration, dispersion), and work out ion concentrations for 22 solutes.">
+  <link rel="canonical" href="https://berdouspc.com/en/dissolving/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/dissolution/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/dissolving/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/dissolving/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../dissolution/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Simulation of an ionic solid dissolving in water, with amounts and concentrations of ions</h1>
+
+<main>
+  <div id="left-col">
+
+    <div id="anim-area">
+      <div id="verre-col">
+        <div id="verre-placeholder">
+          <span id="verre-placeholder-icon">🥛</span>
+          Image coming soon
+        </div>
+        <div id="verre-img-wrap">
+          <img id="img-verre" src="../../dissolution/images/eau_sel.png" alt="Glass of water with salt at the bottom">
+          <div id="zoom-frame">
+            <div id="zoom-frame-handle" title="Resize"></div>
+          </div>
+        </div>
+      </div>
+      <svg id="lines-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div id="anim-canvas-wrap">
+        <canvas id="anim-canvas"></canvas>
+        <div id="coord-tooltip"></div>
+        <div id="sim-timer">0 ms</div>
+        <div id="dev-panel" class="collapsed">
+          <div id="dev-panel-header">
+            <span>Settings (dev)</span>
+            <button id="dev-panel-toggle" onclick="toggleDevPanel()">▾</button>
+          </div>
+          <div id="dev-panel-body"></div>
+        </div>
+        <div id="fs-center-icon"></div>
+        <div id="fs-controls">
+          <button id="fs-playpause" class="fs-btn" onclick="togglePause()" title="Play / Pause">▶</button>
+          <input type="range" id="fs-progress-bar" min="0" max="10000" step="10" value="0"
+                 oninput="onProgressBarInput(this.value)">
+          <span id="fs-progress-time">0 s / 0 s</span>
+          <button id="fs-exit" class="fs-btn" onclick="exitFullscreenAnim()" title="Leave full screen">⤢</button>
+        </div>
+      </div>
+
+    </div>
+    <div id="dissolution-area" style="display:none;">
+      <div id="diss-photo-col">
+        <div class="diss-photo-placeholder">
+          <span class="diss-photo-placeholder-icon">🧪</span>
+          Image coming soon
+        </div>
+      </div>
+
+      <div id="diss-content-col">
+        <div id="diss-scene-wrap">
+          <canvas id="diss-canvas"></canvas>
+          <div id="diss-legend"></div>
+        </div>
+        <div id="diss-bottom-zone">
+          <div id="diss-equation"></div>
+          <div id="diss-table-wrap">
+            <table id="diss-table">
+              <tbody>
+                <tr id="diss-tbody-initial"></tr>
+                <tr id="diss-tbody-final"></tr>
+              </tbody>
+            </table>
+            <div id="diss-table-resize-overlay"></div>
+          </div>
+        </div>
+
+      </div>
+      <button id="diss-table-dev-toggle" title="Table editor (dev)"
+              onclick="toggleDissTableDevMode()" style="display:none;">🛠</button>
+      <div id="diss-table-dev-panel" class="collapsed">
+        <div id="diss-table-dev-header">
+          <span>Table editor (dev)</span>
+          <button id="diss-table-dev-close" onclick="toggleDissTableDevMode()">✕</button>
+        </div>
+        <div id="diss-table-dev-body">
+          <div class="dev-row-label">Drag the edges of the columns or rows to resize them. Click in a cell to edit its text.</div>
+          <div id="diss-table-dev-actions">
+            <button id="diss-table-add-row" class="dev-mode-btn" onclick="addDissTableRow()">+ Row</button>
+            <button id="diss-table-add-col" class="dev-mode-btn" onclick="addDissTableColumn()">+ Column</button>
+            <button id="diss-table-reset" class="dev-mode-btn" onclick="resetDissTableDesign()">↺ Reset</button>
+          </div>
+          <button id="diss-table-export-btn" class="dev-mode-btn" style="width:100%;margin-top:4px;"
+                  onclick="exportDissTableDesign()">Export</button>
+          <textarea id="diss-table-export-output" readonly rows="10"
+                    style="display:none;width:100%;margin-top:4px;font-family:monospace;font-size:10px;"></textarea>
+        </div>
+      </div>
+
+    </div>
+    <script>
+      (function () {
+        var hash = (location.hash || '').replace('#', '');
+        var tab = hash || new URLSearchParams(location.search).get('tab');
+        if (tab === 'dissolution') {
+          document.getElementById('anim-area').style.display = 'none';
+          document.getElementById('dissolution-area').style.display = '';
+        }
+      })();
+    </script>
+
+  </div>
+  <div id="panel">
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab active" id="tab-mecanisme"
+              onclick="setMainTab('mecanisme')">
+        Mechanism
+      </button>
+      <button class="panel-main-tab" id="tab-dissolution"
+              onclick="setMainTab('dissolution')">
+        Dissolving
+      </button>
+    </div>
+    <div id="panel-body">
+      <div class="panel-main-section" id="section-mecanisme">
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-stack">
+            <button id="btn-playpause" class="btn btn-play"
+                    onclick="togglePause()">▶ Start</button>
+            <button class="btn btn-raz"
+                    onclick="resetSimAnim()">↺ Reset</button>
+          </div>
+          <div class="progress-row">
+            <input type="range" id="progress-bar" min="0" max="10000" step="10" value="0"
+                   oninput="onProgressBarInput(this.value)">
+            <span id="progress-time">0 s / 0 s</span>
+          </div>
+          <div class="speed-row">
+            <span class="speed-row-label">Playback speed:</span>
+            <select id="speed-select" onchange="setPlaybackSpeed(this.value)">
+              <option value="0.5">×0.5</option>
+              <option value="0.75">×0.75</option>
+              <option value="1" selected>×1</option>
+              <option value="1.5">×1.5</option>
+              <option value="2">×2</option>
+            </select>
+          </div>
+
+          <button class="btn btn-fullscreen"
+                  onclick="toggleFullscreen()">⛶ Full screen</button>
+        </div>
+      </div>
+      <div class="panel-main-section" id="section-dissolution" style="display:none;">
+        <div class="panel-section">
+          <div class="section-title">Controls</div>
+          <div class="btn-stack">
+            <button id="diss-btn-add" class="btn btn-primary" onclick="dissAddMole()">+ Add 1 mmol of solute</button>
+            <button id="diss-btn-playpause" class="btn btn-pause"
+                    onclick="dissTogglePause()">⏸ Pause</button>
+            <button class="btn btn-raz" onclick="dissReset()">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title">Solute</div>
+          <select id="diss-select-solute" class="diss-select" onchange="onDissSoluteChange(this.value)">
+            <optgroup label="Solides moléculaires">
+              <option value="glucose" selected>Glucose — C₆H₁₂O₆</option>
+              <option value="ascorbique">Ascorbic acid — C₆H₈O₆</option>
+              <option value="i2">Iodine — I₂</option>
+            </optgroup>
+            <optgroup label="Halogénures">
+              <option value="nacl">Sodium chloride — NaCl</option>
+              <option value="nabr">Sodium bromide — NaBr</option>
+              <option value="ki">Potassium iodide — KI</option>
+              <option value="kcl">Potassium chloride — KCl</option>
+              <option value="mgcl2">Magnesium chloride — MgCl₂</option>
+              <option value="cacl2">Calcium chloride — CaCl₂</option>
+              <option value="bacl2">Barium chloride — BaCl₂</option>
+              <option value="fecl3">Iron(III) chloride — FeCl₃</option>
+              <option value="cucl2">Copper(II) chloride — CuCl₂</option>
+            </optgroup>
+            <optgroup label="Sulfates">
+              <option value="cuso4">Copper(II) sulfate — CuSO₄</option>
+              <option value="feso4">Iron(II) sulfate — FeSO₄</option>
+              <option value="na2so4">Sodium sulfate — Na₂SO₄</option>
+              <option value="al2so43">Aluminium sulfate — Al₂(SO₄)₃</option>
+              <option value="fe2so43">Iron(III) sulfate — Fe₂(SO₄)₃</option>
+            </optgroup>
+            <optgroup label="Autres composés ioniques">
+              <option value="naoh">Sodium hydroxide — NaOH</option>
+              <option value="na2co3">Sodium carbonate — Na₂CO₃</option>
+              <option value="kmno4">Potassium permanganate — KMnO₄</option>
+              <option value="k2cr2o7">Potassium dichromate — K₂Cr₂O₇</option>
+              <option value="agno3">Silver nitrate — AgNO₃</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title">Volume of the solution</div>
+          <div class="param-row">
+            <label>Volume <span class="param-value">V = <span id="diss-lbl-vol">1.00</span> L</span></label>
+            <input type="range" id="diss-sl-vol" min="100" max="2000" step="50" value="1000"
+                   oninput="onDissVolumeInput(this.value)">
+          </div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section">
+          <div class="section-title">Display unit</div>
+          <div class="diss-unit-toggle">
+            <button class="diss-unit-btn active" id="diss-unit-btn-mol" onclick="setDissUnit('mol')">n (mmol)</button>
+            <button class="diss-unit-btn" id="diss-unit-btn-molL" onclick="setDissUnit('molL')">c (mmol·L⁻¹)</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../dissolution/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../dissolution/i18n/en.js"></script>
+<script src="../../dissolution/js/sim.js?v=2"></script>
+<script src="../../dissolution/js/cristal.js?v=2"></script>
+<script src="../../dissolution/js/eau.js?v=2"></script>
+<script src="../../dissolution/js/textboxes.js?v=3"></script>
+<script src="../../dissolution/js/diss-data.js?v=2"></script>
+<script src="../../dissolution/js/diss.js?v=2"></script>
+<script src="../../dissolution/js/ui.js?v=4"></script>
+<script src="../../dissolution/js/fullscreen.js?v=2"></script>
+<script src="../../dissolution/js/devpanel.js?v=2"></script>
+<script src="../../dissolution/js/table-devtool.js?v=2"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../dissolution/js/aide-contenu.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -257,14 +257,14 @@ function drawParticle(sp, x, y, r, g) {
 // [espèce, texte, taille] — « big » : pastille de la taille d'un noyau ou
 // d'un ion, « small » : pastille d'électron.
 var LEGEND = {
-  conducteur : [['ion',       'ion du réseau, fixe',        'big'],
-                ['elecFree',  'électron libre',             'small']],
-  isolant    : [['nucleus',   'noyau, fixe',                'big'],
-                ['elecBound', 'électron lié à son atome',   'small']],
-  semi       : [['nucleus',   'noyau (atome neutre)',       'big'],
-                ['ion',       'ion (atome sans électron)',  'big'],
-                ['elecBound', 'électron lié à son atome',   'small'],
-                ['elecFree',  'électron libre',             'small']]
+  conducteur : [['ion',       trad('ion du réseau, fixe'),        'big'],
+                ['elecFree',  trad('électron libre'),             'small']],
+  isolant    : [['nucleus',   trad('noyau, fixe'),                'big'],
+                ['elecBound', trad('électron lié à son atome'),   'small']],
+  semi       : [['nucleus',   trad('noyau (atome neutre)'),       'big'],
+                ['ion',       trad('ion (atome sans électron)'),  'big'],
+                ['elecBound', trad('électron lié à son atome'),   'small'],
+                ['elecFree',  trad('électron libre'),             'small']]
 };
 
 function renderLegend() {
@@ -396,9 +396,9 @@ function _drawSchematic() {
   ctx.font         = '600 ' + (F * 0.82).toFixed(1) + 'px "Segoe UI", Arial, sans-serif';
   ctx.textAlign    = 'center';
   ctx.textBaseline = 'bottom';
-  ctx.fillText(sim.material === 'isolant' ? 'portion d’isolant étudiée'
-             : sim.material === 'semi'    ? 'portion de semi-conducteur étudiée'
-                                          : 'portion de conducteur étudiée',
+  ctx.fillText(sim.material === 'isolant' ? trad('portion d’isolant étudiée')
+             : sim.material === 'semi'    ? trad('portion de semi-conducteur étudiée')
+                                          : trad('portion de conducteur étudiée'),
                cx, y2 - lw * 2.6);
 
   // ── Générateur : un cercle marqué G ──
@@ -453,7 +453,7 @@ function _drawSchematic() {
   ctx.fillStyle    = C_TEXT_SOFT;
   ctx.font         = '600 ' + (F * 0.82).toFixed(1) + 'px "Segoe UI", Arial, sans-serif';
   ctx.textBaseline = 'bottom';
-  ctx.fillText('générateur', cx, y1 - genR * 1.35);
+  ctx.fillText(trad('générateur'), cx, y1 - genR * 1.35);
 
   // ── Interrupteur ──
   var swY = swCY + swHalf;                    // pivot, en bas de la coupure
@@ -532,7 +532,7 @@ function _drawCurrentArrow() {
 
     ctx.fillStyle = C_TEXT_SOFT;
     ctx.font = '700 ' + (F * 0.95).toFixed(1) + 'px "Segoe UI", Arial, sans-serif';
-    ctx.fillText('aucun courant', cx, y - F * 1.15);
+    ctx.fillText(trad('aucun courant'), cx, y - F * 1.15);
     return;
   }
 
@@ -802,7 +802,7 @@ function _drawCote() {
   ctx.moveTo(x1, y); ctx.lineTo(x2, y);
   ctx.stroke();
 
-  var label = 'U = ' + (sim.circuitOn ? _fmtU(sim.U_V) : '0,0 V');
+  var label = 'U = ' + (sim.circuitOn ? _fmtU(sim.U_V) : '0' + I18n.virgule + '0 V');
 
   ctx.font = '700 ' + (F * 1.25).toFixed(1) + 'px "Segoe UI", Arial, sans-serif';
   ctx.textAlign    = 'center';
@@ -837,12 +837,12 @@ function _drawTerminalChip(x, y, r, isPlus) {
   ctx.font         = '600 ' + (F * 0.72).toFixed(1) + 'px "Segoe UI", Arial, sans-serif';
   ctx.textAlign    = 'center';
   ctx.textBaseline = 'top';
-  ctx.fillText('vers la borne ' + (isPlus ? '+' : '–'), x, y + r * 1.25);
+  ctx.fillText(trad('vers la borne {a}', { a: isPlus ? '+' : '–' }), x, y + r * 1.25);
 }
 
 // Tension affichée : une décimale, virgule décimale française.
 function _fmtU(u) {
-  return u.toFixed(1).replace('.', ',') + ' V';
+  return u.toFixed(1).replace('.', I18n.virgule) + ' V';
 }
 
 // ══════════════════════════════════════════════════════════════════════

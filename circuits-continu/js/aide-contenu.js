@@ -45,7 +45,7 @@ function notionAide(d) {
   return {
     id: d.id, titre: d.titre, niveaux: d.niveaux, resume: d.resume, parametres: d.parametres,
     motsCles: d.motsCles, sections: d.sections || [],
-    reglages: ['Charge le circuit « ' + p.titre + ' ».'].concat(d.reglages || []),
+    reglages: [trad('Charge le circuit « {a} ».', { a: p.titre })].concat(d.reglages || []),
     note: 'Le circuit en cours est remplacé. Ctrl+Z permet de le retrouver.',
     illustrer() {
       chargerPrereglage(d.circuit, true);

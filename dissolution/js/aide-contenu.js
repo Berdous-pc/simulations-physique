@@ -70,7 +70,7 @@ const RUBRIQUES_AIDE = [
 ];
 
 Aide.init({
-  titre: o => ({ mecanisme: 'Mécanisme de dissolution', dissolution: 'Dissolution' })[o],
+  titre: o => ({ mecanisme: trad('Mécanisme de dissolution'), dissolution: trad('Dissolution') })[o],
   onglet: () => state.onglet,
   // Chaque onglet a sa propre pause
   pause: {

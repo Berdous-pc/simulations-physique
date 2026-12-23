@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de diffraction/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Single-Slit Diffraction Simulation — 3D Laser Setup and Ripple Tank</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive single-slit diffraction simulation: a laser setup in 3D with slits, pinholes or a wire, the angle θ = λ/a, the intensity graph I(x), white light, and water waves in a ripple tank.">
+  <link rel="canonical" href="https://berdouspc.com/en/diffraction/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/diffraction/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/diffraction/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/diffraction/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../diffraction/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Diffraction simulation — laser light through a single slit in 3D, and water waves in a ripple tank</h1>
+
+<main>
+  <div id="left-col">
+    <div id="lumineuses-area">
+      <div id="scene-area">
+        <canvas id="scene-canvas"></canvas>
+        <div id="view-buttons">
+          <button class="btn-view active" data-view="3d"     onclick="setView('3d')">3D view</button>
+          <button class="btn-view"        data-view="top"    onclick="setView('top')">Top</button>
+          <button class="btn-view"        data-view="side"   onclick="setView('side')">Side</button>
+          <button class="btn-view"        data-view="screen" onclick="setView('screen')">Screen</button>
+        </div>
+        <div id="decompose-buttons">
+          <button class="btn-view" id="btn-decompose" onclick="toggleDecompose()">Separate the colours of the pattern</button>
+        </div>
+        <div id="echelle-angle-buttons">
+          <button class="btn-view" id="btn-echelle-angle" onclick="toggleEchelleAngle()">Stretch to show the diffraction angle</button>
+        </div>
+      </div>
+      <div id="left-splitter"></div>
+      <div id="graph-area">
+        <div id="graph-time-control">
+          <div id="graph-btns-left">
+            <span class="graph-title">I(x) — Light intensity on the screen</span>
+          </div>
+          <div id="graph-btns-right">
+            <button id="btn-graph-pin" onclick="toggleGraphPin()" title="Pin a point">Pin 📍</button>
+            <button id="btn-graph-lien" onclick="toggleGraphLien()" disabled
+                    title="Links the maxima/minima on the graph to those in the pattern (Screen view only)">Link to pattern</button>
+          </div>
+        </div>
+        <div class="graph-wrap">
+          <canvas id="graph-intensity"></canvas>
+          <div id="graph-legend-blanche" class="graph-legend-blanche">
+            <label><input type="checkbox" data-couleur="Violet" checked><span class="legend-swatch" data-couleur="Violet"></span>Violet</label>
+            <label><input type="checkbox" data-couleur="Bleu" checked><span class="legend-swatch" data-couleur="Bleu"></span>Blue</label>
+            <label><input type="checkbox" data-couleur="Vert" checked><span class="legend-swatch" data-couleur="Vert"></span>Green</label>
+            <label><input type="checkbox" data-couleur="Jaune" checked><span class="legend-swatch" data-couleur="Jaune"></span>Yellow</label>
+            <label><input type="checkbox" data-couleur="Orange" checked><span class="legend-swatch" data-couleur="Orange"></span>Orange</label>
+            <label><input type="checkbox" data-couleur="Rouge" checked><span class="legend-swatch" data-couleur="Rouge"></span>Red</label>
+          </div>
+        </div>
+      </div>
+      <canvas id="graph-lien-overlay"></canvas>
+
+    </div>
+    <div id="surfaces-area" style="display:none;">
+      <div id="surf-scene-area">
+        <canvas id="surf-canvas"></canvas>
+      </div>
+      <div id="surf-splitter"></div>
+      <div id="surf-graph-area">
+        <div id="surf-graph-ctrl"></div>
+        <div id="surf-graph-wrap">
+          <canvas id="surf-graph-canvas"></canvas>
+        </div>
+        <div id="surf-graph-dual-sep"></div>
+      </div>
+
+    </div>
+    <script>
+      (function () {
+        var hash = (location.hash || '').replace('#', '');
+        var tab = hash || new URLSearchParams(location.search).get('tab');
+        if (tab === 'surfaces') {
+          document.getElementById('lumineuses-area').style.display = 'none';
+          document.getElementById('surfaces-area').style.display = '';
+        }
+      })();
+    </script>
+
+  </div>
+  <div id="panel">
+    <div class="panel-main-tabs">
+      <button class="panel-main-tab" id="tab-surfaces"
+              onclick="setMainTab('surfaces')">
+        Water waves
+      </button>
+      <button class="panel-main-tab active" id="tab-lumineuses"
+              onclick="setMainTab('lumineuses')">
+        Light waves
+      </button>
+    </div>
+
+   <div id="panel-body">
+    <div class="panel-main-section" id="section-lumineuses">
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Experimental settings</div>
+        <div class="param-row">
+          <label>Light source</label>
+          <div class="light-source-toggle">
+            <button class="light-source-btn active" id="btn-light-mono" onclick="setLightSource('mono')">Monochromatic</button>
+            <button class="light-source-btn" id="btn-light-blanche" onclick="setLightSource('blanche')">White light</button>
+          </div>
+        </div>
+        <div class="param-row" id="row-lambda">
+          <label><span><span id="lambda-swatch"></span>Wavelength λ</span> <span><span id="lbl-lambda">633</span> nm</span></label>
+          <input type="range" id="sl-lambda" min="400" max="700" step="1" value="633"
+                 oninput="updateParam('lambda', this.value)">
+        </div>
+        <div class="param-row" id="row-mask-shape">
+          <label>Shape of the aperture</label>
+          <select id="sl-mask-shape" onchange="updateMaskShape(this.value)">
+            <option value="fente">Vertical slit</option>
+            <option value="fente_h">Horizontal slit</option>
+            <option value="carre">Square hole</option>
+            <option value="cercle">Circular hole</option>
+            <option value="fil">Wire (complement of a slit)</option>
+          </select>
+        </div>
+        <div class="param-row">
+          <label><span id="lbl-a-titre">Slit width a</span> <span><span id="lbl-a">100</span> µm</span></label>
+          <input type="range" id="sl-a" min="20" max="500" step="1" value="100"
+                 oninput="updateParam('a', this.value)">
+        </div>
+        <div class="param-row">
+          <label>Slit–screen distance D <span><span id="lbl-D">1.0</span> m</span></label>
+          <input type="range" id="sl-D" min="0.5" max="3" step="0.1" value="1.0"
+                 oninput="updateParam('D', this.value)">
+        </div>
+        <div class="param-row">
+          <label>Laser–slit distance d <span><span id="lbl-d">0.50</span> m</span></label>
+          <input type="range" id="sl-d" min="0.15" max="2.5" step="0.01" value="0.50"
+                 oninput="updateParam('d', this.value)">
+        </div>
+        <button class="btn btn-reset" onclick="resetSim()">Defaults</button>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Options</div>
+        <div class="btn-stack">
+          <button class="btn btn-toggle-one" id="btn-beam-mode" onclick="cycleBeamMode()">Light beam:<br>Hidden</button>
+          <button class="btn btn-toggle-one" id="btn-rays" onclick="toggleRays()">Draw the diffraction angle</button>
+          <button class="btn btn-toggle-one" id="btn-lengths" onclick="toggleLengths()">Show lengths</button>
+          <button class="btn btn-toggle-one" id="btn-graph-intensite" onclick="toggleGraphIntensite()">Intensity graph</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section" id="section-valeurs">
+        <div class="section-title" data-repliable>Values</div>
+        <div class="readouts" id="readouts-exp">
+          <div class="readout full-width">
+            <div class="ro-label" id="ro-theta-label">Diffraction angle<br>sin θ ≈ θ = λ / a:</div>
+            <div class="ro-value ro-value-split">
+              <span><span id="ro-theta-rad">0.0000</span> <span class="ro-unit">rad</span></span>
+              <span><span id="ro-theta-deg">0.00</span> <span class="ro-unit">°</span></span>
+            </div>
+          </div>
+          <div class="readout full-width">
+            <div class="ro-label">Width of the central maximum</div>
+            <div class="ro-value"><span id="ro-largeur">0.0</span> <span class="ro-unit">cm</span></div>
+          </div>
+        </div>
+        <div class="readouts" id="readouts-exp-blanche" style="display:none;"></div>
+      </div>
+
+    </div>
+    <div class="panel-main-section" id="section-surfaces" style="display:none;">
+
+      <div class="panel-section">
+        <div class="section-title">Animation</div>
+        <div class="btn-row">
+          <button class="btn btn-pause" id="btn-playpause-surf" onclick="togglePauseSurfaces()">⏸ Pause</button>
+          <button class="btn btn-raz" onclick="razSurfaces()">↺ Reset</button>
+        </div>
+        <div class="param-row param-row-after-btn">
+          <label>
+            Speed
+            <span class="param-value">×<span id="lbl-speed-surf">1.00</span></span>
+          </label>
+          <input type="range" id="sl-speed-surf"
+                 min="0" max="3" step="1" value="3"
+                 oninput="onSliderSpeedSurf(this.value)">
+          <div class="speed-ticks">
+            <span>×0.10</span>
+            <span>×0.25</span>
+            <span>×0.50</span>
+            <span>×1.00</span>
+          </div>
+        </div>
+        <div class="param-row">
+          <label>Zoom <span>×<span id="lbl-zoom-surf">1.0</span></span></label>
+          <input type="range" id="sl-zoom-surf" min="0" max="240" step="1" value="80"
+                 oninput="onSliderZoomSurf(this.value)">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Settings</div>
+        <div class="param-row">
+          <label>Wavelength λ <span><span id="lbl-lambda-surf">4.0</span> cm</span></label>
+          <input type="range" id="sl-lambda-surf" min="1" max="10" step="0.1" value="4"
+                 oninput="onSliderLambdaSurf(this.value)">
+        </div>
+        <div class="param-row">
+          <label>Aperture width a <span><span id="lbl-a-surf">5.0</span> cm</span></label>
+          <input type="range" id="sl-a-surf" min="1" max="30" step="0.1" value="5"
+                 oninput="onSliderASurf(this.value)">
+        </div>
+        <button class="btn btn-reset" onclick="resetSurfaces()">Defaults</button>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section">
+        <div class="section-title" data-repliable>Options</div>
+        <div class="btn-stack">
+          <button class="btn btn-toggle-one" id="btn-angle-surf" onclick="toggleSurfAngle()">Draw the diffraction angle</button>
+          <button class="btn btn-toggle-one" id="btn-graph-surf" onclick="toggleGraphSurf()">Show graph</button>
+        </div>
+        <div id="surf-angle-warning" style="display:none;">
+          The angle is too small to be seen at this scale (the tank is too small).
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="panel-section" id="section-valeurs-surf">
+        <div class="section-title" data-repliable>Values</div>
+        <div class="readouts" id="readouts-surf">
+          <div class="readout full-width">
+            <div class="ro-label">Ratio λ / a</div>
+            <div class="ro-value"><span id="ro-a-lambda-surf">0.80</span></div>
+          </div>
+          <div class="readout full-width">
+            <div class="ro-label" id="ro-theta-label-surf">Diffraction angle<br>(first intensity minimum):</div>
+            <div class="ro-value ro-value-split">
+              <span><span id="ro-theta-rad-surf">0.0000</span> <span class="ro-unit">rad</span></span>
+              <span><span id="ro-theta-deg-surf">0.00</span> <span class="ro-unit">°</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+   </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use this tab, and concepts to explore">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../diffraction/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../diffraction/i18n/en.js"></script>
+<script src="../../libs/three.min.js"></script>
+<script src="../../libs/OrbitControls.js"></script>
+<script src="../../diffraction/js/sim.js"></script>
+<script src="../../diffraction/js/scene.js"></script>
+<script src="../../diffraction/js/graph.js"></script>
+<script src="../../diffraction/js/surfaces.js"></script>
+<script src="../../diffraction/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../diffraction/js/aide-contenu.js"></script>
+<script src="../../diffraction/js/sections-repliables.js"></script>
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

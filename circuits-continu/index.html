@@ -12,6 +12,10 @@
   <meta name="author" content="Mathieu Berdous">
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulation interactive (Seconde) : construire et tester des circuits électriques en courant continu (lampes, résistances, interrupteurs, piles, condensateurs, diodes, DEL), mesurer intensités et tensions avec ampèremètres et voltmètres, en temps réel.">
+  <link rel="canonical" href="https://berdouspc.com/circuits-continu/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/circuits-continu/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/circuit-simulator/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/circuit-simulator/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="../aide/aide.css" />
@@ -117,8 +121,8 @@
             <div class="menu-conteneur">
               <button class="btn btn-toggle-one" id="btn-importer" aria-haspopup="true" aria-expanded="false" aria-controls="menu-importer" onclick="basculerMenu('importer')">Importer ▾</button>
               <div class="menu" id="menu-importer" role="menu" hidden>
-                <button type="button" role="menuitem" onclick="choisirMenu(() => ouvrirDialogue('coller'))">Coller un texte ou un lien…<span>la signature d'un circuit, ou un lien vers cette page</span></button>
-                <button type="button" role="menuitem" onclick="choisirMenu(() => document.getElementById('fichier').click())">Ouvrir un fichier…<span>un fichier .txt enregistré par cette page</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => ouvrirDialogue('coller'))" data-trad>Coller un texte ou un lien…<span>la signature d'un circuit, ou un lien vers cette page</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => document.getElementById('fichier').click())" data-trad>Ouvrir un fichier…<span>un fichier .txt enregistré par cette page</span></button>
                 <div class="menu-note">ou déposer un fichier .txt sur le schéma</div>
               </div>
             </div>
@@ -128,10 +132,10 @@
                 <label class="menu-champ">Nom du circuit
                   <input type="text" id="champ-titre" placeholder="Sans nom" spellcheck="false" autocomplete="off">
                 </label>
-                <button type="button" role="menuitem" onclick="choisirMenu(() => copierSignature(document.getElementById('btn-exporter')))">Copier le texte<span>à coller dans un message ou un document</span></button>
-                <button type="button" role="menuitem" onclick="choisirMenu(() => copierLien(document.getElementById('btn-exporter')))">Copier le lien<span>une adresse qui ouvre la page avec ce circuit</span></button>
-                <button type="button" role="menuitem" onclick="choisirMenu(enregistrerFichier)">Enregistrer dans un fichier…<span>un fichier .txt, à rouvrir avec Importer</span></button>
-                <button type="button" role="menuitem" onclick="choisirMenu(ouvrirExportImage)">Exporter sous forme d'image…<span>pour un cours ou un exercice : image ou PDF, sur fond blanc</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => copierSignature(document.getElementById('btn-exporter')))" data-trad>Copier le texte<span>à coller dans un message ou un document</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(() => copierLien(document.getElementById('btn-exporter')))" data-trad>Copier le lien<span>une adresse qui ouvre la page avec ce circuit</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(enregistrerFichier)" data-trad>Enregistrer dans un fichier…<span>un fichier .txt, à rouvrir avec Importer</span></button>
+                <button type="button" role="menuitem" onclick="choisirMenu(ouvrirExportImage)" data-trad>Exporter sous forme d'image…<span>pour un cours ou un exercice : image ou PDF, sur fond blanc</span></button>
               </div>
             </div>
           </div>
@@ -167,11 +171,13 @@
     <div class="panel-pied">
       <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
       <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi de la page et notions à explorer">? Aide</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../en/circuit-simulator/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
     </div>
   </div>
 
 </main>
 
+<script src="../i18n/i18n.js"></script>
 <script src="../editeur-circuits/js/valeurs.js"></script>
 <script src="../editeur-circuits/js/catalogue.js"></script>
 <script src="../editeur-circuits/js/netlist.js"></script>

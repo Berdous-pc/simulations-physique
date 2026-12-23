@@ -240,7 +240,7 @@ function drawGraph() {
     ctx.font = '600 ' + Math.round(18 * echelleTexte(W, H)) + 'px "Segoe UI", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('Aucun graphe sélectionné', W / 2, H / 2);
+    ctx.fillText(trad('Aucun graphe sélectionné'), W / 2, H / 2);
     return;
   }
 
@@ -405,9 +405,9 @@ function traitVersPiste(ctx, g, W, x, y, couleur) {
 function dessineChronometre(ctx, g) {
   var s = g.s;
   var txt = fmtFr(sim.t, 2) + ' s';
-  var sous = sim.fini ? 'course terminée'
-           : sim.play ? 'course en cours'
-           : sim.t > 0 ? 'en pause' : 'prêt au départ';
+  var sous = sim.fini ? trad('course terminée')
+           : sim.play ? trad('course en cours')
+           : sim.t > 0 ? trad('en pause') : trad('prêt au départ');
 
   var fBig = '700 ' + Math.round(24 * s) + 'px "Segoe UI", Arial, sans-serif';
   var fSm  = Math.round(12 * s) + 'px "Segoe UI", Arial, sans-serif';
@@ -579,9 +579,9 @@ function etiquetteTangente(ctx, g, idx, t, survol, apercu, sansPente, cle) {
   var coul = COUL_VOITURES[idx].coul;
   var px = g.gx(t), py = g.gy(valeurMode(v, t));
   var unitePente = sim.mode === 'x' ? 'm/s' : sim.mode === 'v' ? 'm/s²' : 'm/s³';
-  var line1 = 't = ' + fmtSmart(t) + ' s ; ' + nomMode() + ' = ' +
+  var line1 = 't = ' + fmtSmart(t) + ' s' + trad(' ;') + ' ' + nomMode() + ' = ' +
               fmtSmart(valeurMode(v, t)) + ' ' + uniteMode();
-  var line2 = 'Pente : ' + fmtSmart(penteMode(v, t)) + ' ' + unitePente;
+  var line2 = trad('Pente : {a} {b}', { a: fmtSmart(penteMode(v, t)), b: unitePente });
 
   ctx.save();
   ctx.fillStyle = coul;

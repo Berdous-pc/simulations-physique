@@ -251,7 +251,7 @@ const RUBRIQUES_AIDE = [
 ];
 
 Aide.init({
-  titre: o => ({ 'oxydoreduction': 'Oxydoréduction', 'pile-electrolyse': 'Pile et électrolyse' })[o],
+  titre: o => ({ 'oxydoreduction': trad('Oxydoréduction'), 'pile-electrolyse': trad('Pile et électrolyse') })[o],
   onglet: () => sim.onglet,
   pause: { enPause: () => sim.paused, basculer: () => togglePause() },
   notions: NOTIONS_AIDE,
