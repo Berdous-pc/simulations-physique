@@ -34,6 +34,11 @@ Repères pour H = 500 km et α = 0 : orbite dès 7,48 km/s, orbite circulaire à
 - Vue large : carte `terre.png`. Vue serrée : terrain en coupe. Fondu entre les deux dans `dessineTerre()`.
 - Le contour du sol est une ligne brisée et le ciel un dégradé vertical en vue serrée : un arc de rayon immense serait imprécis.
 
+## Trajectoires
+
+- `dessineTrajectoire()` : pointillés, tracés sur les seules portions visibles. `tir.L` (longueur parcourue) cale les tirets pour qu'ils ne glissent pas.
+- `dessineTrainee()` : traînée de longueur fixe à l'écran derrière le boulet, qui s'affine et s'efface. Elle disparaît à l'impact.
+
 ## Tirs précédents
 
 Changer un réglage ou relancer après une chute garde la trajectoire (`archiveTir`), au plus 12. Un tir identique n'est gardé qu'une fois. RAZ efface seulement le tir en cours.

@@ -167,22 +167,81 @@ function dessineCanon(ctx, v) {
   ctx.restore();
 }
 
-// ── Trajectoires ───────────────────────────────────────────────────────
+// ── Trajectoires : pointillés ──────────────────────────────────────────
+// Seules les portions visibles sont tracées : en vue serrée, une orbite
+// entière compterait des dizaines de milliers de tirets.
 function dessineTrajectoire(ctx, v, tir, t, couleur, ep) {
   if (!(t > 0)) return;
-  var i, n = tir.T.length, fin;
-  ctx.beginPath();
-  if (tir.type === 'orbite' && t >= tir.periode) {
-    for (i = 0; i < n; i++) ctx.lineTo(_px(v, tir.X[i]), _py(v, tir.Y[i]));
-  } else {
-    fin = indiceA(tir, t);
-    for (i = 0; i <= fin; i++) ctx.lineTo(_px(v, tir.X[i]), _py(v, tir.Y[i]));
-    var e = etatA(tir, t);
-    ctx.lineTo(_px(v, e.x), _py(v, e.y));
+  var complet = tir.type === 'orbite' && t >= tir.periode;
+  var n = complet ? tir.T.length - 1 : indiceA(tir, t);
+  var fin = complet ? null : etatA(tir, t);
+  var m = 20, tiret = [ep * 2.6, ep * 2.8], ouvert = false;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+
+  function trace() {
+    if (!ouvert) return;
+    ctx.strokeStyle = 'rgba(8,14,34,0.45)'; ctx.lineWidth = ep + 2; ctx.stroke();
+    ctx.strokeStyle = couleur; ctx.lineWidth = ep; ctx.stroke();
+    ouvert = false;
   }
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(8,14,34,0.45)'; ctx.lineWidth = ep + 2; ctx.stroke();
-  ctx.strokeStyle = couleur; ctx.lineWidth = ep; ctx.stroke();
+
+  ctx.setLineDash(tiret);
+  var xa = _px(v, tir.X[0]), ya = _py(v, tir.Y[0]);
+  for (var i = 1; i <= n + (fin ? 1 : 0); i++) {
+    var p = i <= n, xb = _px(v, p ? tir.X[i] : fin.x), yb = _py(v, p ? tir.Y[i] : fin.y);
+    var visible = Math.max(xa, xb) > -m && Math.min(xa, xb) < v.W + m &&
+                  Math.max(ya, yb) > -m && Math.min(ya, yb) < v.H + m;
+    if (visible) {
+      if (!ouvert) {
+        ctx.beginPath(); ctx.moveTo(xa, ya);
+        ctx.lineDashOffset = (tir.L[i - 1] * v.s) % (tiret[0] + tiret[1]);
+        ouvert = true;
+      }
+      ctx.lineTo(xb, yb);
+    } else trace();
+    xa = xb; ya = yb;
+  }
+  trace();
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
+}
+
+// ── Traînée du boulet : s'affine et s'efface vers l'arrière ────────────
+// Longueur fixée à l'écran : visible à tous les zooms et toutes les vitesses.
+function dessineTrainee(ctx, v, tir, t, k) {
+  var total = 130 * k, pas = 3, e = etatA(tir, t);
+  var xs = [_px(v, e.x)], ys = [_py(v, e.y)], fait = 0;
+  var tour = tir.type === 'orbite' && t >= tir.periode;
+  var i = indiceA(tir, tir.type === 'orbite' ? t % tir.periode : t);
+  while (fait < total) {                    // points régulièrement espacés, en remontant le tir
+    if (i < 0) { if (!tour) break; tour = false; i = tir.T.length - 1; }
+    var x0 = xs[xs.length - 1], y0 = ys[ys.length - 1];
+    var dx = _px(v, tir.X[i]) - x0, dy = _py(v, tir.Y[i]) - y0, d = Math.hypot(dx, dy);
+    if (d < pas) { i--; continue; }
+    xs.push(x0 + dx * pas / d); ys.push(y0 + dy * pas / d);
+    fait += pas;
+  }
+  // Un seul contour par couche, large à l'avant et pointu à l'arrière ; des
+  // couches de plus en plus courtes superposées donnent le fondu
+  var n = xs.length;
+  if (n < 3) return;
+  var N = 14;
+  ctx.fillStyle = 'rgba(255,206,110,0.13)';
+  for (var c = 1; c <= N; c++) {
+    var bout = Math.max(2, Math.round(Math.min(n - 1, total / pas) * c / N));
+    if (bout > n - 1) bout = n - 1;
+    var g = [], dr = [];
+    for (var q = 0; q <= bout; q++) {
+      var a = Math.max(0, q - 1), b = Math.min(n - 1, q + 1);
+      var tx = xs[b] - xs[a], ty = ys[b] - ys[a], l = Math.hypot(tx, ty) || 1;
+      var r = 5.4 * k * (1 - q / bout);
+      g.push([xs[q] - ty / l * r, ys[q] + tx / l * r]);
+      dr.push([xs[q] + ty / l * r, ys[q] - tx / l * r]);
+    }
+    ctx.beginPath();
+    g.concat(dr.reverse()).forEach(function (pt) { ctx.lineTo(pt[0], pt[1]); });
+    ctx.closePath(); ctx.fill();
+  }
 }
 
 // Croix au point de chute
@@ -268,7 +327,7 @@ function drawScene() {
 
   var e = etatA(tir, sim.t), x = _px(v, e.x), y = _py(v, e.y);
   var auSol = sim.fini && tir.type === 'sol';
-  if (sim.t > 0 && !auSol) dessineBoulet(ctx, x, y, k);
+  if (sim.t > 0 && !auSol) { dessineTrainee(ctx, v, tir, sim.t, k); dessineBoulet(ctx, x, y, k); }
   dessineCanon(ctx, v);
   if (!auSol) dessineVecteurs(ctx, x, y, e, k);
 }

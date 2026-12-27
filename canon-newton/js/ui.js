@@ -146,8 +146,8 @@ function reinitialise() {
   sim.anciens = []; sim.nbArchives = 0; sim.t = 0;
   Object.keys(REGLAGES).forEach(function (n) { sim[n] = REGLAGES[n].defaut; majChamp(n); });
   ['vecV', 'vecA', 'vecF'].forEach(function (n) { onVecteur(n, false); });
-  onSpeed(2);
-  setZoom(zoomPour(D_OUVERTURE));
+  onSpeed(1);
+  setZoom(ZOOM_OUVERTURE);
   chargeCanon();
 }
 
@@ -158,7 +158,7 @@ function init() {
     var pas = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
     setZoom(sim.zoom - Math.max(-150, Math.min(150, pas)) * 0.0004);
   }, { passive: false });
-  _el('canvas-scene').addEventListener('dblclick', function () { setZoom(zoomPour(D_OUVERTURE)); });
+  _el('canvas-scene').addEventListener('dblclick', function () { setZoom(ZOOM_OUVERTURE); });
   resizeAll();
   requestAnimationFrame(loop);
 }

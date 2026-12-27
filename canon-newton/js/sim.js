@@ -22,9 +22,9 @@ var R_LIBRE = 40 * R_TERRE;   // au-delà, un boulet qui ne revient pas n'est pl
 
 // Réglages du tir : valeurs d'ouverture et bornes
 var REGLAGES = {
-  H:     { defaut: 500, min: 0, max: 1000 },   // km
+  H:     { defaut: 10,  min: 0, max: 1000 },   // km
   alpha: { defaut: 0,   min: 0, max: 90 },     // degrés au-dessus de l'horizontale
-  v0:    { defaut: 6,   min: 0, max: 12 }      // km/s
+  v0:    { defaut: 0.3, min: 0, max: 12 }      // km/s
 };
 
 // Crans de la vitesse d'animation (secondes simulées par seconde réelle) :
@@ -39,9 +39,9 @@ var VITESSES = [
 ];
 
 var sim = {
-  H: 500, alpha: 0, v0: 6,
-  zoom: 0,                // 0 (vue la plus large) à 1 (au ras du sol), échelle logarithmique
-  speedIdx: 2,
+  H: 10, alpha: 0, v0: 0.3,
+  zoom: 1,                // 0 (vue la plus large) à 1 (au ras du sol), échelle logarithmique
+  speedIdx: 1,
   t: 0,                   // durée écoulée depuis le tir (s)
   play: false,
   fini: false,            // boulet au sol, ou trop loin pour être suivi
@@ -119,11 +119,16 @@ function calculeTir(H, alpha, v0) {
   var c = { r0: r0, vx: v0 * Math.cos(a), vy: v0 * Math.sin(a) };
   c.rv = r0 * c.vy;
   c.inv = 2 / r0 - v0 * v0 / MU;      // inverse du demi-grand axe
-  var tir = { H: H, alpha: alpha, v0: v0, c: c, chi: [0], T: [0], X: [0], Y: [r0], type: 'libre', periode: Infinity };
+  var tir = { H: H, alpha: alpha, v0: v0, c: c, chi: [0], T: [0], X: [0], Y: [r0], L: [0], type: 'libre', periode: Infinity };
   var chiMax = c.inv > 1e-9 ? 2 * Math.PI / Math.sqrt(c.inv) : Infinity;
   var TOL = 1e-6, chi = 0, pas = 1e-5, r = r0;
 
-  function ajoute(k, e) { tir.chi.push(k); tir.T.push(e.t); tir.X.push(e.x); tir.Y.push(e.y); }
+  // L : longueur parcourue (km), pour des pointillés qui ne glissent pas
+  function ajoute(k, e) {
+    var i = tir.X.length - 1;
+    tir.L.push(tir.L[i] + Math.hypot(e.x - tir.X[i], e.y - tir.Y[i]));
+    tir.chi.push(k); tir.T.push(e.t); tir.X.push(e.x); tir.Y.push(e.y);
+  }
 
   for (var n = 0; n < 60000; n++) {
     // Pas minuscule au départ (tirs très courts), puis proportionnel à √r
@@ -179,7 +184,7 @@ function accel(r) { return MU / (r * r); }
 // ══════════════════════════════════════════════════════════════════════
 
 var D_MIN = 0.2;          // vue la plus large : diamètre de la Terre / hauteur de la zone
-var D_OUVERTURE = 0.74;   // vue d'ouverture
+var ZOOM_OUVERTURE = 1;   // vue d'ouverture : au ras du sol
 var KM_MIN = 40;          // vue la plus serrée : hauteur de la zone, en km
 
 function _lisse(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
