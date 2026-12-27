@@ -51,49 +51,116 @@ function texteHalo(ctx, txt, x, y, fill, font, align, baseline) {
   ctx.fillText(txt, x, y);
 }
 
-// Étiquette d'une flèche, centrée sur le MILIEU du trait et décalée
-// perpendiculairement pour ne jamais le chevaucher : le décalage minimal tient
-// compte de l'inclinaison (un texte horizontal « déborde » d'autant plus que la
-// flèche est oblique). La position finale est recadrée dans le canvas.
+// Nom d'un vecteur (une seule lettre, surmontée d'une flèche si `vecteur`),
+// posé à côté du trait. Les valeurs n'y figurent pas : elles sont dans
+// l'encadré fixe (cf. encadreValeurs), lisible pendant que la planète tourne.
 //
+// `pos` : position le long de la flèche (0 = origine, 1 = pointe).
 // Choix du côté, deux modes :
 //  - `cote` = ±1 : côté SOLIDAIRE de la flèche (normale obtenue par rotation
-//    constante de sa direction). L'étiquette suit alors la flèche sans jamais
+//    constante de sa direction). Le nom suit alors la flèche sans jamais
 //    basculer, ce qu'il faut pour les flèches radiales r et a qui tournent avec
-//    la planète — et comme a est l'opposée de r, leurs étiquettes se placent
+//    la planète — et comme a est l'opposée de r, leurs noms se placent
 //    automatiquement de part et d'autre de l'axe Soleil–planète.
 //  - `cote` = 0 : côté opposé au point (refx, refy). À réserver aux flèches non
 //    radiales (v) : sur une flèche pointant vers ce point, le critère serait
-//    dégénéré et l'étiquette sauterait d'un côté à l'autre à chaque image.
-function etiquetteFleche(ctx, x0, y0, x1, y1, txt, couleur, font, fs, W, H, cote, refx, refy) {
+//    dégénéré et le nom sauterait d'un côté à l'autre à chaque image.
+function nomFleche(ctx, x0, y0, x1, y1, lettre, vecteur, couleur, fs, W, H, pos, cote, refx, refy) {
   var dx = x1 - x0, dy = y1 - y0;
   var len = Math.hypot(dx, dy);
   if (len < 2) return;
-  var ux = dx / len, uy = dy / len;
-  ctx.font = font;
-  var w = ctx.measureText(txt).width, h = fs * 1.15;
-  var mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-  var nx = -uy, ny = ux;
+  var mx = x0 + dx * pos, my = y0 + dy * pos;
+  var nx = -dy / len, ny = dx / len;
   if (cote) {
     if (cote < 0) { nx = -nx; ny = -ny; }
   } else if (nx * (mx - refx) + ny * (my - refy) < 0) {
     nx = -nx; ny = -ny;
   }
-  var d = Math.abs(uy) * w / 2 + Math.abs(ux) * h / 2 + 6;
-  var lx = mx + nx * d, ly = my + ny * d;
-  var marge = 6;
-  lx = Math.max(marge + w / 2, Math.min(lx, W - marge - w / 2));
-  ly = Math.max(marge + h / 2, Math.min(ly, H - marge - h / 2));
-  texteHalo(ctx, txt, lx, ly, couleur, font);
+  // Décalage constant : une lettre seule est à peu près aussi haute que large.
+  var d = fs * 0.85, marge = fs * 0.7;
+  var lx = Math.max(marge, Math.min(mx + nx * d, W - marge));
+  var ly = Math.max(marge, Math.min(my + ny * d, H - marge));
+  if (vecteur) {
+    // Flèche au-dessus de la lettre : liseré sombre, puis trait de couleur.
+    var l = fs * 0.32, yf = ly - fs * 0.42, t = fs * 0.13;
+    ctx.beginPath();
+    ctx.moveTo(lx - l, yf); ctx.lineTo(lx + l, yf);
+    ctx.moveTo(lx + l - t, yf - t); ctx.lineTo(lx + l, yf); ctx.lineTo(lx + l - t, yf + t);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = fs * 0.08 + 3.5;
+    ctx.strokeStyle = 'rgba(10,15,26,0.85)';
+    ctx.stroke();
+    ctx.lineWidth = fs * 0.08;
+    ctx.strokeStyle = couleur;
+    ctx.stroke();
+  }
+  texteHalo(ctx, lettre, lx, ly, couleur, 'italic 700 ' + fs + 'px "Segoe UI", Arial, sans-serif');
 }
 
-// Flèche simple (segment + pointe).
+// Encadré fixe des valeurs, en haut à gauche : c'est un coin que v fuit (la
+// planète y redescend, sens direct). Chaque ligne :
+// { nom, val, max, unite, couleur } — `max` est le texte le plus large que la
+// valeur prendra sur l'orbite : il fixe la largeur de la colonne, pour que
+// l'encadré ne bouge pas quand le nombre de chiffres change.
+// `obstacles` : points { x, y, m } (m = marge) que le dessin occupera au cours
+// de l'orbite. Le texte rétrécit au besoin pour que l'encadré les évite tous.
+function encadreValeurs(ctx, W, H, lignes, obstacles) {
+  if (!lignes.length) return;
+  var fs = Math.round(Math.max(20, Math.min(40, Math.min(W, H) * 0.045)));
+  function police(f) { return '700 ' + f + 'px "Segoe UI", Arial, sans-serif'; }
+  function mesure(f) {
+    ctx.font = police(f);
+    var m = { nom: 0, val: 0, unite: 0 };
+    lignes.forEach(function (l) {
+      m.nom   = Math.max(m.nom,   ctx.measureText(l.nom + ' = ').width);
+      m.val   = Math.max(m.val,   ctx.measureText(l.max).width);
+      m.unite = Math.max(m.unite, ctx.measureText(l.unite).width);
+    });
+    m.total = m.nom + m.val + m.unite + f * 1.3;   // marges 0,5 + 0,5, espace 0,3
+    return m;
+  }
+  function hauteur(f) { return f * (1.35 * lignes.length + 0.4); }
+  function recouvre(f, larg) {
+    var xd = 12 + larg, yb = 12 + hauteur(f);
+    return obstacles.some(function (o) { return o.x - o.m < xd && o.y - o.m < yb; });
+  }
+  var m = mesure(fs);
+  while (fs > 20 && recouvre(fs, m.total)) m = mesure(--fs);
+  // Zone étroite (téléphone) : l'encadré ne dépasse pas la moitié de la largeur.
+  if (m.total > W * 0.5) {
+    fs = Math.max(12, Math.floor(fs * W * 0.5 / m.total));
+    m = mesure(fs);
+  }
+  var hl = fs * 1.35, h = hauteur(fs);
+  var x = 12, y = 12;
+  ctx.fillStyle = 'rgba(10,15,26,0.82)';
+  ctx.fillRect(x, y, m.total, h);
+  ctx.strokeStyle = 'rgba(168,184,200,0.45)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x, y, m.total, h);
+  ctx.font = police(fs);
+  ctx.textBaseline = 'middle';
+  lignes.forEach(function (l, i) {
+    var yl = y + fs * 0.2 + hl * (i + 0.5);
+    var xv = x + fs * 0.5 + m.nom + m.val;
+    ctx.fillStyle = l.couleur;
+    ctx.textAlign = 'left';
+    ctx.fillText(l.nom + ' =', x + fs * 0.5, yl);
+    ctx.fillText(l.unite, xv + fs * 0.3, yl);
+    ctx.textAlign = 'right';
+    ctx.fillText(l.val, xv, yl);
+  });
+}
+
+// Flèche simple (segment + pointe). La pointe est proportionnelle à
+// l'épaisseur ; une flèche très courte s'affine pour rester une flèche.
 function fleche(ctx, x0, y0, x1, y1, couleur, epaisseur) {
   var dx = x1 - x0, dy = y1 - y0;
   var len = Math.hypot(dx, dy);
   if (len < 2) return;
   var ux = dx / len, uy = dy / len;
-  var head = Math.min(10, 3 + len * 0.08);
+  epaisseur = Math.min(epaisseur, len * 0.15);
+  var head = epaisseur * 4;
   ctx.strokeStyle = couleur;
   ctx.fillStyle = couleur;
   ctx.lineWidth = epaisseur;
@@ -357,26 +424,39 @@ function drawCorps(ctx, x, y, r, cps) {
   }
 }
 
+// Temps simulé, en haut à droite (2ᵉ et 3ᵉ lois) : même place et même taille
+// dans les deux onglets. L'encadré des valeurs de la 2ᵉ loi occupe la gauche.
+function drawTemps(ctx, W, H, txt) {
+  var fs = Math.round(Math.max(22, Math.min(36, Math.min(W, H) * 0.042)));
+  texteHalo(ctx, 't = ' + txt, W - 16, fs * 0.85 + 6, '#a8b8c8',
+            '700 ' + fs + 'px monospace', 'right');
+}
+
 // Barre d'échelle en bas à gauche : longueur « ronde » choisie pour occuper
-// 60 à 160 px à l'écran, quel que soit le zoom.
-function drawEchelle(ctx, H, scale, unite) {
+// au plus 200 px à l'écran (moins si la zone est étroite), quel que soit le zoom.
+function drawEchelle(ctx, W, H, scale, unite) {
+  var lMax = Math.min(200, W * 0.35);
   var candidats = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20];
   var lUnite = candidats[0];
   for (var i = 0; i < candidats.length; i++) {
-    if (candidats[i] * scale <= 160) lUnite = candidats[i];
+    if (candidats[i] * scale <= lMax) lUnite = candidats[i];
   }
   var lPx = lUnite * scale;
   if (lPx < 30) return;                       // fenêtre vraiment minuscule
-  var x0 = 16, y0 = H - 18;
+  var fs = Math.round(Math.max(15, Math.min(26, Math.min(W, H) * 0.029)));
+  var x0 = 16, y0 = H - 20, t = fs * 0.4;     // t : demi-hauteur des butées
   ctx.strokeStyle = '#a8b8c8';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(x0, y0); ctx.lineTo(x0 + lPx, y0);
-  ctx.moveTo(x0, y0 - 5); ctx.lineTo(x0, y0 + 5);
-  ctx.moveTo(x0 + lPx, y0 - 5); ctx.lineTo(x0 + lPx, y0 + 5);
+  ctx.moveTo(x0, y0 - t); ctx.lineTo(x0, y0 + t);
+  ctx.moveTo(x0 + lPx, y0 - t); ctx.lineTo(x0 + lPx, y0 + t);
   ctx.stroke();
-  texteHalo(ctx, fmtSmart(lUnite) + ' ' + unite, x0 + lPx / 2, y0 - 12,
-            '#a8b8c8', '600 12px monospace');
+  // Texte centré sur la barre, sans déborder à gauche s'il est plus large.
+  var txt = fmtSmart(lUnite) + ' ' + unite, police = '700 ' + fs + 'px monospace';
+  ctx.font = police;
+  var xt = Math.max(x0 + lPx / 2, x0 + ctx.measureText(txt).width / 2);
+  texteHalo(ctx, txt, xt, y0 - fs, '#a8b8c8', police);
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -516,7 +596,7 @@ function drawLoi1() {
   ctx.stroke();
   texteHalo(ctx, trad('planète'), px, py - fsBase * 1.15, '#a8c8e8', fontTexte);
 
-  drawEchelle(ctx, H, s, trad('ua'));
+  drawEchelle(ctx, W, H, s, trad('ua'));
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -559,12 +639,19 @@ function drawLoi2() {
   function sx(x) { return fx + x * s; }
   function sy(y) { return fy - y * s; }
 
-  var fsBase = Math.max(13, Math.min(18, Math.min(W, H) * 0.033));
+  // Tailles proportionnelles à la zone d'animation : la page est faite pour
+  // être vidéoprojetée et lue du fond de la classe.
+  var dim = Math.min(W, H);
+  var fsBase = Math.max(14, Math.min(26, dim * 0.035));
+  var fsNom = Math.round(Math.max(20, Math.min(38, dim * 0.045)));  // r, v, a
+  var epVec = Math.max(3, Math.min(6, dim * 0.0065));               // vecteurs
+  var rPlanete = Math.max(7, Math.min(12, dim * 0.013));
+  var valeurs = [];                                                 // encadré
   var fontMath = 'italic 700 ' + fsBase + 'px "Segoe UI", Arial, sans-serif';
 
   // ── Trajectoire ──
   ctx.strokeStyle = '#90a8c4';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = Math.max(2, epVec * 0.55);
   ctx.beginPath();
   ctx.ellipse(ox, oy, a * s, b * s, 0, 0, 2 * Math.PI);
   ctx.stroke();
@@ -608,42 +695,47 @@ function drawLoi2() {
   var p = posKepler(a, e, sim2.M);
   var px = sx(p.x), py = sy(p.y);
   ctx.beginPath();
-  ctx.arc(px, py, 7, 0, 2 * Math.PI);
+  ctx.arc(px, py, rPlanete, 0, 2 * Math.PI);
   ctx.fillStyle = '#4a8ad8';
   ctx.fill();
   ctx.strokeStyle = '#a8c8e8';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  var fsVec = Math.round(fsBase * 1.05);
-  var fontVec = '700 ' + fsVec + 'px "Segoe UI", Arial, sans-serif';
-
   // ── Vecteur position r (Soleil → planète) ──
   // Dessiné en premier : c'est le trait de construction, vitesse et
   // accélération doivent passer au-dessus.
   if (sim2.showRayon) {
-    fleche(ctx, fx, fy, px, py, '#e0a850', 2.2);
-    etiquetteFleche(ctx, fx, fy, px, py, 'r = ' + fmtFr(p.r, 2) + ' ' + trad('ua'),
-                    '#e0a850', fontVec, fsVec, W, H, +1);
+    fleche(ctx, fx, fy, px, py, '#e0a850', epVec * 0.8);
+    nomFleche(ctx, fx, fy, px, py, 'r', false, '#e0a850', fsNom, W, H, 0.5, -1);
+    valeurs.push({ nom: 'r', val: fmtFr(p.r, 2), max: fmtFr(a * (1 + e), 2),
+                   unite: trad('ua'), couleur: '#e0a850' });
   }
+
+  // ── Échelles des vecteurs v et a (px par unité) ──
+  // Constantes sur toute l'orbite, SANS longueur minimale ni maximale : les
+  // flèches restent strictement proportionnelles aux valeurs. L'échelle ne
+  // dépend que de e : on la réduit si la flèche la plus longue (au périhélie)
+  // sortirait du dessin. Près du périhélie, a peut donc dépasser le Soleil.
+  var rMin = a * (1 - e);
+  var vMax = V_TERRE_KMS * Math.sqrt(2 / rMin - 1 / a);       // km/s
+  var accMax = A_TERRE_MMS2 / (rMin * rMin);                  // mm/s²
+  var echV = Math.min(0.36 / V_TERRE_KMS, 0.6 / vMax) * a * s;
+  var echA = Math.min(0.25 / A_TERRE_MMS2, 0.8 / accMax) * a * s;
 
   // ── Vecteur accélération (gravitation : dirigé vers le Soleil, en 1/r²) ──
   if (sim2.showAccel) {
     var acc = A_TERRE_MMS2 / (p.r * p.r);                 // mm/s²
     var dxA = fx - px, dyA = fy - py;                      // direction planète → Soleil
     var distSol = Math.hypot(dxA, dyA) || 1;
-    // Longueur ∝ acc (calée pour que a à 1 ua fasse ~0,22·a·s px), mais jamais
-    // au-delà du Soleil : sans ce plafond, l'accélération explose en 1/r² près
-    // du périhélie et la flèche traverse tout le dessin.
-    var lenA = (acc / A_TERRE_MMS2) * 0.22 * a * s;
-    lenA = Math.max(16, Math.min(lenA, 0.75 * distSol, 0.5 * a * s));
+    var lenA = acc * echA;
     var ax = px + (dxA / distSol) * lenA;
     var ay = py + (dyA / distSol) * lenA;
-    fleche(ctx, px, py, ax, ay, '#58c088', 2.5);
-    // Même signe que r : a étant l'opposée de r, l'étiquette se place d'elle-même
-    // de l'autre côté de l'axe Soleil–planète.
-    etiquetteFleche(ctx, px, py, ax, ay, 'a = ' + fmtFr(acc, 2) + ' mm/s²',
-                    '#58c088', fontVec, fsVec, W, H, +1);
+    fleche(ctx, px, py, ax, ay, '#58c088', epVec);
+    // Même signe que r : a étant l'opposée de r, son nom se place de lui-même
+    // de l'autre côté de l'axe Soleil–planète. Signe −1 : a est nommée du côté
+    // opposé à v, dont la flèche recouvrirait sinon ce nom.
+    nomFleche(ctx, px, py, ax, ay, 'a', true, '#58c088', fsNom, W, H, 0.8, -1);
   }
 
   // ── Vecteur vitesse (vis-viva, tangent à la trajectoire) ──
@@ -652,22 +744,46 @@ function drawLoi2() {
     // Direction : dérivée de la position par rapport à E (sens de parcours)
     var dxE = -a * Math.sin(p.E), dyE = b * Math.cos(p.E);
     var norm = Math.hypot(dxE, dyE);
-    var lenPx = Math.max(16, Math.min(0.5 * a * s, (v / 30) * 0.30 * a * s));
+    var lenPx = v * echV;
     var vx = px + (dxE / norm) * lenPx;
     var vy = py - (dyE / norm) * lenPx;      // y écran inversé
-    fleche(ctx, px, py, vx, vy, '#e86060', 2.5);
+    fleche(ctx, px, py, vx, vy, '#e86060', epVec);
     // v est ~perpendiculaire au rayon : le critère « à l'opposé du Soleil » est
-    // ici bien défini, et il éloigne l'étiquette de celles de r et a.
-    etiquetteFleche(ctx, px, py, vx, vy, 'v = ' + fmtFr(v, 1) + ' km/s',
-                    '#e86060', fontVec, fsVec, W, H, 0, fx, fy);
+    // ici bien défini, et il éloigne ce nom de ceux de r et a.
+    nomFleche(ctx, px, py, vx, vy, 'v', true, '#e86060', fsNom, W, H, 0.8, 0, fx, fy);
+    valeurs.push({ nom: 'v', val: fmtFr(v, 1),
+                   max: fmtFr(vMax, 1),
+                   unite: 'km/s', couleur: '#e86060' });
   }
 
-  // ── Temps simulé ──
-  var fsT = Math.round(fsBase * 1.5);
-  texteHalo(ctx, 't = ' + fmtFr(sim2.t, 0) + ' ' + trad('j'), 16, fsT * 0.85 + 6, '#a8b8c8',
-            '700 ' + fsT + 'px monospace', 'left');
+  // Accélération en dernier dans l'encadré : même ordre que les cases à cocher.
+  if (sim2.showAccel) {
+    valeurs.push({ nom: 'a', val: fmtFr(acc, 2),
+                   max: fmtFr(accMax, 2),
+                   unite: 'mm/s²', couleur: '#58c088' });
+  }
 
-  drawEchelle(ctx, H, s, trad('ua'));
+  // Place occupée sur toute l'orbite : planète, pointe de v et nom de v.
+  var obstacles = [];
+  for (var k = 0; k < 90; k++) {
+    var Ek = 2 * Math.PI * k / 90;
+    var xk = sx(a * (Math.cos(Ek) - e)), yk = sy(b * Math.sin(Ek));
+    obstacles.push({ x: xk, y: yk, m: rPlanete });
+    if (sim2.showVitesse) {
+      var tx = -a * Math.sin(Ek), ty = -b * Math.cos(Ek), tn = Math.hypot(tx, ty);
+      var lk = V_TERRE_KMS * Math.sqrt(2 / (a * (1 - e * Math.cos(Ek))) - 1 / a) * echV;
+      tx /= tn; ty /= tn;
+      obstacles.push({ x: xk + tx * lk, y: yk + ty * lk, m: epVec * 2 });
+      // Nom : normale extérieure à l'orbite (−ty, tx), cf. nomFleche.
+      obstacles.push({ x: xk + tx * lk * 0.8 - ty * fsNom * 0.85,
+                       y: yk + ty * lk * 0.8 + tx * fsNom * 0.85, m: fsNom * 0.5 });
+    }
+  }
+  encadreValeurs(ctx, W, H, valeurs, obstacles);
+
+  drawTemps(ctx, W, H, fmtFr(sim2.t, 0) + ' ' + trad('j'));
+
+  drawEchelle(ctx, W, H, s, trad('ua'));
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -828,12 +944,8 @@ function drawSys3() {
     }
   });
 
-  // ── Temps simulé ── (même taille que l'onglet 2ᵉ loi : fsBase*1.5)
   var dec = (sys.uniteT === 'an' && sys3.t < 10) ? 2 : 1;
-  var fsBaseT = Math.max(13, Math.min(18, Math.min(W, H) * 0.033));
-  var fsT3 = Math.round(fsBaseT * 1.5);
-  texteHalo(ctx, 't = ' + fmtFr(sys3.t, dec) + ' ' + sys.uniteT, 16, fsT3 * 0.85 + 6,
-            '#a8b8c8', '700 ' + fsT3 + 'px monospace', 'left');
+  drawTemps(ctx, W, H, fmtFr(sys3.t, dec) + ' ' + sys.uniteT);
 
-  drawEchelle(ctx, H, s, sys.uniteA);
+  drawEchelle(ctx, W, H, s, sys.uniteA);
 }

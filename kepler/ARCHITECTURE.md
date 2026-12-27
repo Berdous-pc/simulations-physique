@@ -64,7 +64,13 @@ boucle RAF (`loop()` de `ui.js`), les autres restent figées.
 - Secteurs tracés par échantillonnage de l'anomalie excentrique E (E n'est
   pas ramené modulo 2π : il reste « déroulé » comme M, ce qui rend le tracé
   des secteurs trivial même à cheval sur le périhélie).
-- Vecteur vitesse (vis-viva : v = 29,78·√(2/r − 1/a) km/s) activable.
+- Vecteurs position, vitesse (vis-viva : v = 29,78·√(2/r − 1/a) km/s) et
+  accélération activables. Lisibilité en vidéoprojection : près des flèches,
+  seulement leur nom (`nomFleche`) ; les valeurs sont dans un encadré fixe en
+  haut à gauche (`encadreValeurs`), qui rétrécit pour ne couvrir ni l'orbite ni v.
+  Épaisseurs et textes sont proportionnels à la zone d'animation.
+- Longueurs de v et a strictement proportionnelles aux valeurs sur toute
+  l'orbite (ni minimum ni plafond) ; l'échelle ne dépend que de `e`.
 - Changer `e` efface les aires (les secteurs ne correspondent plus à l'ellipse).
 
 ### 3ᵉ loi — Loi des périodes (`sys3`, `drawSys3` + `graph.js`)
