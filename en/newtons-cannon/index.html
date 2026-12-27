@@ -104,7 +104,22 @@
           <input type="range" id="sl-v0" min="0" max="12" step="0.1" value="0.3"
                  aria-label="Launch speed v₀"
                  oninput="onCurseur('v0', this.value)">
+          <div id="reperes" style="display:none">
+            <div class="rep-traits">
+              <button type="button" class="rep-trait rep-orbite" id="trait-orbite" tabindex="-1" aria-hidden="true"></button>
+              <button type="button" class="rep-trait rep-liberation" id="trait-liberation" tabindex="-1" aria-hidden="true"></button>
+            </div>
+            <div class="rep-boutons">
+              <span class="rep-sans" id="sans-orbite">No orbit possible at this angle</span>
+              <button type="button" class="rep-bouton rep-orbite" id="rep-orbite" title="Set v₀ to this value"><span>Orbit</span> <b id="val-orbite"></b></button>
+              <button type="button" class="rep-bouton rep-liberation" id="rep-liberation" title="Set v₀ to this value"><span>Escape</span> <b id="val-liberation"></b></button>
+            </div>
+          </div>
         </div>
+        <label class="check-row">
+          <input type="checkbox" id="ck-reperes" onchange="onReperes(this.checked)">
+          Speed markers
+        </label>
       </div>
 
       <div class="sep"></div>

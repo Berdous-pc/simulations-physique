@@ -18,8 +18,8 @@ var CAPTURES_AIDE = [
       [3, () => surTir(sim.anciens[2].tir, 900), 'gauche', 60], [4, () => surTir(sim.anciens[1].tir, 1e6), 'gauche', 60]] },
   { id: 'controles', preparer() { reinitialise(); tirer(0.2, 1e6); regle('v0', 0.3); }, panneau: ['Contrôles'],
     fleches: [[1, '#btn-play', 'gauche'], [2, '#btn-raz', 'droite'], [3, '#btn-effacer', 'gauche'], [4, '#sl-speed', 'droite']] },
-  { id: 'tir', preparer() { reinitialise(); }, panneau: ['Paramètres du tir'],
-    fleches: [[1, '#sl-H', 'gauche'], [2, '#sl-alpha', 'gauche'], [3, '#sl-v0', 'gauche'], [4, '#num-v0', 'droite']] },
+  { id: 'tir', preparer() { reinitialise(); onReperes(true); }, panneau: ['Paramètres du tir'],
+    fleches: [[1, '#sl-H', 'gauche'], [2, '#sl-alpha', 'gauche'], [3, '#sl-v0', 'gauche'], [4, '#num-v0', 'droite'], [5, '#rep-liberation', 'droite']] },
   { id: 'zoom-vecteurs', preparer() { reinitialise(); onVecteur('vecV', true); }, panneau: ['Zoom', 'Vecteurs'],
     fleches: [[1, '#sl-zoom', 'gauche'], [2, '#ck-vecA', 'gauche']] }
 ];

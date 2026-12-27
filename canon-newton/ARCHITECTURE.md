@@ -27,6 +27,8 @@ Ordre de chargement : `i18n.js` → `sim.js` → `scene.js` → `ui.js` → `aid
 
 Repères pour H = 500 km et α = 0 : orbite dès 7,48 km/s, orbite circulaire à 7,617 km/s, départ sans retour vers 10,8 km/s.
 
+`vitessesReperes(H, alpha)` rend la vitesse minimale d'orbite (`null` si l'angle l'interdit) et la vitesse de libération, arrondies juste au-dessus du seuil. `majReperes()` les place sous le curseur de v₀ quand « Repères de vitesse » est cochée (décochée à l'ouverture, pour ne pas donner la réponse).
+
 ## Vue
 
 - `sim.zoom` va de 0 à 1, en échelle logarithmique. `calculeVue()` en déduit l'échelle et l'ordonnée du pied de la montagne. La montagne reste au milieu de la largeur, et le canon reste toujours visible.
@@ -45,4 +47,4 @@ Changer un réglage ou relancer après une chute garde la trajectoire (`archiveT
 
 ## Identifiants du panneau
 
-`btn-play`, `btn-raz`, `btn-effacer`, `sl-speed`, `lbl-speed`, `sl-H` / `num-H`, `sl-alpha` / `num-alpha`, `sl-v0` / `num-v0`, `sl-zoom`, `ck-vecV`, `ck-vecA`, `ck-vecF`.
+`btn-play`, `btn-raz`, `btn-effacer`, `sl-speed`, `lbl-speed`, `sl-H` / `num-H`, `sl-alpha` / `num-alpha`, `sl-v0` / `num-v0`, `ck-reperes`, `reperes`, `rep-orbite`, `rep-liberation`, `sl-zoom`, `ck-vecV`, `ck-vecA`, `ck-vecF`.

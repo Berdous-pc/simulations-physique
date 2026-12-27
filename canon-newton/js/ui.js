@@ -32,6 +32,7 @@ function archiveTir() {
 function chargeCanon() {
   sim.tir = calculeTir(sim.H, sim.alpha, sim.v0);
   sim.t = 0; sim.play = false; sim.fini = false;
+  majReperes();
   majBoutons();
 }
 
@@ -81,6 +82,29 @@ function regle(nom, x) {
 function majChamp(nom) {
   _el('sl-' + nom).value = sim[nom];
   _el('num-' + nom).value = fmtNombre(sim[nom]);
+}
+
+// Repères sous le curseur de v0 : vitesse minimale d'orbite, vitesse de
+// libération. Un clic règle v0 sur la valeur du repère.
+function majReperes() {
+  _el('reperes').style.display = sim.reperes ? '' : 'none';
+  if (!sim.reperes) return;
+  var v = vitessesReperes(sim.H, sim.alpha);
+  ['orbite', 'liberation'].forEach(function (n) {
+    var x = v[n], trait = _el('trait-' + n), bouton = _el('rep-' + n);
+    trait.style.display = bouton.style.display = x === null ? 'none' : '';
+    if (x === null) return;
+    trait.style.setProperty('--frac', x / REGLAGES.v0.max);
+    trait.onclick = bouton.onclick = function () { regle('v0', x); };
+    _el('val-' + n).textContent = I18n.decimal(x.toFixed(2));
+  });
+  _el('sans-orbite').style.display = v.orbite === null ? '' : 'none';
+}
+
+function onReperes(coche) {
+  sim.reperes = coche;
+  _el('ck-reperes').checked = coche;
+  majReperes();
 }
 
 function onCurseur(nom, val) { regle(nom, parseFloat(val)); }
@@ -146,6 +170,7 @@ function reinitialise() {
   sim.anciens = []; sim.nbArchives = 0; sim.t = 0;
   Object.keys(REGLAGES).forEach(function (n) { sim[n] = REGLAGES[n].defaut; majChamp(n); });
   ['vecV', 'vecA', 'vecF'].forEach(function (n) { onVecteur(n, false); });
+  onReperes(false);
   onSpeed(1);
   setZoom(ZOOM_OUVERTURE);
   chargeCanon();

@@ -47,6 +47,7 @@ var sim = {
   fini: false,            // boulet au sol, ou trop loin pour être suivi
   tir: null,              // tir en cours, calculé par calculeTir()
   anciens: [],            // tirs précédents : { tir, t, couleur }
+  reperes: false,         // vitesses repères sous le curseur de v0
   vecV: false, vecA: false, vecF: false
 };
 
@@ -151,6 +152,22 @@ function calculeTir(H, alpha, v0) {
   }
   tir.tFin = tir.type === 'orbite' ? Infinity : tir.T[tir.T.length - 1];
   return tir;
+}
+
+// Vitesses repères (km/s) pour une hauteur et un angle donnés, arrondies
+// juste au-dessus du seuil : à la valeur rendue, l'effet a bien lieu.
+//   liberation : v² = 2µ/r₀, quel que soit l'angle
+//   orbite     : le point le plus bas de l'orbite frôle le sol (conservation
+//                de l'énergie et du moment cinétique) ; null si aucune
+//                vitesse ne donne d'orbite avec cet angle
+function vitessesReperes(H, alpha) {
+  function auDessus(v) { return Math.ceil(v * 100 + 1e-6) / 100; }
+  var r0 = R_TERRE + H, lib = Math.sqrt(2 * MU / r0), orb = null;
+  var q = r0 * Math.cos(alpha * Math.PI / 180) / R_TERRE;
+  if (H === 0) { if (alpha === 0) orb = Math.sqrt(MU / R_TERRE); }
+  else if (q > 1) orb = Math.sqrt(2 * MU * (1 / R_TERRE - 1 / r0) / (q * q - 1));
+  if (orb !== null) { orb = auDessus(orb); if (orb >= lib) orb = null; }
+  return { orbite: orb, liberation: auDessus(lib) };
 }
 
 // Indice du dernier point calculé avant la date t.

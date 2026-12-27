@@ -36,13 +36,14 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'tir', titre: 'Paramètres du tir',
-    motsCles: 'hauteur montagne angle alpha vitesse initiale v0 clavier saisie curseur',
+    motsCles: 'hauteur montagne angle alpha vitesse initiale v0 clavier saisie curseur repere orbite minimale liberation',
     image: 'images/aide/tir.webp',
     html: `
       <p data-fleche="1"><strong>Hauteur de la montagne</strong> : de 0 à 1 000 km.</p>
       <p data-fleche="2"><strong>Angle de tir</strong> : il est mesuré à partir de l'horizontale.</p>
       <p data-fleche="3"><strong>Vitesse initiale</strong></p>
       <p data-fleche="4"><strong>Valeur précise</strong> : la taper au clavier, puis appuyer sur Entrée.</p>
+      <p data-fleche="5"><strong>Vitesse minimale d'orbite et vitesse de libération</strong> : cocher « Repères de vitesse ». Cliquer sur un repère pour régler la vitesse initiale. Les repères s'adaptent à la hauteur et à l'angle.</p>
       <p><strong>Changer un réglage pendant un tir</strong> : le tir s'arrête et sa trajectoire reste affichée.</p>`
   },
   {

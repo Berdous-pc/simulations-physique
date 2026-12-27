@@ -287,3 +287,41 @@ main {
 .cr-vitesse { background: #ff6a5e; }
 .cr-accel   { background: #5fe08c; }
 .cr-force   { background: #cf9cff; }
+
+/* ── Vitesses repères sous le curseur de v0 ────────
+      Un trait à la place de la vitesse sur le curseur, et un bouton de la
+      même couleur avec sa valeur. */
+.rep-traits { position: relative; height: 11px; margin-top: -2px; }
+.rep-trait {
+  position: absolute;
+  top: 0;
+  left: calc(8px + (100% - 16px) * var(--frac, 0));
+  transform: translateX(-50%);
+  width: 14px;
+  height: 11px;
+  border: none;
+  padding: 0;
+  background: currentColor;
+  clip-path: polygon(50% 0, 88% 100%, 12% 100%);
+  cursor: pointer;
+}
+.rep-orbite     { color: #2a8a50; }
+.rep-liberation { color: #b04020; }
+.rep-boutons { display: flex; gap: 6px; margin-top: 3px; }
+.rep-bouton, .rep-sans {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: inherit;
+  font-size: clamp(11px, 1vw, 13px);
+  line-height: 1.25;
+}
+.rep-bouton {
+  padding: 4px 3px;
+  background: #fff;
+  border: 1.5px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.rep-bouton:hover { background: #f4f1ea; }
+.rep-bouton b { display: block; font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.rep-sans { align-self: center; color: #5a6a78; }
