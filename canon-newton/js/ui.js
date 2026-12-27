@@ -54,6 +54,8 @@ function effaceAnciens() {
 function majBoutons() {
   var b = _el('btn-play');
   b.textContent = sim.play ? trad('❚❚ Pause') : (sim.t > 0 && !sim.fini ? trad('▶ Reprendre') : trad('▶ Lancer'));
+  // Tir plus rapide que la libération, arrivé au bout du suivi (R_LIBRE)
+  _el('message').hidden = !(sim.fini && sim.tir.type === 'libre');
   b.classList.toggle('btn-pause', sim.play);
   b.classList.toggle('btn-play', !sim.play);
   _el('btn-effacer').disabled = !sim.anciens.length && !sim.fini;
@@ -126,6 +128,13 @@ function onVecteur(nom, coche) {
   requestDraw();
 }
 
+// La vue suit le canon ou le boulet.
+function setCentre(c) {
+  sim.centre = c;
+  ['canon', 'boulet'].forEach(function (n) { _el('btn-centre-' + n).classList.toggle('active', n === c); });
+  requestDraw();
+}
+
 function setZoom(z) {
   sim.zoom = Math.max(0, Math.min(1, z));
   _el('sl-zoom').value = sim.zoom;
@@ -171,6 +180,7 @@ function reinitialise() {
   Object.keys(REGLAGES).forEach(function (n) { sim[n] = REGLAGES[n].defaut; majChamp(n); });
   ['vecV', 'vecA', 'vecF'].forEach(function (n) { onVecteur(n, false); });
   onReperes(false);
+  setCentre('canon');
   onSpeed(1);
   setZoom(ZOOM_OUVERTURE);
   chargeCanon();

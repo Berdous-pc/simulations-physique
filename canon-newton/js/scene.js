@@ -42,23 +42,36 @@ function echelleTexte(W, H) { return Math.max(0.85, Math.min(1.7, Math.sqrt(W * 
 function _px(v, x) { return v.xc + x * v.s; }
 function _py(v, y) { return v.yPied - (y - R_TERRE) * v.s; }
 
+// Point de la scène (km) au centre de l'écran : distance r au centre de la
+// Terre et angle phi avec l'axe de la montagne
+function _centreVue(v) {
+  var x = (v.W / 2 - v.xc) / v.s, y = R_TERRE + (v.yPied - v.H / 2) / v.s;
+  return { x: x, y: y, r: Math.hypot(x, y), phi: Math.atan2(x, y) };
+}
+
 // ── Ciel : bleu près du sol, noir au-delà de l'atmosphère ──────────────
 function dessineCiel(ctx, v) {
   ctx.fillStyle = '#0b1026';
   ctx.fillRect(0, 0, v.W, v.H);
   ctx.fillStyle = '#ffffff';
+  // Vue Boulet : les étoiles défilent un peu, sinon rien ne montrerait le
+  // mouvement loin du sol. Bien moins vite que la scène, comme un fond lointain.
+  var c = _centreVue(v), f = sim.centre === 'boulet' ? Math.min(v.s * 0.1, 0.03) : 0;
+  function boucle(a, n) { return ((a % n) + n) % n; }
   _etoiles.forEach(function (e) {
     ctx.globalAlpha = e.a;
-    ctx.beginPath(); ctx.arc(e.x * v.W, e.y * v.H, e.r, 0, 2 * Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(boucle(e.x * v.W - c.x * f, v.W), boucle(e.y * v.H + c.y * f, v.H), e.r, 0, 2 * Math.PI); ctx.fill();
   });
   ctx.globalAlpha = 1;
 
   var ep = 160, yc = _py(v, 0), g;      // épaisseur du dégradé (km)
   var rs = R_TERRE * v.s;
   // Rayon immense en vue serrée : la courbure ne se voit plus, un dégradé
-  // vertical évite les imprécisions du dégradé circulaire
-  if (rs > 20000) g = ctx.createLinearGradient(0, v.yPied, 0, v.yPied - ep * v.s);
-  else g = ctx.createRadialGradient(v.xc, yc, rs, v.xc, yc, rs + ep * v.s);
+  // droit, perpendiculaire au sol, évite les imprécisions du dégradé circulaire
+  if (rs > 20000) {
+    var sx = _px(v, R_TERRE * Math.sin(c.phi)), sy = _py(v, R_TERRE * Math.cos(c.phi));
+    g = ctx.createLinearGradient(sx, sy, sx + ep * v.s * Math.sin(c.phi), sy - ep * v.s * Math.cos(c.phi));
+  } else g = ctx.createRadialGradient(v.xc, yc, rs, v.xc, yc, rs + ep * v.s);
   g.addColorStop(0,    'rgba(120,180,232,1)');
   g.addColorStop(0.12, 'rgba(82,146,212,0.95)');
   g.addColorStop(0.45, 'rgba(44,92,166,0.6)');
@@ -67,18 +80,19 @@ function dessineCiel(ctx, v) {
   ctx.fillRect(0, 0, v.W, v.H);
 }
 
-// Contour visible du sol, de gauche à droite, en ligne brisée : un arc de
-// rayon immense serait mal tracé en vue serrée.
+// Contour du sol à la profondeur prof (km), en ligne brisée : un arc de rayon
+// immense serait mal tracé en vue serrée. Vu de près, seul le secteur que
+// l'écran peut montrer est tracé, autour de la direction du centre de l'écran.
 function _traceSol(ctx, v, prof) {
-  var r = R_TERRE - prof;
-  var m = (v.W / 2 + 20) / (r * v.s) * 1.6, n = 240;
-  if (m > 1.4) m = Math.PI;                       // Terre assez petite : cercle entier
+  var r = R_TERRE - prof, c = _centreVue(v), n = 240;
+  var k = (Math.hypot(v.W, v.H) / 2 + 5) / (c.r * v.s);
+  var entier = k > 0.9, m = entier ? Math.PI : Math.asin(k) + 0.001;
   ctx.beginPath();
   for (var i = 0; i <= n; i++) {
-    var th = -m + 2 * m * i / n;
+    var th = c.phi - m + 2 * m * i / n;
     ctx.lineTo(_px(v, r * Math.sin(th)), _py(v, r * Math.cos(th)));
   }
-  if (m < Math.PI) { ctx.lineTo(v.W + 40, v.H + 40); ctx.lineTo(-40, v.H + 40); }
+  if (!entier) ctx.lineTo(_px(v, 0), _py(v, 0));
   ctx.closePath();
 }
 
@@ -305,6 +319,51 @@ function dessineVecteurs(ctx, x, y, e, k) {
   if (sim.vecV) dessineVecteur(ctx, x, y, e.vx * PX_V * k, -e.vy * PX_V * k, COUL_V, 'v', 3.4 * k, k, -1);
 }
 
+// ── Flèche au bord de l'écran vers ce qui est hors de la vue ───────────
+// (x, y) : cible, en px. nom, detail : deux lignes de texte.
+function dessineRappel(ctx, v, x, y, couleur, nom, detail, k) {
+  var cx = v.W / 2, cy = v.H / 2, dx = x - cx, dy = y - cy, L = Math.hypot(dx, dy);
+  if (!L) return;
+  dx /= L; dy /= L;
+  var marge = 16 * k;
+  var q = Math.min((cx - marge) / Math.max(Math.abs(dx), 1e-9), (cy - marge) / Math.max(Math.abs(dy), 1e-9));
+  var px = cx + dx * q, py = cy + dy * q, c = 17 * k;
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(px - dx * c - dy * c * 0.6, py - dy * c + dx * c * 0.6);
+  ctx.lineTo(px - dx * c * 0.7, py - dy * c * 0.7);
+  ctx.lineTo(px - dx * c + dy * c * 0.6, py - dy * c - dx * c * 0.6);
+  ctx.closePath();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(8,14,34,0.75)'; ctx.lineWidth = 4 * k; ctx.stroke();
+  ctx.fillStyle = couleur; ctx.fill();
+
+  // Texte en retrait de la flèche, toujours entier à l'écran
+  var t1 = 16 * k, t2 = 14 * k, h = detail ? t1 + t2 + 5 * k : t1;
+  var f1 = '700 ' + t1 + 'px "Segoe UI", Arial, sans-serif', f2 = '600 ' + t2 + 'px "Segoe UI", Arial, sans-serif';
+  ctx.font = f1; var l = ctx.measureText(nom).width;
+  if (detail) { ctx.font = f2; l = Math.max(l, ctx.measureText(detail).width); }
+  var recul = c + 9 * k + Math.min(l / 2 / Math.max(Math.abs(dx), 1e-9), h / 2 / Math.max(Math.abs(dy), 1e-9));
+  var tx = Math.max(l / 2 + 10, Math.min(v.W - l / 2 - 10, px - dx * recul));
+  var ty = Math.max(h / 2 + 10, Math.min(v.H - h / 2 - 10, py - dy * recul));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(8,14,34,0.8)'; ctx.lineWidth = 4 * k;
+  function ligne(txt, police, yy) { ctx.font = police; ctx.strokeText(txt, tx, yy); ctx.fillStyle = couleur; ctx.fillText(txt, tx, yy); }
+  ligne(nom, f1, ty - (h - t1) / 2);
+  if (detail) ligne(detail, f2, ty + (h - t2) / 2);
+}
+
+function dessineRappels(ctx, v, x, y, e, auSol, k) {
+  var d = { d: fmtDistance(e.r) }, b = 6 * k;
+  if (x < -b || x > v.W + b || y < -b || y > v.H + b) {
+    dessineRappel(ctx, v, x, y, COUL_TIR, auSol ? trad('Point de chute') : trad('Boulet'), auSol ? '' : trad('à {d} km du centre de la Terre', d), k);
+  }
+  // Terre hors de la vue : son bord le plus proche est au-delà de l'écran
+  var xt = _px(v, 0), yt = _py(v, 0);
+  var ex = Math.max(-xt, 0, xt - v.W), ey = Math.max(-yt, 0, yt - v.H);
+  if (Math.hypot(ex, ey) > R_TERRE * v.s) dessineRappel(ctx, v, xt, yt, '#8cd0ff', trad('Terre'), sim.centre === 'boulet' ? trad('centre à {d} km', d) : '', k);
+}
+
 // ══════════════════════════════════════════════════════════════════════
 //  Image complète
 // ══════════════════════════════════════════════════════════════════════
@@ -330,4 +389,5 @@ function drawScene() {
   if (sim.t > 0 && !auSol) { dessineTrainee(ctx, v, tir, sim.t, k); dessineBoulet(ctx, x, y, k); }
   dessineCanon(ctx, v);
   if (!auSol) dessineVecteurs(ctx, x, y, e, k);
+  dessineRappels(ctx, v, x, y, e, auSol, k);
 }

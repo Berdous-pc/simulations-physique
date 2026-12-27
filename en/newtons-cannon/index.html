@@ -28,6 +28,7 @@
 <main>
   <div id="left-col">
     <canvas id="canvas-scene"></canvas>
+    <div id="message" hidden>The cannonball will not come back: its launch speed is greater than the escape speed.</div>
   </div>
   <div id="panel">
     <div id="panel-body">
@@ -126,6 +127,13 @@
       <div class="sep"></div>
       <div class="panel-section">
         <div class="section-title">Zoom</div>
+        <div class="centre-ligne">
+          <span>Centred on</span>
+          <div class="seg-toggle">
+            <button type="button" class="seg-btn active" id="btn-centre-canon" onclick="setCentre('canon')">Cannon</button>
+            <button type="button" class="seg-btn" id="btn-centre-boulet" onclick="setCentre('boulet')">Cannonball</button>
+          </div>
+        </div>
         <div class="param-row">
           <input type="range" id="sl-zoom" min="0" max="1" step="0.001" value="1"
                  aria-label="Zoom" oninput="setZoom(parseFloat(this.value))">

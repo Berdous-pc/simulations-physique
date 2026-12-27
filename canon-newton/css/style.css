@@ -60,6 +60,26 @@ main {
   touch-action: none;
 }
 
+/* Tir qui ne revient pas : message posé sur la scène, loin des bords (flèches)
+   et du centre (boulet) */
+#message {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: rgba(253, 248, 240, 0.95);
+  color: #2c3e50;
+  font-size: clamp(14px, 1.5vw, 21px);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+#message[hidden] { display: none; }
+
 /* ── Panneau droit ───────────────────────────────── */
 #panel {
   background: #e8e4de;
@@ -250,6 +270,36 @@ main {
   line-height: 1.4;
   font-weight: 400;
 }
+
+/* Choix de ce que suit la vue */
+.centre-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: clamp(12px, 1.15vw, 15px);
+  white-space: nowrap;
+}
+.seg-toggle {
+  flex: 1;
+  display: flex;
+  border: 1px solid #c8c0b4;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.seg-btn {
+  flex: 1 1 auto;
+  padding: 5px 4px;
+  border: none;
+  background: #ece8e0;
+  color: #5a6a78;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.seg-btn:not(:last-child) { border-right: 1px solid #c8c0b4; }
+.seg-btn:hover  { background: #ddd8ce; }
+.seg-btn.active { background: #2a6aaa; color: #fff; }
 
 /* Repères sous le curseur de zoom */
 .zoom-ticks {

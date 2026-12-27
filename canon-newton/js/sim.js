@@ -42,6 +42,7 @@ var VITESSES = [
 var sim = {
   H: 10, alpha: 0, v0: 0.3,
   zoom: 1,                // 0 (vue la plus large) à 1 (au ras du sol), échelle logarithmique
+  centre: 'canon',        // la vue suit 'canon' ou 'boulet'
   speedIdx: 1,
   t: 0,                   // durée écoulée depuis le tir (s)
   play: false,
@@ -209,8 +210,9 @@ var KM_MIN = 40;          // vue la plus serrée : hauteur de la zone, en km
 
 function _lisse(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
 
-// Échelle s (px/km), et ordonnée du pied de la montagne. La montagne reste
-// au milieu de la largeur. Vue large : elle est en haut, pour laisser voir
+// Échelle s (px/km), et place à l'écran du pied de la montagne (xc, yPied).
+// Vue Boulet : le boulet est au centre de l'écran, sans rotation de la vue.
+// Vue Canon : la montagne reste au milieu de la largeur. Vue large : elle est en haut, pour laisser voir
 // la Terre et les orbites dessous. Vue serrée : le sol est vers le bas,
 // et le canon reste toujours visible.
 function calculeVue(W, Hpx) {
@@ -218,6 +220,10 @@ function calculeVue(W, Hpx) {
   var dMax = 2 * R_TERRE / KM_MIN;
   var d = D_MIN * Math.pow(dMax / D_MIN, sim.zoom);
   var s = d * base / (2 * R_TERRE);
+  if (sim.centre === 'boulet') {
+    var e = etatA(sim.tir, sim.t);
+    return { s: s, d: d, xc: W / 2 - e.x * s, yPied: Hpx / 2 + (e.y - R_TERRE) * s, W: W, H: Hpx };
+  }
   var u = _lisse(Math.log(d / 0.65) / Math.log(12 / 0.65));
   var pied = Hpx * (0.19 + 0.55 * u);
   var haut = Hpx * (0.09 + 0.25 * u);           // place gardée au-dessus du canon
@@ -231,6 +237,11 @@ function zoomPour(d) { return Math.log(d / D_MIN) / Math.log(2 * R_TERRE / KM_MI
 
 // Nombre écrit sans zéros inutiles : 7,5 ; 500
 function fmtNombre(x) { return I18n.decimal(String(+x.toFixed(3))); }
+// Distance (km) arrondie, milliers séparés : 250 000 en français, 250,000 en anglais
+function fmtDistance(x) {
+  var p = x < 1e5 ? 10 : 1000;
+  return String(Math.round(x / p) * p).replace(/\B(?=(\d{3})+$)/g, I18n.langue === 'fr' ? '\u202f' : ',');
+}
 function parseSaisie(txt) { return parseFloat(String(txt).replace(',', '.').replace('−', '-')); }
 
 var needsDraw = true;

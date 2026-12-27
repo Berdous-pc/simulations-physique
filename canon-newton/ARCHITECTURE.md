@@ -32,6 +32,9 @@ Repères pour H = 500 km et α = 0 : orbite dès 7,48 km/s, orbite circulaire à
 ## Vue
 
 - `sim.zoom` va de 0 à 1, en échelle logarithmique. `calculeVue()` en déduit l'échelle et l'ordonnée du pied de la montagne. La montagne reste au milieu de la largeur, et le canon reste toujours visible.
+- `sim.centre` : `canon` (ci-dessus) ou `boulet` (boulet au centre de l'écran, vue sans rotation). Sol et ciel sont dessinés autour de la direction du centre de l'écran (`_centreVue`), et les étoiles défilent lentement en vue Boulet.
+- `dessineRappels()` : flèche au bord de l'écran vers le boulet, le point de chute ou la Terre quand ils sont hors de la vue.
+- `#message` : affiché quand un tir de type `libre` atteint 120 rayons terrestres.
 - La montagne est à l'échelle de la Terre. Canon, boulet et vecteurs ont une taille en pixels.
 - Vue large : carte `terre.png`. Vue serrée : terrain en coupe. Fondu entre les deux dans `dessineTerre()`.
 - Le contour du sol est une ligne brisée et le ciel un dégradé vertical en vue serrée : un arc de rayon immense serait imprécis.
@@ -47,4 +50,4 @@ Changer un réglage ou relancer après une chute garde la trajectoire (`archiveT
 
 ## Identifiants du panneau
 
-`btn-play`, `btn-raz`, `btn-effacer`, `sl-speed`, `lbl-speed`, `sl-H` / `num-H`, `sl-alpha` / `num-alpha`, `sl-v0` / `num-v0`, `ck-reperes`, `reperes`, `rep-orbite`, `rep-liberation`, `sl-zoom`, `ck-vecV`, `ck-vecA`, `ck-vecF`.
+`btn-play`, `btn-raz`, `btn-effacer`, `sl-speed`, `lbl-speed`, `sl-H` / `num-H`, `sl-alpha` / `num-alpha`, `sl-v0` / `num-v0`, `ck-reperes`, `reperes`, `rep-orbite`, `rep-liberation`, `btn-centre-canon`, `btn-centre-boulet`, `sl-zoom`, `ck-vecV`, `ck-vecA`, `ck-vecF`.

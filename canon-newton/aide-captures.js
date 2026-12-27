@@ -21,5 +21,5 @@ var CAPTURES_AIDE = [
   { id: 'tir', preparer() { reinitialise(); onReperes(true); }, panneau: ['Paramètres du tir'],
     fleches: [[1, '#sl-H', 'gauche'], [2, '#sl-alpha', 'gauche'], [3, '#sl-v0', 'gauche'], [4, '#num-v0', 'droite'], [5, '#rep-liberation', 'droite']] },
   { id: 'zoom-vecteurs', preparer() { reinitialise(); onVecteur('vecV', true); }, panneau: ['Zoom', 'Vecteurs'],
-    fleches: [[1, '#sl-zoom', 'gauche'], [2, '#ck-vecA', 'gauche']] }
+    fleches: [[1, '.centre-ligne .seg-toggle', 'droite'], [2, '#sl-zoom', 'gauche'], [3, '#ck-vecA', 'gauche']] }
 ];

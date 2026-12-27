@@ -22,6 +22,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="3"><strong>Tirs précédents</strong> : ils restent affichés pour les comparer.</p>
       <p data-fleche="4"><strong>Point de chute</strong></p>
       <p><strong>Zoomer</strong> : la molette zoome aussi sur l'animation. Un double-clic ramène à la vue d'ouverture.</p>
+      <p><strong>Boulet hors de la vue</strong> : une flèche au bord de l'écran indique sa direction et sa distance au centre de la Terre. En vue Boulet, une flèche indique la Terre.</p>
+      <p><strong>Boulet qui ne revient pas</strong> : l'animation s'arrête à 120 rayons terrestres et un message s'affiche.</p>
       <p><strong>Modèle</strong> : l'atmosphère et la rotation de la Terre sont négligées. Le boulet ne heurte pas le canon après un tour complet.</p>`
   },
   {
@@ -48,11 +50,12 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'zoom-vecteurs', titre: 'Zoom et vecteurs',
-    motsCles: 'zoom courbure terre entiere sol vecteur vitesse acceleration force attraction gravitationnelle',
+    motsCles: 'zoom centre suivre canon boulet courbure terre entiere sol vecteur vitesse acceleration force attraction gravitationnelle',
     image: 'images/aide/zoom-vecteurs.webp',
     html: `
-      <p data-fleche="1"><strong>Zoom</strong> : la vue reste centrée sur la montagne.</p>
-      <p data-fleche="2"><strong>Vecteurs affichés</strong> : l'échelle de chaque vecteur est la même pour tous les tirs.</p>`
+      <p data-fleche="1"><strong>Suivre le canon ou le boulet</strong> : la vue Boulet se déplace sans tourner. Le sol peut donc apparaître au-dessus du boulet.</p>
+      <p data-fleche="2"><strong>Zoom</strong></p>
+      <p data-fleche="3"><strong>Vecteurs affichés</strong> : l'échelle de chaque vecteur est la même pour tous les tirs.</p>`
   }
 ];
 
