@@ -21,7 +21,7 @@ Ordre de chargement : `i18n.js` → `sim.js` → `scene.js` → `ui.js` → `aid
 
 - Repère : centre de la Terre à l'origine, montagne sur +y, tir vers +x. Unités : km, s, km/s.
 - `calculeTir(H, alpha, v0)` donne toute la trajectoire dès que le canon est chargé. La solution est exacte (anomalie universelle χ, fonctions de Stumpff) et vaut pour l'ellipse, la parabole, l'hyperbole et le tir vertical. Une orbite fermée ne dérive pas.
-- `type` : `sol` (retombe, point de chute par dichotomie), `orbite` (premier tour complet, `periode`), `libre` (s'éloigne, suivi jusqu'à 40 rayons terrestres).
+- `type` : `sol` (retombe, point de chute par dichotomie), `orbite` (premier tour complet, `periode`), `libre` (s'éloigne, suivi jusqu'à 120 rayons terrestres).
 - Le boulet peut heurter le flanc de la montagne (`relief`), jamais le canon.
 - `etatA(tir, t)` rend position et vitesse à la date t.
 

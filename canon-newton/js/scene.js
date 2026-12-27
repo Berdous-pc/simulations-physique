@@ -142,7 +142,7 @@ function dessineMontagne(ctx, v) {
 }
 
 // ── Canon : taille en pixels, il serait invisible à l'échelle ──────────
-function tailleCanon(v) { return (11 + 31 * _lisse(Math.log(v.d / 0.5) / Math.log(24))) * echelleTexte(v.W, v.H); }
+function tailleCanon(v) { return (11 + 31 * _lisse(Math.log(v.d / 0.5) / Math.log(24))) * Math.max(0.4, Math.min(1, v.d / 0.2)) * echelleTexte(v.W, v.H); }
 
 function dessineCanon(ctx, v) {
   var L = tailleCanon(v), e = L * 0.17;

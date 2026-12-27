@@ -18,7 +18,7 @@
 
 var R_TERRE = 6371;       // rayon de la Terre (km)
 var MU = 398600.4;        // G·M de la Terre (km³/s²)
-var R_LIBRE = 40 * R_TERRE;   // au-delà, un boulet qui ne revient pas n'est plus suivi
+var R_LIBRE = 120 * R_TERRE;   // au-delà, un boulet qui ne revient pas n'est plus suivi
 
 // Réglages du tir : valeurs d'ouverture et bornes
 var REGLAGES = {
@@ -29,13 +29,14 @@ var REGLAGES = {
 
 // Crans de la vitesse d'animation (secondes simulées par seconde réelle) :
 // une chute dure quelques minutes, une orbite basse 1 h 30, une orbite
-// allongée plus de 10 h.
+// allongée plus de 10 h, et près de 4 jours à 11 km/s.
 var VITESSES = [
   { v: 10,   label: trad('10 s/s') },
   { v: 60,   label: trad('1 min/s') },
   { v: 300,  label: trad('5 min/s') },
-  { v: 900,  label: trad('15 min/s') },
-  { v: 3600, label: trad('1 h/s') }
+  { v: 1800, label: trad('30 min/s') },
+  { v: 10800, label: trad('3 h/s') },
+  { v: 43200, label: trad('12 h/s') }
 ];
 
 var sim = {
@@ -200,7 +201,9 @@ function accel(r) { return MU / (r * r); }
 //  Vue : du ras du sol à la Terre entière
 // ══════════════════════════════════════════════════════════════════════
 
-var D_MIN = 0.2;          // vue la plus large : diamètre de la Terre / hauteur de la zone
+// Vue la plus large : diamètre de la Terre / hauteur de la zone. Assez petit
+// pour voir revenir un boulet tiré à 11 km/s, qui s'éloigne à 31 rayons terrestres.
+var D_MIN = 0.02;
 var ZOOM_OUVERTURE = 1;   // vue d'ouverture : au ras du sol
 var KM_MIN = 40;          // vue la plus serrée : hauteur de la zone, en km
 

@@ -24,7 +24,7 @@ I18n.ajouter({
   "Orbite": "Orbit",
   "Libération": "Escape",
   "Repères de vitesse": "Speed markers",
-  "Terre entière": "Whole Earth",
+  "Vue large": "Wide view",
   "Près du sol": "Near the ground",
   "Vecteurs": "Vectors",
   "Vitesse": "Velocity",
@@ -33,15 +33,16 @@ I18n.ajouter({
 
   "1 min": "1 min",
   "5 min": "5 min",
-  "15 min": "15 min",
+  "30 min": "30 min",
   "Zoom": "Zoom",
 
   // ── Scripts ──
   "10 s/s": "10 s/s",
   "1 min/s": "1 min/s",
   "5 min/s": "5 min/s",
-  "15 min/s": "15 min/s",
-  "1 h/s": "1 h/s",
+  "30 min/s": "30 min/s",
+  "3 h/s": "3 h/s",
+  "12 h/s": "12 h/s",
   "❚❚ Pause": "❚❚ Pause",
   "▶ Reprendre": "▶ Resume",
 
