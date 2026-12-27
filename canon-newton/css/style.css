@@ -323,5 +323,6 @@ main {
   cursor: pointer;
 }
 .rep-bouton:hover { background: #f4f1ea; }
-.rep-bouton b { display: block; font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.rep-bouton b { display: block; white-space: nowrap; font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.rep-unite { font-size: 0.82em; font-weight: 400; }
 .rep-sans { align-self: center; color: #5a6a78; }
