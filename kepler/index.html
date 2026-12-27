@@ -299,6 +299,13 @@
             <span class="cr-swatch cr-accel"></span>
             Vecteur accélération
           </label>
+          <label class="check-row">
+            <input type="checkbox" id="ck-force-2"
+                   onchange="toggleAffichage2('showForce', this.checked)">
+            <span class="cr-swatch cr-force"></span>
+            Vecteur force de gravitation
+          </label>
+          <div class="input-hint">Planète de même masse que la Terre.</div>
         </div>
 
         <div class="sep"></div>
@@ -322,6 +329,10 @@
               <div class="ro-item">
                 <span class="ro-item-label">Accélération a</span>
                 <span class="ro-item-val" id="ro-acc-2">—</span>
+              </div>
+              <div class="ro-item">
+                <span class="ro-item-label">Force de gravitation F</span>
+                <span class="ro-item-val" id="ro-force-2">—</span>
               </div>
             </div>
           </div>

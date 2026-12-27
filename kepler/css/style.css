@@ -496,6 +496,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .cr-rayon    { background: #e0a850; }
 .cr-vitesse  { background: #e86060; }
 .cr-accel    { background: #58c088; }
+.cr-force    { background: #c088e8; }
 /* Case à cocher placée juste sous des boutons ou des préréglages */
 .btn + .check-row,
 .btn-stack + .check-row,

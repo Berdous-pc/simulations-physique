@@ -81,7 +81,9 @@ function nomFleche(ctx, x0, y0, x1, y1, lettre, couleur, fs, W, H, pos, cote, re
   var lx = Math.max(marge, Math.min(mx + nx * d, W - marge));
   var ly = Math.max(marge, Math.min(my + ny * d, H - marge));
   // Flèche au-dessus de la lettre : liseré sombre, puis trait de couleur.
-  var l = fs * 0.32, yf = ly - fs * 0.42, t = fs * 0.13;
+  // Plus haut pour une majuscule (F).
+  var haut = lettre === lettre.toUpperCase() ? 0.62 : 0.42;
+  var l = fs * 0.32, yf = ly - fs * haut, t = fs * 0.13;
   ctx.beginPath();
   ctx.moveTo(lx - l, yf); ctx.lineTo(lx + l, yf);
   ctx.moveTo(lx + l - t, yf - t); ctx.lineTo(lx + l, yf); ctx.lineTo(lx + l - t, yf + t);
@@ -700,32 +702,45 @@ function drawLoi2() {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // ── Vecteur position r (Soleil → planète) ──
-  // Dessiné en premier : c'est le trait de construction, vitesse et
-  // accélération doivent passer au-dessus.
-  if (sim2.showRayon) {
-    fleche(ctx, fx, fy, px, py, '#e0a850', epVec * 0.8);
-    nomFleche(ctx, fx, fy, px, py, 'r', '#e0a850', fsNom, W, H, 0.5, -1);
-    valeurs.push({ nom: 'r', val: fmtFr(p.r, 2), max: fmtFr(a * (1 + e), 2),
-                   unite: trad('ua'), couleur: '#e0a850' });
-  }
-
-  // ── Échelles des vecteurs v et a (px par unité) ──
+  // ── Échelles des vecteurs v, a et F (px par unité) ──
   // Constantes sur toute l'orbite, SANS longueur minimale ni maximale : les
   // flèches restent strictement proportionnelles aux valeurs. L'échelle ne
   // dépend que de e : on la réduit si la flèche la plus longue (au périhélie)
-  // sortirait du dessin. Près du périhélie, a peut donc dépasser le Soleil.
+  // sortirait du dessin. Près du périhélie, a et F peuvent donc dépasser le Soleil.
   var rMin = a * (1 - e);
   var vMax = V_TERRE_KMS * Math.sqrt(2 / rMin - 1 / a);       // km/s
   var accMax = A_TERRE_MMS2 / (rMin * rMin);                  // mm/s²
   var echV = Math.min(0.36 / V_TERRE_KMS, 0.6 / vMax) * a * s;
   var echA = Math.min(0.25 / A_TERRE_MMS2, 0.8 / accMax) * a * s;
+  var echF = 0.75 * echA * A_TERRE_MMS2 / F_TERRE_22N;         // px par 10²² N
+
+  // ── Vecteur position r (Soleil → planète) ──
+  // Dessiné en premier : c'est le trait de construction, vitesse et
+  // accélération doivent passer au-dessus.
+  // Distance planète → nom de F, près de la pointe ; jamais trop près de la
+  // planète, où v passerait dessus quand F est très courte.
+  var lenF = F_TERRE_22N / (p.r * p.r) * echF;
+  var posF = Math.max(0.92 * lenF, fsNom * 1.05);
+  if (sim2.showRayon) {
+    fleche(ctx, fx, fy, px, py, '#e0a850', epVec * 0.8);
+    // Nom à mi-longueur. Celui de F, du même côté, passe par là quand la planète
+    // se rapproche ou s'éloigne : celui de r s'écarte alors le long du trait.
+    var rPx = p.r * s, posR = rPx / 2;                     // depuis la planète
+    if (sim2.showForce) {
+      var ecart = fsNom * 1.45;
+      if (Math.abs(posR - posF) < ecart) posR = posF + (posR > posF ? ecart : -ecart);
+    }
+    nomFleche(ctx, fx, fy, px, py, 'r', '#e0a850', fsNom, W, H, 1 - posR / rPx, -1);
+    valeurs.push({ nom: 'r', val: fmtFr(p.r, 2), max: fmtFr(a * (1 + e), 2),
+                   unite: trad('ua'), couleur: '#e0a850' });
+  }
+
+  var dxA = fx - px, dyA = fy - py;                        // direction planète → Soleil
+  var distSol = Math.hypot(dxA, dyA) || 1;
 
   // ── Vecteur accélération (gravitation : dirigé vers le Soleil, en 1/r²) ──
   if (sim2.showAccel) {
     var acc = A_TERRE_MMS2 / (p.r * p.r);                 // mm/s²
-    var dxA = fx - px, dyA = fy - py;                      // direction planète → Soleil
-    var distSol = Math.hypot(dxA, dyA) || 1;
     var lenA = acc * echA;
     var ax = px + (dxA / distSol) * lenA;
     var ay = py + (dyA / distSol) * lenA;
@@ -734,6 +749,17 @@ function drawLoi2() {
     // de l'autre côté de l'axe Soleil–planète. Signe −1 : a est nommée du côté
     // opposé à v, dont la flèche recouvrirait sinon ce nom.
     nomFleche(ctx, px, py, ax, ay, 'a', '#58c088', fsNom, W, H, 0.8, -1);
+  }
+
+  // ── Force de gravitation (Soleil → planète, F = m·a) ──
+  // Colinéaire à a : tracée par-dessus et plus courte (0,75 fois), pour que la
+  // pointe de a dépasse et que les deux restent visibles ensemble.
+  if (sim2.showForce) {
+    var force = F_TERRE_22N / (p.r * p.r);                // 10²² N
+    var gx = px + (dxA / distSol) * lenF;
+    var gy = py + (dyA / distSol) * lenF;
+    fleche(ctx, px, py, gx, gy, '#c088e8', epVec);
+    nomFleche(ctx, px, py, gx, gy, 'F', '#c088e8', fsNom, W, H, posF / lenF, +1);
   }
 
   // ── Vecteur vitesse (vis-viva, tangent à la trajectoire) ──
@@ -754,11 +780,17 @@ function drawLoi2() {
                    unite: 'km/s', couleur: '#e86060' });
   }
 
-  // Accélération en dernier dans l'encadré : même ordre que les cases à cocher.
+  // Accélération et force en dernier : même ordre que les cases à cocher.
   if (sim2.showAccel) {
     valeurs.push({ nom: 'a', val: fmtFr(acc, 2),
                    max: fmtFr(accMax, 2),
                    unite: 'mm/s²', couleur: '#58c088' });
+  }
+  if (sim2.showForce) {
+    // Puissance de dix fixe : seul le nombre change, donc se compare d'un coup d'œil.
+    valeurs.push({ nom: 'F', val: fmtFr(force, 2),
+                   max: fmtFr(F_TERRE_22N / (rMin * rMin), 2),
+                   unite: '× 10²² N', couleur: '#c088e8' });
   }
 
   // Place occupée sur toute l'orbite : planète, pointe de v et nom de v.

@@ -26,6 +26,10 @@ var V_TERRE_KMS = 29.78;
 // a = G·M☉/r², soit 1,327·10²⁰ / (1,496·10¹¹)² ≈ 5,93·10⁻³ m/s².
 // À une distance r (en ua), a = A_TERRE_MMS2 / r².
 var A_TERRE_MMS2 = 5.93;
+// Force de gravitation (en 10²² N) subie à 1 ua par une planète de même masse
+// que la Terre : F = m·a = 5,97·10²⁴ × 5,93·10⁻³ ≈ 3,54·10²² N. À une distance
+// r (en ua), F = F_TERRE_22N / r².
+var F_TERRE_22N = 3.54;
 
 // ══════════════════════════════════════════════════════════════════════
 //  Mathématiques du mouvement képlérien
@@ -111,6 +115,7 @@ var sim2 = {
   showVitesse: false, // vecteur vitesse (tangent à la trajectoire)
   showRayon: true,    // vecteur position r (Soleil → planète)
   showAccel: false,   // vecteur accélération (planète → Soleil)
+  showForce: false,   // force de gravitation exercée par le Soleil sur la planète
   aires: [],          // aires terminées : { E0, E1, aire, colorIdx, tStart, tEnd }
   sweep: null,        // balayage en cours : { Mstart, Mend, tStart, tEnd, colorIdx }
   sweepAutoPause: false // animation relancée automatiquement pour ce balayage : la remettre en pause à la fin

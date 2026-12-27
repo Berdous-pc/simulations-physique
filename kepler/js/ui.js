@@ -134,6 +134,7 @@ function updateReadouts() {
     _setText('ro-r-2', fmtFr(p2.r, 2) + ' ' + trad('ua'));
     _setText('ro-v-2', fmtFr(v, 1) + ' km/s');
     _setText('ro-acc-2', fmtFr(A_TERRE_MMS2 / (p2.r * p2.r), 2) + ' mm/s²');
+    _setText('ro-force-2', fmtFr(F_TERRE_22N / (p2.r * p2.r), 2) + ' × 10²² N');
   }
 }
 
@@ -232,7 +233,7 @@ function onSliderDeltaT2(val) {
   _setText('lbl-dt-2', sim2.deltaT);
 }
 
-// Vecteurs superposés à la trajectoire : vitesse, position r, accélération.
+// Vecteurs superposés à la trajectoire : vitesse, position r, accélération, force.
 function toggleAffichage2(cle, checked) {
   sim2[cle] = checked;
 }
@@ -565,6 +566,7 @@ function _syncUI() {
   document.getElementById('ck-vit-2').checked = sim2.showVitesse;
   document.getElementById('ck-ray-2').checked = sim2.showRayon;
   document.getElementById('ck-acc-2').checked = sim2.showAccel;
+  document.getElementById('ck-force-2').checked = sim2.showForce;
   _updateBtnBalayer();
   updateAiresList();
 

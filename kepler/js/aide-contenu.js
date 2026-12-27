@@ -30,7 +30,7 @@ function caseAide(id, voulu) {
   if (c.checked !== voulu) c.click();
 }
 
-// Remet l'onglet de la 2e loi à zéro, puis applique r : e, rayon, vitesse, accel
+// Remet l'onglet de la 2e loi à zéro, puis applique r : e, rayon, vitesse, accel, force
 function reglerLoi2Aide(r) {
   curseurAide('sl-e-2', r.e);
   curseurAide('sl-dt-2', 30);
@@ -38,6 +38,7 @@ function reglerLoi2Aide(r) {
   caseAide('ck-ray-2', !!r.rayon);
   caseAide('ck-vit-2', !!r.vitesse);
   caseAide('ck-acc-2', !!r.accel);
+  caseAide('ck-force-2', !!r.force);
   razLoi2();   // t = 0, à l'arrêt, aires effacées
 }
 
@@ -166,7 +167,7 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'aires', titre: 'Loi des aires', onglets: ['deuxieme-loi'],
-    motsCles: 'balayer aire duree delta t effacer vecteur position vitesse acceleration',
+    motsCles: 'balayer aire duree delta t effacer vecteur position vitesse acceleration force gravitation',
     image: 'images/aide/aires.webp',
     html: `
       <p data-fleche="1"><strong>Balayer une aire pendant Δt</strong> : si l'animation est en pause, elle démarre, puis s'arrête à la fin du balayage.</p>
@@ -176,11 +177,11 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'mesures-2', titre: 'Mesures', onglets: ['deuxieme-loi'],
-    motsCles: 'aires balayees distance vitesse acceleration valeurs',
+    motsCles: 'aires balayees distance vitesse acceleration force gravitation valeurs',
     image: 'images/aide/mesures-2.webp',
     html: `
       <p data-fleche="1"><strong>Aires balayées</strong> : chaque aire garde sa couleur et ses dates de début et de fin.</p>
-      <p data-fleche="2"><strong>Vitesse et accélération</strong> : les valeurs suivent la planète.</p>`
+      <p data-fleche="2"><strong>Vitesse, accélération et force</strong> : les valeurs suivent la planète.</p>`
   },
 
   // ── 3e loi ──────────────────────────────────────────────────────────
