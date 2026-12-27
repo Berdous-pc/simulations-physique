@@ -1,0 +1,221 @@
+// ═══════════════════════════════════════════════════
+//  Simulation pédagogique — Physique-Chimie Lycée
+//  Auteur  : Mathieu Berdous
+//  Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+// ═══════════════════════════════════════════════════
+
+// ══════════════════════════════════════════════════════════════════════
+//  sim.js — État global, calcul des tirs, échelle de la vue
+//  Chargé en PREMIER (scope global, pas de modules ES).
+//
+//  Repère : centre de la Terre en (0, 0), montagne sur l'axe +y, tir vers
+//  +x. Longueurs en km, durées en s, vitesses en km/s.
+//  Seule force : l'attraction gravitationnelle de la Terre. Ni atmosphère
+//  ni rotation de la Terre.
+// ══════════════════════════════════════════════════════════════════════
+
+'use strict';
+
+var R_TERRE = 6371;       // rayon de la Terre (km)
+var MU = 398600.4;        // G·M de la Terre (km³/s²)
+var R_LIBRE = 40 * R_TERRE;   // au-delà, un boulet qui ne revient pas n'est plus suivi
+
+// Réglages du tir : valeurs d'ouverture et bornes
+var REGLAGES = {
+  H:     { defaut: 500, min: 0, max: 1000 },   // km
+  alpha: { defaut: 0,   min: 0, max: 90 },     // degrés au-dessus de l'horizontale
+  v0:    { defaut: 6,   min: 0, max: 12 }      // km/s
+};
+
+// Crans de la vitesse d'animation (secondes simulées par seconde réelle) :
+// une chute dure quelques minutes, une orbite basse 1 h 30, une orbite
+// allongée plus de 10 h.
+var VITESSES = [
+  { v: 10,   label: trad('10 s/s') },
+  { v: 60,   label: trad('1 min/s') },
+  { v: 300,  label: trad('5 min/s') },
+  { v: 900,  label: trad('15 min/s') },
+  { v: 3600, label: trad('1 h/s') }
+];
+
+var sim = {
+  H: 500, alpha: 0, v0: 6,
+  zoom: 0,                // 0 (vue la plus large) à 1 (au ras du sol), échelle logarithmique
+  speedIdx: 2,
+  t: 0,                   // durée écoulée depuis le tir (s)
+  play: false,
+  fini: false,            // boulet au sol, ou trop loin pour être suivi
+  tir: null,              // tir en cours, calculé par calculeTir()
+  anciens: [],            // tirs précédents : { tir, t, couleur }
+  vecV: false, vecA: false, vecF: false
+};
+
+var NB_ANCIENS_MAX = 12;
+
+// ══════════════════════════════════════════════════════════════════════
+//  Montagne : flancs un peu creusés, à la même échelle que la Terre
+// ══════════════════════════════════════════════════════════════════════
+
+// Demi-largeur (km, mesurée le long du sol) de la montagne à l'altitude z.
+var FLANC = 1.35;
+function demiBase(H) { return 0.36 * H; }
+function demiLargeur(z, H) { return demiBase(H) * Math.pow(1 - z / H, FLANC); }
+
+// Altitude (km) du relief à la distance s du pied de l'axe, le long du sol.
+function relief(s, H) {
+  s = Math.abs(s);
+  var b = demiBase(H);
+  if (!(H > 0) || s >= b) return 0;
+  return H * (1 - Math.pow(s / b, 1 / FLANC));
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  Mouvement dans le champ de gravitation : solution exacte
+//
+//  La position s'écrit avec l'anomalie universelle χ, qui convient à tous
+//  les cas : ellipse, parabole, hyperbole et tir vertical. La date t(χ) est
+//  explicite, et une orbite fermée se referme exactement, sans dérive.
+// ══════════════════════════════════════════════════════════════════════
+
+// Fonctions de Stumpff C(z) et S(z).
+function stumpff(z) {
+  if (Math.abs(z) < 0.1) {          // développement : évite 0/0 près de z = 0
+    var C = 0, S = 0, c = 1 / 2, s = 1 / 6;
+    for (var k = 1; k < 8; k++) {
+      C += c; S += s;
+      c *= -z / ((2 * k + 1) * (2 * k + 2));
+      s *= -z / ((2 * k + 2) * (2 * k + 3));
+    }
+    return { C: C, S: S };
+  }
+  var q = Math.sqrt(Math.abs(z));
+  return z > 0
+    ? { C: (1 - Math.cos(q)) / z, S: (q - Math.sin(q)) / (q * q * q) }
+    : { C: (1 - Math.cosh(q)) / z, S: (Math.sinh(q) - q) / (q * q * q) };
+}
+
+// Date et position pour une anomalie χ, à partir des conditions initiales c.
+function etatChi(c, chi) {
+  var z = c.inv * chi * chi, st = stumpff(z), rm = Math.sqrt(MU);
+  var t = (c.rv / rm * chi * chi * st.C + (1 - c.inv * c.r0) * chi * chi * chi * st.S + c.r0 * chi) / rm;
+  var f = 1 - chi * chi / c.r0 * st.C;
+  var g = t - chi * chi * chi / rm * st.S;
+  var x = g * c.vx, y = f * c.r0 + g * c.vy, r = Math.hypot(x, y);
+  var fp = rm / (r * c.r0) * chi * (z * st.S - 1);
+  var gp = 1 - chi * chi / r * st.C;
+  return { t: t, x: x, y: y, r: r, vx: gp * c.vx, vy: fp * c.r0 + gp * c.vy };
+}
+
+// Hauteur (km) au-dessus du sol ou du flanc de la montagne.
+function hauteurLibre(e, H) {
+  return e.r - R_TERRE - relief(Math.atan2(e.x, e.y) * R_TERRE, H);
+}
+
+// Calcule un tir complet : points de la trajectoire jusqu'au sol, jusqu'à la
+// fin du premier tour, ou jusqu'à R_LIBRE. Le boulet ne heurte pas le canon.
+//   type : 'sol' (retombe), 'orbite' (fait le tour), 'libre' (s'éloigne)
+function calculeTir(H, alpha, v0) {
+  var a = alpha * Math.PI / 180, r0 = R_TERRE + H;
+  var c = { r0: r0, vx: v0 * Math.cos(a), vy: v0 * Math.sin(a) };
+  c.rv = r0 * c.vy;
+  c.inv = 2 / r0 - v0 * v0 / MU;      // inverse du demi-grand axe
+  var tir = { H: H, alpha: alpha, v0: v0, c: c, chi: [0], T: [0], X: [0], Y: [r0], type: 'libre', periode: Infinity };
+  var chiMax = c.inv > 1e-9 ? 2 * Math.PI / Math.sqrt(c.inv) : Infinity;
+  var TOL = 1e-6, chi = 0, pas = 1e-5, r = r0;
+
+  function ajoute(k, e) { tir.chi.push(k); tir.T.push(e.t); tir.X.push(e.x); tir.Y.push(e.y); }
+
+  for (var n = 0; n < 60000; n++) {
+    // Pas minuscule au départ (tirs très courts), puis proportionnel à √r
+    pas = Math.min(pas * 1.03, 0.004 * Math.sqrt(r));
+    var k = Math.min(chi + pas, chiMax), e = etatChi(c, k);
+    if (k < chiMax && hauteurLibre(e, H) < -TOL) {
+      var bas = chi, haut = k;        // dichotomie sur le point de chute
+      for (var i = 0; i < 50; i++) {
+        var m = (bas + haut) / 2;
+        if (hauteurLibre(etatChi(c, m), H) < -TOL) haut = m; else bas = m;
+      }
+      ajoute(bas, etatChi(c, bas));
+      tir.type = 'sol';
+      break;
+    }
+    ajoute(k, e);
+    if (k >= chiMax) { tir.type = 'orbite'; tir.periode = e.t; break; }
+    if (e.r > R_LIBRE && c.inv <= 1e-9) break;
+    chi = k; r = e.r;
+  }
+  tir.tFin = tir.type === 'orbite' ? Infinity : tir.T[tir.T.length - 1];
+  return tir;
+}
+
+// Indice du dernier point calculé avant la date t.
+function indiceA(tir, t) {
+  var a = 0, b = tir.T.length - 1;
+  while (b - a > 1) { var m = (a + b) >> 1; if (tir.T[m] <= t) a = m; else b = m; }
+  return a;
+}
+
+// Position et vitesse du boulet à la date t.
+function etatA(tir, t) {
+  if (tir.type === 'orbite') t = t % tir.periode;
+  t = Math.max(0, Math.min(t, tir.T[tir.T.length - 1]));
+  var i = indiceA(tir, t), bas = tir.chi[i], haut = tir.chi[Math.min(i + 1, tir.chi.length - 1)];
+  var ta = tir.T[i], tb = tir.T[Math.min(i + 1, tir.T.length - 1)];
+  var chi = tb > ta ? bas + (haut - bas) * (t - ta) / (tb - ta) : bas;
+  // Newton : la dérivée de t par rapport à χ vaut r/√µ
+  for (var k = 0; k < 4; k++) {
+    var e = etatChi(tir.c, chi);
+    chi -= (e.t - t) * Math.sqrt(MU) / e.r;
+    chi = Math.max(bas, Math.min(haut, chi));
+  }
+  return etatChi(tir.c, chi);
+}
+
+// Accélération (km/s²) à la distance r du centre de la Terre.
+function accel(r) { return MU / (r * r); }
+
+// ══════════════════════════════════════════════════════════════════════
+//  Vue : du ras du sol à la Terre entière
+// ══════════════════════════════════════════════════════════════════════
+
+var D_MIN = 0.2;          // vue la plus large : diamètre de la Terre / hauteur de la zone
+var D_OUVERTURE = 0.74;   // vue d'ouverture
+var KM_MIN = 40;          // vue la plus serrée : hauteur de la zone, en km
+
+function _lisse(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+
+// Échelle s (px/km), et ordonnée du pied de la montagne. La montagne reste
+// au milieu de la largeur. Vue large : elle est en haut, pour laisser voir
+// la Terre et les orbites dessous. Vue serrée : le sol est vers le bas,
+// et le canon reste toujours visible.
+function calculeVue(W, Hpx) {
+  var base = Math.min(Hpx, W * 0.95);
+  var dMax = 2 * R_TERRE / KM_MIN;
+  var d = D_MIN * Math.pow(dMax / D_MIN, sim.zoom);
+  var s = d * base / (2 * R_TERRE);
+  var u = _lisse(Math.log(d / 0.65) / Math.log(12 / 0.65));
+  var pied = Hpx * (0.19 + 0.55 * u);
+  var haut = Hpx * (0.09 + 0.25 * u);           // place gardée au-dessus du canon
+  return { s: s, d: d, xc: W / 2, yPied: Math.max(pied, haut + sim.H * s), W: W, H: Hpx };
+}
+function zoomPour(d) { return Math.log(d / D_MIN) / Math.log(2 * R_TERRE / KM_MIN / D_MIN); }
+
+// ══════════════════════════════════════════════════════════════════════
+//  Outils
+// ══════════════════════════════════════════════════════════════════════
+
+// Nombre écrit sans zéros inutiles : 7,5 ; 500
+function fmtNombre(x) { return I18n.decimal(String(+x.toFixed(3))); }
+function parseSaisie(txt) { return parseFloat(String(txt).replace(',', '.').replace('−', '-')); }
+
+var needsDraw = true;
+function requestDraw() { needsDraw = true; }
+
+function sizeCanvas(canvas) {
+  var dpr = window.devicePixelRatio || 1;
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}

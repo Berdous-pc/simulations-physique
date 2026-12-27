@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de canon-newton/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newton's Cannon Simulation — From Falling to Orbiting</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive simulation of Newton's cannonball thought experiment: set the height, launch angle and launch speed, and watch the cannonball fall back or orbit the Earth, with velocity, acceleration and force vectors.">
+  <link rel="canonical" href="https://berdouspc.com/en/newtons-cannon/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/canon-newton/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/newtons-cannon/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/newtons-cannon/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../canon-newton/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+  <script>if (/[?&](notion|topic)=/.test(location.search)) document.documentElement.classList.add('notion-attendue');</script>
+</head>
+<body>
+<h1 class="sr-only">Newton's cannon simulation — motion of a cannonball in the Earth's gravitational field, from falling to orbiting</h1>
+
+<main>
+  <div id="left-col">
+    <canvas id="canvas-scene"></canvas>
+  </div>
+  <div id="panel">
+    <div id="panel-body">
+
+      <div class="panel-title">Newton's cannon</div>
+      <div class="panel-section">
+        <div class="section-title">Controls</div>
+        <div class="btn-row">
+          <button id="btn-play" class="btn btn-play" onclick="togglePlay()">▶ Fire</button>
+          <button id="btn-raz" class="btn btn-raz" onclick="razTir()">↺ Reset</button>
+        </div>
+        <button id="btn-effacer" class="btn btn-raz btn-effacer" onclick="effaceAnciens()">Clear trajectories</button>
+        <div class="param-row param-row-speed">
+          <label>
+            Animation speed
+            <span class="param-value" id="lbl-speed">5 min/s</span>
+          </label>
+          <input type="range" id="sl-speed" min="0" max="4" step="1" value="2"
+                 oninput="onSpeed(this.value)">
+          <div class="slider-ticks">
+            <span style="--tick-frac:0;">10 s</span>
+            <span style="--tick-frac:0.25;">1 min</span>
+            <span style="--tick-frac:0.5;">5 min</span>
+            <span style="--tick-frac:0.75;">15 min</span>
+            <span style="--tick-frac:1;">1 h</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title">Launch settings</div>
+        <div class="param-row">
+          <label for="num-H">
+            <span>Height H</span>
+            <span class="param-field">
+              <input type="text" inputmode="decimal" class="param-num" id="num-H" value="500"
+                     title="Between 0 and 1000"
+                     onchange="onSaisie('H', this.value)"
+                     onkeydown="if (event.key === 'Enter') this.blur();">
+              <span class="p-unite">km</span>
+            </span>
+          </label>
+          <input type="range" id="sl-H" min="0" max="1000" step="10" value="500"
+                 aria-label="Height H"
+                 oninput="onCurseur('H', this.value)">
+        </div>
+        <div class="param-row">
+          <label for="num-alpha">
+            <span>Angle α</span>
+            <span class="param-field">
+              <input type="text" inputmode="decimal" class="param-num" id="num-alpha" value="0"
+                     title="Between 0 and 90"
+                     onchange="onSaisie('alpha', this.value)"
+                     onkeydown="if (event.key === 'Enter') this.blur();">
+              <span class="p-unite">°</span>
+            </span>
+          </label>
+          <input type="range" id="sl-alpha" min="0" max="90" step="1" value="0"
+                 aria-label="Angle α"
+                 oninput="onCurseur('alpha', this.value)">
+        </div>
+        <div class="param-row">
+          <label for="num-v0">
+            <span>Launch speed v<sub>0</sub></span>
+            <span class="param-field">
+              <input type="text" inputmode="decimal" class="param-num" id="num-v0" value="6"
+                     title="Between 0 and 12"
+                     onchange="onSaisie('v0', this.value)"
+                     onkeydown="if (event.key === 'Enter') this.blur();">
+              <span class="p-unite">km/s</span>
+            </span>
+          </label>
+          <input type="range" id="sl-v0" min="0" max="12" step="0.1" value="6"
+                 aria-label="Launch speed v₀"
+                 oninput="onCurseur('v0', this.value)">
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title">Zoom</div>
+        <div class="param-row">
+          <input type="range" id="sl-zoom" min="0" max="1" step="0.001" value="0.15"
+                 aria-label="Zoom" oninput="setZoom(parseFloat(this.value))">
+          <div class="zoom-ticks"><span>Whole Earth</span><span>Near the ground</span></div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="panel-section">
+        <div class="section-title">Vectors</div>
+        <label class="check-row">
+          <input type="checkbox" id="ck-vecV" onchange="onVecteur('vecV', this.checked)">
+          <span class="cr-swatch cr-vitesse"></span>
+          Velocity
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="ck-vecA" onchange="onVecteur('vecA', this.checked)">
+          <span class="cr-swatch cr-accel"></span>
+          Acceleration
+        </label>
+        <label class="check-row">
+          <input type="checkbox" id="ck-vecF" onchange="onVecteur('vecF', this.checked)">
+          <span class="cr-swatch cr-force"></span>
+          Gravitational force
+        </label>
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../canon-newton/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../canon-newton/i18n/en.js"></script>
+<script src="../../canon-newton/js/sim.js"></script>
+<script src="../../canon-newton/js/scene.js"></script>
+<script src="../../canon-newton/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../canon-newton/js/aide-contenu.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

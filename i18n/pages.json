@@ -21,5 +21,6 @@
   "pression": { "en": "ideal-gas" },
   "dissolution": { "en": "dissolving" },
   "reaction": { "en": "chemical-reactions" },
-  "titrage": { "en": "titration" }
+  "titrage": { "en": "titration" },
+  "canon-newton": { "en": "newtons-cannon" }
 }
