@@ -73,7 +73,7 @@ const NOTIONS_AIDE = [
       'Mesures affichées',
       'Animation à l\'arrêt, prête à être lancée'
     ],
-    sections: ['Paramètres de l\'ellipse', 'Mesures'],
+    sections: ['Paramètres de l\'ellipse', 'Affichage', 'Mesures'],
     // e = 0 : les normes restent constantes, 29,8 km/s et 5,93 mm/s².
     // Vecteur position masqué : il se superposerait au vecteur accélération.
     illustrer() { reglerLoi2Aide({ e: 0, vitesse: true, accel: true }); }
@@ -167,13 +167,19 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'aires', titre: 'Loi des aires', onglets: ['deuxieme-loi'],
-    motsCles: 'balayer aire duree delta t effacer vecteur position vitesse acceleration force gravitation',
+    motsCles: 'balayer aire duree delta t effacer comparer',
     image: 'images/aide/aires.webp',
     html: `
       <p data-fleche="1"><strong>Balayer une aire pendant Δt</strong> : si l'animation est en pause, elle démarre, puis s'arrête à la fin du balayage.</p>
       <p><strong>Comparer plusieurs aires</strong> : recommencer à un autre endroit de l'orbite. Dix aires peuvent être affichées en même temps.</p>
-      <p data-fleche="2"><strong>Effacer les aires</strong></p>
-      <p data-fleche="3"><strong>Vecteurs</strong></p>`
+      <p data-fleche="2"><strong>Effacer les aires</strong></p>`
+  },
+  {
+    id: 'affichage-2', titre: 'Affichage', onglets: ['deuxieme-loi'],
+    motsCles: 'vecteur position vitesse acceleration force gravitation masquer afficher',
+    image: 'images/aide/affichage-2.webp',
+    html: `
+      <p data-fleche="1"><strong>Vecteurs</strong> : leurs valeurs s'affichent dans un encadré, en haut de l'animation.</p>`
   },
   {
     id: 'mesures-2', titre: 'Mesures', onglets: ['deuxieme-loi'],

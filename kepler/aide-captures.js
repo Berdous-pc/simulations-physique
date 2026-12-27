@@ -24,7 +24,9 @@ var CAPTURES_AIDE = [
     fleches: [[1, '#sl-e-2', 'gauche']] },
   { id: 'aires', panneau: ['Loi des aires'], preparer() { onglet(2); },
     fleches: [[1, '#sl-dt-2', 'gauche'], [1, '#btn-balayer', 'gauche'],
-              [2, () => sectionAide('Loi des aires').querySelector('.btn-raz'), 'gauche'], [3, '#ck-ray-2', 'gauche']] },
+              [2, () => sectionAide('Loi des aires').querySelector('.btn-raz'), 'gauche']] },
+  { id: 'affichage-2', panneau: ['Affichage'], preparer() { onglet(2); },
+    fleches: [[1, '#ck-ray-2', 'gauche']] },
   { id: 'mesures-2', panneau: ['Mesures'],
     async preparer() {
       onglet(2); reglerLoi2Aide({ e: 0.6, rayon: true });
