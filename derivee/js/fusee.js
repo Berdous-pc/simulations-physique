@@ -33,7 +33,8 @@ var _fuseePrete = false;
 IMG_FUSEE.onload = function () { _fuseePrete = true; requestDraw(); };
 // Le nom du fichier porte un accent : on l'encode plutôt que de compter
 // sur la tolérance du serveur.
-IMG_FUSEE.src = 'fus%C3%A9e.png';
+// Adresse prise sur celle du script : la page anglaise le charge depuis un autre dossier.
+IMG_FUSEE.src = new URL('../fus%C3%A9e.png', document.currentScript.src).href;
 
 var COUL_FUSEE = {
   ciel:   '#eef4fb',

@@ -38,6 +38,7 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 - Un module partagé (`editeur-circuits/`) utilise `trad` ; ses textes se traduisent dans le dictionnaire de la page qui le charge.
 - `aide-captures.js` : un libellé qui sert à trouver un bouton passe par `trad`, sinon la capture anglaise échoue.
 - Aucune logique ne doit dépendre d'un texte affiché. Un identifiant (`nom: 'Rouge'`) reste en français, le texte affiché va dans un autre champ (`libelle: trad('Rouge')`).
+- Une image chargée par un script prend son adresse sur celle du script : `img.src = new URL('../terre.png', document.currentScript.src).href`, au chargement du script et jamais dans une fonction appelée plus tard (`currentScript` y vaut `null`). Un simple `'terre.png'` serait cherché dans `en/<adresse>/`.
 - Le HTML et `js/aide-contenu.js` s'écrivent en français normal, sans `trad` : `generer.py` et `aide.js` s'en chargent. Seul un `titre` donné par une fonction a besoin de `trad`.
 
 ## Traduire une nouvelle page
@@ -48,8 +49,6 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 4. Passer les textes et nombres des scripts par `trad` et `I18n.decimal`, y compris ceux dessinés sur les canvas.
 5. Créer `<page>/i18n/en.js` (du JSON strict entre `I18n.ajouter(` et `)`, lignes `//` permises), traduire, générer, faire les images.
 6. `python i18n/controler.py <page> --images <dossier>`, puis regarder les deux langues, modes test compris : un texte plus long peut déborder d'un bouton ou d'un canvas.
-
-Une image chargée par un script avec un chemin relatif serait cherchée dans `en/<adresse>/` : vérifier ce point sur les pages concernées (`derivee/`).
 
 ## Ajouter une langue
 

@@ -206,7 +206,8 @@ function drawSaturne(ctx, x, y, rayon) {
 var _imgTerre = new Image();
 var _imgTerreReady = false;
 _imgTerre.onload = function () { _imgTerreReady = true; drawSys3(); };
-_imgTerre.src = 'terre.png';
+// Adresse prise sur celle du script : la page anglaise le charge depuis un autre dossier.
+_imgTerre.src = new URL('../terre.png', document.currentScript.src).href;
 
 // Rotation propre de la Terre sur elle-même : jour SIDÉRAL (23 h 56 min 04 s
 // = 0,99727 j), pas le jour solaire de 24 h — même durée exacte que la

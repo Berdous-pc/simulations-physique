@@ -8,7 +8,8 @@
 
 /* ── Image du ballon ── */
 var _ballonImg = new Image();
-_ballonImg.src = 'ballon.png';
+// Adresse prise sur celle du script : la page anglaise le charge depuis un autre dossier.
+_ballonImg.src = new URL('../ballon.png', document.currentScript.src).href;
 
 /* ── Échelles visuelles des vecteurs (champ de pesanteur) ──
    Valeurs de référence, exprimées pour un canvas d'animation de
