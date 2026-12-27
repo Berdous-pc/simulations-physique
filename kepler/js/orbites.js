@@ -942,7 +942,7 @@ function drawSys3() {
     }
   });
 
-  var dec = (sys.uniteT === 'an' && sys3.t < 10) ? 2 : 1;
+  var dec = (sys.uniteT === trad('an') && sys3.t < 10) ? 2 : 1;
   drawTemps(ctx, W, H, fmtFr(sys3.t, dec) + ' ' + sys.uniteT);
 
   drawEchelle(ctx, W, H, s, sys.uniteA);

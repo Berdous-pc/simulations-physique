@@ -29,6 +29,7 @@ L=[('refraction-snell','refraction','canvas-snell',"setMainTab('snell-descartes'
 ('champ_electrique','projectile-motion','anim-canvas',"setMainTab('champ-electrique');reglerElectriqueAide({vit:true,acc:true});document.getElementById('btn-e-playpause').click()",2.4),
 ('mecanique_pesanteur','projectile-motion','anim-canvas',"setMainTab('champ-pesanteur');reglerPesanteurAide({alpha:45,vit:true,acc:true});document.getElementById('btn-playpause').click()",1.9),
 ('kepler-loi1','keplers-laws','canvas-loi1',"setMainTab('premiere-loi');lancer(1)",3,'kepler'),
+('kepler-loi2','keplers-laws','canvas-loi2',"setMainTab('deuxieme-loi');reglerLoi2Aide({e:0.6,rayon:true,vitesse:true,accel:true});sim2.aires=[-0.3,1.4,2.85,4.3].map((m,i)=>({E0:solveKepler(m,0.6),E1:solveKepler(m+0.6,0.6),aire:0,colorIdx:i,tStart:0,tEnd:0}));sim2.M=7.17;sim2.t=417;drawLoi2()",.5),
 ('kepler-loi3','keplers-laws','canvas-sys3',"setMainTab('troisieme-loi')",.8),
 ('radioactivite-continu','radioactive-decay','#left-col',"0;NOTIONS_AIDE.find(n=>n.id==='loi-decroissance').illustrer();setModePrincipal('continu');reglerNoyauAide('c14',5);tracerContinuAide()",1),
 ('mecanisme_dissolution','dissolving','#anim-area',"setMainTab('mecanisme');seekTo(39000)",.6),
