@@ -51,7 +51,7 @@ function texteHalo(ctx, txt, x, y, fill, font, align, baseline) {
   ctx.fillText(txt, x, y);
 }
 
-// Nom d'un vecteur (une seule lettre, surmontée d'une flèche si `vecteur`),
+// Nom d'un vecteur (une seule lettre, surmontée d'une flèche),
 // posé à côté du trait. Les valeurs n'y figurent pas : elles sont dans
 // l'encadré fixe (cf. encadreValeurs), lisible pendant que la planète tourne.
 //
@@ -65,7 +65,7 @@ function texteHalo(ctx, txt, x, y, fill, font, align, baseline) {
 //  - `cote` = 0 : côté opposé au point (refx, refy). À réserver aux flèches non
 //    radiales (v) : sur une flèche pointant vers ce point, le critère serait
 //    dégénéré et le nom sauterait d'un côté à l'autre à chaque image.
-function nomFleche(ctx, x0, y0, x1, y1, lettre, vecteur, couleur, fs, W, H, pos, cote, refx, refy) {
+function nomFleche(ctx, x0, y0, x1, y1, lettre, couleur, fs, W, H, pos, cote, refx, refy) {
   var dx = x1 - x0, dy = y1 - y0;
   var len = Math.hypot(dx, dy);
   if (len < 2) return;
@@ -80,20 +80,18 @@ function nomFleche(ctx, x0, y0, x1, y1, lettre, vecteur, couleur, fs, W, H, pos,
   var d = fs * 0.85, marge = fs * 0.7;
   var lx = Math.max(marge, Math.min(mx + nx * d, W - marge));
   var ly = Math.max(marge, Math.min(my + ny * d, H - marge));
-  if (vecteur) {
-    // Flèche au-dessus de la lettre : liseré sombre, puis trait de couleur.
-    var l = fs * 0.32, yf = ly - fs * 0.42, t = fs * 0.13;
-    ctx.beginPath();
-    ctx.moveTo(lx - l, yf); ctx.lineTo(lx + l, yf);
-    ctx.moveTo(lx + l - t, yf - t); ctx.lineTo(lx + l, yf); ctx.lineTo(lx + l - t, yf + t);
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = fs * 0.08 + 3.5;
-    ctx.strokeStyle = 'rgba(10,15,26,0.85)';
-    ctx.stroke();
-    ctx.lineWidth = fs * 0.08;
-    ctx.strokeStyle = couleur;
-    ctx.stroke();
-  }
+  // Flèche au-dessus de la lettre : liseré sombre, puis trait de couleur.
+  var l = fs * 0.32, yf = ly - fs * 0.42, t = fs * 0.13;
+  ctx.beginPath();
+  ctx.moveTo(lx - l, yf); ctx.lineTo(lx + l, yf);
+  ctx.moveTo(lx + l - t, yf - t); ctx.lineTo(lx + l, yf); ctx.lineTo(lx + l - t, yf + t);
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = fs * 0.08 + 3.5;
+  ctx.strokeStyle = 'rgba(10,15,26,0.85)';
+  ctx.stroke();
+  ctx.lineWidth = fs * 0.08;
+  ctx.strokeStyle = couleur;
+  ctx.stroke();
   texteHalo(ctx, lettre, lx, ly, couleur, 'italic 700 ' + fs + 'px "Segoe UI", Arial, sans-serif');
 }
 
@@ -707,7 +705,7 @@ function drawLoi2() {
   // accélération doivent passer au-dessus.
   if (sim2.showRayon) {
     fleche(ctx, fx, fy, px, py, '#e0a850', epVec * 0.8);
-    nomFleche(ctx, fx, fy, px, py, 'r', false, '#e0a850', fsNom, W, H, 0.5, -1);
+    nomFleche(ctx, fx, fy, px, py, 'r', '#e0a850', fsNom, W, H, 0.5, -1);
     valeurs.push({ nom: 'r', val: fmtFr(p.r, 2), max: fmtFr(a * (1 + e), 2),
                    unite: trad('ua'), couleur: '#e0a850' });
   }
@@ -735,7 +733,7 @@ function drawLoi2() {
     // Même signe que r : a étant l'opposée de r, son nom se place de lui-même
     // de l'autre côté de l'axe Soleil–planète. Signe −1 : a est nommée du côté
     // opposé à v, dont la flèche recouvrirait sinon ce nom.
-    nomFleche(ctx, px, py, ax, ay, 'a', true, '#58c088', fsNom, W, H, 0.8, -1);
+    nomFleche(ctx, px, py, ax, ay, 'a', '#58c088', fsNom, W, H, 0.8, -1);
   }
 
   // ── Vecteur vitesse (vis-viva, tangent à la trajectoire) ──
@@ -750,7 +748,7 @@ function drawLoi2() {
     fleche(ctx, px, py, vx, vy, '#e86060', epVec);
     // v est ~perpendiculaire au rayon : le critère « à l'opposé du Soleil » est
     // ici bien défini, et il éloigne ce nom de ceux de r et a.
-    nomFleche(ctx, px, py, vx, vy, 'v', true, '#e86060', fsNom, W, H, 0.8, 0, fx, fy);
+    nomFleche(ctx, px, py, vx, vy, 'v', '#e86060', fsNom, W, H, 0.8, 0, fx, fy);
     valeurs.push({ nom: 'v', val: fmtFr(v, 1),
                    max: fmtFr(vMax, 1),
                    unite: 'km/s', couleur: '#e86060' });
