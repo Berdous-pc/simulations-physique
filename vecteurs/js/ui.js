@@ -327,6 +327,7 @@ function setAff(n, coche) {
   sim.aff[n] = coche;
   majAffichage();
   if (n === 'base') construitPanneau();
+  montreBulle();                       // de nouveaux textes peuvent être à éviter
   requestDraw();
 }
 function majAffichage() {

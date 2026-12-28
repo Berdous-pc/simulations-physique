@@ -112,6 +112,7 @@ function flecheP(ox, oy, x, y, coul, ep) { fleche(X(ox), Y(oy), X(ox + x), Y(oy 
 // pointe = projection.
 const copie = coul => alpha(coul, 0.42);
 
+// o.evite : les étiquettes et la bulle placées ensuite évitent ce texte
 function texte(s, x, y, coul, px, o) {
   o = o || {};
   ctx.font = (o.italique ? 'italic ' : '') + (o.gras === false ? '' : '600 ') + px + 'px ' + POLICE;
@@ -121,6 +122,10 @@ function texte(s, x, y, coul, px, o) {
     ctx.strokeText(s, x, y);
   }
   ctx.fillStyle = coul; ctx.fillText(s, x, y);
+  if (o.evite) {
+    const l = ctx.measureText(s).width;
+    boites.push({ x: x - (o.align === 'left' ? 0 : o.align === 'right' ? l : l / 2) - 3, y: y - px * 0.65, l: l + 6, h: px * 1.3 });
+  }
 }
 
 // Morceaux d'une étiquette posés l'un après l'autre à partir de x ; mesure
@@ -310,7 +315,7 @@ function pointNomme(nom, x, y, sx, sy, coul) {
   coul = coul || '#2c3e50';
   ligne(X(x) - c, Y(y) - c, X(x) + c, Y(y) + c, coul, 2.4); ligne(X(x) - c, Y(y) + c, X(x) + c, Y(y) - c, coul, 2.4);
   const align = sx < 0 ? 'right' : 'left';
-  texte(nom, X(x) + (sx || 1) * 9, Y(y) - (sy || 1) * p * 0.85, coul, p, { align: align });
+  texte(nom, X(x) + (sx || 1) * 9, Y(y) - (sy || 1) * p * 0.85, coul, p, { align: align, evite: true });
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -350,8 +355,8 @@ function dessineComposantes(v) {
   if (net(v.x) && net(v.y)) {
     ligne(x1, y1, x2, y1, c, 2, [6, 5]); ligne(x2, y1, x2, y2, c, 2, [6, 5]);
     if (planTest && planTest.sansValeurs) return;
-    texte(fmt(v.x), (x1 + x2) / 2, y1 + (v.y > 0 ? 1 : -1) * p * 0.8, v.coul, p);
-    texte(fmt(v.y), x2 + (v.x > 0 ? 1 : -1) * 7, (y1 + y2) / 2, v.coul, p, { align: v.x > 0 ? 'left' : 'right' });
+    texte(fmt(v.x), (x1 + x2) / 2, y1 + (v.y > 0 ? 1 : -1) * p * 0.8, v.coul, p, { evite: true });
+    texte(fmt(v.y), x2 + (v.x > 0 ? 1 : -1) * 7, (y1 + y2) / 2, v.coul, p, { align: v.x > 0 ? 'left' : 'right', evite: true });
   }
 }
 
@@ -365,7 +370,7 @@ function arc(x, y, r, a1, d, coul, txt) {
   ctx.restore();
   if (txt) {
     const p = taille() * 0.8, m = a1 + d / 2, cx = Math.cos(m);
-    texte(txt, x + (r + 8) * cx, y - (r + p * 0.8) * Math.sin(m), coul, p, { align: cx > 0.25 ? 'left' : cx < -0.25 ? 'right' : 'center' });
+    texte(txt, x + (r + 8) * cx, y - (r + p * 0.8) * Math.sin(m), coul, p, { align: cx > 0.25 ? 'left' : cx < -0.25 ? 'right' : 'center', evite: true });
   }
 }
 
