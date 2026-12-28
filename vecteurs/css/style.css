@@ -1,0 +1,604 @@
+/* ══════════════════════════════════════════════════
+   Simulation pédagogique — Physique-Chimie Lycée
+   Auteur  : Mathieu Berdous
+   Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+══════════════════════════════════════════════════ */
+
+/* ── Reset & base ────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #e8e4de;
+  color: #2c3e50;
+  /* dvh : suit la hauteur réellement visible (barres dynamiques du navigateur) ;
+     vh reste le repli pour les navigateurs sans support dvh. */
+  height: 100vh;
+  max-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ── Grille principale ───────────────────────────── */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr clamp(200px, 22vw, 300px);
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* ── Plan ────────────────────────────────────────── */
+#left-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #fdf8f0;
+}
+#plan {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+#canvas-plan {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+#message, #invite {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: #2c3e50;
+  color: #fff;
+  font-size: clamp(14px, 1.3vw, 19px);
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+#invite { top: 22%; background: rgba(42, 106, 170, 0.92); }
+#outils-vue {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 5px;
+}
+.vue-btn {
+  min-width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 6px;
+  background: rgba(250, 249, 246, 0.94);
+  color: #5a6a78;
+  font: 700 20px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.vue-btn:hover { background: #ece8e0; }
+.vue-btn-texte { font-size: 13px; padding: 0 10px; }
+
+/* ── Panneau droit ───────────────────────────────── */
+#panel {
+  background: #e8e4de;
+  border-left: 1.5px solid #c8c0b4;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-size: clamp(11px, 1.1vw, 14px);
+  overflow: hidden;
+}
+
+#panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;   /* pas de barre horizontale au moindre débordement */
+  padding: clamp(8px, 1vw, 14px) clamp(8px, 1vw, 12px);
+  display: block;   /* bloc (pas flex) : les marges des sections et des .sep fusionnent comme dans les pages à onglets — même espacement partout */
+}
+
+.panel-title {
+  font-size: clamp(14px, 1.4vw, 17px);
+  font-weight: 700;
+  color: #2c3e50;
+  text-align: center;
+  padding-bottom: clamp(8px, 1vw, 12px);
+  border-bottom: 1.5px solid #c8c0b4;
+  margin-bottom: clamp(8px, 1vw, 12px);
+  letter-spacing: 0.3px;
+}
+
+/* ── Section ─────────────────────────────────────── */
+.panel-section { margin-bottom: 8px; }
+
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #7a8a96;
+  margin-bottom: 7px;
+}
+
+.sep {
+  border: none;
+  border-top: 1px solid #c8c0b4;
+  margin: 8px 0;
+}
+
+/* ── Boutons ─────────────────────────────────────── */
+.btn {
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled:active { transform: none; }
+
+.btn-raz {
+  background: #dedad2;
+  color: #5a6a78;
+  font-size: clamp(12px, 1.2vw, 15px);
+  padding: 7px 6px;
+  border: 1.5px solid #c8c0b4;
+}
+.btn-raz:hover:not(:disabled) { background: #ccc8c0; }
+.btn-primary {
+  background: #2a6aaa;
+  color: #fff;
+  font-size: clamp(13px, 1.3vw, 16px);
+  padding: 9px 6px;
+}
+.btn-primary:hover:not(:disabled) { background: #1a5a9a; }
+.btn-toggle-one {
+  background: #ece8e0;
+  color: #5a6a78;
+  font-size: clamp(12px, 1.2vw, 15px);
+  padding: 7px 4px;
+  border: 1.5px solid #c8c0b4;
+}
+.btn-toggle-one:hover { background: #ddd8ce; }
+.btn-toggle-one.active { background: #fde8c8; color: #7a3a10; border-color: #d0a060; }
+
+.btn-row { display: flex; gap: 6px; }
+.btn-row > .btn { width: auto; flex: 1 1 0; white-space: nowrap; }
+.btn-row-liste { flex-wrap: wrap; gap: 5px; }
+.btn-row-liste > .btn { flex: 1 1 auto; }
+
+/* Sections repliables du panneau : titre inchangé + petit chevron discret */
+.section-title[data-repliable] {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; user-select: none;
+}
+.section-title[data-repliable]:hover { color: #2a6aaa; }
+.section-title.section-repliee { margin-bottom: 0; }   /* pas de vide sous un titre plié */
+.section-toggle {
+  flex: none; width: 18px; height: 18px; padding: 0; cursor: pointer;
+  border: none; background: transparent; position: relative;
+}
+.section-toggle::before {            /* chevron vers le haut (déplié : un clic replie), vers le bas (replié : un clic déplie) */
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  color: #7a8a96;
+  transform: translate(-50%, -30%) rotate(-135deg); transition: transform .2s;
+}
+.section-title[data-repliable]:hover .section-toggle::before { color: #2a6aaa; }
+.section-toggle[aria-expanded="false"]::before { transform: translate(-50%, -70%) rotate(45deg); }
+.section-body.collapsed { display: none; }
+/* Avant l'exécution de sections-repliables.js (1er chargement, scripts pas encore
+   en cache) : masque déjà le contenu des sections qui seront pliées, pour qu'elles
+   n'apparaissent pas dépliées une fraction de seconde. */
+html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="ouvert"]) ~ * { display: none; }
+
+/* ── Écriture des vecteurs ─────────────────────────
+      Flèche dessinée au-dessus du nom ; coordonnées en colonne. */
+.vec { font-style: italic; font-weight: 700; white-space: nowrap; }
+.vec sub { font-style: normal; font-size: 0.68em; line-height: 0; }
+.vec-f { position: relative; display: inline-block; min-width: 0.62em; text-align: center; line-height: 1.25; padding-top: 0.12em; }
+.vec-f::before {
+  content: '';
+  position: absolute;
+  left: 0; right: -0.04em; top: 0.13em;
+  border-top: 0.09em solid currentColor;
+}
+.vec-f::after {
+  content: '';
+  position: absolute;
+  right: -0.02em; top: 0.055em;
+  width: 0.2em; height: 0.2em;
+  border: solid currentColor;
+  border-width: 0.09em 0.09em 0 0;
+  transform: rotate(45deg);
+}
+.col {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.15em 0 0.25em;
+  padding: 0 0.42em;
+  border: solid currentColor;
+  border-width: 0 0.1em;
+  border-radius: 0.6em / 50%;
+  font-size: 0.9em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Champs et listes ────────────────────────────── */
+.champ {
+  width: clamp(40px, 4.2vw, 56px);
+  padding: 3px 4px;
+  border: 1px solid #c3d0da;
+  border-radius: 5px;
+  background: #fff;
+  color: #2c3e50;
+  font: 600 clamp(12px, 1.2vw, 15px) 'Segoe UI', Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.champ:focus {
+  outline: none;
+  border-color: #4a7aaa;
+  box-shadow: 0 0 0 2px rgba(74, 122, 170, 0.18);
+}
+#sel-exemple {
+  width: 100%;
+  padding: 7px 6px;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 6px;
+  background: #fff;
+  color: #2c3e50;
+  font: 600 clamp(12px, 1.15vw, 15px) 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+
+/* Cases : nom et croix, puis coordonnées en colonne */
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; margin-bottom: 7px; }
+.carte {
+  min-width: 0;
+  padding: 2px 3px 6px 7px;
+  border: 1.5px solid transparent;
+  border-top: 4px solid var(--coul);
+  border-radius: 6px;
+  background: #f4f1ea;
+  cursor: pointer;
+}
+.carte.calcule { grid-column: span 2; }
+.carte.active { border-color: var(--coul); background: #fff; }
+.carte-tete { display: flex; align-items: flex-start; justify-content: space-between; font-size: clamp(14px, 1.35vw, 17px); line-height: 1.45; }
+.croix {
+  flex: 0 0 auto;
+  width: 22px; height: 22px;
+  border: none; border-radius: 4px;
+  background: transparent;
+  color: #8a9aa6;
+  font-size: 12px;
+  cursor: pointer;
+}
+.croix:hover { background: #f3d9d0; color: #b04020; }
+.carte-col {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: max-content;
+  margin: 2px auto 0;
+  padding: 1px 6px;
+  border: solid #7a8a96;
+  border-width: 0 1.5px;
+  border-radius: 9px / 50%;
+  font-size: clamp(13px, 1.25vw, 16px);
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.carte-col .champ { width: clamp(38px, 3.6vw, 48px); padding: 2px; }
+.vide { color: #7a8a96; font-size: clamp(12px, 1.15vw, 15px); font-weight: 400; }
+.cartes > .vide { grid-column: 1 / -1; }
+
+/* Compteurs « u [−] 2 [+] » */
+.compteurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px 10px; }
+.cpt { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(14px, 1.35vw, 17px); }
+.cpt-cmd { display: inline-flex; border: 1.5px solid #c8c0b4; border-radius: 6px; overflow: hidden; background: #fff; }
+.cpt-cmd:focus-within { border-color: #4a7aaa; }
+.cpt-cmd button {
+  width: 25px; height: 28px;
+  border: none;
+  background: #ece8e0; color: #2c3e50;
+  font: 700 17px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cpt-cmd button:hover { background: #d8e6f3; color: #2a6aaa; }
+.cpt-cmd input {
+  width: 31px;
+  border: none; outline: none;
+  background: #fff; color: #2c3e50;
+  font: 700 clamp(13px, 1.2vw, 15px) 'Segoe UI', Arial, sans-serif;
+  text-align: center;
+}
+
+.apercu { text-align: center; margin: 5px 0 7px; min-height: 1.7em; font-size: clamp(15px, 1.45vw, 18px); line-height: 1.6; }
+.lien {
+  border: none; background: none; padding: 5px 0 0;
+  color: #2a6aaa; font: 600 clamp(12px, 1.1vw, 14px) 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.lien:hover { background: #dfe8f0; border-radius: 4px; }
+.methodes { margin: 0 0 8px 1.7em; }
+.methodes > .btn { font-size: clamp(11px, 1vw, 13px); padding: 5px 2px; }
+
+/* ── Bulle du vecteur sélectionné ────────────────── */
+#bulle {
+  position: absolute;
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  padding: 5px 7px 6px 9px;
+  border: 1.5px solid var(--coul);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 3px 12px rgba(44, 40, 32, 0.22);
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+.bulle-ligne { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+.bulle-poignee { cursor: move; touch-action: none; }
+.bulle-poignee label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; cursor: default; }
+.bulle-nom, .bulle-plus { border: none; border-radius: 5px; background: none; font: inherit; color: #2c3e50; cursor: pointer; }
+.bulle-nom { padding: 0 3px; font-size: 1.15em; }
+.bulle-nom i { margin-left: 4px; color: #a0abb4; font-size: 0.62em; font-style: normal; }
+.bulle-plus { margin-left: auto; width: 28px; height: 26px; font-size: 1.15em; font-weight: 700; line-height: 1; color: #5a6a78; }
+.bulle-nom:hover, .bulle-plus:hover { background: #ece8e0; }
+.bulle-formule { font-size: 1.15em; margin-left: -8px; }
+.bulle-cpts { margin-top: 5px; }
+
+/* ── Menus ───────────────────────────────────────── */
+.pick {
+  min-width: 48px;
+  height: 32px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 6px;
+  background: #fff;
+  color: #2c3e50;
+  font: 600 clamp(14px, 1.35vw, 17px) 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.pick:hover { border-color: #2a6aaa; }
+.pick::after {
+  content: '';
+  width: 5px; height: 5px;
+  border: solid #7a8a96; border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 1.5px solid #b0a898;
+  border-radius: 8px;
+  background: #fdf8f0;
+  box-shadow: 0 6px 20px rgba(44, 40, 32, 0.28);
+}
+.menu button {
+  min-width: 42px; height: 36px;
+  padding: 0 10px;
+  border: 1.5px solid #c8c0b4; border-radius: 6px;
+  background: #fff; color: #2c3e50;
+  font: 600 16px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.menu button:hover, .menu button:focus-visible { border-color: #2a6aaa; background: #eaf2fa; outline: none; }
+.menu-vecteurs { flex-wrap: wrap; max-width: 200px; }
+.menu-actions { flex-direction: column; }
+.menu-actions button { height: 32px; text-align: left; font-size: 15px; }
+.menu-info { padding: 2px 6px 6px; font-size: 15px; line-height: 1.6; }
+
+.phrase { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: clamp(13px, 1.2vw, 15px); }
+.resultat {
+  padding: 7px 9px;
+  border: 1px solid #c8c0b4;
+  border-radius: 6px;
+  background: #fff;
+  font-size: clamp(13px, 1.25vw, 16px);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.resultat .bloc { margin-top: 5px; padding-top: 4px; border-top: 1px solid #e6dfd3; }
+.resultat b { color: #2a5080; }
+.resultat .calcul { color: #5a6a78; font-size: 0.9em; }
+.resultat .grand { font-size: 1.12em; font-weight: 700; }
+.resultat .oui { color: #1a6a30; font-weight: 700; }
+.resultat .non { color: #b04020; font-weight: 700; }
+
+/* ── Cases à cocher ──────────────────────────────── */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(12px, 1.15vw, 15px);
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 6px;
+}
+.check-row input[type="checkbox"] { accent-color: #4a7aaa; cursor: pointer; width: 1.1em; height: 1.1em; flex: 0 0 auto; }
+
+/* ══════════════════════════════════════════════════
+   Mode test
+══════════════════════════════════════════════════ */
+[hidden] { display: none !important; }
+.btn-test-mode, .btn-quitter-test { color: #fff; font-size: clamp(13px, 1.3vw, 16px); padding: 10px 6px; }
+.btn-test-mode { background: #4a2a8a; }
+.btn-test-mode:hover { background: #3a1a7a; }
+.btn-quitter-test { background: #c03010; }
+.btn-quitter-test:hover { background: #a02000; }
+
+/* Question, sous le plan */
+#test-bar {
+  flex: 0 0 auto;
+  max-height: 48%;
+  overflow-y: auto;
+  padding: clamp(8px, 1.4vh, 16px) clamp(12px, 1.6vw, 24px);
+  border-top: 1.5px solid #c8c0b4;
+  background: #f4f1ea;
+  text-align: center;
+  font-size: clamp(16px, 1.65vw, 25px);
+  line-height: 1.5;
+}
+#test-enonce { font-weight: 600; }
+#test-reponse {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1vw, 16px);
+  margin-top: clamp(6px, 1vh, 12px);
+}
+.test-saisie { display: inline-flex; align-items: center; gap: 0.35em; }
+.test-saisie input {
+  width: 3.6em;
+  padding: 4px 6px;
+  border: 1.5px solid #b0a898;
+  border-radius: 6px;
+  background: #fff;
+  color: #2c3e50;
+  font: 700 0.95em 'Segoe UI', Arial, sans-serif;
+  text-align: center;
+}
+.test-saisie input:focus { outline: none; border-color: #2a6aaa; box-shadow: 0 0 0 2px rgba(42, 106, 170, 0.18); }
+.test-saisie .champs-col { display: inline-flex; flex-direction: column; gap: 3px; padding: 2px 0.4em; border: solid currentColor; border-width: 0 2px; border-radius: 0.6em / 50%; }
+.test-choix {
+  padding: 6px 16px;
+  border: 1.5px solid #b0a898;
+  border-radius: 8px;
+  background: #fff;
+  color: #2c3e50;
+  font: 600 1em 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.test-choix:hover:not(:disabled) { border-color: #2a6aaa; }
+.test-choix.active { border-color: #2a6aaa; background: #dcebf8; box-shadow: 0 0 0 1px #2a6aaa; }
+#test-reponse .ok { border-color: #2a8a50; background: #e6f4ea; box-shadow: none; }
+#test-reponse .ko { border-color: #c03010; background: #fbe6e0; box-shadow: none; }
+.test-consigne { color: #5a6a78; font-size: 0.86em; }
+.btn-valider { width: auto; padding: 7px 24px; }
+#test-retour { margin-top: clamp(6px, 1vh, 12px); font-size: 0.9em; }
+#test-retour .verdict { font-weight: 700; }
+#test-retour.ok .verdict { color: #1a6a30; }
+#test-retour.nok .verdict { color: #a01010; }
+#test-retour .astuce { color: #a04c10; font-weight: 600; }
+#test-retour .test-btns { margin-top: 6px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* Suivi dans le panneau */
+#test-suivi { margin-bottom: 12px; font-size: clamp(13px, 1.25vw, 16px); }
+#test-suivi .suivi-theme { font-size: 1.1em; font-weight: 700; color: #4a2a8a; margin-bottom: 8px; line-height: 1.3; }
+.suivi-cases { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
+.suivi-cases span {
+  padding: 5px 0;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 6px;
+  background: #ece8e0;
+  color: #7a8a96;
+  font-weight: 700;
+  text-align: center;
+}
+.suivi-cases .courante { border-color: #4a2a8a; color: #4a2a8a; background: #fff; }
+.suivi-cases .p1  { background: #2a8a50; border-color: #2a8a50; color: #fff; }
+.suivi-cases .p05 { background: #d08a20; border-color: #d08a20; color: #fff; }
+.suivi-cases .p0  { background: #c03010; border-color: #c03010; color: #fff; }
+
+/* Fenêtre : choix du thème, score final */
+#test-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(44, 40, 32, 0.45);
+  z-index: 100;
+  align-items: center; justify-content: center;
+}
+#test-overlay.visible { display: flex; }
+.test-modal {
+  width: 92%;
+  max-width: 620px;
+  max-height: 94vh;
+  overflow-y: auto;
+  padding: clamp(16px, 3vh, 28px) clamp(16px, 2.4vw, 32px);
+  border: 2px solid #c8c0b4;
+  border-radius: 14px;
+  background: #fdf8f0;
+  box-shadow: 0 8px 32px rgba(44, 40, 32, 0.28);
+  text-align: center;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.test-modal h2 { font-size: 21px; }
+.test-modal p  { font-size: 16px; color: #5a6a78; line-height: 1.5; }
+.test-themes { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.test-theme {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 62px;
+  padding: 8px;
+  border: 1.5px solid #a8c4e0;
+  border-radius: 8px;
+  background: #eaf2fa;
+  color: #1f5080;
+  font: 700 16px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.test-theme:hover { background: #d3e4f5; border-color: #2a6aaa; }
+.test-theme.melange { background: #4a2a8a; border-color: #4a2a8a; color: #fff; }
+.test-theme.melange:hover { background: #3a1a7a; }
+.test-theme small { font-weight: 600; font-size: 12px; opacity: 0.8; }
+.test-modal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-test-confirm {
+  padding: 8px 24px; border-radius: 8px; border: none; cursor: pointer;
+  font: 700 16px 'Segoe UI', Arial, sans-serif;
+}
+.btn-test-oui    { background: #2a6aaa; color: #fff; }
+.btn-test-non    { background: #dedad2; color: #5a6a78; border: 1px solid #b0a898; }
+.btn-test-green  { background: #2a8a50; color: #fff; }
+.btn-test-orange { background: #c05820; color: #fff; }
+.btn-test-confirm:hover { filter: brightness(0.92); }
+#test-score-display { font-size: 42px; font-weight: 700; color: #2a6aaa; }
+.bilan { width: 100%; border-collapse: collapse; font-size: 15px; text-align: left; }
+.bilan td { padding: 4px 6px; border-top: 1px solid #e0d8ca; }
+.bilan td:last-child { text-align: right; font-weight: 700; white-space: nowrap; }
+
+@media (max-width: 560px) { .test-themes { grid-template-columns: 1fr; } }
