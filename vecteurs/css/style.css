@@ -352,15 +352,6 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 }
 
 .apercu { text-align: center; margin: 5px 0 7px; min-height: 1.7em; font-size: clamp(15px, 1.45vw, 18px); line-height: 1.6; }
-.lien {
-  border: none; background: none; padding: 5px 0 0;
-  color: #2a6aaa; font: 600 clamp(12px, 1.1vw, 14px) 'Segoe UI', Arial, sans-serif;
-  cursor: pointer;
-}
-.lien:hover { background: #dfe8f0; border-radius: 4px; }
-.methodes { margin: 0 0 8px 1.7em; }
-.methodes > .btn { font-size: clamp(11px, 1vw, 13px); padding: 5px 2px; }
-
 /* ── Bulle du vecteur sélectionné ────────────────── */
 #bulle {
   position: absolute;

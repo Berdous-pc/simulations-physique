@@ -35,9 +35,8 @@ const sim = {
   choix: { a: null, b: null, w: null, u: null, v: null },  // Comparer (a, b), Décomposer (w selon u, v)
   comparer: false, decomposer: false,  // section dépliée : ses tracés sont visibles dans le plan
   cons: null,                          // construction animée : { id, p }, p de 0 à 1
-  methode: 'bout',                     // construction : bout à bout ou 'para' (parallélogramme)
   trace: false,                        // « + Vecteur » enfoncé : le prochain glisser trace un vecteur
-  aff: { coord: true, norme: false, angle: false, comp: false, cons: true, points: false, base: false, grille: true, aimant: true },
+  aff: { coord: true, norme: false, angle: false, comp: false, cons: false, points: false, base: false, grille: true, aimant: true },
   vue: { x: 0, y: 0, e: 40 }           // centre de la vue (unités) et échelle (px par unité)
 };
 
@@ -55,7 +54,12 @@ function net(x) { const r = Math.round(x * 1e9) / 1e9; return r === 0 ? 0 : r; }
 const BASE = [{ id: -1, nom: 'i', x: 1, y: 0, ox: 0, oy: 0, coul: '#2c3e50' }, { id: -2, nom: 'j', x: 0, y: 1, ox: 0, oy: 0, coul: '#2c3e50' }];
 
 function vec(id) { return sim.vecteurs.find(v => v.id === id) || BASE.find(v => v.id === id) || null; }
-// Vecteurs proposés par Combiner, Comparer et Décomposer
+// i ou j dessiné : case cochée, ou choisi dans la section ouverte (Comparer, Décomposer)
+function baseVisible(id) {
+  const c = sim.choix;
+  return sim.aff.base || (!planTest && ((sim.comparer && (c.a === id || c.b === id)) || (sim.decomposer && (c.u === id || c.v === id || c.w === id))));
+}
+// Vecteurs proposés par Combiner (Comparer et Décomposer proposent toujours i et j)
 function disponibles() { return sim.aff.base ? sim.vecteurs.concat(BASE) : sim.vecteurs; }
 function norme(v) { return Math.hypot(v.x, v.y); }
 function estNul(v) { return norme(v) < 1e-9; }

@@ -85,8 +85,7 @@ function ouverture() {
 function raz() {
   memorise();
   ouverture();
-  Object.assign(sim.aff, { coord: true, norme: false, angle: false, comp: false, cons: true, points: false, base: false, grille: true, aimant: true });
-  sim.methode = 'bout';
+  Object.assign(sim.aff, { coord: true, norme: false, angle: false, comp: false, cons: false, points: false, base: false, grille: true, aimant: true });
   majAffichage();
   quandChange(true);
 }
@@ -130,9 +129,7 @@ const DUREE_ETAPE = 1.1;               // s par terme
 
 function lanceConstruction(id) { sim.cons = { id: id, p: 0 }; requestDraw(); }
 function rejoue() { if (sim.cons) lanceConstruction(sim.cons.id); }
-// Cocher la case ou changer de méthode rejoue la construction du vecteur sélectionné
-function rejoueSelection() { const v = vec(sim.sel); if (sim.aff.cons && v && v.termes) lanceConstruction(v.id); }
-function setMethode(m) { sim.methode = m; majAffichage(); rejoueSelection(); requestDraw(); }
+function rejoueSelection() { const v = vec(sim.sel); if (v && v.termes) lanceConstruction(v.id); }
 
 // ══════════════════════════════════════════════════════════════════════
 //  Construction du panneau
@@ -141,11 +138,15 @@ function setMethode(m) { sim.methode = m; majAffichage(); rejoueSelection(); req
 function construitPanneau() {
   fermeMenu();
   // Choix devenus invalides après une suppression
-  const dispo = disponibles().map(v => v.id);
-  sim.combi = sim.combi.filter(t => dispo.includes(t.id));
-  [['a', 'b'], ['u', 'v', 'w']].forEach(groupe => {
-    groupe.forEach(n => { if (!dispo.includes(sim.choix[n])) sim.choix[n] = null; });
-    groupe.forEach(n => { if (sim.choix[n] === null) sim.choix[n] = dispo.find(id => !groupe.some(m => sim.choix[m] === id)) || null; });
+  const combinables = disponibles().map(v => v.id), libres = sim.vecteurs.map(v => v.id), base = BASE.map(v => v.id);
+  sim.combi = sim.combi.filter(t => combinables.includes(t.id));
+  const complete = (groupe, n, ordre) => { if (sim.choix[n] === null) sim.choix[n] = ordre.find(id => !groupe.some(m => sim.choix[m] === id)) || null; };
+  [['a', 'b'], ['w', 'u', 'v']].forEach(groupe => {
+    groupe.forEach(n => { if (!libres.length || !libres.concat(base).includes(sim.choix[n])) sim.choix[n] = null; });
+    if (!libres.length) return;
+    // Moins de trois vecteurs : décomposer sur i et j
+    const surBase = groupe.length === 3 && libres.length < 3;
+    (surBase ? groupe : groupe.slice().sort()).forEach(n => complete(groupe, n, surBase && n !== 'w' ? base.concat(libres) : libres.concat(base)));
   });
   if (!sim.vecteurs.length) sim.trace = true;               // plan vide : prêt à tracer
 
@@ -184,7 +185,6 @@ function clicCarte(id, e) {
 function construitCombiner() {
   const l = disponibles(), k = id => { const t = sim.combi.find(x => x.id === id); return t ? t.k : 0; };
   _el('combi').innerHTML = l.map(v => compteurH(v, k(v.id), 'k' + v.id, 'regleCombi', v.id)).join('');
-  _el('lien-base').hidden = sim.aff.base;
   majCombiner();
 }
 
@@ -235,7 +235,7 @@ function pickH(n) {
   return '<button type="button" class="pick" aria-label="' + trad('Choisir un vecteur') + '" onclick="choisitDans(this, \'' + n + '\')">' + (v ? vecH(v.nom, v.coul) : '?') + '</button>';
 }
 function choisitDans(bouton, n) {
-  ouvreMenu(bouton, disponibles().map(v => ({ html: vecH(v.nom, v.coul), action: () => choisit(n, v.id) })), 'menu-vecteurs');
+  ouvreMenu(bouton, sim.vecteurs.concat(BASE).map(v => ({ html: vecH(v.nom, v.coul), action: () => choisit(n, v.id) })), 'menu-vecteurs');
 }
 // Un vecteur déjà pris dans le même groupe : les deux choix sont échangés
 function choisit(n, id) {
@@ -245,17 +245,13 @@ function choisit(n, id) {
   construitComparer(); construitDecomposer(); majValeurs(); requestDraw();
 }
 
-// Pas assez de vecteurs : i et j peuvent compléter
-function manqueH(n) {
-  return '<div class="vide">' + trad('Il faut au moins {n} vecteurs.', { n: n }) + '</div>' +
-    (sim.aff.base ? '' : '<button type="button" class="lien" onclick="setAff(\'base\', true)">' + trad('+ Utiliser {i} et {j}', { i: vecH('i'), j: vecH('j') }) + '</button>');
-}
+const planVideH = () => '<div class="vide">' + trad('Aucun vecteur dans le plan.') + '</div>';
 function construitComparer() {
-  _el('comparer').innerHTML = disponibles().length < 2 ? manqueH(2)
+  _el('comparer').innerHTML = !sim.vecteurs.length ? planVideH()
     : '<div class="phrase">' + pickH('a') + ' ' + trad('et') + ' ' + pickH('b') + '</div><div class="resultat" id="res-comparer"></div>';
 }
 function construitDecomposer() {
-  _el('decomposer').innerHTML = disponibles().length < 3 ? manqueH(3)
+  _el('decomposer').innerHTML = !sim.vecteurs.length ? planVideH()
     : '<div class="phrase">' + trad('Exprimer {w} en fonction de {u} et de {v}', { w: pickH('w'), u: pickH('u'), v: pickH('v') }) + '</div><div class="resultat" id="res-decomposer"></div>';
 }
 
@@ -332,13 +328,10 @@ function setAff(n, coche) {
   sim.aff[n] = coche;
   majAffichage();
   if (n === 'base') construitPanneau();
-  if (n === 'cons') rejoueSelection();
   requestDraw();
 }
 function majAffichage() {
   Object.keys(sim.aff).forEach(n => { _el('ck-' + n).checked = sim.aff[n]; });
-  ['bout', 'para'].forEach(m => _el('btn-' + m).classList.toggle('active', sim.methode === m));
-  _el('methodes').hidden = !sim.aff.cons;
 }
 
 function chargeExemple(id) {

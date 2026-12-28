@@ -28,7 +28,7 @@ Trois styles de traits, un seul sens chacun :
 
 ## Vecteurs
 
-`{ id, nom, coul, ox, oy, x, y, termes, unite }`. `ox, oy` : origine du représentant dessiné. `termes` : `null` pour un vecteur libre, sinon `[{ k, id }]`. `recalcule()` met alors `x, y` à jour. Les opérandes précèdent toujours leur résultat dans la liste. Supprimer un opérande rend le résultat libre. `i` et `j` ont les id -1 et -2, hors de la liste ; `disponibles()` les ajoute quand « Vecteurs de base » est coché. Un nom `v_1` s'écrit avec un indice ; `nomSaisi()` lit « v1 » et refuse les noms pris ou réservés.
+`{ id, nom, coul, ox, oy, x, y, termes, unite }`. `ox, oy` : origine du représentant dessiné. `termes` : `null` pour un vecteur libre, sinon `[{ k, id }]`. `recalcule()` met alors `x, y` à jour. Les opérandes précèdent toujours leur résultat dans la liste. Supprimer un opérande rend le résultat libre. `i` et `j` ont les id -1 et -2, hors de la liste ; `disponibles()` les ajoute à Combiner quand « Vecteurs de base » est coché. Comparer et Décomposer les proposent toujours ; ils sont dessinés s'ils y sont choisis (`baseVisible`). Un nom `v_1` s'écrit avec un indice ; `nomSaisi()` lit « v1 » et refuse les noms pris ou réservés.
 
 ## Gestes
 
@@ -49,7 +49,7 @@ Comparer et Décomposer : une seule section ouverte à la fois, ses tracés sont
 
 ## Constructions
 
-`sim.cons = { id, p }`, avec `p` de 0 à 1, et `sim.methode` (`bout` ou `para`). Hors test, seule celle du vecteur calculé sélectionné est montrée. Chaque terme est multiplié par son coefficient, avec un demi-tour s'il est négatif, puis glisse à sa place. Le résultat est tracé en dernier.
+`sim.cons = { id, p }`, avec `p` de 0 à 1, est la construction animée, toujours bout à bout. Hors test, on montre celle du vecteur calculé sélectionné, ou toutes si « Montrer toutes les constructions » est coché ; seules les copies du vecteur sélectionné sont nommées. « ⋯ » de la bulle ou Espace la rejoue. Chaque terme est multiplié par son coefficient, avec un demi-tour s'il est négatif, puis glisse à sa place. Le résultat est tracé en dernier.
 
 ## Mode test
 

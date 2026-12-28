@@ -109,6 +109,7 @@ function majBulle(force) {
 
 function menuBulle(bouton) {
   const v = vec(sim.sel), l = [{ html: trad('Renommer'), action: renomme }];
+  if (v.termes) l.unshift({ html: trad('▶ Rejouer la construction'), action: rejoueSelection });
   if (v.ox || v.oy) l.push({ html: trad('Ramener à l\'origine O'), action: () => { memorise(); v.ox = 0; v.oy = 0; quandChange(true); } });
   if (!v.termes && sim.vecteurs.length < NB_MAX) l.push({ html: trad('Dupliquer'), action: () => {
     memorise();
@@ -170,7 +171,7 @@ function placeBulle() {
   const v = vec(sim.sel), l = bulle.el.offsetWidth, h = bulle.el.offsetHeight;
   bulle.aPlacer = false;
   boites.push({ x: 0, y: H - 54, l: 200, h: 54 });          // boutons de zoom
-  if (v.termes && sim.aff.cons) {      // construction terminée, même si elle est en cours
+  if (v.termes) {      // construction terminée, même si elle est en cours
     let x = v.ox, y = v.oy;
     v.termes.forEach(t => { const u = vec(t.id); obstacles.push([X(x), Y(y), X(x + t.k * u.x), Y(y + t.k * u.y)]); x += t.k * u.x; y += t.k * u.y; });
   }

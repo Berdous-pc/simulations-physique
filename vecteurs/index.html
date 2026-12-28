@@ -61,6 +61,7 @@
         <div class="panel-section">
           <div class="section-title">Vecteurs</div>
           <div id="liste-vecteurs" class="cartes"></div>
+          <label class="check-row" title="Les montrer et les utiliser dans Combiner"><input type="checkbox" id="ck-base" onchange="setAff('base', this.checked)"> <span>Vecteurs de base <span class="vec"><span class="vec-f">i</span></span> et <span class="vec"><span class="vec-f">j</span></span></span></label>
           <div class="btn-row btn-row-liste">
             <button type="button" class="btn btn-toggle-one" id="btn-tracer" onclick="basculeTrace()" aria-pressed="false" title="Tracer un vecteur en glissant dans le plan (V)">+ Vecteur</button>
             <button type="button" class="btn btn-raz" id="btn-annuler" onclick="annule()" title="Annuler (Ctrl + Z)" aria-label="Annuler">↶</button>
@@ -75,7 +76,6 @@
         <div class="panel-section">
           <div class="section-title">Combiner</div>
           <div id="combi" class="compteurs"></div>
-          <button type="button" class="lien" id="lien-base" onclick="setAff('base', true)" title="Utiliser les vecteurs de base">+ <span class="vec"><span class="vec-f">i</span></span> et <span class="vec"><span class="vec-f">j</span></span></button>
           <div class="apercu" id="formule"></div>
           <button type="button" class="btn btn-primary" id="btn-combiner" onclick="creeResultat()">Tracer</button>
         </div>
@@ -104,13 +104,8 @@
           <label class="check-row"><input type="checkbox" id="ck-norme" onchange="setAff('norme', this.checked)"> Norme</label>
           <label class="check-row"><input type="checkbox" id="ck-angle" onchange="setAff('angle', this.checked)"> Angle avec l'axe des x</label>
           <label class="check-row"><input type="checkbox" id="ck-comp" onchange="setAff('comp', this.checked)"> Projections sur les axes</label>
-          <label class="check-row" title="Rejouer la construction : Espace"><input type="checkbox" id="ck-cons" onchange="setAff('cons', this.checked)"> Construction du vecteur sélectionné</label>
-          <div class="btn-row methodes" id="methodes">
-            <button type="button" class="btn btn-toggle-one" id="btn-bout" onclick="setMethode('bout')">Bout à bout</button>
-            <button type="button" class="btn btn-toggle-one" id="btn-para" onclick="setMethode('para')" title="Pour deux vecteurs">Parallélogramme</button>
-          </div>
+          <label class="check-row"><input type="checkbox" id="ck-cons" onchange="setAff('cons', this.checked)"> Montrer toutes les constructions</label>
           <label class="check-row"><input type="checkbox" id="ck-points" onchange="setAff('points', this.checked)"> Points A et B du vecteur sélectionné</label>
-          <label class="check-row"><input type="checkbox" id="ck-base" onchange="setAff('base', this.checked)"> <span>Vecteurs de base <span class="vec"><span class="vec-f">i</span></span> et <span class="vec"><span class="vec-f">j</span></span></span></label>
           <label class="check-row"><input type="checkbox" id="ck-grille" onchange="setAff('grille', this.checked)"> Grille</label>
           <label class="check-row"><input type="checkbox" id="ck-aimant" onchange="setAff('aimant', this.checked)"> Coordonnées entières</label>
         </div>

@@ -249,13 +249,11 @@ function dessineRepere() {
   texte('O', x0 - px * 0.8, y0 + px * 0.95, gris, px * 1.1);
   texte('x', L - 14, yg - px * 1.1, gris, px * 1.25, { italique: true });
   texte('y', xg + px * 1.2, 16, gris, px * 1.25, { italique: true });
-  if (sim.aff.base) {
-    [[1, 0, 'i'], [0, 1, 'j']].forEach(([x, y, n]) => {
-      flecheP(0, 0, x, y, '#2c3e50', epaisseur() * 0.85);
-      const p = taille() * 0.95;
-      morceaux([{ v: n }], X(x / 2) - (y ? p * 0.75 : p * 0.15), Y(y / 2) + (x ? p * 0.95 : 0), p, '#2c3e50');
-    });
-  }
+  BASE.filter(b => baseVisible(b.id)).forEach(({ x, y, nom: n }) => {
+    flecheP(0, 0, x, y, '#2c3e50', epaisseur() * 0.85);
+    const p = taille() * 0.95;
+    morceaux([{ v: n }], X(x / 2) - (y ? p * 0.75 : p * 0.15), Y(y / 2) + (x ? p * 0.95 : 0), p, '#2c3e50');
+  });
 }
 
 const DECORS = {
@@ -387,8 +385,8 @@ function dessineAngle(v) {
 
 const lisse = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
-function dessineConstruction(v, methode, p) {
-  const termes = v.termes.filter(t => t.k), n = termes.length, etapes = n + 1, para = methode === 'para' && n === 2;
+function dessineConstruction(v, p, nommee) {
+  const termes = v.termes.filter(t => t.k), n = termes.length, etapes = n + 1;
   let tx = v.ox, ty = v.oy;
   const ep = epaisseur();
   termes.forEach((t, i) => {
@@ -399,23 +397,17 @@ function dessineConstruction(v, methode, p) {
     const mx = cx + (fx - cx) * b, my = cy + (fy - cy) * b;
     const rot = t.k < 0 ? Math.PI * a : 0, ech = 1 + (Math.abs(t.k) - 1) * a;
     const x = ech * (u.x * Math.cos(rot) - u.y * Math.sin(rot)), y = ech * (u.x * Math.sin(rot) + u.y * Math.cos(rot));
-    const dejaLa = !change && Math.hypot(mx - cx, my - cy) < 1e-6;
+    const dejaLa = !change && Math.hypot(mx - cx, my - cy) < 1e-6 && (t.id > 0 || baseVisible(t.id));
     if (q > 0 && !dejaLa && t.k) {
       flecheP(mx - x / 2, my - y / 2, x, y, copie(u.coul), ep);
       const s = coefTxt(q > 0.5 || !change ? t.k : 1);
       const seg = [X(mx - x / 2), Y(my - y / 2), X(mx + x / 2), Y(my + y / 2)];
-      etiquettesDiff.push(() => etiquette([(s ? [{ t: s }] : []).concat({ v: u.nom })], ...seg, u.coul, taille() * 0.9));
+      if (nommee) etiquettesDiff.push(() => etiquette([(s ? [{ t: s }] : []).concat({ v: u.nom })], ...seg, u.coul, taille() * 0.9));
       if (q === 1) obstacles.push(seg);
     }
-    if (!para) { tx += t.k * u.x; ty += t.k * u.y; }
+    tx += t.k * u.x; ty += t.k * u.y;
   });
-  const fin = lisse(p * etapes - n);
-  if (para && fin > 0) {
-    const [a, b] = termes.map(t => { const u = vec(t.id); return { x: t.k * u.x, y: t.k * u.y, c: u.coul }; });
-    flecheP(v.ox + a.x, v.oy + a.y, b.x * fin, b.y * fin, copie(b.c), ep);
-    flecheP(v.ox + b.x, v.oy + b.y, a.x * fin, a.y * fin, copie(a.c), ep);
-  }
-  return fin;
+  return lisse(p * etapes - n);
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -490,16 +482,17 @@ function dessine() {
       arc(X(o.x), Y(o.y), taille() * 2.1, o.a, o.d, '#5a6a78', o.txt);
     });
   }
-  let consV = null, fin = 1;
-  // Test : la construction du corrigé. Sinon celle du vecteur calculé sélectionné.
-  const sc = planTest ? sim.cons && vec(sim.cons.id) : sim.aff.cons && vec(sim.sel);
-  if (sc && sc.termes) {
-    consV = sc;
-    fin = dessineConstruction(sc, planTest ? 'bout' : sim.methode, sim.cons && sim.cons.id === sc.id ? sim.cons.p : 1);
-  }
-  sim.vecteurs.forEach(v => { if (v.id !== sim.sel) dessineVecteur(v, v === consV ? fin : 1); });
+  // Constructions. Test : celle du corrigé. Sinon celle du vecteur sélectionné,
+  // ou toutes ; seules les copies du vecteur sélectionné sont nommées.
+  const fins = {};                     // avancement du tracé de chaque résultat
+  const montres = planTest ? [sim.cons && vec(sim.cons.id)] : sim.aff.cons ? sim.vecteurs.filter(v => v.id !== sim.sel).concat(vec(sim.sel) || []) : [vec(sim.sel)];
+  montres.forEach(v => {
+    if (v && v.termes) fins[v.id] = dessineConstruction(v, sim.cons && sim.cons.id === v.id ? sim.cons.p : 1, !!planTest || v.id === sim.sel);
+  });
+  const fin = v => v.id in fins ? fins[v.id] : 1;
+  sim.vecteurs.forEach(v => { if (v.id !== sim.sel) dessineVecteur(v, fin(v)); });
   const s = vec(sim.sel);
-  if (s) dessineVecteur(s, s === consV ? fin : 1);
+  if (s) dessineVecteur(s, fin(s));
 
   if (planTest) (planTest.points || []).forEach(p => pointNomme(p.nom, p.x, p.y, p.sx, p.sy));
   if (sim.aff.points && s && !planTest) {
@@ -507,7 +500,7 @@ function dessine() {
     pointNomme(pointTxt('A', s.ox, s.oy), s.ox, s.oy, -dx, -dy, s.coul);
     pointNomme(pointTxt('B', s.ox + s.x, s.oy + s.y), s.ox + s.x, s.oy + s.y, dx, dy, s.coul);
   }
-  sim.vecteurs.forEach(v => { if (v !== consV || fin === 1) etiquetteVecteur(v); });
+  sim.vecteurs.forEach(v => { if (fin(v) === 1) etiquetteVecteur(v); });
   etiquettesDiff.forEach(f => f());
 
   if (bulle.visible && bulle.aPlacer) placeBulle();
