@@ -33,7 +33,7 @@ Trois styles de traits, un seul sens chacun :
 ## Gestes
 
 - Pointe (poignée) : modifier. Corps : déplacer. Vide : déplacer la vue.
-- « + Vecteur » (`sim.trace`) : le prochain glisser trace, même depuis un autre vecteur. Actif d'office quand le plan est vide.
+- « + Vecteur » (`sim.trace`) : le prochain glisser trace, même depuis un autre vecteur. Le plan est vide à l'ouverture : `#invite` indique la touche V, puis le geste.
 - Molette ou deux doigts : zoomer. Clic sans glisser dans le vide : ferme la bulle.
 - `aimante()` : bouts des autres vecteurs, puis nœuds de la grille ; au dixième si « Coordonnées entières » est décoché.
 

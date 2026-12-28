@@ -55,7 +55,9 @@ function basculeTrace() {
 function majTrace() {
   const b = _el('btn-tracer');
   b.classList.toggle('active', sim.trace); b.setAttribute('aria-pressed', sim.trace);
-  _el('invite').hidden = !sim.trace || !!planTest;
+  // Plan vide : comment commencer ; puis, une fois « + Vecteur » actif, le geste
+  _el('invite').textContent = sim.trace ? trad('Glisser dans le plan pour tracer un vecteur') : trad('Appuyer sur la touche « v » pour tracer un vecteur');
+  _el('invite').hidden = !!planTest || !(sim.trace || !sim.vecteurs.length);
   canvas.style.cursor = sim.trace ? 'crosshair' : 'grab';
 }
 
@@ -74,11 +76,9 @@ function nettoie() {
 }
 function vide() { memorise(); nettoie(); quandChange(true); }
 
-// Deux vecteurs d'emblée : tout est utilisable tout de suite
+// Plan vide : #invite dit comment tracer
 function ouverture() {
   nettoie();
-  ajoute({ x: 4, y: 1 });
-  ajoute({ x: 1, y: 3 });
   vueOuverture();
 }
 
@@ -148,7 +148,6 @@ function construitPanneau() {
     const surBase = groupe.length === 3 && libres.length < 3;
     (surBase ? groupe : groupe.slice().sort()).forEach(n => complete(groupe, n, surBase && n !== 'w' ? base.concat(libres) : libres.concat(base)));
   });
-  if (!sim.vecteurs.length) sim.trace = true;               // plan vide : prêt à tracer
 
   construitListe(); construitCombiner(); construitComparer(); construitDecomposer();
   construitBulle();
@@ -370,7 +369,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (_menu) fermeMenu();
     else if (planTest || saisie) return;
-    else if (sim.trace && sim.vecteurs.length) { sim.trace = false; majTrace(); }
+    else if (sim.trace) { sim.trace = false; majTrace(); }
     else if (sim.sel !== null) { sim.sel = null; quandSelection(); }
     return;
   }
