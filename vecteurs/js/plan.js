@@ -261,51 +261,12 @@ function dessineRepere() {
   });
 }
 
+// Dessins de fond des questions du mode test
 const DECORS = {
-  // Objet suspendu au point O par deux fils
-  fils() {
-    const e = sim.vue.e, r = e * 0.55;
-    ligne(X(-9.33), Y(7), X(9.33), Y(7), '#a89c88', 7);
-    ligne(X(0), Y(0), X(-9.33), Y(7), '#b8ac98', 2.5); ligne(X(0), Y(0), X(9.33), Y(7), '#b8ac98', 2.5);
-    ctx.fillStyle = '#d8ccb6'; ctx.strokeStyle = '#a89c88'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(X(0), Y(0), r, 0, 7); ctx.fill(); ctx.stroke();
-  },
-  // Pente 3/4, bloc de centre O posé dessus
-  plan() {
-    const e = sim.vue.e;
-    ctx.save();
-    ctx.translate(X(0), Y(0)); ctx.rotate(-Math.atan(0.75));
-    ctx.fillStyle = '#ece2d0'; ctx.strokeStyle = '#a89c88'; ctx.lineWidth = 2.5;
-    ctx.fillRect(-9 * e, 0.8 * e, 18 * e, 0.35 * e);
-    ctx.beginPath(); ctx.moveTo(-9 * e, 0.8 * e); ctx.lineTo(9 * e, 0.8 * e); ctx.stroke();
-    ctx.fillStyle = '#d8ccb6';
-    ctx.fillRect(-1.2 * e, -0.8 * e, 2.4 * e, 1.6 * e); ctx.strokeRect(-1.2 * e, -0.8 * e, 2.4 * e, 1.6 * e);
-    ctx.restore();
-  },
   // Objet du mode test, sur lequel s'exercent des forces
   objet() {
     ctx.fillStyle = '#d8ccb6'; ctx.strokeStyle = '#a89c88'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(X(0), Y(0), sim.vue.e * 0.6, 0, 7); ctx.fill(); ctx.stroke();
-  },
-  // Trajectoire courbe, tangente aux vecteurs vitesse d'ouverture
-  virage() {
-    ctx.save();
-    ctx.strokeStyle = '#a89c88'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(X(-7.5), Y(-2.2)); ctx.quadraticCurveTo(X(-6.6), Y(-0.2), X(-5), Y(1));
-    ctx.quadraticCurveTo(X(-2), Y(3.25), X(1), Y(1)); ctx.quadraticCurveTo(X(2.6), Y(-0.2), X(3.5), Y(-2.2)); ctx.stroke();
-    ctx.restore();
-    pointNomme('M₁', -5, 1, -1, 1); pointNomme('M₂', 1, 1, 1, 1);
-  },
-  riviere() {
-    ctx.fillStyle = 'rgba(120,180,215,0.20)'; ctx.fillRect(0, Y(5), L, Y(-4) - Y(5));
-    ligne(0, Y(5), L, Y(5), '#a89c88', 4); ligne(0, Y(-4), L, Y(-4), '#a89c88', 4);
-  },
-  // Objet tiré sur un sol horizontal, de A vers B
-  sol() {
-    const e = sim.vue.e;
-    ctx.fillStyle = '#d8ccb6'; ctx.strokeStyle = '#a89c88'; ctx.lineWidth = 2;
-    ctx.fillRect(X(-5), Y(0.7), 2 * e, 1.4 * e); ctx.strokeRect(X(-5), Y(0.7), 2 * e, 1.4 * e);
-    ligne(0, Y(-0.7), L, Y(-0.7), '#a89c88', 4);
   }
 };
 
@@ -344,7 +305,7 @@ function etiquetteVecteur(v) {
   if (a.coord && !muet) l1.push({ c: [fmt(v.x), fmt(v.y)] });
   const lignes = [l1];
   if (muet && v.note) lignes.push([{ t: v.note }]);
-  if (a.norme && !muet) lignes.push([{ t: '‖' }, { v: v.nom }, { t: '‖ ' + egal(norme(v)) + (v.unite ? ' ' + v.unite : '') }]);
+  if (a.norme && !muet) lignes.push([{ t: '‖' }, { v: v.nom }, { t: '‖ ' + egal(norme(v)) }]);
   etiquette(lignes, X(v.ox), Y(v.oy), X(v.ox + v.x), Y(v.oy + v.y), v.coul, taille());
 }
 
@@ -484,8 +445,7 @@ function dessineScalaire(u, v) {
 function dessine() {
   ctx.clearRect(0, 0, L, H);
   boites = bulle.visible && !bulle.aPlacer ? [bulle.boite] : []; obstacles = []; etiquettesDiff = [];
-  const decor = planTest ? planTest.decor : sim.exemple && EXEMPLES[sim.exemple].decor;
-  if (decor) DECORS[decor]();
+  if (planTest && planTest.decor) DECORS[planTest.decor]();
   dessineRepere();
   sim.vecteurs.forEach(v => obstacles.push([X(v.ox), Y(v.oy), X(v.ox + v.x), Y(v.oy + v.y)]));
 
@@ -525,12 +485,6 @@ function dessine() {
   etiquettesDiff.forEach(f => f());
 
   if (bulle.visible && bulle.aPlacer) placeBulle();
-
-  // Échelle de l'exemple physique
-  if (!planTest && sim.exemple) {
-    const u = [...new Set(sim.vecteurs.map(v => v.unite).filter(Boolean))];
-    if (u.length) texte(trad('1 unité = {u}', { u: u.map(x => '1 ' + x).join(trad(' ou ')) }), L - 12, H - 16, '#5a6a78', taille() * 0.8, { align: 'right' });
-  }
 }
 
 // ══════════════════════════════════════════════════════════════════════

@@ -277,16 +277,6 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   border-color: #4a7aaa;
   box-shadow: 0 0 0 2px rgba(74, 122, 170, 0.18);
 }
-#sel-exemple {
-  width: 100%;
-  padding: 7px 6px;
-  border: 1.5px solid #c8c0b4;
-  border-radius: 6px;
-  background: #fff;
-  color: #2c3e50;
-  font: 600 clamp(12px, 1.15vw, 15px) 'Segoe UI', Arial, sans-serif;
-  cursor: pointer;
-}
 
 /* Cases : nom et croix, puis coordonnées en colonne */
 .cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 5px; margin-bottom: 7px; }

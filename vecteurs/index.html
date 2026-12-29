@@ -11,7 +11,7 @@
   <title>Simulation — Vecteurs : coordonnées, somme, décomposition, produit scalaire</title>
   <meta name="author" content="Mathieu Berdous">
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
-  <meta name="description" content="Simulation interactive (Seconde, Première) : tracer et modifier des vecteurs dans un repère, lire leurs coordonnées, les additionner, les soustraire, les décomposer, calculer un produit scalaire. Exemples de forces et de vitesses, exercices corrigés.">
+  <meta name="description" content="Simulation interactive (Seconde, Première) : tracer et modifier des vecteurs dans un repère, lire leurs coordonnées, les additionner, les soustraire, les décomposer, calculer un produit scalaire. Exercices corrigés, avec des forces et des vitesses.">
   <link rel="canonical" href="https://berdouspc.com/vecteurs/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
@@ -108,21 +108,6 @@
           <label class="check-row"><input type="checkbox" id="ck-points" onchange="setAff('points', this.checked)"> Points A et B du vecteur sélectionné</label>
           <label class="check-row"><input type="checkbox" id="ck-grille" onchange="setAff('grille', this.checked)"> Grille</label>
           <label class="check-row"><input type="checkbox" id="ck-aimant" onchange="setAff('aimant', this.checked)"> Coordonnées entières</label>
-        </div>
-
-        <div class="sep"></div>
-
-        <!-- ═══ Exemples physiques ═══ -->
-        <div class="panel-section">
-          <div class="section-title">Exemples en physique</div>
-          <select id="sel-exemple" aria-label="Exemples en physique" onchange="chargeExemple(this.value)">
-            <option value="">Choisir…</option>
-            <option value="fils">Objet suspendu à deux fils</option>
-            <option value="plan">Objet immobile sur une pente</option>
-            <option value="vitesse">Variation du vecteur vitesse</option>
-            <option value="riviere">Traversée d'une rivière</option>
-            <option value="travail">Travail d'une force</option>
-          </select>
         </div>
 
         <div class="sep"></div>

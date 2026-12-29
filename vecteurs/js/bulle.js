@@ -88,7 +88,7 @@ function construitBulle() {
     ? '<div class="bulle-ligne bulle-poignee">' + nom + '<span class="bulle-formule" id="b-formule"></span>' + plus + '</div>' +
       '<div class="bulle-ligne bulle-cpts">' + v.termes.map((t, i) => compteurH(vec(t.id), t.k, 'b-k' + i, 'regleCoef', i)).join('') + '</div>'
     : '<div class="bulle-ligne bulle-poignee">' + nom +
-      '<label title="' + trad('Norme') + '">' + normeH(v.nom) + ' ' + champ('norme') + (v.unite ? ' ' + v.unite : '') + '</label>' +
+      '<label title="' + trad('Norme') + '">' + normeH(v.nom) + ' ' + champ('norme') + '</label>' +
       '<label title="' + trad('Angle avec l\'axe des x') + '">θ ' + champ('angle') + '°</label>' + plus + '</div>';
   majBulle(true);
   montreBulle();
@@ -116,12 +116,12 @@ function menuBulle(bouton) {
   if (v.ox || v.oy) l.push({ html: trad('Ramener à l\'origine O'), action: () => { memorise(); v.ox = 0; v.oy = 0; quandChange(true); } });
   if (!v.termes && sim.vecteurs.length < NB_MAX) l.push({ html: trad('Dupliquer'), action: () => {
     memorise();
-    sim.sel = ajoute({ x: v.x, y: v.y, ox: v.ox + 1, oy: v.oy - 1, unite: v.unite }).id;
+    sim.sel = ajoute({ x: v.x, y: v.y, ox: v.ox + 1, oy: v.oy - 1 }).id;
     quandChange(true);
   } });
   l.push({ html: trad('Supprimer'), action: () => effaceVecteur(v.id) });
-  const n = norme(v), u = v.unite ? ' ' + v.unite : '';
-  ouvreMenu(bouton, l, 'menu-actions', v.termes ? normeH(v.nom, v.coul) + ' ' + egal(n) + u + '<br>' + trad('Angle avec l\'axe des x') + trad(' :') + ' ' + (estNul(v) ? '—' : fmt(+angleDeg(v).toFixed(1)) + '°') : '');
+  const n = norme(v);
+  ouvreMenu(bouton, l, 'menu-actions', v.termes ? normeH(v.nom, v.coul) + ' ' + egal(n) + '<br>' + trad('Angle avec l\'axe des x') + trad(' :') + ' ' + (estNul(v) ? '—' : fmt(+angleDeg(v).toFixed(1)) + '°') : '');
 }
 
 // ── Renommer : le nom devient un champ ──

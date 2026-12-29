@@ -6,11 +6,13 @@ Page sans onglet : un plan Oxy où l'on trace, modifie, additionne et décompose
 
 **Reste à faire après validation de l'auteur** : aide (`js/aide-contenu.js`), anglais (`i18n/en.js`, bouton de langue, `hreflang`), carte d'accueil, aperçu, `sitemap.xml`, ligne dans `CONTEXTE_PROJET.md`. Les textes passent déjà par `trad` et les nombres par `I18n.decimal`.
 
+**Exemples en physique** : retirés en décembre 2026, décors trop rigides dans une page où tout se modifie (dernière version : commit 3549a08). S'ils reviennent, la situation doit réagir aux vecteurs ; plutôt dans une page à part.
+
 ## Fichiers (ordre de chargement)
 
 | Fichier | Rôle |
 |---|---|
-| `js/sim.js` | État `sim`, vecteurs de base `BASE`, calcul vectoriel, noms, annuler, mise en forme, `EXEMPLES` physiques |
+| `js/sim.js` | État `sim`, vecteurs de base `BASE`, calcul vectoriel, noms, annuler, mise en forme |
 | `js/plan.js` | Repère, dessin, placement des étiquettes, constructions animées, gestes |
 | `js/bulle.js` | Bulle du vecteur sélectionné, compteurs, menus, renommage |
 | `js/questions.js` | Tirage des questions (`THEMES`, `tireSerie`) ; ne touche pas à la page |
@@ -28,7 +30,7 @@ Trois styles de traits, un seul sens chacun :
 
 ## Vecteurs
 
-`{ id, nom, coul, ox, oy, x, y, termes, unite }`. `ox, oy` : origine du représentant dessiné. `termes` : `null` pour un vecteur libre, sinon `[{ k, id }]`. `recalcule()` met alors `x, y` à jour. Les opérandes précèdent toujours leur résultat dans la liste. Supprimer un opérande rend le résultat libre. `i` et `j` ont les id -1 et -2, hors de la liste ; `disponibles()` les ajoute à Combiner quand « Vecteurs de base » est coché. Comparer et Décomposer les proposent toujours ; ils sont dessinés s'ils y sont choisis (`baseVisible`). Un nom `v_1` s'écrit avec un indice ; `nomSaisi()` lit « v1 » et refuse les noms pris ou réservés.
+`{ id, nom, coul, ox, oy, x, y, termes }`. `ox, oy` : origine du représentant dessiné. `termes` : `null` pour un vecteur libre, sinon `[{ k, id }]`. `recalcule()` met alors `x, y` à jour. Les opérandes précèdent toujours leur résultat dans la liste. Supprimer un opérande rend le résultat libre. `i` et `j` ont les id -1 et -2, hors de la liste ; `disponibles()` les ajoute à Combiner quand « Vecteurs de base » est coché. Comparer et Décomposer les proposent toujours ; ils sont dessinés s'ils y sont choisis (`baseVisible`). Un nom `v_1` s'écrit avec un indice ; `nomSaisi()` lit « v1 » et refuse les noms pris ou réservés.
 
 ## Gestes
 

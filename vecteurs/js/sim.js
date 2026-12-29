@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════
 
 // ══════════════════════════════════════════════════════════════════════
-//  sim.js — État, calcul vectoriel, mise en forme, exemples physiques
+//  sim.js — État, calcul vectoriel, mise en forme
 //  Chargé en premier (après i18n.js). Ne touche ni au canvas ni au panneau.
 // ══════════════════════════════════════════════════════════════════════
 
@@ -13,7 +13,7 @@
 
 // ══════════════════════════════════════════════════════════════════════
 //  État
-//  Un vecteur : { id, nom, coul, ox, oy, x, y, termes, unite }
+//  Un vecteur : { id, nom, coul, ox, oy, x, y, termes }
 //    ox, oy : origine du représentant dessiné ; x, y : coordonnées
 //    termes : null pour un vecteur libre, sinon [{ k, id }…] : le vecteur est
 //             la somme des k·vecteur(id), recalculée à chaque modification.
@@ -30,9 +30,9 @@ const sim = {
   vecteurs: [],
   prochainId: 1,
   sel: null,                           // id du vecteur sélectionné
-  exemple: '',                         // id de l'exemple physique affiché
   combi: [],                           // combinaison en préparation : [{ k, id }…], sans terme nul
   choix: { a: null, b: null, w: null, u: null, v: null },  // Comparer (a, b), Décomposer (w selon u, v)
+  choisi: {},                          // groupes de choix faits par l'utilisateur ('ab', 'wuv') : gardés tels quels
   comparer: false, decomposer: false,  // section dépliée : ses tracés sont visibles dans le plan
   cons: null,                          // construction animée : { id, p }, p de 0 à 1
   trace: false,                        // « + Vecteur » enfoncé : le prochain glisser trace un vecteur
@@ -110,7 +110,7 @@ function couleurLibre() {
 function ajoute(o) {
   if (sim.vecteurs.length >= NB_MAX) return null;
   const v = { id: sim.prochainId++, nom: nomLibre(o.nom), coul: o.coul || couleurLibre(), ox: net(o.ox || 0), oy: net(o.oy || 0),
-    x: net(o.x || 0), y: net(o.y || 0), termes: o.termes || null, unite: o.unite || '' };
+    x: net(o.x || 0), y: net(o.y || 0), termes: o.termes || null };
   sim.vecteurs.push(v);
   recalcule();
   return v;
@@ -132,7 +132,7 @@ function supprime(id) {
 
 const historique = [];
 function photo() {
-  return JSON.stringify({ vecteurs: sim.vecteurs, prochainId: sim.prochainId, sel: sim.sel, exemple: sim.exemple,
+  return JSON.stringify({ vecteurs: sim.vecteurs, prochainId: sim.prochainId, sel: sim.sel,
     cons: sim.cons && { id: sim.cons.id, p: 1 } });
 }
 // À appeler avant une modification, avec l'état d'avant
@@ -199,41 +199,3 @@ function colonneH(x, y) {
   return '<span class="col"><span>' + (typeof x === 'number' ? fmt(x) : x) + '</span><span>' + (typeof y === 'number' ? fmt(y) : y) + '</span></span>';
 }
 function pointTxt(nom, x, y) { return nom + '(' + fmt(x) + trad(' ;') + ' ' + fmt(y) + ')'; }
-
-// ══════════════════════════════════════════════════════════════════════
-//  Exemples physiques
-//  decor : dessin de fond (plan.js) ; prepare : combinaison réglée
-//  d'avance dans « Combiner », à tracer d'un clic ; comparer : couple comparé ; resultat : nom
-//  donné au vecteur créé. Coordonnées choisies pour tomber sur la grille.
-// ══════════════════════════════════════════════════════════════════════
-
-const EXEMPLES = {
-  fils: {
-    decor: 'fils', unite: 'N', resultat: 'F',
-    // Poids compensé par deux tensions symétriques : T1 + T2 = -P
-    vecteurs: [{ nom: 'P', x: 0, y: -6, coul: '#2a8a50' }, { nom: 'T_1', x: -4, y: 3, coul: '#2a6aaa' }, { nom: 'T_2', x: 4, y: 3, coul: '#c05020' }],
-    prepare: [[1, 'T_1'], [1, 'T_2']]
-  },
-  plan: {
-    decor: 'plan', unite: 'N', resultat: 'F',
-    // Pente 3/4 : R et f tombent sur des dixièmes, et R + f = -P
-    vecteurs: [{ nom: 'P', x: 0, y: -5, coul: '#2a8a50' }, { nom: 'R', x: -2.4, y: 3.2, coul: '#2a6aaa' }, { nom: 'f', x: 2.4, y: 1.8, coul: '#c05020' }],
-    prepare: [[1, 'P'], [1, 'R'], [1, 'f']]
-  },
-  vitesse: {
-    decor: 'virage', unite: 'm/s', resultat: 'Δv',
-    // Même valeur (5 m/s) aux deux points : seule la direction change
-    vecteurs: [{ nom: 'v_1', x: 4, y: 3, ox: -5, oy: 1, coul: '#2a6aaa' }, { nom: 'v_2', x: 4, y: -3, ox: 1, oy: 1, coul: '#c05020' }],
-    prepare: [[1, 'v_2'], [-1, 'v_1']]
-  },
-  riviere: {
-    decor: 'riviere', unite: 'm/s', resultat: 'v',
-    vecteurs: [{ nom: 'v_b', x: 0, y: 4, ox: -2, oy: -4, coul: '#2a6aaa' }, { nom: 'v_c', x: 3, y: 0, ox: -2, oy: -4, coul: '#c05020' }],
-    prepare: [[1, 'v_b'], [1, 'v_c']]
-  },
-  travail: {
-    decor: 'sol', unite: 'N', resultat: 'F',
-    vecteurs: [{ nom: 'F', x: 4, y: 3, ox: -4, oy: 0, coul: '#c05020' }, { nom: 'AB', x: 7, y: 0, ox: -4, oy: 0, coul: '#2a6aaa', unite: 'm' }],
-    comparer: ['AB', 'F']
-  }
-};

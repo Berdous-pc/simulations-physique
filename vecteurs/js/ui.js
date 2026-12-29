@@ -71,7 +71,8 @@ function annule() {
 }
 
 function nettoie() {
-  sim.vecteurs = []; sim.sel = null; sim.cons = null; sim.exemple = ''; sim.combi = []; sim.trace = false;
+  sim.vecteurs = []; sim.sel = null; sim.cons = null; sim.combi = []; sim.trace = false;
+  sim.choisi = {};
   sim.choix = { a: null, b: null, w: null, u: null, v: null };
 }
 function vide() { memorise(); nettoie(); quandChange(true); }
@@ -140,7 +141,8 @@ function construitPanneau() {
   sim.combi = sim.combi.filter(t => combinables.includes(t.id));
   const complete = (groupe, n, ordre) => { if (sim.choix[n] === null) sim.choix[n] = ordre.find(id => !groupe.some(m => sim.choix[m] === id)) || null; };
   [['a', 'b'], ['w', 'u', 'v']].forEach(groupe => {
-    groupe.forEach(n => { if (!libres.length || !libres.concat(base).includes(sim.choix[n])) sim.choix[n] = null; });
+    // Tant que l'utilisateur n'a rien choisi, la proposition suit les vecteurs tracés
+    groupe.forEach(n => { if (!libres.length || !sim.choisi[groupe.join('')] || !libres.concat(base).includes(sim.choix[n])) sim.choix[n] = null; });
     if (!libres.length) return;
     // Moins de trois vecteurs : décomposer sur i et j
     const surBase = groupe.length === 3 && libres.length < 3;
@@ -153,7 +155,6 @@ function construitPanneau() {
   _el('btn-tracer').disabled = sim.vecteurs.length >= NB_MAX;
   _el('btn-annuler').disabled = !historique.length;
   _el('btn-vider').disabled = !sim.vecteurs.length;
-  _el('sel-exemple').value = sim.exemple;
 }
 
 // ── Cases des vecteurs : coordonnées en colonne ──
@@ -199,10 +200,9 @@ function regleCombi(id, k) {
 
 // Termes positifs d'abord : « u − v » plutôt que « −v + u »
 function combiOrdonnee() { return sim.combi.filter(t => t.k > 0).concat(sim.combi.filter(t => t.k < 0)); }
-function nomResultat() { return nomLibre(sim.exemple && EXEMPLES[sim.exemple].resultat); }
 
 function majCombiner() {
-  const plein = sim.vecteurs.length >= NB_MAX, w = vecH(nomResultat());
+  const plein = sim.vecteurs.length >= NB_MAX, w = vecH(nomLibre());
   _el('formule').innerHTML = sim.combi.length ? w + ' = ' + expressionH(termesNommes(combiOrdonnee()))
     : '<span class="vide">' + trad('Combien de chaque vecteur ?') + '</span>';
   _el('btn-combiner').innerHTML = trad('Tracer {w}', { w: w });
@@ -212,7 +212,7 @@ function majCombiner() {
 function creeResultat() {
   const termes = combiOrdonnee().map(t => ({ k: t.k, id: t.id })), o = vec(termes[0].id);
   memorise();
-  const v = ajoute({ nom: nomResultat(), ox: o.ox, oy: o.oy, termes: termes, unite: o.unite });
+  const v = ajoute({ ox: o.ox, oy: o.oy, termes: termes });
   if (!v) return;
   sim.combi = [];                      // les compteurs sont libres pour le vecteur suivant
   sim.sel = v.id;
@@ -239,6 +239,7 @@ function choisit(n, id) {
   const groupe = ['a', 'b'].includes(n) ? ['a', 'b'] : ['u', 'v', 'w'], autre = groupe.find(m => m !== n && sim.choix[m] === id);
   if (autre) sim.choix[autre] = sim.choix[n];
   sim.choix[n] = id;
+  sim.choisi[groupe.length === 2 ? 'ab' : 'wuv'] = true;
   construitComparer(); construitDecomposer(); majValeurs(); requestDraw();
 }
 
@@ -289,14 +290,12 @@ function majComparer() {
   const u = vec(sim.choix.a), v = vec(sim.choix.b), P = entreParentheses;
   if (!_el('res-comparer') || !u || !v) return;
   const nu = vecH(u.nom, u.coul), nv = vecH(v.nom, v.coul), s = scalaire(u, v), oui = sontColineaires(u, v), nul = estNul(u) || estNul(v);
-  // Travail d'une force : N·m = J
-  const un = u.unite && v.unite ? ([u.unite, v.unite].sort().join() === 'N,m' ? ' J' : ' ' + u.unite + '·' + v.unite) : '';
   let h = '';
   if (!nul) {
     const th = fmt(+(Math.acos(Math.max(-1, Math.min(1, s / norme(u) / norme(v)))) * 180 / Math.PI).toFixed(1));
     h += '<div>' + trad('Angle') + trad(' :') + ' <b>' + th + '°</b></div>';
   }
-  h += '<div class="bloc"><span class="grand">' + nu + ' · ' + nv + ' ' + egal(s) + un + '</span><br><span class="calcul">' + fmt(u.x) + ' × ' + P(v.x) + ' + ' + P(u.y) + ' × ' + P(v.y) + '</span>' +
+  h += '<div class="bloc"><span class="grand">' + nu + ' · ' + nv + ' ' + egal(s) + '</span><br><span class="calcul">' + fmt(u.x) + ' × ' + P(v.x) + ' + ' + P(u.y) + ' × ' + P(v.y) + '</span>' +
     (!nul && Math.abs(s) < 1e-7 ? '<br><span class="oui">' + trad('Vecteurs orthogonaux') + '</span>' : '') + '</div>';
   h += '<div class="bloc">' + (oui ? '<span class="oui">' + trad('Colinéaires') + '</span>' : '<span class="non">' + trad('Non colinéaires') + '</span>');
   if (oui && !nul) {
@@ -318,7 +317,7 @@ function majDecomposer() {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-//  Affichage, exemples
+//  Affichage
 // ══════════════════════════════════════════════════════════════════════
 
 function setAff(n, coche) {
@@ -330,22 +329,6 @@ function setAff(n, coche) {
 }
 function majAffichage() {
   Object.keys(sim.aff).forEach(n => { _el('ck-' + n).checked = sim.aff[n]; });
-}
-
-function chargeExemple(id) {
-  memorise();
-  if (!id) { ouverture(); quandChange(true); return; }
-  const ex = EXEMPLES[id];
-  nettoie();
-  sim.exemple = id;
-  ex.vecteurs.forEach(v => ajoute({ unite: ex.unite, ...v }));
-  const parNom = n => sim.vecteurs.find(v => v.nom === n).id;
-  if (ex.prepare) sim.combi = ex.prepare.map(([k, n]) => ({ k: k, id: parNom(n) }));
-  if (ex.comparer) { sim.choix.a = parNom(ex.comparer[0]); sim.choix.b = parNom(ex.comparer[1]); }
-  plie('comparer', !ex.comparer);
-  plie('decomposer', true);
-  cadre();
-  quandChange(true);
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -363,7 +346,7 @@ document.addEventListener('click', e => {
 });
 
 window.addEventListener('keydown', e => {
-  const saisie = e.target.closest('input[type="text"], select, .menu'), ctrl = e.ctrlKey || e.metaKey;
+  const saisie = e.target.closest('input[type="text"], .menu'), ctrl = e.ctrlKey || e.metaKey;
   if (_el('test-overlay').classList.contains('visible')) return;
   if (e.key === 'Escape') {
     if (_menu) fermeMenu();
