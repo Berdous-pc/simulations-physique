@@ -317,7 +317,7 @@ function etiquetteVecteur(v) {
   const l1 = (v.inverse ? [{ t: MOINS }] : []).concat({ v: v.nom }), a = sim.aff, muet = !!planTest;
   if (a.coord && !muet) l1.push({ c: [fmt(v.x), fmt(v.y)] });
   const lignes = [l1];
-  if (muet && v.reponse && planTest.libre && planTest.tracer) lignes.push([{ t: trad('{n} carreaux', { n: fmt(+norme(v).toFixed(1)) }) }]);
+  if (muet && v.reponse && planTest.libre && planTest.echelle && planTest.tracer) lignes.push([{ t: trad('{n} carreaux', { n: fmt(+norme(v).toFixed(1)) }) }]);
   if (a.norme && !muet) lignes.push([{ t: '‖' }, { v: v.nom }, { t: '‖ ' + egal(norme(v)) }]);
   etiquette(lignes, X(v.ox), Y(v.oy), X(v.ox + v.x), Y(v.oy + v.y), v.coul, taille());
 }
