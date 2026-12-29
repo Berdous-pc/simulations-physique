@@ -49,7 +49,7 @@ Comparer et Décomposer : une seule section ouverte à la fois, ses tracés sont
 
 ## Constructions
 
-`sim.cons = { id, p }`, avec `p` de 0 à 1, est la construction animée, toujours bout à bout. Hors test, on montre celle du vecteur calculé sélectionné, ou toutes si « Montrer toutes les constructions » est coché ; seules les copies du vecteur sélectionné sont nommées. « ⋯ » de la bulle ou Espace la rejoue. Chaque terme est multiplié par son coefficient, avec un demi-tour s'il est négatif, puis glisse à sa place. Le résultat est tracé en dernier.
+`sim.cons = { id, p }`, avec `p` de 0 à 1, est la construction animée, toujours bout à bout. Hors test, on montre celle du vecteur calculé sélectionné, ou toutes si « Montrer toutes les constructions » est coché ; seules les copies du vecteur sélectionné sont nommées. « ⋯ » de la bulle ou Espace la rejoue. `deroule(v)` donne les dates des gestes : chaque terme est multiplié sur place, origine fixe, puis déplacé sans tourner ; le résultat est tracé en dernier. Une pause suit chaque geste, les gestes inutiles sont sautés. Le terme en cours est surligné dans la formule de la bulle.
 
 ## Mode test
 

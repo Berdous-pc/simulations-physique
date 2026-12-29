@@ -383,36 +383,52 @@ function dessineAngle(v) {
 
 // ══════════════════════════════════════════════════════════════════════
 //  Constructions d'un vecteur calculé
-//  Chaque terme part de son représentant dessiné, est multiplié par son
-//  coefficient (demi-tour s'il est négatif), puis glisse à sa place. Le
-//  résultat est tracé en dernier. p va de 0 à 1.
+//  Un geste à la fois, dans l'ordre de la formule. Pour chaque terme :
+//  1. multiplier, sur place : l'origine est fixe et seule la pointe bouge ;
+//     un coefficient négatif la fait passer par zéro, sur la même droite ;
+//  2. déplacer, sans tourner ni changer de taille, au bout du précédent.
+//  Puis le résultat est tracé. Les gestes inutiles sont sautés.
 // ══════════════════════════════════════════════════════════════════════
 
 const lisse = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+const DUREE_GESTE = 0.9, PAUSE = 0.4;  // s
+
+// Déroulé : { termes: [{ k, u, x, y, debut, mult, depl }…], resultat, duree }.
+// (x, y) : place finale de l'origine ; mult, depl : dates de début, ou null.
+function deroule(v) {
+  let t = 0, x = v.ox, y = v.oy;
+  const geste = utile => { if (!utile) return null; const d = t; t += DUREE_GESTE + PAUSE; return d; };
+  const termes = v.termes.filter(o => o.k).map(o => {
+    const u = vec(o.id), e = { k: o.k, u: u, x: x, y: y, debut: t };
+    e.mult = geste(o.k !== 1);
+    e.depl = geste(Math.hypot(x - u.ox, y - u.oy) > 1e-6);
+    e.fin = t;
+    x += o.k * u.x; y += o.k * u.y;
+    return e;
+  });
+  return { termes: termes, resultat: t, duree: t + DUREE_GESTE };
+}
+// Rang du terme en cours, -1 pendant le tracé du résultat
+function termeEnCours(v, p) { const d = deroule(v); return d.termes.findIndex(e => e.fin > e.debut && p * d.duree < e.fin); }
 
 function dessineConstruction(v, p, nommee) {
-  const termes = v.termes.filter(t => t.k), n = termes.length, etapes = n + 1;
-  let tx = v.ox, ty = v.oy;
-  const ep = epaisseur();
-  termes.forEach((t, i) => {
-    const u = vec(t.id); if (!u) return;
-    const q = Math.max(0, Math.min(1, p * etapes - i));
-    const change = t.k !== 1, a = change ? lisse(q * 2) : 1, b = change ? lisse(q * 2 - 1) : lisse(q);
-    const cx = u.ox + u.x / 2, cy = u.oy + u.y / 2, fx = tx + t.k * u.x / 2, fy = ty + t.k * u.y / 2;
-    const mx = cx + (fx - cx) * b, my = cy + (fy - cy) * b;
-    const rot = t.k < 0 ? Math.PI * a : 0, ech = 1 + (Math.abs(t.k) - 1) * a;
-    const x = ech * (u.x * Math.cos(rot) - u.y * Math.sin(rot)), y = ech * (u.x * Math.sin(rot) + u.y * Math.cos(rot));
-    const dejaLa = !change && Math.hypot(mx - cx, my - cy) < 1e-6 && (t.id > 0 || baseVisible(t.id));
-    if (q > 0 && !dejaLa && t.k) {
-      flecheP(mx - x / 2, my - y / 2, x, y, copie(u.coul), ep);
-      const s = coefTxt(q > 0.5 || !change ? t.k : 1);
-      const seg = [X(mx - x / 2), Y(my - y / 2), X(mx + x / 2), Y(my + y / 2)];
-      if (nommee) etiquettesDiff.push(() => etiquette([(s ? [{ t: s }] : []).concat({ v: u.nom })], ...seg, u.coul, taille() * 0.9));
-      if (q === 1) obstacles.push(seg);
-    }
-    tx += t.k * u.x; ty += t.k * u.y;
+  const d = deroule(v), t = p * d.duree, ep = epaisseur();
+  const avance = debut => debut === null ? 1 : lisse((t - debut) / DUREE_GESTE);
+  d.termes.forEach(e => {
+    const u = e.u;
+    if (t < e.debut) return;
+    // Déjà dessiné à cette place : pas de copie
+    if (e.mult === null && e.depl === null && (u.id > 0 || baseVisible(u.id))) return;
+    const f = 1 + (e.k - 1) * avance(e.mult), m = avance(e.depl);
+    const x = u.ox + (e.x - u.ox) * m, y = u.oy + (e.y - u.oy) * m;
+    flecheP(x, y, f * u.x, f * u.y, copie(u.coul), ep);
+    const seg = [X(x), Y(y), X(x + f * u.x), Y(y + f * u.y)];
+    // Nommée dès que le coefficient se voit ; avant, elle est sur le vecteur lui-même
+    const vue = e.mult !== null ? (e.k < 0 ? f < 0 : avance(e.mult) > 0.5) : e.depl === null || m > 0;
+    if (nommee && vue) etiquettesDiff.push(() => etiquette([(coefTxt(e.k) ? [{ t: coefTxt(e.k) }] : []).concat({ v: u.nom })], ...seg, u.coul, taille() * 0.9));
+    if (t >= e.fin) obstacles.push(seg);
   });
-  return lisse(p * etapes - n);
+  return lisse((t - d.resultat) / DUREE_GESTE);
 }
 
 // ══════════════════════════════════════════════════════════════════════

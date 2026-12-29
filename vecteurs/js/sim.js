@@ -180,13 +180,14 @@ function normeH(nom, coul) { return '‖' + vecH(nom, coul) + '‖'; }
 // Coefficient devant un vecteur : 1 → «  », -1 → « − », 2 → « 2 »
 function coefTxt(k) { return k === 1 ? '' : k === -1 ? MOINS : fmt(k); }
 
-// Expression « 2u − v » en HTML. liste : [{ k, nom, coul }…]
-function expressionH(liste) {
+// Expression « 2u − v » en HTML. liste : [{ k, nom, coul }…] ; classe :
+// chaque terme est entouré d'un <span> de cette classe
+function expressionH(liste, classe) {
   liste = liste.filter(t => t.k);
   if (!liste.length) return vecH('0');
   return liste.map((t, i) => {
-    const signe = i === 0 ? '' : t.k < 0 ? ' ' + MOINS + ' ' : ' + ';
-    return signe + coefTxt(i === 0 ? t.k : Math.abs(t.k)) + vecH(t.nom, t.coul);
+    const signe = i === 0 ? '' : t.k < 0 ? MOINS + ' ' : '+ ', h = signe + coefTxt(i === 0 ? t.k : Math.abs(t.k)) + vecH(t.nom, t.coul);
+    return (i ? ' ' : '') + (classe ? '<span class="' + classe + '">' + h + '</span>' : h);
   }).join('');
 }
 function termesNommes(termes) {

@@ -125,8 +125,6 @@ function regleCoef(i, k) {
 //  Constructions animées
 // ══════════════════════════════════════════════════════════════════════
 
-const DUREE_ETAPE = 1.1;               // s par terme
-
 function lanceConstruction(id) { sim.cons = { id: id, p: 0 }; requestDraw(); }
 function rejoue() { if (sim.cons) lanceConstruction(sim.cons.id); }
 function rejoueSelection() { const v = vec(sim.sel); if (v && v.termes) lanceConstruction(v.id); }
@@ -406,7 +404,11 @@ function boucle(ts) {
   _avant = ts;
   if (sim.cons && sim.cons.p < 1) {
     const v = vec(sim.cons.id);
-    if (v && v.termes) { sim.cons.p = Math.min(1, sim.cons.p + dt / (DUREE_ETAPE * (v.termes.length + 1))); requestDraw(); }
+    if (v && v.termes) {
+      sim.cons.p = Math.min(1, sim.cons.p + dt / deroule(v).duree);
+      if (v.id === sim.sel) surligneTerme(termeEnCours(v, sim.cons.p));
+      requestDraw();
+    }
   }
   if (!needsDraw) return;
   needsDraw = false;

@@ -374,6 +374,8 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .bulle-plus { margin-left: auto; width: 28px; height: 26px; font-size: 1.15em; font-weight: 700; line-height: 1; color: #5a6a78; }
 .bulle-nom:hover, .bulle-plus:hover { background: #ece8e0; }
 .bulle-formule { font-size: 1.15em; margin-left: -8px; }
+.terme { padding: 1px 2px; border-radius: 4px; }
+.terme.en-cours { background: #ffe08a; }
 .bulle-cpts { margin-top: 5px; }
 
 /* ── Menus ───────────────────────────────────────── */

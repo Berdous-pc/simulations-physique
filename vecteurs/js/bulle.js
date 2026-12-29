@@ -99,13 +99,16 @@ function majBulle(force) {
   const v = vec(sim.sel);
   if (!v || bulle.id !== v.id) return;
   if (v.termes) {
-    pose('b-formule', '= ' + expressionH(termesNommes(v.termes)));
+    pose('b-formule', '= ' + expressionH(termesNommes(v.termes), 'terme'));
     v.termes.forEach((t, i) => poseChamp('b-k' + i, fmt(t.k), force));
   } else {
     poseChamp('b-norme', fmt(norme(v)), force);
     poseChamp('b-angle', estNul(v) ? '' : fmt(+angleDeg(v).toFixed(1)), force);
   }
 }
+
+// Terme de la formule en cours d'animation (-1 : aucun)
+function surligneTerme(i) { bulle.el.querySelectorAll('.terme').forEach((e, j) => e.classList.toggle('en-cours', i === j)); }
 
 function menuBulle(bouton) {
   const v = vec(sim.sel), l = [{ html: trad('Renommer'), action: renomme }];
@@ -173,7 +176,7 @@ function placeBulle() {
   boites.push({ x: 0, y: H - 54, l: 200, h: 54 });          // boutons de zoom
   if (v.termes) {      // construction terminée, même si elle est en cours
     let x = v.ox, y = v.oy;
-    v.termes.forEach(t => { const u = vec(t.id); obstacles.push([X(x), Y(y), X(x + t.k * u.x), Y(y + t.k * u.y)]); x += t.k * u.x; y += t.k * u.y; });
+    v.termes.forEach(t => { const u = vec(t.id); obstacles.push([X(x), Y(y), X(x + t.k * u.x), Y(y + t.k * u.y)], [X(u.ox), Y(u.oy), X(u.ox + t.k * u.x), Y(u.oy + t.k * u.y)]); x += t.k * u.x; y += t.k * u.y; });
   }
   const x1 = X(v.ox), y1 = Y(v.oy), x2 = X(v.ox + v.x), y2 = Y(v.oy + v.y);
   let mieux = null;
