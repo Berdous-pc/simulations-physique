@@ -5,8 +5,9 @@
 // ═══════════════════════════════════════════════════
 
 // ══════════════════════════════════════════════════════════════════════
-//  test.js — Mode test : choix du thème, dix questions, correction, score
-//  Même barème que atome/ : 1 point au premier essai, 0,5 au second.
+//  test.js — Mode test : choix du thème, cinq questions, correction, score
+//  Même barème que atome/ : 1 point au premier essai, 0,5 au second. Une
+//  valeur juste sans la bonne unité perd la moitié des points.
 //  Dépend de sim.js, plan.js et questions.js.
 // ══════════════════════════════════════════════════════════════════════
 
@@ -30,8 +31,22 @@ function ouvrirChoixTest() {
   afficherOverlay('<h2>' + trad('Mode Test') + '</h2><p>' + trad('Choisir un thème. Chaque série compte {n} questions.', { n: TEST_N }) + '</p><div class="test-themes">' +
     THEMES.map(t => '<button type="button" class="test-theme" onclick="lancerTest(\'' + t.id + '\')">' + t.titre() + '<small>' + t.niveau() + '</small></button>').join('') +
     '<button type="button" class="test-theme melange" onclick="lancerTest(\'melange\')">' + titreTheme('melange') + '<small>' + trad('Seconde et Première') + '</small></button></div>' +
+    '<div class="test-defs"><b>' + trad('Définitions utilisées') + '</b>' +
+    choixDef('vitesse', trad('Vitesse au point {m}', { m: M(2) }), { encadre: formuleV(2, 'encadre'), suivant: formuleV(2, 'suivant') }) +
+    choixDef('delta', trad('Variation de vitesse au point {m}', { m: M(2) }), { encadre: vecH('Δv_2') + ' = ' + vecH('v_3') + ' − ' + vecH('v_1'), suivant: vecH('Δv_2') + ' = ' + vecH('v_3') + ' − ' + vecH('v_2') }) + '</div>' +
     '<div class="test-modal-btns"><button type="button" class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">' + trad('Annuler') + '</button></div>');
 }
+
+// Définitions au choix, retenues d'une visite à l'autre
+function choixDef(nom, titre, formules) {
+  return '<div class="test-def"><span>' + titre + '</span><span class="test-def-choix">' + ['encadre', 'suivant'].map(d =>
+    '<label><input type="radio" name="def-' + nom + '"' + (defs[nom] === d ? ' checked' : '') + ' onchange="regleDef(\'' + nom + '\', \'' + d + '\')"> ' + formules[d] + '</label>').join('') + '</span></div>';
+}
+function regleDef(nom, d) { defs[nom] = d; try { localStorage.setItem('vecteurs-defs', JSON.stringify(defs)); } catch (e) { /* navigation privée */ } }
+try {
+  const d = JSON.parse(localStorage.getItem('vecteurs-defs')) || {};
+  ['vitesse', 'delta'].forEach(n => { if (d[n] === 'suivant' || d[n] === 'encadre') defs[n] = d[n]; });
+} catch (e) { /* rien de lisible : définitions par défaut */ }
 
 function lancerTest(theme) {
   fermerOverlay(); fermeMenu();
@@ -78,22 +93,23 @@ function poseVecteurs(q) {
 
 function chargerQuestion() {
   const q = questionCourante();
-  test.essais = 0; test.clos = false; test.choisi = null;
+  test.essais = 0; test.uniteSeule = false; test.clos = false; test.choisi = null;
   sim.vecteurs = []; sim.sel = null; sim.cons = null;
   Object.assign(sim.aff, { grille: true, base: false });
   planTest = { points: q.points || [], arcs: q.arcs || [], decor: q.decor || null, tracer: q.type === 'trace', composantes: false,
+    courbe: q.courbe || null, echelle: q.echelle || null, sansAxes: !!q.sansAxes, sansNombres: !!q.sansNombres, libre: !!q.libre, droite: null,
     quandTrace(v) { v.nom = q.nomReponse; v.coul = VIOLET; v.reponse = true; cacherRetour(); } };
   construitBulle();                    // planTest posé : la bulle se ferme
-  if (!q.caches) poseVecteurs(q);
+  poseVecteurs(q);
+  if (q.type !== 'trace') sim.vecteurs.forEach(v => { v.ancre = true; });
 
-  $('test-enonce').innerHTML = q.enonce;
-  const champ = (c, i) => '<input type="text" inputmode="text" autocomplete="off" id="rep' + i + '" aria-label="' + trad('Réponse') + '" oninput="this.classList.remove(\'ko\')">';
+  $('test-enonce').innerHTML = q.enonce + (q.donnees ? '<div class="test-donnees">' + q.donnees + '</div>' : '');
+  const champ = (c, i) => '<input type="text" inputmode="text" autocomplete="off" spellcheck="false" id="rep' + i + '" placeholder="' + trad('valeur et unité') + '" aria-label="' + trad('Réponse, avec son unité') + '" oninput="this.classList.remove(\'ko\')">';
   let h;
-  if (q.type === 'trace') h = '<span class="test-consigne">' + (q.vecteurs.some(v => !v.ancre)
-    ? trad('Glisser dans le plan pour tracer. Les vecteurs donnés peuvent être déplacés.') : trad('Glisser dans le plan pour tracer.')) + '</span>';
+  if (q.type === 'trace') h = '<span class="test-consigne">' + (q.vecteurs.length
+    ? trad('Glisser dans le plan pour tracer. Glisser un vecteur en donne une copie ; un double-clic inverse la copie.') : trad('Glisser dans le plan pour tracer.')) + '</span>';
   else if (q.type === 'choix') h = q.choix.map((c, i) => '<button type="button" class="test-choix" id="rep' + i + '" onclick="choisirReponse(' + i + ')">' + c + '</button>').join('');
-  else if (q.colonne) h = '<span class="test-saisie">' + q.avant + ' <span class="champs-col">' + q.champs.map(champ).join('') + '</span></span>';
-  else h = q.champs.map((c, i) => '<label class="test-saisie">' + (c.avant || '') + ' ' + champ(c, i) + ' ' + (c.apres || '') + '</label>').join('');
+  else h = q.champs.map((c, i) => '<label class="test-saisie"><span>' + c.avant + '</span>' + ' ' + champ(c, i) + '</label>').join('');
   $('test-reponse').hidden = false;
   $('test-reponse').innerHTML = h + '<button type="submit" class="btn btn-primary btn-valider" id="btn-valider">' + trad('Valider') + '</button>';
   cacherRetour();
@@ -113,14 +129,38 @@ function choisirReponse(i) {
 function lireReponse(q) {
   if (q.type === 'trace') { const v = sim.vecteurs.find(o => o.reponse); return v ? { x: v.x, y: v.y, ox: v.ox, oy: v.oy } : null; }
   if (q.type === 'choix') return test.choisi;
-  const l = q.champs.map((c, i) => lit($('rep' + i).value));
-  return l.every(isFinite) ? l : null;
+  const l = q.champs.map((c, i) => litMesure($('rep' + i).value));
+  test.unites = l.map(m => m && m.unite);
+  return l.every(Boolean) ? l.map(m => m.valeur) : null;
+}
+
+// ── Valeur suivie de son unité : « 12 N », « 3,5 m·s⁻¹ », « 1,2×10³ J » ──
+const EXPOSANTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const ECRITURES = { 'N': ['N', 'newton', 'newtons'], 'm/s': ['m/s', 'm.s-1'], 'J': ['J', 'joule', 'joules', 'N.m'] };
+
+// { valeur, unite } ; unite vaut '' si elle manque ; null si ce n'est pas un nombre
+function litMesure(txt) {
+  const s = String(txt).trim().replace(/⁻?[⁰¹²³⁴-⁹]+/g, e => '^' + e.replace(/⁻/, '-').replace(/[^-]/g, c => EXPOSANTS.indexOf(c))).replace(/[−–]/g, '-')
+    .replace(/\s*[x×*·.]\s*10\s*\^\s*([+-]?\d+)/, 'e$1').replace(/\^/g, '');
+  const m = /^([+-]?\s*\d[\d\s]*(?:[.,]\d+)?)(?:e([+-]?\d+))?\s*(.*)$/.exec(s);
+  if (!m) return null;
+  const v = parseFloat(m[1].replace(/\s/g, '').replace(',', '.')) * (m[2] ? Math.pow(10, +m[2]) : 1);
+  return { valeur: v, unite: m[3].replace(/\s*[·.*×]\s*|\s+/g, '.').replace(/\.?\/\.?/g, '/') };
+}
+const uniteJuste = (c, u) => ECRITURES[c.unite].includes(u) || (c.att === 0 && !u);      // 0 se passe d'unité
+
+function messageUnite(c, u) {
+  if (!u) return trad('Le nombre est juste, mais il manque l\'unité.');
+  if (u === 'ms-1') return trad('Le nombre est juste. Pour l\'unité, séparer m et s : m/s ou m.s-1.');
+  if (ECRITURES[c.unite].some(e => e.toLowerCase() === u.toLowerCase())) return trad('Le nombre est juste, mais l\'unité s\'écrit {u}, avec une majuscule.', { u: c.unite });
+  return trad('Le nombre est juste, mais pas l\'unité.');
 }
 
 function estJuste(q, r) {
   if (q.type === 'choix') return r === q.bon;
   if (q.type === 'saisie') return q.champs.every((c, i) => memes(r[i], c.att, c.tol));
   const a = q.attendu;
+  if (q.libre) { const e = ecart(r, a, q.sansLongueur); return e.vecteur && e.origine; }
   return memeVec(r, a.x, a.y) && (a.ox === undefined || (memes(r.ox, a.ox) && memes(r.oy, a.oy)));
 }
 
@@ -128,12 +168,19 @@ function validerTest() {
   if (!test.actif || test.clos) return;
   const q = questionCourante(), r = lireReponse(q);
   if (r === null) {                    // pas d'essai perdu pour une réponse incomplète
-    retour('nok', q.type === 'trace' ? trad('Tracer d\'abord le vecteur dans le plan.') : q.type === 'choix' ? trad('Choisir d\'abord une réponse.') : trad('Écrire un nombre dans chaque case.'));
+    retour('nok', q.type === 'trace' ? trad('Tracer d\'abord le vecteur dans le plan.') : q.type === 'choix' ? trad('Choisir d\'abord une réponse.') : trad('Écrire un nombre suivi de son unité.'));
     return;
   }
+  const gain = p => ' (' + (p === 1 ? trad('+1 point') : trad('+{n} point', { n: fmt(p) })) + ')';
   if (estJuste(q, r)) {
-    const p = test.essais ? 0.5 : 1;
-    terminer(q, p, true, trad('✓ Bravo !') + ' (' + (p === 1 ? trad('+1 point') : trad('+0,5 point')) + ')', '');
+    const p = test.essais ? 0.5 : 1, faux = q.type === 'saisie' ? q.champs.findIndex((c, i) => !uniteJuste(c, test.unites[i])) : -1;
+    if (faux < 0) { terminer(q, p, true, trad('✓ Bravo !') + gain(p), ''); return; }
+    // Valeur juste, unité fausse : corrigée au second essai, ou la moitié des points
+    const msg = '<div class="astuce">' + messageUnite(q.champs[faux], test.unites[faux]) + '</div>';
+    q.champs.forEach((c, i) => { $('rep' + i).classList.toggle('ko', !uniteJuste(c, test.unites[i])); });
+    if (!test.essais) { test.essais = 1; test.uniteSeule = true; retour('nok', trad('Presque : il reste un essai.'), msg); return; }
+    const reste = test.uniteSeule ? 0.5 : 0.25;
+    terminer(q, reste, false, trad('Valeur juste, unité à revoir') + gain(reste), msg);
     return;
   }
   test.essais++;
@@ -158,8 +205,8 @@ function terminer(q, points, juste, verdict, astuce) {
   test.clos = true;
   test.points[test.idx] = points;
   planTest.tracer = false;
-  if (q.caches) poseVecteurs(q);
-  planTest.composantes = !!q.composantes; planTest.sansValeurs = !!q.sansValeurs;
+  sim.vecteurs = sim.vecteurs.filter(v => !v.copie);
+  planTest.composantes = !!q.composantes; planTest.droite = q.droite || null;
   montrerCorrige(q, juste);
   sim.vecteurs.forEach(v => { v.ancre = true; });
   sim.sel = null;
@@ -169,7 +216,7 @@ function terminer(q, points, juste, verdict, astuce) {
   $('test-reponse').hidden = q.type === 'trace';
   const dernier = test.idx === TEST_N - 1;
   retour(juste ? 'ok' : 'nok', verdict, astuce + '<div>' + q.explication + '</div>' +
-    (!juste && q.type === 'trace' ? '<div class="test-consigne">' + trad('En vert : la réponse attendue. En violet : le vecteur tracé.') + '</div>' : ''),
+    (!juste && q.type === 'trace' && !q.sansLongueur ? '<div class="test-consigne">' + trad('En vert : la réponse attendue. En violet : le vecteur tracé.') + '</div>' : ''),
     (sim.cons ? '<button type="button" class="btn-test-confirm btn-test-non" onclick="rejoue()">' + trad('▶ Rejouer') + '</button>' : '') +
     '<button type="button" class="btn-test-confirm btn-test-green" id="btn-suivant" onclick="questionSuivante()">' + (dernier ? trad('Voir le score ➜') : trad('Question suivante ➜')) + '</button>');
   majSuivi();
@@ -185,7 +232,7 @@ function montrerCorrige(q, juste) {
   if (!c) return;
   const parNom = n => sim.vecteurs.find(v => v.nom === n && !v.reponse);
   const termes = c.termes && c.termes.map(([k, n]) => ({ k: k, id: parNom(n).id }));
-  let v = c.surResultat ? parNom(c.surResultat) : juste ? sim.vecteurs.find(o => o.reponse) : null;
+  let v = c.surResultat ? parNom(c.surResultat) : juste && !c.toujours ? sim.vecteurs.find(o => o.reponse) : null;
   if (!v) {
     const o = termes ? vec(termes[0].id) : c;
     v = ajoute({ x: c.x, y: c.y, ox: c.ox === undefined ? o.ox : c.ox, oy: c.oy === undefined ? o.oy : c.oy, coul: VERT });
@@ -209,9 +256,9 @@ function questionSuivante() {
 
 function afficherScore() {
   const s = scoreTest();
-  const message = s === TEST_N ? trad('Parfait !') : s >= 8 ? trad('Très bien !') : s >= 6 ? trad('Bien. Quelques points à retravailler.') : s >= 3 ? trad('Il faut revoir ce thème.') : trad('Reprendre le cours, puis réessayer.');
+  const message = s === TEST_N ? trad('Parfait !') : s >= 4 ? trad('Très bien !') : s >= 3 ? trad('Bien. Quelques points à retravailler.') : s >= 1.5 ? trad('Il faut revoir ce thème.') : trad('Reprendre le cours, puis réessayer.');
   // Mélange : résultat par thème, pour savoir quoi retravailler
-  const bilan = test.theme !== 'melange' ? '' : '<table class="bilan">' + THEMES.map(t => {
+  const bilan = test.theme !== 'melange' ? '' : '<table class="bilan">' + THEMES.filter(t => test.questions.some(q => q.theme === t.id)).map(t => {
     const l = test.questions.map((q, i) => q.theme === t.id ? test.points[i] : null).filter(p => p !== null);
     return '<tr><td>' + t.titre() + '</td><td>' + fmt(l.reduce((a, b) => a + b, 0)) + ' / ' + l.length + '</td></tr>';
   }).join('') + '</table>';

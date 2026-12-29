@@ -19,7 +19,9 @@ const POLICE = "'Segoe UI', Arial, sans-serif";
 // Réglages propres au mode test ; null en dehors
 //   points : points nommés à dessiner ; tracer : un tracé à la souris est attendu
 //   quandTrace(v) : tracé commencé ; decor ; arcs : angles { x, y, a, d, txt }
-//   composantes : projections montrées (sansValeurs : sans leurs nombres)
+//   composantes : projections montrées ; courbe : trajectoire ; droite : [P, Q]
+//   echelle { k, u } : légende ; sansAxes, sansNombres : repère allégé
+//   libre : tracé hors de la grille, sa longueur s'affiche
 let planTest = null;
 
 // ══════════════════════════════════════════════════════════════════════
@@ -51,6 +53,15 @@ function vueOuverture() {
 
 // Cadre tous les vecteurs, sans jamais zoomer plus que la vue d'ouverture
 function cadre() {
+  if (planTest && planTest.sansAxes) {  // figure sans repère : la montrer en grand
+    const p = (planTest.courbe || []).concat(planTest.points);
+    sim.vecteurs.forEach(v => p.push({ x: v.ox, y: v.oy }, { x: v.ox + v.x, y: v.oy + v.y }));
+    const bord = l => [Math.min(...l), Math.max(...l)], [a, b] = bord(p.map(o => o.x)), [c, d] = bord(p.map(o => o.y));
+    // Au moins 2 carreaux libres autour, pour tracer
+    sim.vue = { x: (a + b) / 2, y: (c + d) / 2, e: borneEchelle(Math.min(L / (b - a + 4), H / (d - c + 4), L / 15)) };
+    requestDraw();
+    return;
+  }
   const pts = [{ x: 0, y: 0 }];
   sim.vecteurs.forEach(v => pts.push({ x: v.ox, y: v.oy }, { x: v.ox + v.x, y: v.oy + v.y }));
   if (planTest) pts.push(...(planTest.points || []));
@@ -237,13 +248,13 @@ function dessineRepere() {
     for (let y = Math.ceil(a.y / pas) * pas; y <= b.y; y += pas) { ctx.moveTo(0, Y(y)); ctx.lineTo(L, Y(y)); }
     ctx.stroke();
   }
+  if (planTest && planTest.sansAxes) return;
   const gris = '#6a7784', x0 = X(0), y0 = Y(0);
   if (y0 > -20 && y0 < H + 20) fleche(0, y0, L - 6, y0, gris, 1.8);
   if (x0 > -20 && x0 < L + 20) fleche(x0, H, x0, 6, gris, 1.8);
   // Graduations : le long des axes, ou au bord du plan quand l'axe est hors de la vue
   const yg = Math.max(2, Math.min(H - px * 1.6, y0)), xg = Math.max(px * 2, Math.min(L - 4, x0)), g = pas * e < px * 2.2 ? pas * 2 : pas;
-  // Questions d'angle : pas de nombres, la réponse se calcule
-  const chiffres = !(planTest && planTest.arcs.length);
+  const chiffres = !(planTest && planTest.sansNombres);
   const nb = v => (v < 0 ? MOINS : '') + Math.abs(v);
   for (let x = Math.ceil(a.x / g) * g; x <= b.x; x += g) if (chiffres && x && X(x) < L - 34 && X(x) > 14) {
     ligne(X(x), yg - 4, X(x), yg + 4, gris, 1.5); texte(nb(x), X(x), yg + px * 0.95, gris, px, { gras: false });
@@ -291,7 +302,8 @@ function dessineVecteur(v, fraction) {
     return;
   }
   if (choisi) ligne(X(v.ox), Y(v.oy), X(v.ox + v.x * f), Y(v.oy + v.y * f), alpha(v.coul, 0.2), ep * 4.2);
-  flecheP(v.ox, v.oy, v.x * f, v.y * f, v.coul, ep);
+  flecheP(v.ox, v.oy, v.x * f, v.y * f, v.copie ? copie(v.coul) : v.coul, ep);
+  if (v.copie) return;
   ctx.fillStyle = v.coul; ctx.beginPath(); ctx.arc(X(v.ox), Y(v.oy), ep * 0.95, 0, 7); ctx.fill();
   // Poignée : la pointe se tire (vecteur libre)
   if (!v.termes && !v.fixe && f === 1) {
@@ -301,10 +313,10 @@ function dessineVecteur(v, fraction) {
 }
 
 function etiquetteVecteur(v) {
-  const l1 = [{ v: v.nom }], a = sim.aff, muet = !!planTest;
+  const l1 = (v.inverse ? [{ t: MOINS }] : []).concat({ v: v.nom }), a = sim.aff, muet = !!planTest;
   if (a.coord && !muet) l1.push({ c: [fmt(v.x), fmt(v.y)] });
   const lignes = [l1];
-  if (muet && v.note) lignes.push([{ t: v.note }]);
+  if (muet && v.reponse && planTest.libre && planTest.tracer) lignes.push([{ t: trad('{n} carreaux', { n: fmt(+norme(v).toFixed(1)) }) }]);
   if (a.norme && !muet) lignes.push([{ t: '‖' }, { v: v.nom }, { t: '‖ ' + egal(norme(v)) }]);
   etiquette(lignes, X(v.ox), Y(v.oy), X(v.ox + v.x), Y(v.oy + v.y), v.coul, taille());
 }
@@ -315,7 +327,6 @@ function dessineComposantes(v) {
   const x1 = X(v.ox), y1 = Y(v.oy), x2 = X(v.ox + v.x), y2 = Y(v.oy + v.y);
   if (net(v.x) && net(v.y)) {
     ligne(x1, y1, x2, y1, c, 2, [6, 5]); ligne(x2, y1, x2, y2, c, 2, [6, 5]);
-    if (planTest && planTest.sansValeurs) return;
     texte(fmt(v.x), (x1 + x2) / 2, y1 + (v.y > 0 ? 1 : -1) * p * 0.8, v.coul, p, { evite: true });
     texte(fmt(v.y), x2 + (v.x > 0 ? 1 : -1) * 7, (y1 + y2) / 2, v.coul, p, { align: v.x > 0 ? 'left' : 'right', evite: true });
   }
@@ -447,6 +458,15 @@ function dessine() {
   boites = bulle.visible && !bulle.aPlacer ? [bulle.boite] : []; obstacles = []; etiquettesDiff = [];
   if (planTest && planTest.decor) DECORS[planTest.decor]();
   dessineRepere();
+  if (planTest && planTest.courbe) {
+    ctx.strokeStyle = '#b3a68f'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); planTest.courbe.forEach(p => ctx.lineTo(X(p.x), Y(p.y))); ctx.stroke();
+  }
+  if (planTest && planTest.droite) {   // droite de la correction, prolongée des deux côtés
+    const [a, b] = planTest.droite, x = (b.x - a.x) * 0.35, y = (b.y - a.y) * 0.35;
+    ligne(X(a.x - x), Y(a.y - y), X(b.x + x), Y(b.y + y), VERT, 1.6);
+  }
+  if (planTest && planTest.echelle) texte(textEchelle(planTest.echelle), L - 12, H - taille() * 0.8, '#5a6a78', taille() * 0.85, { align: 'right', evite: true });
   sim.vecteurs.forEach(v => obstacles.push([X(v.ox), Y(v.oy), X(v.ox + v.x), Y(v.oy + v.y)]));
 
   if (!planTest) {
@@ -531,9 +551,13 @@ function sousPointeur(p, tactile) {
 // aimantation : au dixième.
 function aimante(p, sauf) {
   if (!sim.aff.aimant && !planTest) return { x: net(Math.round(p.x * 10) / 10), y: net(Math.round(p.y * 10) / 10) };
-  let mieux = null, dm = 11 / sim.vue.e;
+  let mieux = null, dm = 13 / sim.vue.e;
   const essaie = (x, y) => { const d = Math.hypot(p.x - x, p.y - y); if (d < dm) { dm = d; mieux = { x: net(x), y: net(y) }; } };
   sim.vecteurs.forEach(v => { if (v !== sauf) { essaie(v.ox, v.oy); essaie(v.ox + v.x, v.oy + v.y); } });
+  if (planTest && planTest.libre) {
+    planTest.points.forEach(o => essaie(o.x, o.y));
+    return mieux || { x: net(+p.x.toFixed(2)), y: net(+p.y.toFixed(2)) };
+  }
   return mieux || { x: Math.round(p.x) || 0, y: Math.round(p.y) || 0 };
 }
 
@@ -557,7 +581,9 @@ canvas.addEventListener('pointerdown', e => {
   const c = !planTest && sim.trace ? null : sousPointeur(p, e.pointerType === 'touch'), q = versPlan(p);
   if (c) {
     if (sim.sel !== c.v.id) { sim.sel = c.v.id; quandSelection(); }
-    geste = { type: c.ou, id: c.v.id, p: p, dx: c.v.ox - q.x, dy: c.v.oy - q.y, avant: avant };
+    // Test : un vecteur donné reste en place, le glisser en donne une copie
+    if (planTest && c.v.fixe && !c.v.copie) geste = { type: 'copie', id: c.v.id, p: p, dx: c.v.ox - q.x, dy: c.v.oy - q.y, avant: avant };
+    else geste = { type: c.ou, id: c.v.id, p: p, dx: c.v.ox - q.x, dy: c.v.oy - q.y, avant: avant };
   } else {
     geste = peutTracer() ? { type: 'vide', p: p, o: aimante(q), avant: avant } : { type: 'vue', fond: true, p: p, x: sim.vue.x, y: sim.vue.y };
   }
@@ -595,6 +621,15 @@ canvas.addEventListener('pointermove', e => {
     geste = { type: 'pointe', id: v.id, p: geste.p, avant: geste.avant, bouge: true, neuf: true };
     quandChange(true);
   }
+  if (geste.type === 'copie') {
+    const s = vec(geste.id), vieille = sim.vecteurs.find(v => v.copie === s.id);
+    if (vieille) supprime(vieille.id);
+    const v = ajoute({ x: s.x, y: s.y, ox: s.ox, oy: s.oy, coul: s.coul });
+    if (!v) { geste = null; return; }
+    Object.assign(v, { nom: s.nom, copie: s.id, fixe: true });
+    sim.sel = v.id;
+    geste.type = 'corps'; geste.id = v.id;
+  }
   if (!geste.bouge || geste.neuf) cacheBulle();
   geste.bouge = true;
   const v = vec(geste.id);
@@ -630,6 +665,13 @@ function finGeste(e) {
 }
 canvas.addEventListener('pointerup', finGeste);
 canvas.addEventListener('pointercancel', finGeste);
+// Test : double-clic sur une copie, son sens s'inverse (origine gardée)
+canvas.addEventListener('dblclick', e => {
+  const c = planTest && planTest.tracer && sousPointeur(posSouris(e));
+  if (!c || !c.v.copie) return;
+  Object.assign(c.v, { x: net(-c.v.x), y: net(-c.v.y), inverse: !c.v.inverse });
+  requestDraw();
+});
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 canvas.addEventListener('wheel', e => {

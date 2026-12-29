@@ -477,8 +477,10 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   margin-top: clamp(6px, 1vh, 12px);
 }
 .test-saisie { display: inline-flex; align-items: center; gap: 0.35em; }
+.donnee { white-space: nowrap; }
+.test-donnees { font-size: 0.92em; font-weight: 600; color: #4a5a68; }
 .test-saisie input {
-  width: 3.6em;
+  width: 8em;
   padding: 4px 6px;
   border: 1.5px solid #b0a898;
   border-radius: 6px;
@@ -487,8 +489,8 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   font: 700 0.95em 'Segoe UI', Arial, sans-serif;
   text-align: center;
 }
+.test-saisie input::placeholder { color: #a0a8ae; font-weight: 400; font-size: 0.8em; }
 .test-saisie input:focus { outline: none; border-color: #2a6aaa; box-shadow: 0 0 0 2px rgba(42, 106, 170, 0.18); }
-.test-saisie .champs-col { display: inline-flex; flex-direction: column; gap: 3px; padding: 2px 0.4em; border: solid currentColor; border-width: 0 2px; border-radius: 0.6em / 50%; }
 .test-choix {
   padding: 6px 16px;
   border: 1.5px solid #b0a898;
@@ -566,9 +568,15 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   cursor: pointer;
 }
 .test-theme:hover { background: #d3e4f5; border-color: #2a6aaa; }
-.test-theme.melange { background: #4a2a8a; border-color: #4a2a8a; color: #fff; }
+.test-theme.melange { grid-column: 1 / -1; background: #4a2a8a; border-color: #4a2a8a; color: #fff; }
 .test-theme.melange:hover { background: #3a1a7a; }
 .test-theme small { font-weight: 600; font-size: 12px; opacity: 0.8; }
+.test-defs { padding: 10px 12px; border: 1.5px solid #ddd3c2; border-radius: 8px; background: #f6efe2; font-size: 15px; text-align: left; }
+.test-def { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; margin-top: 7px; }
+.test-def-choix { display: inline-flex; flex-wrap: wrap; gap: 2px 18px; }
+.test-def label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
+.test-def label { display: inline-block; }
+.test-def label .vec { margin: 0 2px; }
 .test-modal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .btn-test-confirm {
   padding: 8px 24px; border-radius: 8px; border: none; cursor: pointer;
