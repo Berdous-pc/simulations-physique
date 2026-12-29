@@ -27,17 +27,20 @@ const scoreTest = () => test.points.reduce((a, b) => a + (b || 0), 0);
 function afficherOverlay(html) { $('test-modal-content').innerHTML = html; $('test-overlay').classList.add('visible'); }
 function fermerOverlay() { $('test-overlay').classList.remove('visible'); }
 
+// Classe du programme français : sans objet dans une autre langue
+const niveauH = n => I18n.langue === 'fr' ? '<small>' + n + '</small>' : '';
+
 function ouvrirChoixTest() {
   decal = 0;                           // définitions écrites pour M2
   afficherOverlay('<h2>' + trad('Mode Test') + '</h2><p>' + trad('Choisir un thème.') + '</p><div class="test-themes">' +
-    THEMES.map(t => '<button type="button" class="test-theme" onclick="lancerTest(\'' + t.id + '\')">' + t.titre() + '<small>' + t.niveau() + '</small></button>').join('') +
-    '<button type="button" class="test-theme melange" onclick="lancerTest(\'melange\')">' + titreTheme('melange') + '<small>' + trad('Seconde et Première') + '</small></button></div>' +
+    THEMES.map(t => '<button type="button" class="test-theme" onclick="lancerTest(\'' + t.id + '\')">' + t.titre() + niveauH(t.niveau) + '</button>').join('') +
+    '<button type="button" class="test-theme melange" onclick="lancerTest(\'melange\')">' + titreTheme('melange') + niveauH('Seconde et Première') + '</button></div>' +
     '<div class="test-defs"><div class="test-def test-taille"><b>' + trad('Longueur de la série') + '</b><span class="test-def-choix">' + TAILLES.map(n =>
       '<label><input type="radio" name="taille-serie"' + (serie.n === n ? ' checked' : '') + ' onchange="regleTaille(' + n + ')"> ' + trad('{n} questions', { n: n }) + '</label>').join('') + '</span></div>' +
     '<b>' + trad('Définitions utilisées') + '</b>' +
     choixDef('vitesse', trad('Vitesse au point {m}', { m: M(2) }), { encadre: formuleV(2, 'encadre'), suivant: formuleV(2, 'suivant') }) +
     choixDef('delta', trad('Variation de vitesse au point {m}', { m: M(2) }), { encadre: vecH('Δv_2') + ' = ' + vecH('v_3') + ' − ' + vecH('v_1'), suivant: vecH('Δv_2') + ' = ' + vecH('v_3') + ' − ' + vecH('v_2') }) + '</div>' +
-    '<div class="test-modal-btns"><button type="button" class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">' + trad('Annuler') + '</button></div>');
+    '<div class="test-modal-btns"><button type="button" class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">' + trad('Annuler{c}', { c: '' }) + '</button></div>');
 }
 
 // Définitions au choix, retenues d'une visite à l'autre
@@ -150,6 +153,8 @@ const ECRITURES = { 'N': ['N', 'newton', 'newtons'], 'm/s': ['m/s', 'm.s-1'], 'J
 
 // { valeur, unite } ; unite vaut '' si elle manque ; null si ce n'est pas un nombre
 function litMesure(txt) {
+  // « 1,200 N » : la virgule anglaise des milliers
+  if (I18n.langue === 'en') txt = String(txt).replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
   const s = String(txt).trim().replace(/⁻?[⁰¹²³⁴-⁹]+/g, e => '^' + e.replace(/⁻/, '-').replace(/[^-]/g, c => EXPOSANTS.indexOf(c))).replace(/[−–]/g, '-')
     .replace(/\s*[x×*·.]\s*10\s*\^\s*([+-]?\d+)/, 'e$1').replace(/\^/g, '');
   const m = /^([+-]?\s*\d[\d\s]*(?:[.,]\d+)?)(?:e([+-]?\d+))?\s*(.*)$/.exec(s);

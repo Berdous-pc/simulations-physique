@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!-- ════════════════════════════════════════════════════
+     Simulation pédagogique — Physique-Chimie Lycée
+     Auteur  : Mathieu Berdous
+     Licence : CC BY-NC 4.0 — https://creativecommons.org/licenses/by-nc/4.0/
+════════════════════════════════════════════════════ -->
+<!-- Page fabriquée par i18n/generer.py à partir de vecteurs/index.html : ne pas la modifier. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vector Addition Simulation — Components, Resultant and Dot Product</title>
+  <meta name="author" content="Mathieu Berdous">
+  <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
+  <meta name="description" content="Free interactive vector simulation: draw vectors on a grid, read their components and magnitude, add and subtract them tip to tail, resolve them and find the dot product. Includes practice questions on forces and velocity, with worked answers.">
+  <link rel="canonical" href="https://berdouspc.com/en/vectors/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/vecteurs/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/vectors/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/vectors/">
+  <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='0.9em' font-size='90'&gt;⚛️&lt;/text&gt;&lt;/svg&gt;">
+  <link rel="stylesheet" href="../../vecteurs/css/style.css" />
+  <link rel="stylesheet" href="../../aide/aide.css" />
+</head>
+<body>
+<h1 class="sr-only">Vector simulation — components, magnitude, addition, subtraction, resolving and dot product in the Oxy plane</h1>
+
+<main>
+  <div id="left-col">
+    <div id="plan">
+      <canvas id="canvas-plan"></canvas>
+      <div id="message" role="status" hidden></div>
+      <div id="invite" hidden></div>
+      <div id="bulle" hidden></div>
+      <div id="outils-vue">
+        <button type="button" class="vue-btn" onclick="zoome(1.25); montreBulle()" title="Zoom in (+)" aria-label="Zoom in">+</button>
+        <button type="button" class="vue-btn" onclick="zoome(0.8); montreBulle()" title="Zoom out (−)" aria-label="Zoom out">−</button>
+        <button type="button" class="vue-btn vue-btn-texte" onclick="cadre(); montreBulle()" title="Show all vectors">Recentre</button>
+      </div>
+    </div>
+    <div id="test-bar" hidden>
+      <div id="test-enonce"></div>
+      <form id="test-reponse" onsubmit="event.preventDefault(); validerTest();"></form>
+      <div id="test-retour" role="status" hidden></div>
+    </div>
+  </div>
+  <div id="panel">
+    <div id="panel-body">
+
+      <div class="panel-title">Vectors</div>
+
+      <div id="bloc-explorer">
+        <div class="panel-section">
+          <div class="section-title">Vectors</div>
+          <div id="liste-vecteurs" class="cartes"></div>
+          <label class="check-row" title="Show them and use them in Combine"><input type="checkbox" id="ck-base" onchange="setAff('base', this.checked)"> <span>Unit vectors <span class="vec"><span class="vec-f">i</span></span> and <span class="vec"><span class="vec-f">j</span></span></span></label>
+          <div class="btn-row btn-row-liste">
+            <button type="button" class="btn btn-toggle-one" id="btn-tracer" onclick="basculeTrace()" aria-pressed="false" title="Draw a vector by dragging on the grid (V)">+ Vector</button>
+            <button type="button" class="btn btn-raz" id="btn-annuler" onclick="annule()" title="Undo (Ctrl + Z)" aria-label="Undo">↶</button>
+            <button type="button" class="btn btn-raz" id="btn-vider" onclick="vide()" title="Clear everything">Clear</button>
+            <button type="button" class="btn btn-raz" id="btn-raz" onclick="raz()" title="Reset everything (R)">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title">Combine</div>
+          <div id="combi" class="compteurs"></div>
+          <div class="apercu" id="formule"></div>
+          <button type="button" class="btn btn-primary" id="btn-combiner" onclick="creeResultat()">Draw</button>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section" id="sec-comparer">
+          <div class="section-title" data-repliable>Compare two vectors</div>
+          <div id="comparer"></div>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="panel-section" id="sec-decomposer">
+          <div class="section-title" data-repliable>Resolve</div>
+          <div id="decomposer"></div>
+        </div>
+
+        <div class="sep"></div>
+        <div class="panel-section">
+          <div class="section-title" data-repliable="ouvert">Display</div>
+          <label class="check-row"><input type="checkbox" id="ck-coord" onchange="setAff('coord', this.checked)"> Components</label>
+          <label class="check-row"><input type="checkbox" id="ck-norme" onchange="setAff('norme', this.checked)"> Magnitude</label>
+          <label class="check-row"><input type="checkbox" id="ck-angle" onchange="setAff('angle', this.checked)"> Angle with the x-axis</label>
+          <label class="check-row"><input type="checkbox" id="ck-comp" onchange="setAff('comp', this.checked)"> Projections onto the axes</label>
+          <label class="check-row"><input type="checkbox" id="ck-cons" onchange="setAff('cons', this.checked)"> Show all constructions</label>
+          <label class="check-row"><input type="checkbox" id="ck-points" onchange="setAff('points', this.checked)"> Points A and B of selected vector</label>
+          <label class="check-row"><input type="checkbox" id="ck-grille" onchange="setAff('grille', this.checked)"> Grid</label>
+          <label class="check-row"><input type="checkbox" id="ck-aimant" onchange="setAff('aimant', this.checked)"> Whole-number components</label>
+        </div>
+
+        <div class="sep"></div>
+
+      </div>
+      <div class="panel-section">
+        <div class="section-title">Test mode</div>
+        <div id="test-suivi" hidden></div>
+        <button type="button" class="btn btn-test-mode" id="btn-test-mode" onclick="ouvrirChoixTest()">⚙ Test mode</button>
+      </div>
+
+    </div>
+    <div class="panel-pied">
+      <a class="panel-pied-btn" href="../" title="Back to the list of simulations">Home</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="How to use">? Help</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../../vecteurs/" hreflang="fr" lang="fr" title="Version française"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" stroke-width="4"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="13"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>EN</a>
+    </div>
+
+  </div>
+
+</main>
+<div id="test-overlay">
+  <div class="test-modal" id="test-modal-content" role="dialog" aria-modal="true" aria-label="Test mode"></div>
+</div>
+<script src="../../i18n/i18n.js"></script>
+<script src="../../i18n/en.js"></script>
+<script src="../../vecteurs/i18n/en.js"></script>
+<script src="../../vecteurs/js/sim.js"></script>
+<script src="../../vecteurs/js/plan.js"></script>
+<script src="../../vecteurs/js/bulle.js"></script>
+<script src="../../vecteurs/js/questions.js"></script>
+<script src="../../vecteurs/js/test.js"></script>
+<script src="../../vecteurs/js/ui.js"></script>
+<script src="../../aide/aide.js"></script>
+<script src="../../vecteurs/js/aide-contenu.js"></script>
+<script src="../../vecteurs/js/sections-repliables.js"></script>
+
+<script data-goatcounter="https://berdous-pc.goatcounter.com/count"
+        async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -22,5 +22,6 @@
   "dissolution": { "en": "dissolving" },
   "reaction": { "en": "chemical-reactions" },
   "titrage": { "en": "titration" },
-  "canon-newton": { "en": "newtons-cannon" }
+  "canon-newton": { "en": "newtons-cannon" },
+  "vecteurs": { "en": "vectors" }
 }

@@ -548,12 +548,12 @@ const Q_TRAVAIL = [
 // ══════════════════════════════════════════════════════════════════════
 
 const THEMES = [
-  { id: 'vitesse', titre: () => trad('Vecteur vitesse'), niveau: () => trad('Seconde'), modeles: Q_VITESSE },
-  { id: 'somme', titre: () => trad('Somme des forces'), niveau: () => trad('Seconde'), modeles: Q_SOMME },
-  { id: 'force', titre: () => trad('Coordonnées et valeur d\'une force'), niveau: () => trad('Première'), modeles: Q_FORCE },
-  { id: 'delta', titre: () => trad('Vecteur variation de vitesse'), niveau: () => trad('Première'), modeles: Q_DELTA },
-  { id: 'dynamique', titre: () => trad('Variation de vitesse et forces'), niveau: () => trad('Première'), modeles: Q_DYNAMIQUE },
-  { id: 'travail', titre: () => trad('Travail d\'une force'), niveau: () => trad('Première'), modeles: Q_TRAVAIL }
+  { id: 'vitesse', titre: () => trad('Vecteur vitesse'), niveau: 'Seconde', modeles: Q_VITESSE },
+  { id: 'somme', titre: () => trad('Somme des forces'), niveau: 'Seconde', modeles: Q_SOMME },
+  { id: 'force', titre: () => trad('Coordonnées et valeur d\'une force'), niveau: 'Première', modeles: Q_FORCE },
+  { id: 'delta', titre: () => trad('Vecteur variation de vitesse'), niveau: 'Première', modeles: Q_DELTA },
+  { id: 'dynamique', titre: () => trad('Variation de vitesse et forces'), niveau: 'Première', modeles: Q_DYNAMIQUE },
+  { id: 'travail', titre: () => trad('Travail d\'une force'), niveau: 'Première', modeles: Q_TRAVAIL }
 ];
 // ══════════════════════════════════════════════════════════════════════
 //  Tirage d'une série

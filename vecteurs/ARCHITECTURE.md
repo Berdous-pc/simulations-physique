@@ -4,7 +4,9 @@ Auteur : Mathieu Berdous. Licence CC BY-NC 4.0.
 
 Page sans onglet : un plan Oxy où l'on trace, modifie, additionne et décompose des vecteurs, et un mode test par thèmes. Niveau Seconde et Première.
 
-**Reste à faire après validation de l'auteur** : aide (`js/aide-contenu.js`), anglais (`i18n/en.js`, bouton de langue, `hreflang`), carte d'accueil, aperçu, `sitemap.xml`, ligne dans `CONTEXTE_PROJET.md`. Les textes passent déjà par `trad` et les nombres par `I18n.decimal`.
+**Reste à faire** : carte d'accueil, aperçu, ligne dans `CONTEXTE_PROJET.md`.
+
+**Anglais** : `en/vectors/`, fabriquée par `i18n/generer.py`. Les classes (Seconde, Première) n'y sont pas affichées. Dans le mode test, la virgule des milliers est acceptée (« 1,200 N »). `trad('Annuler{c}')` donne « Cancel » pour la fenêtre de choix, car « Annuler » y vaut « Undo ».
 
 **Exemples en physique** : retirés en décembre 2026, décors trop rigides dans une page où tout se modifie (dernière version : commit 3549a08). S'ils reviennent, la situation doit réagir aux vecteurs ; plutôt dans une page à part.
 
@@ -18,6 +20,9 @@ Page sans onglet : un plan Oxy où l'on trace, modifie, additionne et décompose
 | `js/questions.js` | Tirage des questions (`THEMES`, `tireSerie`) ; ne touche pas à la page |
 | `js/test.js` | Déroulé du mode test : question, correction, score |
 | `js/ui.js` | Panneau, clavier, boucle de rendu |
+| `js/aide-contenu.js` | Mode d'emploi. Aucune notion à illustrer : la page se règle en un ou deux gestes |
+| `aide-captures.js` | Images de l'aide, pour `aide/captures.py` |
+| `i18n/en.js` | Textes anglais |
 
 ## Principe des contrôles (décidé avec l'auteur, décembre 2026)
 

@@ -13,6 +13,9 @@
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">
   <meta name="description" content="Simulation interactive (Seconde, Première) : tracer et modifier des vecteurs dans un repère, lire leurs coordonnées, les additionner, les soustraire, les décomposer, calculer un produit scalaire. Exercices corrigés, avec des forces et des vitesses.">
   <link rel="canonical" href="https://berdouspc.com/vecteurs/">
+  <link rel="alternate" hreflang="fr" href="https://berdouspc.com/vecteurs/">
+  <link rel="alternate" hreflang="en" href="https://berdouspc.com/en/vectors/">
+  <link rel="alternate" hreflang="x-default" href="https://berdouspc.com/en/vectors/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚛️</text></svg>">
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="../aide/aide.css" />
@@ -61,7 +64,7 @@
         <div class="panel-section">
           <div class="section-title">Vecteurs</div>
           <div id="liste-vecteurs" class="cartes"></div>
-          <label class="check-row" title="Les montrer et les utiliser dans Combiner"><input type="checkbox" id="ck-base" onchange="setAff('base', this.checked)"> <span>Vecteurs de base <span class="vec"><span class="vec-f">i</span></span> et <span class="vec"><span class="vec-f">j</span></span></span></label>
+          <label class="check-row" title="Les montrer et les utiliser dans Combiner"><input type="checkbox" id="ck-base" onchange="setAff('base', this.checked)"> <span data-trad>Vecteurs de base <span class="vec"><span class="vec-f">i</span></span> et <span class="vec"><span class="vec-f">j</span></span></span></label>
           <div class="btn-row btn-row-liste">
             <button type="button" class="btn btn-toggle-one" id="btn-tracer" onclick="basculeTrace()" aria-pressed="false" title="Tracer un vecteur en glissant dans le plan (V)">+ Vecteur</button>
             <button type="button" class="btn btn-raz" id="btn-annuler" onclick="annule()" title="Annuler (Ctrl + Z)" aria-label="Annuler">↶</button>
@@ -123,9 +126,11 @@
 
     </div><!-- fin #panel-body -->
 
-    <!-- Barre du bas : retour à la liste des simulations (l'aide et la langue viendront avec leur contenu) -->
+    <!-- Barre du bas : retour à la liste des simulations, aide (aide/aide.js), langue -->
     <div class="panel-pied">
       <a class="panel-pied-btn" href="../" title="Retour à la liste des simulations">Accueil</a>
+      <button class="panel-pied-btn panel-pied-aide" type="button" onclick="Aide.ouvrir()" title="Mode d'emploi">? Aide</button>
+      <a class="panel-pied-btn panel-pied-langue" href="../en/vectors/" hreflang="en" lang="en" title="English version"><svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>FR</a>
     </div>
 
   </div><!-- fin #panel -->
@@ -138,7 +143,7 @@
 </div>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → plan → bulle → questions → test → ui
+     Ordre de chargement : sim → plan → bulle → questions → test → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
@@ -147,6 +152,8 @@
 <script src="js/questions.js"></script>
 <script src="js/test.js"></script>
 <script src="js/ui.js"></script>
+<script src="../aide/aide.js"></script>
+<script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>
 
 <script data-goatcounter="https://berdous-pc.goatcounter.com/count"
