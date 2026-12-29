@@ -4,8 +4,6 @@ Auteur : Mathieu Berdous. Licence CC BY-NC 4.0.
 
 Page sans onglet : un plan Oxy où l'on trace, modifie, additionne et décompose des vecteurs, et un mode test par thèmes. Niveau Seconde et Première.
 
-**Reste à faire** : carte d'accueil, aperçu, ligne dans `CONTEXTE_PROJET.md`.
-
 **Anglais** : `en/vectors/`, fabriquée par `i18n/generer.py`. Les classes (Seconde, Première) n'y sont pas affichées. Dans le mode test, la virgule des milliers est acceptée (« 1,200 N »). `trad('Annuler{c}')` donne « Cancel » pour la fenêtre de choix, car « Annuler » y vaut « Undo ».
 
 **Exemples en physique** : retirés en décembre 2026, décors trop rigides dans une page où tout se modifie (dernière version : commit 3549a08). S'ils reviennent, la situation doit réagir aux vecteurs ; plutôt dans une page à part.
