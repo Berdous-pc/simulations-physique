@@ -78,8 +78,8 @@ function zoome(facteur, p) {
 // ══════════════════════════════════════════════════════════════════════
 
 // Tailles suivant celle du plan : lisible au tableau comme sur un portable
-const taille = () => Math.max(15, Math.min(30, Math.min(L * 0.021, H * 0.034)));
-const epaisseur = () => Math.max(3, taille() * 0.19);
+const taille = () => Math.max(18, Math.min(40, Math.min(L * 0.027, H * 0.044)));
+const epaisseur = () => Math.max(3, taille() * 0.15);
 
 function alpha(coul, a) {
   const n = parseInt(coul.slice(1), 16);
@@ -241,7 +241,7 @@ function dessineRepere() {
   if (y0 > -20 && y0 < H + 20) fleche(0, y0, L - 6, y0, gris, 1.8);
   if (x0 > -20 && x0 < L + 20) fleche(x0, H, x0, 6, gris, 1.8);
   // Graduations : le long des axes, ou au bord du plan quand l'axe est hors de la vue
-  const yg = Math.max(2, Math.min(H - px * 1.6, y0)), xg = Math.max(px * 2, Math.min(L - 4, x0)), g = pas * e < 42 ? pas * 2 : pas;
+  const yg = Math.max(2, Math.min(H - px * 1.6, y0)), xg = Math.max(px * 2, Math.min(L - 4, x0)), g = pas * e < px * 2.2 ? pas * 2 : pas;
   // Questions d'angle : pas de nombres, la réponse se calcule
   const chiffres = !(planTest && planTest.arcs.length);
   const nb = v => (v < 0 ? MOINS : '') + Math.abs(v);
@@ -253,7 +253,7 @@ function dessineRepere() {
   }
   texte('O', x0 - px * 0.8, y0 + px * 0.95, gris, px * 1.1);
   texte('x', L - 14, yg - px * 1.1, gris, px * 1.25, { italique: true });
-  texte('y', xg + px * 1.2, 16, gris, px * 1.25, { italique: true });
+  texte('y', xg + px * 1.2, px * 0.85, gris, px * 1.25, { italique: true });
   BASE.filter(b => baseVisible(b.id)).forEach(({ x, y, nom: n }) => {
     flecheP(0, 0, x, y, '#2c3e50', epaisseur() * 0.85);
     const p = taille() * 0.95;
