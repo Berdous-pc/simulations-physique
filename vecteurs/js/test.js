@@ -108,7 +108,9 @@ function chargerQuestion() {
   test.essais = 0; test.uniteSeule = false; test.clos = false; test.choisi = null;
   sim.vecteurs = []; sim.sel = null; sim.cons = null;
   Object.assign(sim.aff, { grille: true, base: false });
-  planTest = { points: q.points || [], arcs: q.arcs || [], decor: q.decor || null, tracer: q.type === 'trace' || brouillon, composantes: false,
+  // Quatre forces, leurs quatre copies et un tracé : 9 vecteurs, un de plus que hors test
+  const place = 2 * q.vecteurs.length + 1;
+  planTest = { nbMax: Math.max(NB_MAX, place), points: q.points || [], arcs: q.arcs || [], decor: q.decor || null, tracer: q.type === 'trace' || brouillon, composantes: false,
     courbe: q.courbe || null, echelle: q.echelle || null, sansAxes: !!q.sansAxes, centre: !!q.centre, copies: q.type === 'trace' || brouillon, sansNombres: !!q.sansNombres || !!q.echelle, libre: !!q.libre || (brouillon && !!q.courbe), droite: null,
     quandTrace(v) { v.nom = q.nomReponse || (q.corrige && q.corrige.nom) || ''; v.coul = VIOLET; v.reponse = true; if (!brouillon) cacherRetour(); } };
   construitBulle();                    // planTest posé : la bulle se ferme

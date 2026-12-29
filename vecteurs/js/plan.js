@@ -623,7 +623,7 @@ canvas.addEventListener('pointermove', e => {
     // Mode test : un nouveau tracé remplace le précédent
     if (planTest) { const r = sim.vecteurs.find(v => v.reponse); if (r) supprime(r.id); }
     const v = ajoute({ ox: geste.o.x, oy: geste.o.y });
-    if (!v) { messagePlan(trad('Le plan contient déjà {n} vecteurs. En supprimer un pour continuer.', { n: NB_MAX })); geste = null; sim.trace = false; quandChange(true); return; }
+    if (!v) { messagePlan(trad('Le plan contient déjà {n} vecteurs. En supprimer un pour continuer.', { n: nbMax() })); geste = null; sim.trace = false; quandChange(true); return; }
     sim.trace = false;
     if (planTest) planTest.quandTrace(v);
     sim.sel = v.id;

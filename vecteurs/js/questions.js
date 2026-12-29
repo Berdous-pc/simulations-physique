@@ -258,8 +258,24 @@ const SOMME = c => vecH('ΣF', c);
 const force = (v, c) => ({ nom: 'F', x: v.x, y: v.y, ox: 0, oy: 0, coul: c || ROUGE });
 const echN = () => ({ k: parmi([2, 5, 10, 20]), u: 'N' });
 
-const deuxForces = (a, b) => [{ nom: 'F_1', x: a.x, y: a.y, ox: 0, oy: 0, coul: BLEU }, { nom: 'F_2', x: b.x, y: b.y, ox: 0, oy: 0, coul: ROUGE }];
-const sommeF = c => SOMME(c) + ' = ' + F(1, BLEU) + ' + ' + F(2, ROUGE);
+const COUL_F = [BLEU, ROUGE, OCRE, ROSE];                          // F1 à F4
+const lesForces = l => l.map((f, i) => ({ nom: 'F_' + (i + 1), x: f.x, y: f.y, ox: 0, oy: 0, coul: COUL_F[i] }));
+const deuxForces = (a, b) => lesForces([a, b]);
+const sommeF = (c, n = 2) => SOMME(c) + ' = ' + COUL_F.slice(0, n).map((k, i) => F(i + 1, k)).join(' + ');
+const termes = (k, n) => COUL_F.slice(0, n).map((c, i) => [k, 'F_' + (i + 1)]);
+const NUL = { x: 0, y: 0 }, total = l => l.reduce(plus, NUL);
+
+// n forces (3 ou 4) bien écartées, dont la construction bout à bout tient dans
+// le plan. somme : imposée ; sans elle, la somme est nettement différente de zéro.
+function desForces(n, somme) {
+  const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, (a.x * b.x + a.y * b.y) / norme(a) / norme(b)))) / RAD;
+  return tire(() => { const l = Array.from({ length: somme ? n - 1 : n }, () => alea(6, 4)); return somme ? l.concat(moins(somme, total(l))) : l; }, l => {
+    const s = total(l);
+    return l.every((f, i) => franc(f) && norme(f) >= 2 && Math.abs(f.x) <= 6 && Math.abs(f.y) <= 4 && l.every((g, j) => j <= i || angle(f, g) >= 30))
+      && l.every((f, i) => { const p = total(l.slice(0, i + 1)); return Math.abs(p.x) <= 8 && Math.abs(p.y) <= 5 && (i === n - 1 || norme(p) >= 1.5); })
+      && (somme === NUL || (norme(s) >= 2.5 && l.every(f => angle(f, s) >= 12)));
+  });
+}
 
 // ══════════════════════════════════════════════════════════════════════
 //  Somme des forces (Seconde)
@@ -267,6 +283,42 @@ const sommeF = c => SOMME(c) + ' = ' + F(1, BLEU) + ' + ' + F(2, ROUGE);
 // ══════════════════════════════════════════════════════════════════════
 
 const SANS_REPERE = { sansAxes: true, centre: true };
+
+// Constructions : 3 ou 4 forces en tout, jamais 2 (choix de l'auteur)
+const tracerSomme = n => () => {
+  const l = desForces(n), s = total(l);
+  return { enonce: trad('Tracer la somme des forces {f}, à partir de l\'objet.', { f: sommeF(VIOLET, n) }), decor: 'objet', ...SANS_REPERE, vecteurs: lesForces(l), type: 'trace', nomReponse: 'ΣF', attendu: { ...s, ox: 0, oy: 0 },
+    erreurs: [{ si: r => memeVec(r, s.x, s.y), msg: ERR.origine(trad('l\'objet')) },
+      { si: r => l.some(f => memeVec(r, s.x - f.x, s.y - f.y)), msg: trad('Il manque une force dans la somme.') }],
+    corrige: { termes: termes(1, n), ox: 0, oy: 0 }, explication: trad('Placer les forces bout à bout, puis joindre le départ à l\'arrivée.') };
+};
+
+// Somme horizontale ou verticale : sa longueur se compte en carreaux
+const valeurSomme = nb => () => {
+  const e = echN(), h = Math.random() < 0.6, n = entier(3, h ? 7 : 5) * parmi([1, -1]), s = h ? { x: n, y: 0 } : { x: 0, y: n }, l = Math.abs(n);
+  const f = desForces(nb, s), somme = f.reduce((t, v) => t + norme(v), 0);
+  return { enonce: trad('Construire la somme des forces {f}, puis donner sa valeur.', { f: sommeF(VERT, nb) }), echelle: e, decor: 'objet', ...SANS_REPERE, vecteurs: lesForces(f), type: 'saisie', champs: [{ avant: val('ΣF') + ' =', att: l * e.k, unite: 'N' }],
+    erreurs: [{ si: r => memes(r[0], l), msg: ERR.echelle() }, { si: r => presque(r[0], somme * e.k) || presque(r[0], somme), msg: ERR.valeurs() }],
+    corrige: { termes: termes(1, nb), ox: 0, oy: 0, nom: 'ΣF' }, explication: trad('Longueur : {n} carreaux.', { n: l }) + ' &emsp; ' + val('ΣF') + ' = ' + l + ' × ' + e.k + ' = ' + l * e.k + ' N' };
+};
+
+const resteImmobile = n => () => {
+  const oui = Math.random() < 0.5;
+  return { enonce: n === 3 ? trad('L\'objet est immobile au départ, puis soumis à ces trois forces. Reste-t-il immobile ?') : trad('L\'objet est immobile au départ, puis soumis à ces quatre forces. Reste-t-il immobile ?'),
+    decor: 'objet', ...SANS_REPERE, vecteurs: lesForces(oui ? desForces(n, NUL) : desForces(n)),
+    type: 'choix', choix: [trad('Oui'), trad('Non')], bon: oui ? 0 : 1, unEssai: true, erreurs: [], corrige: { termes: termes(1, n), ox: 0, oy: 0, nom: 'ΣF' },
+    explication: oui ? trad('La somme des forces est nulle : elles se compensent.') : trad('La somme des forces n\'est pas nulle : elles ne se compensent pas.') };
+};
+
+// n forces en tout : la dernière est à trouver
+const equilibre = n => () => {
+  const l = desForces(n, NUL), cherchee = l.pop(), s = oppose(cherchee), Fn = c => F(n, c);
+  return { enonce: (Math.random() < 0.5 ? trad('L\'objet est immobile.') : trad('L\'objet est en mouvement rectiligne uniforme.')) + ' ' +
+      (n === 3 ? trad('Tracer la troisième force {f}, à partir de l\'objet.', { f: Fn(VIOLET) }) : trad('Tracer la quatrième force {f}, à partir de l\'objet.', { f: Fn(VIOLET) })), decor: 'objet', ...SANS_REPERE,
+    vecteurs: lesForces(l), type: 'trace', nomReponse: 'F_' + n, attendu: { ...cherchee, ox: 0, oy: 0 },
+    erreurs: [{ si: r => memeVec(r, s.x, s.y), msg: trad('C\'est la somme des forces données. La force cherchée doit la compenser.') }, { si: r => memeVec(r, -s.x, -s.y), msg: ERR.origine(trad('l\'objet')) }],
+    corrige: { termes: termes(-1, n - 1), ox: 0, oy: 0 }, explication: trad('Les forces se compensent :') + ' ' + l.map((f, i) => F(i + 1, COUL_F[i])).join(' + ') + ' + ' + Fn(VERT) + ' = ' + vecH('0') };
+};
 
 const Q_SOMME = [
   function alignees() {
@@ -276,33 +328,10 @@ const Q_SOMME = [
       erreurs: [{ si: r => memes(r[0], n), msg: ERR.echelle() }, { si: r => memes(r[0], (inv ? a + b : Math.abs(a - b)) * e.k), msg: inv ? trad('Les forces sont de sens opposés : les valeurs se retranchent.') : trad('Les forces sont de même sens : les valeurs s\'ajoutent.') }],
       corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'ΣF' }, explication: trad('Longueur : {n} carreaux.', { n: (inv ? Math.max(a, b) + ' − ' + Math.min(a, b) : a + ' + ' + b) + ' = ' + n }) + ' &emsp; ' + val('ΣF') + ' = ' + n + ' × ' + e.k + ' = ' + n * e.k + ' N' };
   },
-  function tracerSomme() {
-    const [a, b] = couple(), s = plus(a, b);
-    return { enonce: trad('Tracer la somme des forces {f}, à partir de l\'objet.', { f: sommeF(VIOLET) }), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b), type: 'trace', nomReponse: 'ΣF', attendu: { ...s, ox: 0, oy: 0 },
-      erreurs: [{ si: r => memeVec(r, s.x, s.y), msg: ERR.origine(trad('l\'objet')) }, { si: r => memeVec(r, a.x - b.x, a.y - b.y) || memeVec(r, b.x - a.x, b.y - a.y), msg: trad('C\'est la différence des deux forces, pas leur somme.') }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0 }, explication: trad('Placer les deux forces bout à bout, puis joindre le départ à l\'arrivée.') };
-  },
-  function valeurSomme() {
-    // Somme horizontale ou verticale : sa longueur se compte en carreaux
-    const e = echN(), h = Math.random() < 0.6, n = entier(3, h ? 7 : 5) * parmi([1, -1]), s = h ? { x: n, y: 0 } : { x: 0, y: n }, l = Math.abs(n);
-    const a = tire(() => alea(6, 4), v => { const w = moins(s, v); return franc(w) && Math.abs(w.x) <= 7 && Math.abs(w.y) <= 5 && Math.abs(v.x * w.y - v.y * w.x) > 0.3 * norme(v) * norme(w); }), b = moins(s, a);
-    return { enonce: trad('Construire la somme des forces {f}, puis donner sa valeur.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b), type: 'saisie', champs: [{ avant: val('ΣF') + ' =', att: l * e.k, unite: 'N' }],
-      erreurs: [{ si: r => memes(r[0], l), msg: ERR.echelle() }, { si: r => presque(r[0], (norme(a) + norme(b)) * e.k) || presque(r[0], norme(a) + norme(b)), msg: ERR.valeurs() }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'ΣF' }, explication: trad('Longueur : {n} carreaux.', { n: l }) + ' &emsp; ' + val('ΣF') + ' = ' + l + ' × ' + e.k + ' = ' + l * e.k + ' N' };
-  },
-  function resteImmobile() {
-    const [a, b] = couple(), s = plus(a, b), oui = Math.random() < 0.5, c = oui ? oppose(s) : tire(() => alea(6, 4), v => norme(plus(v, s)) >= 2.5);
-    return { enonce: trad('L\'objet est immobile au départ, puis soumis à ces trois forces. Reste-t-il immobile ?'), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b).concat({ nom: 'F_3', x: c.x, y: c.y, ox: 0, oy: 0, coul: OCRE }),
-      type: 'choix', choix: [trad('Oui'), trad('Non')], bon: oui ? 0 : 1, unEssai: true, erreurs: [], corrige: { termes: [[1, 'F_1'], [1, 'F_2'], [1, 'F_3']], ox: 0, oy: 0, nom: 'ΣF' },
-      explication: oui ? trad('La somme des forces est nulle : elles se compensent.') : trad('La somme des forces n\'est pas nulle : elles ne se compensent pas.') };
-  },
-  function equilibre() {
-    const [a, b] = couple(), s = plus(a, b), F3 = c => F(3, c);
-    return { enonce: (Math.random() < 0.5 ? trad('L\'objet est immobile.') : trad('L\'objet est en mouvement rectiligne uniforme.')) + ' ' + trad('Tracer la troisième force {f}, à partir de l\'objet.', { f: F3(VIOLET) }), decor: 'objet', ...SANS_REPERE,
-      vecteurs: deuxForces(a, b), type: 'trace', nomReponse: 'F_3', attendu: { ...oppose(s), ox: 0, oy: 0 },
-      erreurs: [{ si: r => memeVec(r, s.x, s.y), msg: trad('C\'est la somme des deux forces. La troisième doit la compenser.') }, { si: r => memeVec(r, -s.x, -s.y), msg: ERR.origine(trad('l\'objet')) }],
-      corrige: { termes: [[-1, 'F_1'], [-1, 'F_2']], ox: 0, oy: 0 }, explication: trad('Les forces se compensent :') + ' ' + F(1, BLEU) + ' + ' + F(2, ROUGE) + ' + ' + F3(VERT) + ' = ' + vecH('0') };
-  }
+  [tracerSomme(3), tracerSomme(4)],
+  [valeurSomme(3), valeurSomme(4)],
+  [resteImmobile(3), resteImmobile(4)],
+  [equilibre(3), equilibre(4)]
 ];
 
 // ══════════════════════════════════════════════════════════════════════

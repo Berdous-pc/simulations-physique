@@ -60,16 +60,18 @@ var CAPTURES_AIDE = [
     preparer() { ouvrirChoixTest(); },
     fleches: [[1, () => pointAide('.test-theme', 0, 0.5), 'gauche'], [2, () => pointAide('.test-taille', 1, 0.5), 'droite'], [3, () => pointAide('.test-defs', 0, 0.75), 'gauche']] },
   { id: 'test-question', cadre: () => basDe('#left-col', 110), marge: 0, largeur: 700,
-    // Somme de deux forces : F2 copiée au bout de F1, réponse tracée
+    // Somme de trois forces : F2 puis F3 copiées bout à bout, réponse tracée
     preparer() {
       lancerTest('somme');
-      test.questions[0] = Object.assign(Q_SOMME[1](), { theme: 'somme', echelle: { k: 10, u: 'N' } });
-      Object.assign(test.questions[0].vecteurs[0], { x: 4, y: 2 }); Object.assign(test.questions[0].vecteurs[1], { x: 1, y: -4 });
+      test.questions[0] = Object.assign(Q_SOMME[1][0](), { theme: 'somme', echelle: { k: 10, u: 'N' } });
+      [[4, 2], [2, -4], [-3, -1]].forEach(([x, y], i) => Object.assign(test.questions[0].vecteurs[i], { x: x, y: y }));
       chargerQuestion();
-      const b = le('F_2'), c = ajoute({ x: b.x, y: b.y, ox: 4, oy: 2, coul: b.coul });
-      Object.assign(c, { nom: 'F_2', copie: b.id, fixe: true });
-      planTest.quandTrace(ajoute({ x: 5, y: -2, ox: 0, oy: 0 }));
+      [['F_2', 4, 2], ['F_3', 6, -2]].forEach(([nom, x, y]) => {
+        const b = le(nom), c = ajoute({ x: b.x, y: b.y, ox: x, oy: y, coul: b.coul });
+        Object.assign(c, { nom: nom, copie: b.id, fixe: true });
+      });
+      planTest.quandTrace(ajoute({ x: 3, y: -3, ox: 0, oy: 0 }));
       requestDraw();
     },
-    fleches: [[4, () => surPlan(4.7, -0.8), 'droite', 80], [5, () => surPlan(3.6, -1.44), 'bas', 70], [6, () => { const p = pointAide('#plan', 0.81, 1); p.y -= taille() * 0.8; return p; }, 'gauche', 60]] }
+    fleches: [[4, () => surPlan(5.6, -1.2), 'droite', 80], [5, () => surPlan(2.7, -2.75), 'bas', 34], [6, () => { const p = pointAide('#plan', 0.81, 1); p.y -= taille() * 0.8; return p; }, 'gauche', 60]] }
 ];

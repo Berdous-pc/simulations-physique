@@ -107,8 +107,11 @@ function couleurLibre() {
   return COULEURS.find(c => !sim.vecteurs.some(v => v.coul === c)) || COULEURS[0];
 }
 
+// Une question du mode test peut relever la limite (planTest.nbMax)
+const nbMax = () => (planTest && planTest.nbMax) || NB_MAX;
+
 function ajoute(o) {
-  if (sim.vecteurs.length >= NB_MAX) return null;
+  if (sim.vecteurs.length >= nbMax()) return null;
   const v = { id: sim.prochainId++, nom: nomLibre(o.nom), coul: o.coul || couleurLibre(), ox: net(o.ox || 0), oy: net(o.oy || 0),
     x: net(o.x || 0), y: net(o.y || 0), termes: o.termes || null };
   sim.vecteurs.push(v);
