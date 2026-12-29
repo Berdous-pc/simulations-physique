@@ -55,12 +55,15 @@ Comparer et Décomposer : une seule section ouverte à la fois, ses tracés sont
 
 ## Mode test
 
-- **Physique uniquement** (choix de l'auteur, professeur de physique-chimie). Séries de 5, une question par modèle du thème. 1 point au premier essai, 0,5 au second, 0 ensuite. « Oui ou non » n'a qu'un essai (`unEssai`).
+- **Physique uniquement** (choix de l'auteur, professeur de physique-chimie). Séries de 5, une question par place du thème (une place peut contenir plusieurs modèles, un seul est tiré). 1 point au premier essai, 0,5 au second, 0 ensuite. « Oui ou non » n'a qu'un essai (`unEssai`).
+- **Somme des forces en Seconde** : construction graphique seulement, ni axes ni coordonnées. Les coordonnées, somme comprise, sont en Première.
+- `decal` décale la numérotation des points d'une figure à l'autre (M₁ à M₅, M₃ à M₇…).
 - **Unités** : l'élève les écrit avec la valeur. `litMesure()` lit « 12 N », « 3,5 m·s⁻¹ », « 1,2×10³ J » ; `ECRITURES` liste les écritures acceptées. Valeur juste sans la bonne unité : la moitié des points.
 - **Définitions au choix** (`defs`, fenêtre de choix du thème, retenues dans `localStorage`) : v2 = M1M3/(2Δt) ou M2M3/Δt ; Δv2 = v3 − v1 ou v3 − v2. Par défaut, point d'avant et point d'après pour les deux (choix de l'auteur). Elles sont rappelées dans l'énoncé.
 - **Mouvements** (`MOUVEMENTS`) : on tire un mouvement, pas une courbe. Cinq positions à intervalles de temps égaux ; vitesses et variations en sont déduites avec les définitions choisies, donc la direction attendue est exacte.
 - **Tracé libre** (`libre`) : hors de la grille, jugé par `ecart()` : 6° et 10 %, un quart de carreau au moins, départ au bon point. Les trajectoires sont assez courbées pour que l'autre définition soit refusée.
 - Glisser un vecteur donné en fait une copie transparente (`copie`), l'original reste en place ; un double-clic inverse la copie.
+- **Brouillon** (`auBrouillon`) : quand la réponse est une valeur ou un choix et que plusieurs vecteurs sont donnés, l'élève peut copier et tracer avant de répondre. Ce tracé n'est pas noté et disparaît à la correction.
 - `planTest` (plan.js) porte les réglages du plan pendant le test ; `null` en dehors. Le plan de l'élève est rendu à la sortie.
-- **Ajouter une question** : écrire une fonction dans la liste du thème (`Q_…`), en gardant cinq modèles au moins. Le format est décrit en tête de `questions.js`.
+- **Ajouter une question** : écrire une fonction dans la liste du thème (`Q_…`), en gardant cinq places. Le format est décrit en tête de `questions.js`.
 - Mélange : cinq thèmes différents, puis bilan par thème.

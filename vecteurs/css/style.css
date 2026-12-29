@@ -504,6 +504,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .test-choix.active { border-color: #2a6aaa; background: #dcebf8; box-shadow: 0 0 0 1px #2a6aaa; }
 #test-reponse .ok { border-color: #2a8a50; background: #e6f4ea; box-shadow: none; }
 #test-reponse .ko { border-color: #c03010; background: #fbe6e0; box-shadow: none; }
+.test-brouillon { flex-basis: 100%; text-align: center; }
 .test-consigne { color: #5a6a78; font-size: 0.86em; }
 .btn-valider { width: auto; padding: 7px 24px; }
 #test-retour { margin-top: clamp(6px, 1vh, 12px); font-size: 0.9em; }

@@ -53,7 +53,7 @@ function vueOuverture() {
 
 // Cadre tous les vecteurs, sans jamais zoomer plus que la vue d'ouverture
 function cadre() {
-  if (planTest && planTest.sansAxes) {  // figure sans repère : la montrer en grand
+  if (planTest && planTest.sansAxes && !planTest.centre) {  // figure sans repère : la montrer en grand
     const p = (planTest.courbe || []).concat(planTest.points);
     sim.vecteurs.forEach(v => p.push({ x: v.ox, y: v.oy }, { x: v.ox + v.x, y: v.oy + v.y }));
     const bord = l => [Math.min(...l), Math.max(...l)], [a, b] = bord(p.map(o => o.x)), [c, d] = bord(p.map(o => o.y));
@@ -313,6 +313,7 @@ function dessineVecteur(v, fraction) {
 }
 
 function etiquetteVecteur(v) {
+  if (!v.nom) return;                  // brouillon sans nom
   const l1 = (v.inverse ? [{ t: MOINS }] : []).concat({ v: v.nom }), a = sim.aff, muet = !!planTest;
   if (a.coord && !muet) l1.push({ c: [fmt(v.x), fmt(v.y)] });
   const lignes = [l1];
@@ -667,7 +668,7 @@ canvas.addEventListener('pointerup', finGeste);
 canvas.addEventListener('pointercancel', finGeste);
 // Test : double-clic sur une copie, son sens s'inverse (origine gardée)
 canvas.addEventListener('dblclick', e => {
-  const c = planTest && planTest.tracer && sousPointeur(posSouris(e));
+  const c = planTest && planTest.copies && sousPointeur(posSouris(e));
   if (!c || !c.v.copie) return;
   Object.assign(c.v, { x: net(-c.v.x), y: net(-c.v.y), inverse: !c.v.inverse });
   requestDraw();

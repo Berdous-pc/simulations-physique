@@ -28,6 +28,7 @@ function afficherOverlay(html) { $('test-modal-content').innerHTML = html; $('te
 function fermerOverlay() { $('test-overlay').classList.remove('visible'); }
 
 function ouvrirChoixTest() {
+  decal = 0;                           // définitions écrites pour M2
   afficherOverlay('<h2>' + trad('Mode Test') + '</h2><p>' + trad('Choisir un thème. Chaque série compte {n} questions.', { n: TEST_N }) + '</p><div class="test-themes">' +
     THEMES.map(t => '<button type="button" class="test-theme" onclick="lancerTest(\'' + t.id + '\')">' + t.titre() + '<small>' + t.niveau() + '</small></button>').join('') +
     '<button type="button" class="test-theme melange" onclick="lancerTest(\'melange\')">' + titreTheme('melange') + '<small>' + trad('Seconde et Première') + '</small></button></div>' +
@@ -87,21 +88,25 @@ function majSuivi() {
 //  Question
 // ══════════════════════════════════════════════════════════════════════
 
+// Aucun tracé demandé, mais deux vecteurs à combiner : l'élève peut construire
+// au brouillon avant de répondre. Ce tracé n'est pas noté.
+const auBrouillon = q => q.type !== 'trace' && q.vecteurs.length > 1 && !q.vecteurs.some(v => v.nom === 'AB');
+
 function poseVecteurs(q) {
   q.vecteurs.forEach(o => { const v = ajoute(o); v.fixe = true; v.ancre = !!o.ancre; });
 }
 
 function chargerQuestion() {
-  const q = questionCourante();
+  const q = questionCourante(), brouillon = auBrouillon(q);
   test.essais = 0; test.uniteSeule = false; test.clos = false; test.choisi = null;
   sim.vecteurs = []; sim.sel = null; sim.cons = null;
   Object.assign(sim.aff, { grille: true, base: false });
-  planTest = { points: q.points || [], arcs: q.arcs || [], decor: q.decor || null, tracer: q.type === 'trace', composantes: false,
-    courbe: q.courbe || null, echelle: q.echelle || null, sansAxes: !!q.sansAxes, sansNombres: !!q.sansNombres, libre: !!q.libre, droite: null,
-    quandTrace(v) { v.nom = q.nomReponse; v.coul = VIOLET; v.reponse = true; cacherRetour(); } };
+  planTest = { points: q.points || [], arcs: q.arcs || [], decor: q.decor || null, tracer: q.type === 'trace' || brouillon, composantes: false,
+    courbe: q.courbe || null, echelle: q.echelle || null, sansAxes: !!q.sansAxes, centre: !!q.centre, copies: q.type === 'trace' || brouillon, sansNombres: !!q.sansNombres, libre: !!q.libre || (brouillon && !!q.courbe), droite: null,
+    quandTrace(v) { v.nom = q.nomReponse || (q.corrige && q.corrige.nom) || ''; v.coul = VIOLET; v.reponse = true; if (!brouillon) cacherRetour(); } };
   construitBulle();                    // planTest posé : la bulle se ferme
   poseVecteurs(q);
-  if (q.type !== 'trace') sim.vecteurs.forEach(v => { v.ancre = true; });
+  if (!planTest.copies) sim.vecteurs.forEach(v => { v.ancre = true; });
 
   $('test-enonce').innerHTML = q.enonce + (q.donnees ? '<div class="test-donnees">' + q.donnees + '</div>' : '');
   const champ = (c, i) => '<input type="text" inputmode="text" autocomplete="off" spellcheck="false" id="rep' + i + '" placeholder="' + trad('valeur et unité') + '" aria-label="' + trad('Réponse, avec son unité') + '" oninput="this.classList.remove(\'ko\')">';
@@ -111,7 +116,8 @@ function chargerQuestion() {
   else if (q.type === 'choix') h = q.choix.map((c, i) => '<button type="button" class="test-choix" id="rep' + i + '" onclick="choisirReponse(' + i + ')">' + c + '</button>').join('');
   else h = q.champs.map((c, i) => '<label class="test-saisie"><span>' + c.avant + '</span>' + ' ' + champ(c, i) + '</label>').join('');
   $('test-reponse').hidden = false;
-  $('test-reponse').innerHTML = h + '<button type="submit" class="btn btn-primary btn-valider" id="btn-valider">' + trad('Valider') + '</button>';
+  $('test-reponse').innerHTML = h + '<button type="submit" class="btn btn-primary btn-valider" id="btn-valider">' + trad('Valider') + '</button>' +
+    (brouillon ? '<div class="test-consigne test-brouillon">' + trad('Construction possible dans le plan. Glisser un vecteur en donne une copie ; un double-clic inverse la copie.') + '</div>' : '');
   cacherRetour();
   majSuivi();
   dimensionne(); cadre();
@@ -204,8 +210,8 @@ function marquer(q, r) {
 function terminer(q, points, juste, verdict, astuce) {
   test.clos = true;
   test.points[test.idx] = points;
-  planTest.tracer = false;
-  sim.vecteurs = sim.vecteurs.filter(v => !v.copie);
+  planTest.tracer = planTest.copies = false;
+  sim.vecteurs = sim.vecteurs.filter(v => !v.copie && !(v.reponse && q.type !== 'trace'));   // brouillon effacé
   planTest.composantes = !!q.composantes; planTest.droite = q.droite || null;
   montrerCorrige(q, juste);
   sim.vecteurs.forEach(v => { v.ancre = true; });
@@ -213,6 +219,7 @@ function terminer(q, points, juste, verdict, astuce) {
   if (q.type === 'choix') q.choix.forEach((c, i) => { $('rep' + i).disabled = true; $('rep' + i).classList.toggle('ok', i === q.bon); });
   if (q.type === 'saisie') q.champs.forEach((c, i) => { $('rep' + i).disabled = true; if (juste) $('rep' + i).classList.add('ok'); });
   $('btn-valider').hidden = true;
+  document.querySelectorAll('.test-brouillon').forEach(e => { e.hidden = true; });
   $('test-reponse').hidden = q.type === 'trace';
   const dernier = test.idx === TEST_N - 1;
   retour(juste ? 'ok' : 'nok', verdict, astuce + '<div>' + q.explication + '</div>' +
