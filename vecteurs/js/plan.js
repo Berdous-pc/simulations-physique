@@ -151,7 +151,13 @@ function morceaux(liste, x, y, px, coul) {
       if (coul) texte(m.t, x, y, coul, px, { align: 'left', halo: false });
       x += l;
     } else if (m.v) {
-      const [b, i] = decoupeNom(m.v);
+      const [b, i, s] = decoupeNom(m.v);
+      if (s) {
+        ctx.font = '600 ' + px + 'px ' + POLICE;
+        const ls = ctx.measureText(s).width;
+        if (coul) texte(s, x, y, coul, px, { align: 'left', halo: false });
+        x += ls + px * 0.04;
+      }
       ctx.font = 'italic 600 ' + px + 'px ' + POLICE;
       const l = ctx.measureText(b).width;
       if (coul) {

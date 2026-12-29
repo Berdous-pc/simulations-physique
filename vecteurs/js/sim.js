@@ -166,13 +166,16 @@ function lit(txt) {
   return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
 }
 
-// Nom « v_1 » : base et indice
-function decoupeNom(nom) { const i = nom.indexOf('_'); return i < 0 ? [nom, ''] : [nom.slice(0, i), nom.slice(i + 1)]; }
+// Nom « v_1 » : base, indice. Le Σ de « ΣF » et le Δ de « Δv » sont mis à part : la flèche ne couvre que la lettre
+function decoupeNom(nom) {
+  const s = /^[ΣΔ][^_]/.test(nom) ? nom[0] : '', n = nom.slice(s.length), i = n.indexOf('_');
+  return i < 0 ? [n, '', s] : [n.slice(0, i), n.slice(i + 1), s];
+}
 
 // Nom surmonté d'une flèche, en HTML
 function vecH(nom, coul) {
-  const [b, i] = decoupeNom(nom);
-  return '<span class="vec"' + (coul ? ' style="color:' + coul + '"' : '') + '><span class="vec-f">' + b + '</span>' +
+  const [b, i, s] = decoupeNom(nom);
+  return '<span class="vec"' + (coul ? ' style="color:' + coul + '"' : '') + '>' + (s ? '<span class="vec-s">' + s + '</span>' : '') + '<span class="vec-f">' + b + '</span>' +
     (i ? '<sub>' + i + '</sub>' : '') + '</span>';
 }
 function normeH(nom, coul) { return '‖' + vecH(nom, coul) + '‖'; }

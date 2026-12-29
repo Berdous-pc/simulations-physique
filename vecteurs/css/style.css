@@ -228,6 +228,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 /* ── Écriture des vecteurs ─────────────────────────
       Flèche dessinée au-dessus du nom ; coordonnées en colonne. */
 .vec { font-style: italic; font-weight: 700; white-space: nowrap; }
+.vec-s { font-style: normal; margin-right: 0.04em; }
 .vec sub { font-style: normal; font-size: 0.68em; line-height: 0; }
 .vec-f { position: relative; display: inline-block; min-width: 0.62em; text-align: center; line-height: 1.25; padding-top: 0.12em; }
 .vec-f::before {

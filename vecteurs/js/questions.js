@@ -98,7 +98,7 @@ const valV = n => val('v', n + decal), valD = n => val('Δv', n + decal);
 const F = (i, c) => vecH(i ? 'F_' + i : 'F', c);
 const COUL_V = { 2: BLEU, 3: ROUGE, 4: OCRE };
 const vit = n => vecH(nV(n), COUL_V[n]);
-const val = (nom, i) => '<i>' + nom + '</i>' + (i ? '<sub>' + i + '</sub>' : '');
+const val = (nom, i) => (/^[ΣΔ]/.test(nom) ? nom[0] + '<i>' + nom.slice(1) : '<i>' + nom) + '</i>' + (i ? '<sub>' + i + '</sub>' : '');
 const textEchelle = e => trad('1 carreau = {k} {u}', { k: fmt(e.k), u: e.u });
 const joint = l => l.filter(Boolean).map(x => '<span class="donnee">' + x + '</span>').join(' &emsp; ');
 
@@ -252,12 +252,14 @@ const Q_VITESSE = [
 //  Forces : écriture et tirages communs
 // ══════════════════════════════════════════════════════════════════════
 
-const FX = () => val('F', 'x'), FY = () => val('F', 'y');
+const FX = () => val('F', 'x'), FY = () => val('F', 'y');          // une force
+const SX = () => val('ΣF', 'x'), SY = () => val('ΣF', 'y');        // la somme des forces
+const SOMME = c => vecH('ΣF', c);
 const force = (v, c) => ({ nom: 'F', x: v.x, y: v.y, ox: 0, oy: 0, coul: c || ROUGE });
 const echN = () => ({ k: parmi([2, 5, 10, 20]), u: 'N' });
 
 const deuxForces = (a, b) => [{ nom: 'F_1', x: a.x, y: a.y, ox: 0, oy: 0, coul: BLEU }, { nom: 'F_2', x: b.x, y: b.y, ox: 0, oy: 0, coul: ROUGE }];
-const sommeF = c => F(0, c) + ' = ' + F(1, BLEU) + ' + ' + F(2, ROUGE);
+const sommeF = c => SOMME(c) + ' = ' + F(1, BLEU) + ' + ' + F(2, ROUGE);
 
 // ══════════════════════════════════════════════════════════════════════
 //  Somme des forces (Seconde)
@@ -270,13 +272,13 @@ const Q_SOMME = [
   function alignees() {
     const s = parmi([1, -1]), inv = Math.random() < 0.6, e = echN(), [a, b] = tire(() => [entier(2, 7), entier(1, 5)], ([p, q]) => inv ? Math.abs(p - q) >= 2 : p !== q && p + q <= 8), n = inv ? Math.abs(a - b) : a + b;
     return { enonce: trad('Donner la valeur de la somme des forces {f}.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', ...SANS_REPERE,
-      vecteurs: [{ nom: 'F_1', x: s * a, y: 0, ox: 0, oy: 0, coul: BLEU }, { nom: 'F_2', x: (inv ? -s : s) * b, y: 0, ox: inv ? 0 : s * a, oy: 0, coul: ROUGE }], type: 'saisie', champs: [{ avant: val('F') + ' =', att: n * e.k, unite: 'N' }],
+      vecteurs: [{ nom: 'F_1', x: s * a, y: 0, ox: 0, oy: 0, coul: BLEU }, { nom: 'F_2', x: (inv ? -s : s) * b, y: 0, ox: inv ? 0 : s * a, oy: 0, coul: ROUGE }], type: 'saisie', champs: [{ avant: val('ΣF') + ' =', att: n * e.k, unite: 'N' }],
       erreurs: [{ si: r => memes(r[0], n), msg: ERR.echelle() }, { si: r => memes(r[0], (inv ? a + b : Math.abs(a - b)) * e.k), msg: inv ? trad('Les forces sont de sens opposés : les valeurs se retranchent.') : trad('Les forces sont de même sens : les valeurs s\'ajoutent.') }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, explication: trad('Longueur : {n} carreaux.', { n: (inv ? Math.max(a, b) + ' − ' + Math.min(a, b) : a + ' + ' + b) + ' = ' + n }) + ' &emsp; ' + val('F') + ' = ' + n + ' × ' + e.k + ' = ' + n * e.k + ' N' };
+      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'ΣF' }, explication: trad('Longueur : {n} carreaux.', { n: (inv ? Math.max(a, b) + ' − ' + Math.min(a, b) : a + ' + ' + b) + ' = ' + n }) + ' &emsp; ' + val('ΣF') + ' = ' + n + ' × ' + e.k + ' = ' + n * e.k + ' N' };
   },
   function tracerSomme() {
     const [a, b] = couple(), s = plus(a, b);
-    return { enonce: trad('Tracer la somme des forces {f}, à partir de l\'objet.', { f: sommeF(VIOLET) }), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b), type: 'trace', nomReponse: 'F', attendu: { ...s, ox: 0, oy: 0 },
+    return { enonce: trad('Tracer la somme des forces {f}, à partir de l\'objet.', { f: sommeF(VIOLET) }), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b), type: 'trace', nomReponse: 'ΣF', attendu: { ...s, ox: 0, oy: 0 },
       erreurs: [{ si: r => memeVec(r, s.x, s.y), msg: ERR.origine(trad('l\'objet')) }, { si: r => memeVec(r, a.x - b.x, a.y - b.y) || memeVec(r, b.x - a.x, b.y - a.y), msg: trad('C\'est la différence des deux forces, pas leur somme.') }],
       corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0 }, explication: trad('Placer les deux forces bout à bout, puis joindre le départ à l\'arrivée.') };
   },
@@ -284,14 +286,14 @@ const Q_SOMME = [
     // Somme horizontale ou verticale : sa longueur se compte en carreaux
     const e = echN(), h = Math.random() < 0.6, n = entier(3, h ? 7 : 5) * parmi([1, -1]), s = h ? { x: n, y: 0 } : { x: 0, y: n }, l = Math.abs(n);
     const a = tire(() => alea(6, 4), v => { const w = moins(s, v); return franc(w) && Math.abs(w.x) <= 7 && Math.abs(w.y) <= 5 && Math.abs(v.x * w.y - v.y * w.x) > 0.3 * norme(v) * norme(w); }), b = moins(s, a);
-    return { enonce: trad('Construire la somme des forces {f}, puis donner sa valeur.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b), type: 'saisie', champs: [{ avant: val('F') + ' =', att: l * e.k, unite: 'N' }],
+    return { enonce: trad('Construire la somme des forces {f}, puis donner sa valeur.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b), type: 'saisie', champs: [{ avant: val('ΣF') + ' =', att: l * e.k, unite: 'N' }],
       erreurs: [{ si: r => memes(r[0], l), msg: ERR.echelle() }, { si: r => presque(r[0], (norme(a) + norme(b)) * e.k) || presque(r[0], norme(a) + norme(b)), msg: ERR.valeurs() }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, explication: trad('Longueur : {n} carreaux.', { n: l }) + ' &emsp; ' + val('F') + ' = ' + l + ' × ' + e.k + ' = ' + l * e.k + ' N' };
+      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'ΣF' }, explication: trad('Longueur : {n} carreaux.', { n: l }) + ' &emsp; ' + val('ΣF') + ' = ' + l + ' × ' + e.k + ' = ' + l * e.k + ' N' };
   },
   function resteImmobile() {
     const [a, b] = couple(), s = plus(a, b), oui = Math.random() < 0.5, c = oui ? oppose(s) : tire(() => alea(6, 4), v => norme(plus(v, s)) >= 2.5);
     return { enonce: trad('L\'objet est immobile au départ, puis soumis à ces trois forces. Reste-t-il immobile ?'), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b).concat({ nom: 'F_3', x: c.x, y: c.y, ox: 0, oy: 0, coul: OCRE }),
-      type: 'choix', choix: [trad('Oui'), trad('Non')], bon: oui ? 0 : 1, unEssai: true, erreurs: [], corrige: { termes: [[1, 'F_1'], [1, 'F_2'], [1, 'F_3']], ox: 0, oy: 0, nom: 'F' },
+      type: 'choix', choix: [trad('Oui'), trad('Non')], bon: oui ? 0 : 1, unEssai: true, erreurs: [], corrige: { termes: [[1, 'F_1'], [1, 'F_2'], [1, 'F_3']], ox: 0, oy: 0, nom: 'ΣF' },
       explication: oui ? trad('La somme des forces est nulle : elles se compensent.') : trad('La somme des forces n\'est pas nulle : elles ne se compensent pas.') };
   },
   function equilibre() {
@@ -312,7 +314,7 @@ const coordN = (i, c, v, k) => F(i, c) + ' ' + colonneH(v.x * k, v.y * k);
 const composante = (i, axe) => val('F', i + axe);
 
 // Corrigé en newtons : coordonnées, puis valeur
-const valeurCoordonnees = (x, y, n) => joint([FX() + ' = ' + fmt(x) + ' N', FY() + ' = ' + fmt(y) + ' N', val('F') + ' = √(' + par(x) + '² + ' + par(y) + '²) = ' + fmt(n) + ' N']);
+const valeurCoordonnees = (x, y, n, nom = 'F') => joint([val(nom, 'x') + ' = ' + fmt(x) + ' N', val(nom, 'y') + ' = ' + fmt(y) + ' N', val(nom) + ' = √(' + par(x) + '² + ' + par(y) + '²) = ' + fmt(n) + ' N']);
 
 const Q_FORCE = [
   function lireCoordonnees() {
@@ -352,11 +354,11 @@ const Q_FORCE = [
   [
   function sommeCoordonnees() {
     const [a, b] = couple(), s = plus(a, b), k = parmi([1, 2, 5, 10]), n = { x: s.x * k, y: s.y * k };
-    return { enonce: trad('Calculer les coordonnées de la somme des forces {f}.', { f: sommeF(VERT) }), donnees: joint([coordN(1, BLEU, a, k), coordN(2, ROUGE, b, k), trad('coordonnées en newtons')]), echelle: { k: k, u: 'N' }, composantes: 'F', decor: 'objet', vecteurs: deuxForces(a, b), type: 'saisie',
-      champs: [{ avant: FX() + ' =', att: n.x, unite: 'N' }, { avant: FY() + ' =', att: n.y, unite: 'N' }],
+    return { enonce: trad('Calculer les coordonnées de la somme des forces {f}.', { f: sommeF(VERT) }), donnees: joint([coordN(1, BLEU, a, k), coordN(2, ROUGE, b, k), trad('coordonnées en newtons')]), echelle: { k: k, u: 'N' }, composantes: 'ΣF', decor: 'objet', vecteurs: deuxForces(a, b), type: 'saisie',
+      champs: [{ avant: SX() + ' =', att: n.x, unite: 'N' }, { avant: SY() + ' =', att: n.y, unite: 'N' }],
       erreurs: [{ si: r => memes(r[0], (a.x - b.x) * k) && memes(r[1], (a.y - b.y) * k), msg: trad('C\'est la différence des deux forces, pas leur somme.') }, { si: r => memes(r[0], n.y) && memes(r[1], n.x), msg: trad('Les deux coordonnées sont échangées.') },
         { si: () => true, msg: trad('Ajouter les coordonnées axe par axe, avec leurs signes.') }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, explication: joint([FX() + ' = ' + fmt(a.x * k) + ' + ' + par(b.x * k) + ' = ' + fmt(n.x) + ' N', FY() + ' = ' + fmt(a.y * k) + ' + ' + par(b.y * k) + ' = ' + fmt(n.y) + ' N']) };
+      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'ΣF' }, explication: joint([SX() + ' = ' + fmt(a.x * k) + ' + ' + par(b.x * k) + ' = ' + fmt(n.x) + ' N', SY() + ' = ' + fmt(a.y * k) + ' + ' + par(b.y * k) + ' = ' + fmt(n.y) + ' N']) };
   },
   function forceManquante() {
     const [a, b] = couple(), s = plus(a, b), k = parmi([1, 2, 5, 10]), n = { x: net(-s.x * k), y: net(-s.y * k) };
@@ -369,16 +371,16 @@ const Q_FORCE = [
   [
   function valeurSommeCoordonnees() {
     const [x, y] = parmi(TRIPLETS), e = echN(), a = tire(() => alea(6, 4), v => { const w = { x: x - v.x, y: y - v.y }; return franc(w) && Math.abs(w.x) <= 7 && Math.abs(w.y) <= 5 && Math.abs(v.x * y - v.y * x) > 4; }), b = { x: x - a.x, y: y - a.y };
-    return { enonce: trad('Calculer la valeur de la somme des forces {f}.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', vecteurs: deuxForces(a, b), type: 'saisie', champs: [{ avant: val('F') + ' =', att: 5 * e.k, unite: 'N' }],
+    return { enonce: trad('Calculer la valeur de la somme des forces {f}.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', vecteurs: deuxForces(a, b), type: 'saisie', champs: [{ avant: val('ΣF') + ' =', att: 5 * e.k, unite: 'N' }],
       erreurs: [{ si: r => memes(r[0], 5), msg: ERR.echelle() }, { si: r => presque(r[0], (norme(a) + norme(b)) * e.k) || presque(r[0], norme(a) + norme(b)), msg: ERR.valeurs() }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, composantes: 'F', explication: valeurCoordonnees(x * e.k, y * e.k, 5 * e.k) };
+      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'ΣF' }, composantes: 'ΣF', explication: valeurCoordonnees(x * e.k, y * e.k, 5 * e.k, 'ΣF') };
   },
   function perpendiculaires() {
     const [a, b, n] = parmi([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]]), k = n > 5 ? 2 : 1, s = parmi([1, -1]), t = parmi([1, -1]);
     return { enonce: trad('Calculer la valeur de la somme des forces {f}.', { f: sommeF(VERT) }), donnees: joint([val('F', 1) + ' = ' + a + ' N', val('F', 2) + ' = ' + b + ' N', trad('directions perpendiculaires')]), echelle: { k: k, u: 'N' }, decor: 'objet',
-      vecteurs: deuxForces({ x: s * a / k, y: 0 }, { x: 0, y: t * b / k }), type: 'saisie', champs: [{ avant: val('F') + ' =', att: n, unite: 'N' }],
+      vecteurs: deuxForces({ x: s * a / k, y: 0 }, { x: 0, y: t * b / k }), type: 'saisie', champs: [{ avant: val('ΣF') + ' =', att: n, unite: 'N' }],
       erreurs: [{ si: r => memes(r[0], a + b), msg: ERR.valeurs() }, { si: r => memes(r[0], n * n), msg: trad('Il manque la racine carrée.') }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, explication: val('F') + ' = √(' + a + '² + ' + b + '²) = ' + n + ' N' };
+      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'ΣF' }, explication: val('ΣF') + ' = √(' + a + '² + ' + b + '²) = ' + n + ' N' };
   }
   ]
 ];
@@ -452,8 +454,6 @@ const Q_DELTA = [
 // ══════════════════════════════════════════════════════════════════════
 //  Variation de vitesse et somme des forces
 // ══════════════════════════════════════════════════════════════════════
-
-const SOMME = c => vecH('ΣF', c);
 
 const Q_DYNAMIQUE = [
   function nulleOuNon() {
