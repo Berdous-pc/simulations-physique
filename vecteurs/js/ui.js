@@ -52,11 +52,13 @@ function basculeTrace() {
   if (sim.trace) { sim.sel = null; quandSelection(); }
   majTrace();
 }
+// Tablette, téléphone : pas de touche « v »
+const SANS_CLAVIER = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 function majTrace() {
   const b = _el('btn-tracer');
   b.classList.toggle('active', sim.trace); b.setAttribute('aria-pressed', sim.trace);
   // Plan vide : comment commencer ; puis, une fois « + Vecteur » actif, le geste
-  _el('invite').textContent = sim.trace ? trad('Glisser dans le plan pour tracer un vecteur') : trad('Appuyer sur la touche « v » pour tracer un vecteur');
+  _el('invite').textContent = sim.trace ? trad('Glisser dans le plan pour tracer un vecteur') : SANS_CLAVIER ? trad('Toucher « + Vecteur » pour tracer un vecteur') : trad('Appuyer sur la touche « v » pour tracer un vecteur');
   _el('invite').hidden = !!planTest || !(sim.trace || !sim.vecteurs.length);
   canvas.style.cursor = sim.trace ? 'crosshair' : 'grab';
 }

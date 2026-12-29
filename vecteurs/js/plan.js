@@ -51,10 +51,25 @@ function vueOuverture() {
   requestDraw();
 }
 
+// Vecteurs calculés dont la construction est visible. Test : celle du corrigé.
+// Sinon celle du vecteur sélectionné, ou toutes.
+function construits() {
+  const l = planTest ? [sim.cons && vec(sim.cons.id)] : sim.aff.cons ? sim.vecteurs.filter(v => v.id !== sim.sel).concat(vec(sim.sel) || []) : [vec(sim.sel)];
+  return l.filter(v => v && v.termes);
+}
+// Bouts des copies de ces constructions, multipliées sur place puis déplacées
+function boutsConstruits() {
+  const p = [];
+  construits().forEach(v => deroule(v).termes.forEach(({ k, u, x, y }) => {
+    p.push({ x: x, y: y }, { x: x + k * u.x, y: y + k * u.y }, { x: u.ox + k * u.x, y: u.oy + k * u.y });
+  }));
+  return p;
+}
+
 // Cadre tous les vecteurs, sans jamais zoomer plus que la vue d'ouverture
 function cadre() {
   if (planTest && planTest.sansAxes && !planTest.centre) {  // figure sans repère : la montrer en grand
-    const p = (planTest.courbe || []).concat(planTest.points);
+    const p = (planTest.courbe || []).concat(planTest.points, boutsConstruits());
     sim.vecteurs.forEach(v => p.push({ x: v.ox, y: v.oy }, { x: v.ox + v.x, y: v.oy + v.y }));
     const bord = l => [Math.min(...l), Math.max(...l)], [a, b] = bord(p.map(o => o.x)), [c, d] = bord(p.map(o => o.y));
     // Au moins 2 carreaux libres autour, pour tracer
@@ -62,7 +77,7 @@ function cadre() {
     requestDraw();
     return;
   }
-  const pts = [{ x: 0, y: 0 }];
+  const pts = [{ x: 0, y: 0 }].concat(boutsConstruits());
   sim.vecteurs.forEach(v => pts.push({ x: v.ox, y: v.oy }, { x: v.ox + v.x, y: v.oy + v.y }));
   if (planTest) pts.push(...(planTest.points || []));
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
@@ -492,12 +507,10 @@ function dessine() {
       arc(X(o.x), Y(o.y), taille() * 2.1, o.a, o.d, '#5a6a78', o.txt);
     });
   }
-  // Constructions. Test : celle du corrigé. Sinon celle du vecteur sélectionné,
-  // ou toutes ; seules les copies du vecteur sélectionné sont nommées.
+  // Constructions : seules les copies du vecteur sélectionné sont nommées
   const fins = {};                     // avancement du tracé de chaque résultat
-  const montres = planTest ? [sim.cons && vec(sim.cons.id)] : sim.aff.cons ? sim.vecteurs.filter(v => v.id !== sim.sel).concat(vec(sim.sel) || []) : [vec(sim.sel)];
-  montres.forEach(v => {
-    if (v && v.termes) fins[v.id] = dessineConstruction(v, sim.cons && sim.cons.id === v.id ? sim.cons.p : 1, !!planTest || v.id === sim.sel);
+  construits().forEach(v => {
+    fins[v.id] = dessineConstruction(v, sim.cons && sim.cons.id === v.id ? sim.cons.p : 1, !!planTest || v.id === sim.sel);
   });
   const fin = v => v.id in fins ? fins[v.id] : 1;
   sim.vecteurs.forEach(v => { if (v.id !== sim.sel) dessineVecteur(v, fin(v)); });
@@ -605,6 +618,7 @@ canvas.addEventListener('pointermove', e => {
   pointeurs.set(e.pointerId, p);
   if (!geste) return;
   if (geste.type === 'pince') {
+    if (pointeurs.size < 2) return;    // un doigt levé, l'autre encore posé
     const [a, b] = [...pointeurs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     sim.vue.x -= (m.x - geste.m.x) / sim.vue.e; sim.vue.y += (m.y - geste.m.y) / sim.vue.e;
     zoome(d / (geste.d || 1), m);

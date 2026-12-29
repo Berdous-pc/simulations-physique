@@ -59,7 +59,7 @@ try {
 function lancerTest(theme) {
   fermerOverlay(); fermeMenu();
   if (!test.actif) {                   // le plan de l'élève est mis de côté, puis rendu à la sortie
-    test.avant = { etat: photo(), aff: { ...sim.aff }, vue: { ...sim.vue } };
+    test.avant = { etat: photo(), aff: { ...sim.aff }, vue: { ...sim.vue }, l: L, h: H };
     $('message').hidden = true; $('invite').hidden = true;
   }
   Object.assign(test, { actif: true, theme: theme, questions: tireSerie(theme), idx: 0, points: [] });
@@ -77,8 +77,9 @@ function quitterTest() {
   $('bloc-explorer').hidden = false; $('test-suivi').hidden = true; $('test-bar').hidden = true;
   const b = $('btn-test-mode');
   b.textContent = trad('⚙ Mode Test'); b.className = 'btn btn-test-mode'; b.onclick = ouvrirChoixTest;
+  // Vue d'avant le test, adaptée si la fenêtre a changé de taille depuis
+  sim.vue = { ...test.avant.vue }; L = test.avant.l; H = test.avant.h;
   dimensionne();
-  sim.vue = { ...test.avant.vue };
   majAffichage(); quandChange(true);
 }
 
@@ -162,14 +163,16 @@ function litMesure(txt) {
   const m = /^([+-]?\s*\d[\d\s]*(?:[.,]\d+)?)(?:e([+-]?\d+))?\s*(.*)$/.exec(s);
   if (!m) return null;
   const v = parseFloat(m[1].replace(/\s/g, '').replace(',', '.')) * (m[2] ? Math.pow(10, +m[2]) : 1);
-  return { valeur: v, unite: m[3].replace(/\s*[·.*×]\s*|\s+/g, '.').replace(/\.?\/\.?/g, '/') };
+  return { valeur: v, unite: m[3].replace(/[()]|\.$/g, '').replace(/\s*[·.*×]\s*|\s+/g, '.').replace(/\.?\/\.?/g, '/') };
 }
-const uniteJuste = (c, u) => ECRITURES[c.unite].includes(u) || (c.att === 0 && !u);      // 0 se passe d'unité
+// Le nom de l'unité s'écrit avec ou sans majuscule ; son symbole, non
+const uniteJuste = (c, u) => ECRITURES[c.unite].includes(/^\p{L}{5,}$/u.test(u) ? u.toLowerCase() : u) || (c.att === 0 && !u);      // 0 se passe d'unité
 
 function messageUnite(c, u) {
   if (!u) return trad('Le nombre est juste, mais il manque l\'unité.');
   if (u === 'ms-1') return trad('Le nombre est juste. Pour l\'unité, séparer m et s : m/s ou m.s-1.');
-  if (ECRITURES[c.unite].some(e => e.toLowerCase() === u.toLowerCase())) return trad('Le nombre est juste, mais l\'unité s\'écrit {u}, avec une majuscule.', { u: c.unite });
+  if (ECRITURES[c.unite].some(e => e.toLowerCase() === u.toLowerCase())) return c.unite === 'm/s' ? trad('Le nombre est juste, mais l\'unité s\'écrit m/s, en minuscules.')
+    : trad('Le nombre est juste, mais l\'unité s\'écrit {u}, avec une majuscule.', { u: c.unite });
   return trad('Le nombre est juste, mais pas l\'unité.');
 }
 
