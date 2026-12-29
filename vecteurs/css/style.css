@@ -577,6 +577,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .test-def-choix { display: inline-flex; flex-wrap: wrap; gap: 2px 18px; }
 .test-def label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap; }
 .test-def label { display: inline-block; }
+.test-taille { margin: 0 0 9px; }
 .test-def label .vec { margin: 0 2px; }
 .test-modal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .btn-test-confirm {

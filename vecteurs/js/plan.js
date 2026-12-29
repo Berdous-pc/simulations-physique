@@ -19,7 +19,7 @@ const POLICE = "'Segoe UI', Arial, sans-serif";
 // Réglages propres au mode test ; null en dehors
 //   points : points nommés à dessiner ; tracer : un tracé à la souris est attendu
 //   quandTrace(v) : tracé commencé ; decor ; arcs : angles { x, y, a, d, txt }
-//   composantes : projections montrées ; courbe : trajectoire ; droite : [P, Q]
+//   composantes : projections montrées, ou nom du seul vecteur concerné ; courbe : trajectoire ; droite : [P, Q]
 //   echelle { k, u } : légende ; sansAxes, sansNombres : repère allégé
 //   libre : tracé hors de la grille, sa longueur s'affiche
 let planTest = null;
@@ -324,12 +324,14 @@ function etiquetteVecteur(v) {
 
 // Composantes : projection du vecteur sur les directions des axes
 function dessineComposantes(v) {
+  // Test avec une échelle : en newtons, pas en carreaux
+  const e = planTest && planTest.echelle, val = n => e ? fmt(n * e.k) + ' ' + e.u : fmt(n);
   const c = alpha(v.coul, 0.85), p = taille() * 0.85;
   const x1 = X(v.ox), y1 = Y(v.oy), x2 = X(v.ox + v.x), y2 = Y(v.oy + v.y);
   if (net(v.x) && net(v.y)) {
     ligne(x1, y1, x2, y1, c, 2, [6, 5]); ligne(x2, y1, x2, y2, c, 2, [6, 5]);
-    texte(fmt(v.x), (x1 + x2) / 2, y1 + (v.y > 0 ? 1 : -1) * p * 0.8, v.coul, p, { evite: true });
-    texte(fmt(v.y), x2 + (v.x > 0 ? 1 : -1) * 7, (y1 + y2) / 2, v.coul, p, { align: v.x > 0 ? 'left' : 'right', evite: true });
+    texte(val(v.x), (x1 + x2) / 2, y1 + (v.y > 0 ? 1 : -1) * p * 0.8, v.coul, p, { evite: true });
+    texte(val(v.y), x2 + (v.x > 0 ? 1 : -1) * 7, (y1 + y2) / 2, v.coul, p, { align: v.x > 0 ? 'left' : 'right', evite: true });
   }
 }
 
@@ -478,7 +480,7 @@ function dessine() {
     if (sim.aff.angle) sim.vecteurs.forEach(dessineAngle);
   }
   if (planTest) {
-    if (planTest.composantes) sim.vecteurs.filter(v => !v.reponse || sim.vecteurs.length === 1).forEach(dessineComposantes);
+    if (planTest.composantes) sim.vecteurs.filter(v => typeof planTest.composantes === 'string' ? v.nom === planTest.composantes : !v.reponse || sim.vecteurs.length === 1).forEach(dessineComposantes);
     (planTest.arcs || []).forEach(o => {
       ligne(X(o.x), Y(o.y), X(o.x) + taille() * 3.6 * Math.cos(o.a), Y(o.y) - taille() * 3.6 * Math.sin(o.a), '#5a6a78', 1.4);
       arc(X(o.x), Y(o.y), taille() * 2.1, o.a, o.d, '#5a6a78', o.txt);

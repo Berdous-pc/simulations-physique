@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════
 
 // ══════════════════════════════════════════════════════════════════════
-//  test.js — Mode test : choix du thème, cinq questions, correction, score
+//  test.js — Mode test : choix du thème, série de 5 ou 10, correction, score
 //  Même barème que atome/ : 1 point au premier essai, 0,5 au second. Une
 //  valeur juste sans la bonne unité perd la moitié des points.
 //  Dépend de sim.js, plan.js et questions.js.
@@ -29,10 +29,12 @@ function fermerOverlay() { $('test-overlay').classList.remove('visible'); }
 
 function ouvrirChoixTest() {
   decal = 0;                           // définitions écrites pour M2
-  afficherOverlay('<h2>' + trad('Mode Test') + '</h2><p>' + trad('Choisir un thème. Chaque série compte {n} questions.', { n: TEST_N }) + '</p><div class="test-themes">' +
+  afficherOverlay('<h2>' + trad('Mode Test') + '</h2><p>' + trad('Choisir un thème.') + '</p><div class="test-themes">' +
     THEMES.map(t => '<button type="button" class="test-theme" onclick="lancerTest(\'' + t.id + '\')">' + t.titre() + '<small>' + t.niveau() + '</small></button>').join('') +
     '<button type="button" class="test-theme melange" onclick="lancerTest(\'melange\')">' + titreTheme('melange') + '<small>' + trad('Seconde et Première') + '</small></button></div>' +
-    '<div class="test-defs"><b>' + trad('Définitions utilisées') + '</b>' +
+    '<div class="test-defs"><div class="test-def test-taille"><b>' + trad('Longueur de la série') + '</b><span class="test-def-choix">' + TAILLES.map(n =>
+      '<label><input type="radio" name="taille-serie"' + (serie.n === n ? ' checked' : '') + ' onchange="regleTaille(' + n + ')"> ' + trad('{n} questions', { n: n }) + '</label>').join('') + '</span></div>' +
+    '<b>' + trad('Définitions utilisées') + '</b>' +
     choixDef('vitesse', trad('Vitesse au point {m}', { m: M(2) }), { encadre: formuleV(2, 'encadre'), suivant: formuleV(2, 'suivant') }) +
     choixDef('delta', trad('Variation de vitesse au point {m}', { m: M(2) }), { encadre: vecH('Δv_2') + ' = ' + vecH('v_3') + ' − ' + vecH('v_1'), suivant: vecH('Δv_2') + ' = ' + vecH('v_3') + ' − ' + vecH('v_2') }) + '</div>' +
     '<div class="test-modal-btns"><button type="button" class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">' + trad('Annuler') + '</button></div>');
@@ -43,9 +45,11 @@ function choixDef(nom, titre, formules) {
   return '<div class="test-def"><span>' + titre + '</span><span class="test-def-choix">' + ['encadre', 'suivant'].map(d =>
     '<label><input type="radio" name="def-' + nom + '"' + (defs[nom] === d ? ' checked' : '') + ' onchange="regleDef(\'' + nom + '\', \'' + d + '\')"> ' + formules[d] + '</label>').join('') + '</span></div>';
 }
+function regleTaille(n) { serie.n = n; try { localStorage.setItem('vecteurs-serie', n); } catch (e) { /* navigation privée */ } }
 function regleDef(nom, d) { defs[nom] = d; try { localStorage.setItem('vecteurs-defs', JSON.stringify(defs)); } catch (e) { /* navigation privée */ } }
 try {
-  const d = JSON.parse(localStorage.getItem('vecteurs-defs')) || {};
+  const n = +localStorage.getItem('vecteurs-serie'), d = JSON.parse(localStorage.getItem('vecteurs-defs')) || {};
+  if (TAILLES.includes(n)) serie.n = n;
   ['vitesse', 'delta'].forEach(n => { if (d[n] === 'suivant' || d[n] === 'encadre') defs[n] = d[n]; });
 } catch (e) { /* rien de lisible : définitions par défaut */ }
 
@@ -102,7 +106,7 @@ function chargerQuestion() {
   sim.vecteurs = []; sim.sel = null; sim.cons = null;
   Object.assign(sim.aff, { grille: true, base: false });
   planTest = { points: q.points || [], arcs: q.arcs || [], decor: q.decor || null, tracer: q.type === 'trace' || brouillon, composantes: false,
-    courbe: q.courbe || null, echelle: q.echelle || null, sansAxes: !!q.sansAxes, centre: !!q.centre, copies: q.type === 'trace' || brouillon, sansNombres: !!q.sansNombres, libre: !!q.libre || (brouillon && !!q.courbe), droite: null,
+    courbe: q.courbe || null, echelle: q.echelle || null, sansAxes: !!q.sansAxes, centre: !!q.centre, copies: q.type === 'trace' || brouillon, sansNombres: !!q.sansNombres || !!q.echelle, libre: !!q.libre || (brouillon && !!q.courbe), droite: null,
     quandTrace(v) { v.nom = q.nomReponse || (q.corrige && q.corrige.nom) || ''; v.coul = VIOLET; v.reponse = true; if (!brouillon) cacherRetour(); } };
   construitBulle();                    // planTest posé : la bulle se ferme
   poseVecteurs(q);
@@ -212,7 +216,7 @@ function terminer(q, points, juste, verdict, astuce) {
   test.points[test.idx] = points;
   planTest.tracer = planTest.copies = false;
   sim.vecteurs = sim.vecteurs.filter(v => !v.copie && !(v.reponse && q.type !== 'trace'));   // brouillon effacé
-  planTest.composantes = !!q.composantes; planTest.droite = q.droite || null;
+  planTest.composantes = q.composantes || false; planTest.droite = q.droite || null;
   montrerCorrige(q, juste);
   sim.vecteurs.forEach(v => { v.ancre = true; });
   sim.sel = null;
@@ -221,7 +225,7 @@ function terminer(q, points, juste, verdict, astuce) {
   $('btn-valider').hidden = true;
   document.querySelectorAll('.test-brouillon').forEach(e => { e.hidden = true; });
   $('test-reponse').hidden = q.type === 'trace';
-  const dernier = test.idx === TEST_N - 1;
+  const dernier = test.idx === test.questions.length - 1;
   retour(juste ? 'ok' : 'nok', verdict, astuce + '<div>' + q.explication + '</div>' +
     (!juste && q.type === 'trace' && !q.sansLongueur ? '<div class="test-consigne">' + trad('En vert : la réponse attendue. En violet : le vecteur tracé.') + '</div>' : ''),
     (sim.cons ? '<button type="button" class="btn-test-confirm btn-test-non" onclick="rejoue()">' + trad('▶ Rejouer') + '</button>' : '') +
@@ -257,19 +261,19 @@ function cacherRetour() { $('test-retour').hidden = true; $('test-retour').inner
 
 function questionSuivante() {
   test.idx++;
-  if (test.idx >= TEST_N) { test.idx = TEST_N - 1; afficherScore(); return; }
+  if (test.idx >= test.questions.length) { test.idx--; afficherScore(); return; }
   chargerQuestion();
 }
 
 function afficherScore() {
-  const s = scoreTest();
-  const message = s === TEST_N ? trad('Parfait !') : s >= 4 ? trad('Très bien !') : s >= 3 ? trad('Bien. Quelques points à retravailler.') : s >= 1.5 ? trad('Il faut revoir ce thème.') : trad('Reprendre le cours, puis réessayer.');
+  const s = scoreTest(), n = test.questions.length, part = s / n;
+  const message = s === n ? trad('Parfait !') : part >= 0.8 ? trad('Très bien !') : part >= 0.6 ? trad('Bien. Quelques points à retravailler.') : part >= 0.3 ? trad('Il faut revoir ce thème.') : trad('Reprendre le cours, puis réessayer.');
   // Mélange : résultat par thème, pour savoir quoi retravailler
   const bilan = test.theme !== 'melange' ? '' : '<table class="bilan">' + THEMES.filter(t => test.questions.some(q => q.theme === t.id)).map(t => {
     const l = test.questions.map((q, i) => q.theme === t.id ? test.points[i] : null).filter(p => p !== null);
     return '<tr><td>' + t.titre() + '</td><td>' + fmt(l.reduce((a, b) => a + b, 0)) + ' / ' + l.length + '</td></tr>';
   }).join('') + '</table>';
-  afficherOverlay('<h2>' + titreTheme(test.theme) + '</h2><div id="test-score-display">' + fmt(s) + ' / ' + TEST_N + '</div><p>' + message + '</p>' + bilan +
+  afficherOverlay('<h2>' + titreTheme(test.theme) + '</h2><div id="test-score-display">' + fmt(s) + ' / ' + n + '</div><p>' + message + '</p>' + bilan +
     '<div class="test-modal-btns"><button type="button" class="btn-test-confirm btn-test-oui" onclick="lancerTest(\'' + test.theme + '\')">' + trad('Nouvelle série') + '</button>' +
     '<button type="button" class="btn-test-confirm btn-test-oui" onclick="ouvrirChoixTest()">' + trad('Autre thème') + '</button>' +
     '<button type="button" class="btn-test-confirm btn-test-non" onclick="quitterTest()">' + trad('Sortir') + '</button></div>');

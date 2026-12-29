@@ -217,6 +217,19 @@ function traceVitesse(m, n, donnees) {
 }
 
 const Q_VITESSE = [
+  function evolution() {
+    const e = parmi([1, -1, 0]), m = e || Math.random() < 0.5 ? MOUVEMENTS.droite(e) : MOUVEMENTS.cercle();
+    return surMouvement(m, { enonce: trad('Les positions sont relevées à intervalles de temps égaux, de {a} à {b}. Comment évolue la valeur de la vitesse ?', { a: M(1), b: M(5) }), type: 'choix',
+      choix: [trad('Elle augmente'), trad('Elle diminue'), trad('Elle reste constante')], bon: e > 0 ? 0 : e < 0 ? 1 : 2,
+      erreurs: [{ si: () => true, msg: trad('Comparer les distances entre deux points successifs.') }],
+      explication: e > 0 ? trad('Les points sont de plus en plus écartés : la vitesse augmente.') : e < 0 ? trad('Les points sont de plus en plus serrés : la vitesse diminue.') : trad('Les points sont régulièrement espacés : la valeur de la vitesse est constante.') });
+  },
+  function lireVitesse() {
+    const m = MOUVEMENTS.droite(0), l = entier(2, 6), k = parmi([2, 5]), s = Math.sign(m.P[2].x - m.P[1].x);
+    return surMouvement(m, { enonce: trad('Lire la valeur de la vitesse {v} de la voiture.', { v: vit(2) }), echelle: { k: k, u: 'm/s' }, vecteurs: [{ nom: nV(2), x: s * l, y: 0, ox: m.P[2].x, oy: 0, coul: COUL_V[2] }], type: 'saisie',
+      champs: [{ avant: valV(2) + ' =', att: l * k, unite: 'm/s' }], erreurs: [{ si: r => memes(r[0], l), msg: ERR.echelle() }, { si: r => presque(r[0], l / k), msg: trad('Multiplier la longueur par l\'échelle.') }],
+      explication: valV(2) + ' = ' + l + ' × ' + k + ' = ' + l * k + ' m/s' });
+  },
   function calculerVitesse() {
     const m = MOUVEMENTS[parmi(['parabole', 'cercle', 'droite'])](), n = entier(2, 3), v = valeurV(m, n), a = distance(m, n, n + 1), b = distance(m, n - 1, n + 1), s = defs.vitesse === 'suivant';
     return surMouvement(m, { enonce: m.phrase + ' ' + trad('Calculer la vitesse au point {m}.', { m: M(n) }), donnees: joint([formuleV(n), donneesV(m, n)]), type: 'saisie', champs: [{ avant: valV(n) + ' =', att: v, unite: 'm/s', tol: 0.025 * v }],
@@ -232,19 +245,6 @@ const Q_VITESSE = [
   function tracerDepuisPositions() {
     const m = MOUVEMENTS[parmi(['parabole', 'cercle', 'droite'])](), n = entier(2, 3);
     return traceVitesse(m, n, donneesV(m, n));
-  },
-  function lireVitesse() {
-    const m = MOUVEMENTS.droite(0), l = entier(2, 6), k = parmi([2, 5]), s = Math.sign(m.P[2].x - m.P[1].x);
-    return surMouvement(m, { enonce: trad('Lire la valeur de la vitesse {v} de la voiture.', { v: vit(2) }), echelle: { k: k, u: 'm/s' }, vecteurs: [{ nom: nV(2), x: s * l, y: 0, ox: m.P[2].x, oy: 0, coul: COUL_V[2] }], type: 'saisie',
-      champs: [{ avant: valV(2) + ' =', att: l * k, unite: 'm/s' }], erreurs: [{ si: r => memes(r[0], l), msg: ERR.echelle() }, { si: r => presque(r[0], l / k), msg: trad('Multiplier la longueur par l\'échelle.') }],
-      explication: valV(2) + ' = ' + l + ' × ' + k + ' = ' + l * k + ' m/s' });
-  },
-  function evolution() {
-    const e = parmi([1, -1, 0]), m = e || Math.random() < 0.5 ? MOUVEMENTS.droite(e) : MOUVEMENTS.cercle();
-    return surMouvement(m, { enonce: trad('Les positions sont relevées à intervalles de temps égaux, de {a} à {b}. Comment évolue la valeur de la vitesse ?', { a: M(1), b: M(5) }), type: 'choix',
-      choix: [trad('Elle augmente'), trad('Elle diminue'), trad('Elle reste constante')], bon: e > 0 ? 0 : e < 0 ? 1 : 2,
-      erreurs: [{ si: () => true, msg: trad('Comparer les distances entre deux points successifs.') }],
-      explication: e > 0 ? trad('Les points sont de plus en plus écartés : la vitesse augmente.') : e < 0 ? trad('Les points sont de plus en plus serrés : la vitesse diminue.') : trad('Les points sont régulièrement espacés : la valeur de la vitesse est constante.') });
   }
 ];
 
@@ -267,6 +267,13 @@ const sommeF = c => F(0, c) + ' = ' + F(1, BLEU) + ' + ' + F(2, ROUGE);
 const SANS_REPERE = { sansAxes: true, centre: true };
 
 const Q_SOMME = [
+  function alignees() {
+    const s = parmi([1, -1]), inv = Math.random() < 0.6, e = echN(), [a, b] = tire(() => [entier(2, 7), entier(1, 5)], ([p, q]) => inv ? Math.abs(p - q) >= 2 : p !== q && p + q <= 8), n = inv ? Math.abs(a - b) : a + b;
+    return { enonce: trad('Donner la valeur de la somme des forces {f}.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', ...SANS_REPERE,
+      vecteurs: [{ nom: 'F_1', x: s * a, y: 0, ox: 0, oy: 0, coul: BLEU }, { nom: 'F_2', x: (inv ? -s : s) * b, y: 0, ox: inv ? 0 : s * a, oy: 0, coul: ROUGE }], type: 'saisie', champs: [{ avant: val('F') + ' =', att: n * e.k, unite: 'N' }],
+      erreurs: [{ si: r => memes(r[0], n), msg: ERR.echelle() }, { si: r => memes(r[0], (inv ? a + b : Math.abs(a - b)) * e.k), msg: inv ? trad('Les forces sont de sens opposés : les valeurs se retranchent.') : trad('Les forces sont de même sens : les valeurs s\'ajoutent.') }],
+      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, explication: trad('Longueur : {n} carreaux.', { n: (inv ? Math.max(a, b) + ' − ' + Math.min(a, b) : a + ' + ' + b) + ' = ' + n }) + ' &emsp; ' + val('F') + ' = ' + n + ' × ' + e.k + ' = ' + n * e.k + ' N' };
+  },
   function tracerSomme() {
     const [a, b] = couple(), s = plus(a, b);
     return { enonce: trad('Tracer la somme des forces {f}, à partir de l\'objet.', { f: sommeF(VIOLET) }), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b), type: 'trace', nomReponse: 'F', attendu: { ...s, ox: 0, oy: 0 },
@@ -281,25 +288,18 @@ const Q_SOMME = [
       erreurs: [{ si: r => memes(r[0], l), msg: ERR.echelle() }, { si: r => presque(r[0], (norme(a) + norme(b)) * e.k) || presque(r[0], norme(a) + norme(b)), msg: ERR.valeurs() }],
       corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, explication: trad('Longueur : {n} carreaux.', { n: l }) + ' &emsp; ' + val('F') + ' = ' + l + ' × ' + e.k + ' = ' + l * e.k + ' N' };
   },
+  function resteImmobile() {
+    const [a, b] = couple(), s = plus(a, b), oui = Math.random() < 0.5, c = oui ? oppose(s) : tire(() => alea(6, 4), v => norme(plus(v, s)) >= 2.5);
+    return { enonce: trad('L\'objet est immobile au départ, puis soumis à ces trois forces. Reste-t-il immobile ?'), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b).concat({ nom: 'F_3', x: c.x, y: c.y, ox: 0, oy: 0, coul: OCRE }),
+      type: 'choix', choix: [trad('Oui'), trad('Non')], bon: oui ? 0 : 1, unEssai: true, erreurs: [], corrige: { termes: [[1, 'F_1'], [1, 'F_2'], [1, 'F_3']], ox: 0, oy: 0, nom: 'F' },
+      explication: oui ? trad('La somme des forces est nulle : elles se compensent.') : trad('La somme des forces n\'est pas nulle : elles ne se compensent pas.') };
+  },
   function equilibre() {
     const [a, b] = couple(), s = plus(a, b), F3 = c => F(3, c);
     return { enonce: (Math.random() < 0.5 ? trad('L\'objet est immobile.') : trad('L\'objet est en mouvement rectiligne uniforme.')) + ' ' + trad('Tracer la troisième force {f}, à partir de l\'objet.', { f: F3(VIOLET) }), decor: 'objet', ...SANS_REPERE,
       vecteurs: deuxForces(a, b), type: 'trace', nomReponse: 'F_3', attendu: { ...oppose(s), ox: 0, oy: 0 },
       erreurs: [{ si: r => memeVec(r, s.x, s.y), msg: trad('C\'est la somme des deux forces. La troisième doit la compenser.') }, { si: r => memeVec(r, -s.x, -s.y), msg: ERR.origine(trad('l\'objet')) }],
       corrige: { termes: [[-1, 'F_1'], [-1, 'F_2']], ox: 0, oy: 0 }, explication: trad('Les forces se compensent :') + ' ' + F(1, BLEU) + ' + ' + F(2, ROUGE) + ' + ' + F3(VERT) + ' = ' + vecH('0') };
-  },
-  function alignees() {
-    const s = parmi([1, -1]), inv = Math.random() < 0.6, e = echN(), [a, b] = tire(() => [entier(2, 7), entier(1, 5)], ([p, q]) => inv ? Math.abs(p - q) >= 2 : p !== q && p + q <= 8), n = inv ? Math.abs(a - b) : a + b;
-    return { enonce: trad('Donner la valeur de la somme des forces {f}.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', ...SANS_REPERE,
-      vecteurs: [{ nom: 'F_1', x: s * a, y: 0, ox: 0, oy: 0, coul: BLEU }, { nom: 'F_2', x: (inv ? -s : s) * b, y: 0, ox: inv ? 0 : s * a, oy: 0, coul: ROUGE }], type: 'saisie', champs: [{ avant: val('F') + ' =', att: n * e.k, unite: 'N' }],
-      erreurs: [{ si: r => memes(r[0], n), msg: ERR.echelle() }, { si: r => memes(r[0], (inv ? a + b : Math.abs(a - b)) * e.k), msg: inv ? trad('Les forces sont de sens opposés : les valeurs se retranchent.') : trad('Les forces sont de même sens : les valeurs s\'ajoutent.') }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, explication: trad('Longueur : {n} carreaux.', { n: (inv ? Math.max(a, b) + ' − ' + Math.min(a, b) : a + ' + ' + b) + ' = ' + n }) + ' &emsp; ' + val('F') + ' = ' + n + ' × ' + e.k + ' = ' + n * e.k + ' N' };
-  },
-  function resteImmobile() {
-    const [a, b] = couple(), s = plus(a, b), oui = Math.random() < 0.5, c = oui ? oppose(s) : tire(() => alea(6, 4), v => norme(plus(v, s)) >= 2.5);
-    return { enonce: trad('L\'objet est immobile au départ, puis soumis à ces trois forces. Reste-t-il immobile ?'), decor: 'objet', ...SANS_REPERE, vecteurs: deuxForces(a, b).concat({ nom: 'F_3', x: c.x, y: c.y, ox: 0, oy: 0, coul: OCRE }),
-      type: 'choix', choix: [trad('Oui'), trad('Non')], bon: oui ? 0 : 1, unEssai: true, erreurs: [], corrige: { termes: [[1, 'F_1'], [1, 'F_2'], [1, 'F_3']], ox: 0, oy: 0, nom: 'F' },
-      explication: oui ? trad('La somme des forces est nulle : elles se compensent.') : trad('La somme des forces n\'est pas nulle : elles ne se compensent pas.') };
   }
 ];
 
@@ -310,6 +310,9 @@ const Q_SOMME = [
 // Coordonnées données en newtons
 const coordN = (i, c, v, k) => F(i, c) + ' ' + colonneH(v.x * k, v.y * k);
 const composante = (i, axe) => val('F', i + axe);
+
+// Corrigé en newtons : coordonnées, puis valeur
+const valeurCoordonnees = (x, y, n) => joint([FX() + ' = ' + fmt(x) + ' N', FY() + ' = ' + fmt(y) + ' N', val('F') + ' = √(' + par(x) + '² + ' + par(y) + '²) = ' + fmt(n) + ' N']);
 
 const Q_FORCE = [
   function lireCoordonnees() {
@@ -335,7 +338,7 @@ const Q_FORCE = [
     return { enonce: trad('Calculer la valeur de la force {f}.', { f: F(0, ROUGE) }), echelle: e, decor: 'objet', vecteurs: [force({ x: x, y: y })], type: 'saisie', champs: [{ avant: val('F') + ' =', att: 5 * e.k, unite: 'N' }], composantes: true,
       erreurs: [{ si: r => memes(r[0], 5), msg: ERR.echelle() }, { si: r => memes(r[0], 7 * e.k) || memes(r[0], 7), msg: trad('La longueur de la flèche se calcule avec le théorème de Pythagore.') },
         { si: r => memes(r[0], 25) || memes(r[0], 25 * e.k) || memes(r[0], 25 * e.k * e.k), msg: trad('Il manque la racine carrée.') }],
-      explication: trad('Longueur : {n} carreaux.', { n: '√(' + a + '² + ' + b + '²) = 5' }) + ' &emsp; ' + val('F') + ' = 5 × ' + e.k + ' = ' + 5 * e.k + ' N' };
+      explication: valeurCoordonnees(x * e.k, y * e.k, 5 * e.k) };
   },
   function valeurCalcul() {
     const [a, b, n] = parmi([[6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [9, 12, 15], [12, 9, 15], [30, 40, 50], [40, 30, 50], [12, 16, 20]]), sx = parmi([1, -1]), sy = parmi([1, -1]);
@@ -368,8 +371,7 @@ const Q_FORCE = [
     const [x, y] = parmi(TRIPLETS), e = echN(), a = tire(() => alea(6, 4), v => { const w = { x: x - v.x, y: y - v.y }; return franc(w) && Math.abs(w.x) <= 7 && Math.abs(w.y) <= 5 && Math.abs(v.x * y - v.y * x) > 4; }), b = { x: x - a.x, y: y - a.y };
     return { enonce: trad('Calculer la valeur de la somme des forces {f}.', { f: sommeF(VERT) }), echelle: e, decor: 'objet', vecteurs: deuxForces(a, b), type: 'saisie', champs: [{ avant: val('F') + ' =', att: 5 * e.k, unite: 'N' }],
       erreurs: [{ si: r => memes(r[0], 5), msg: ERR.echelle() }, { si: r => presque(r[0], (norme(a) + norme(b)) * e.k) || presque(r[0], norme(a) + norme(b)), msg: ERR.valeurs() }],
-      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' },
-      explication: F(0, VERT) + ' ' + trad('a pour coordonnées {x} et {y} carreaux.', { x: fmt(x), y: fmt(y) }) + ' &emsp; ' + val('F') + ' = √(' + Math.abs(x) + '² + ' + Math.abs(y) + '²) × ' + e.k + ' = ' + 5 * e.k + ' N' };
+      corrige: { termes: [[1, 'F_1'], [1, 'F_2']], ox: 0, oy: 0, nom: 'F' }, composantes: 'F', explication: valeurCoordonnees(x * e.k, y * e.k, 5 * e.k) };
   },
   function perpendiculaires() {
     const [a, b, n] = parmi([[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]]), e = 6 / Math.max(a, b), s = parmi([1, -1]), t = parmi([1, -1]);
@@ -413,17 +415,6 @@ function traceVitesseInconnue(m) {
 }
 
 const Q_DELTA = [
-  function deltaParabole() { return traceDelta(MOUVEMENTS.parabole()); },
-  function deltaCercle() { return traceDelta(MOUVEMENTS.cercle()); },
-  function vitesseInconnue() { return traceVitesseInconnue(MOUVEMENTS[parmi(['parabole', 'cercle', 'cercle', 'droite'])]()); },
-  function sensDelta() {
-    const cas = parmi([0, 1, 2, 3]), m = cas === 3 ? MOUVEMENTS.cercle() : MOUVEMENTS.droite([1, -1, 0][cas]), n = 3, [b, a] = bornes(n), bon = [0, 1, 3, 2][cas];
-    return surMouvement(m, { enonce: trad('Comment est dirigé le vecteur variation de vitesse {d} ?', { d: nomDelta(n, VIOLET) }), donnees: formuleD(n, VIOLET), vecteurs: [2, 3, 4].map(i => flecheV(m, i)), type: 'choix',
-      choix: [trad('Dans le sens du mouvement'), trad('En sens inverse du mouvement'), trad('Vers l\'intérieur du virage'), trad('Il est nul')], bon: bon,
-      erreurs: [{ si: () => cas === 3, msg: trad('La valeur de la vitesse est constante, mais sa direction change.') }, { si: () => true, msg: trad('Comparer les longueurs des vecteurs vitesse.') }],
-      corrige: cas === 2 ? null : { termes: [[1, nV(b)], [-1, nV(a)]], ox: m.P[n].x, oy: m.P[n].y, nom: nD(n) },
-      explication: [trad('La vitesse augmente : sa variation est dans le sens du mouvement.'), trad('La vitesse diminue : sa variation est en sens inverse du mouvement.'), trad('Le vecteur vitesse ne change pas : sa variation est nulle.'), trad('Le vecteur vitesse tourne vers l\'intérieur du virage : sa variation est dirigée de ce côté.')][cas] });
-  },
   [
   function deltaDroite() { return traceDelta(MOUVEMENTS.droite()); },
   function valeurDelta() {
@@ -435,14 +426,27 @@ const Q_DELTA = [
         { si: r => da && memes(r[0], da), msg: trad('Ce ne sont pas les bonnes vitesses. Ici : {f}.', { f: formuleD(n) }) }],
       corrige: { termes: [[1, nV(b)], [-1, nV(a)]], ox: m.P[n].x, oy: m.P[n].y, nom: nD(n) },
       explication: trad('Les deux vitesses ont la même direction et le même sens.') + ' ' + valD(n) + ' = ' + (v(b) > v(a) ? fmt(v(b)) + ' − ' + fmt(v(a)) : fmt(v(a)) + ' − ' + fmt(v(b))) + ' = ' + fmt(d) + ' m/s' });
+  }
+  ],
+  function sensDelta() {
+    const cas = parmi([0, 1, 2, 3]), m = cas === 3 ? MOUVEMENTS.cercle() : MOUVEMENTS.droite([1, -1, 0][cas]), n = 3, [b, a] = bornes(n), bon = [0, 1, 3, 2][cas];
+    return surMouvement(m, { enonce: trad('Comment est dirigé le vecteur variation de vitesse {d} ?', { d: nomDelta(n, VIOLET) }), donnees: formuleD(n, VIOLET), vecteurs: [2, 3, 4].map(i => flecheV(m, i)), type: 'choix',
+      choix: [trad('Dans le sens du mouvement'), trad('En sens inverse du mouvement'), trad('Vers l\'intérieur du virage'), trad('Il est nul')], bon: bon,
+      erreurs: [{ si: () => cas === 3, msg: trad('La valeur de la vitesse est constante, mais sa direction change.') }, { si: () => true, msg: trad('Comparer les longueurs des vecteurs vitesse.') }],
+      corrige: cas === 2 ? null : { termes: [[1, nV(b)], [-1, nV(a)]], ox: m.P[n].x, oy: m.P[n].y, nom: nD(n) },
+      explication: [trad('La vitesse augmente : sa variation est dans le sens du mouvement.'), trad('La vitesse diminue : sa variation est en sens inverse du mouvement.'), trad('Le vecteur vitesse ne change pas : sa variation est nulle.'), trad('Le vecteur vitesse tourne vers l\'intérieur du virage : sa variation est dirigée de ce côté.')][cas] });
   },
+  [
+  function deltaParabole() { return traceDelta(MOUVEMENTS.parabole()); },
+  function deltaCercle() { return traceDelta(MOUVEMENTS.cercle()); }
+  ],
   function valeurVitesseInconnue() {
     const e = parmi([1, -1]), m = MOUVEMENTS.droite(e), n = defs.delta === 'suivant' ? entier(2, 3) : 3, [b, a] = bornes(n), fin = Math.random() < 0.6, v = i => +valeurV(m, i).toFixed(1), d = Math.abs(net(v(b) - v(a))), c = fin ? b : a, o = fin ? a : b, ajout = (e > 0) === fin;
     return surMouvement(m, { enonce: m.phrase + ' ' + trad('Calculer la vitesse au point {m}.', { m: M(c) }), donnees: joint([formuleD(n), valV(o) + ' = ' + fmt(v(o)) + ' m/s', valD(n) + ' = ' + fmt(d) + ' m/s']), vecteurs: [flecheV(m, o), { nom: nD(n), ...delta(m, n), ox: m.P[n].x, oy: m.P[n].y - 1, coul: ROSE }],
       type: 'saisie', champs: [{ avant: valV(c) + ' =', att: v(c), unite: 'm/s' }], erreurs: [{ si: r => memes(Math.abs(r[0]), Math.abs(net(v(o) + (ajout ? -d : d)))), msg: e > 0 ? trad('La vitesse augmente : la vitesse finale est la plus grande.') : trad('La vitesse diminue : la vitesse finale est la plus petite.') }],
       explication: valV(c) + ' = ' + fmt(v(o)) + (ajout ? ' + ' : ' − ') + fmt(d) + ' = ' + fmt(v(c)) + ' m/s' });
-  }
-  ]
+  },
+  function vitesseInconnue() { return traceVitesseInconnue(MOUVEMENTS[parmi(['parabole', 'cercle', 'cercle', 'droite'])]()); }
 ];
 
 // ══════════════════════════════════════════════════════════════════════
@@ -452,14 +456,16 @@ const Q_DELTA = [
 const SOMME = c => vecH('ΣF', c);
 
 const Q_DYNAMIQUE = [
-  function directionForces() {
-    const m = MOUVEMENTS[courbe()](), n = 3, d = delta(m, n), p = m.P[n], [b, a] = bornes(n), v = vitesse(m, n);
-    return surMouvement(m, { enonce: m.phrase + ' ' + trad('Tracer la direction et le sens de la somme des forces {f} au point {m}.', { f: SOMME(VIOLET), m: M(n) }), donnees: joint([formuleD(n), trad('longueur libre')]), libre: true, sansLongueur: true,
-      vecteurs: [a, b].map(i => flecheV(m, i)), type: 'trace', nomReponse: 'ΣF', attendu: { ...d, ox: p.x, oy: p.y },
-      erreurs: [{ si: r => ecart(r, d, true).vecteur, msg: ERR.origine(M(n)) }, { si: r => ecart(r, oppose(d), true).vecteur, msg: ERR.sens() },
-        { si: r => ecart(r, v, true).vecteur, msg: trad('C\'est la direction de la vitesse. La somme des forces suit la variation de vitesse.') }, { si: () => true, msg: trad('Construire d\'abord la variation de vitesse : la somme des forces a même direction et même sens.') }],
-      corrige: { termes: [[1, nV(b)], [-1, nV(a)]], ox: p.x, oy: p.y, nom: nD(n), toujours: true },
-      explication: SOMME(GRIS) + ' ' + trad('a même direction et même sens que {d}.', { d: nomDelta(n, VERT) }) + (m.genre === 'parabole' ? ' ' + trad('Ici, c\'est le poids : vertical, vers le bas.') : ' ' + trad('Ici, vers l\'intérieur du virage.')) });
+  function nulleOuNon() {
+    const [m, nul] = parmi([[MOUVEMENTS.droite(0), true], [MOUVEMENTS.droite(0), true], [MOUVEMENTS.cercle(), false], [MOUVEMENTS.droite(-1), false]]);
+    return surMouvement(m, { enonce: m.phrase + ' ' + trad('La somme des forces est-elle nulle ?'), type: 'choix', choix: [trad('Oui'), trad('Non')], bon: nul ? 0 : 1, unEssai: true, vecteurs: [2, 3, 4].map(i => flecheV(m, i)),
+      explication: nul ? trad('Le vecteur vitesse est constant : les forces se compensent.') : m.genre === 'cercle' ? trad('La direction du vecteur vitesse change : les forces ne se compensent pas.') : trad('La valeur de la vitesse change : les forces ne se compensent pas.') });
+  },
+  function sensForces() {
+    const e = parmi([1, -1]), m = MOUVEMENTS.droite(e);
+    return surMouvement(m, { enonce: m.phrase + ' ' + trad('Comment est dirigée la somme des forces ?'), vecteurs: [2, 3, 4].map(i => flecheV(m, i)), type: 'choix', choix: [trad('Dans le sens du mouvement'), trad('En sens inverse du mouvement'), trad('Elle est nulle')], bon: e > 0 ? 0 : 1,
+      erreurs: [{ si: r => r === 2, msg: trad('La vitesse varie, donc la somme des forces n\'est pas nulle.') }, { si: () => true, msg: trad('La somme des forces a le même sens que la variation de vitesse.') }],
+      explication: e > 0 ? trad('La vitesse augmente : la somme des forces est dans le sens du mouvement.') : trad('La vitesse diminue : la somme des forces est en sens inverse du mouvement.') });
   },
   function valeurForces() {
     const leger = Math.random() < 0.5, m = leger ? parmi([50, 100, 200, 400]) : parmi([800, 1000, 1200, 1500]), dt = leger ? parmi([0.1, 0.2, 0.5]) : parmi([1, 2]), dv = leger ? parmi([2, 3, 4, 5]) : parmi([2, 4, 6]), kg = leger ? m / 1000 : m, f = net(kg * dv / dt);
@@ -474,16 +480,14 @@ const Q_DYNAMIQUE = [
       erreurs: [{ si: r => presque(r[0], f / m), msg: trad('Il manque la durée.') }, { si: r => presque(r[0], f / m / dt), msg: trad('Multiplier par la durée, au lieu de diviser.') }, { si: r => presque(r[0], m / f) || presque(r[0], m * dt / f), msg: trad('La force et la masse sont échangées.') }],
       explication: val('Δv') + ' = ' + val('ΣF') + ' × Δ<i>t</i> / ' + val('m') + ' = ' + f + ' × ' + dt + ' / ' + m + ' = ' + fmt(v) + ' m/s' });
   },
-  function nulleOuNon() {
-    const [m, nul] = parmi([[MOUVEMENTS.droite(0), true], [MOUVEMENTS.droite(0), true], [MOUVEMENTS.cercle(), false], [MOUVEMENTS.droite(-1), false]]);
-    return surMouvement(m, { enonce: m.phrase + ' ' + trad('La somme des forces est-elle nulle ?'), type: 'choix', choix: [trad('Oui'), trad('Non')], bon: nul ? 0 : 1, unEssai: true, vecteurs: [2, 3, 4].map(i => flecheV(m, i)),
-      explication: nul ? trad('Le vecteur vitesse est constant : les forces se compensent.') : m.genre === 'cercle' ? trad('La direction du vecteur vitesse change : les forces ne se compensent pas.') : trad('La valeur de la vitesse change : les forces ne se compensent pas.') });
-  },
-  function sensForces() {
-    const e = parmi([1, -1]), m = MOUVEMENTS.droite(e);
-    return surMouvement(m, { enonce: m.phrase + ' ' + trad('Comment est dirigée la somme des forces ?'), vecteurs: [2, 3, 4].map(i => flecheV(m, i)), type: 'choix', choix: [trad('Dans le sens du mouvement'), trad('En sens inverse du mouvement'), trad('Elle est nulle')], bon: e > 0 ? 0 : 1,
-      erreurs: [{ si: r => r === 2, msg: trad('La vitesse varie, donc la somme des forces n\'est pas nulle.') }, { si: () => true, msg: trad('La somme des forces a le même sens que la variation de vitesse.') }],
-      explication: e > 0 ? trad('La vitesse augmente : la somme des forces est dans le sens du mouvement.') : trad('La vitesse diminue : la somme des forces est en sens inverse du mouvement.') });
+  function directionForces() {
+    const m = MOUVEMENTS[courbe()](), n = 3, d = delta(m, n), p = m.P[n], [b, a] = bornes(n), v = vitesse(m, n);
+    return surMouvement(m, { enonce: m.phrase + ' ' + trad('Tracer la direction et le sens de la somme des forces {f} au point {m}.', { f: SOMME(VIOLET), m: M(n) }), donnees: joint([formuleD(n), trad('longueur libre')]), libre: true, sansLongueur: true,
+      vecteurs: [a, b].map(i => flecheV(m, i)), type: 'trace', nomReponse: 'ΣF', attendu: { ...d, ox: p.x, oy: p.y },
+      erreurs: [{ si: r => ecart(r, d, true).vecteur, msg: ERR.origine(M(n)) }, { si: r => ecart(r, oppose(d), true).vecteur, msg: ERR.sens() },
+        { si: r => ecart(r, v, true).vecteur, msg: trad('C\'est la direction de la vitesse. La somme des forces suit la variation de vitesse.') }, { si: () => true, msg: trad('Construire d\'abord la variation de vitesse : la somme des forces a même direction et même sens.') }],
+      corrige: { termes: [[1, nV(b)], [-1, nV(a)]], ox: p.x, oy: p.y, nom: nD(n), toujours: true },
+      explication: SOMME(GRIS) + ' ' + trad('a même direction et même sens que {d}.', { d: nomDelta(n, VERT) }) + (m.genre === 'parabole' ? ' ' + trad('Ici, c\'est le poids : vertical, vers le bas.') : ' ' + trad('Ici, vers l\'intérieur du virage.')) });
   }
 ];
 // Calcul sans figure imposée : une vitesse et la somme des forces, pour situer
@@ -505,12 +509,6 @@ function scene(t, nom, l) {
 }
 
 const Q_TRAVAIL = [
-  function calculerTravail() {
-    const f = parmi([10, 20, 30, 40, 50, 80]), d = parmi([2, 3, 4, 5, 10]), t = parmi([0, 60, 60, 120, 120, 90]), w = net(f * d * Math.cos(t * RAD));
-    return { ...scene(t), enonce: trad('Calculer le travail de la force {f} de A à B.', { f: F(0, ROUGE) }), donnees: joint([val('F') + ' = ' + f + ' N', 'AB = ' + d + ' m', trad('angle : {t}°', { t: t })]), type: 'saisie', champs: [{ avant: WAB() + ' =', att: w, unite: 'J' }],
-      erreurs: [{ si: r => t && memes(r[0], f * d), msg: trad('Il manque le cosinus de l\'angle.') }, { si: r => w && memes(r[0], -w), msg: trad('Vérifier le signe du cosinus.') }, { si: r => t && memes(r[0], f * d * Math.cos(t), 0.6), msg: trad('La calculatrice est réglée en radians.') }],
-      explication: WAB() + ' = ' + val('F') + ' × AB × cos α = ' + f + ' × ' + d + ' × cos(' + t + '°) = ' + fmt(w) + ' J' };
-  },
   function moteurResistant() {
     const t = parmi([0, 35, 50, 90, 90, 130, 150, 180]), sc = scene(t);
     sc.arcs.forEach(a => { if (t !== 90) a.txt = ''; });
@@ -518,11 +516,11 @@ const Q_TRAVAIL = [
       erreurs: [{ si: () => true, msg: trad('Comparer l\'angle entre la force et le déplacement à 90°.') }],
       explication: t < 90 ? trad('L\'angle est inférieur à 90° : la force aide le mouvement.') : t > 90 ? trad('L\'angle est supérieur à 90° : la force s\'oppose au mouvement.') : trad('La force est perpendiculaire au déplacement : son travail est nul.') };
   },
-  function frottements() {
-    const f = parmi([5, 10, 15, 20, 50, 100]), d = parmi([2, 3, 4, 5, 10, 20]), nf = c => vecH('f', c);
-    return { ...scene(180, 'f', 3), enonce: trad('Un objet glisse de A à B. Calculer le travail de la force de frottement {f}.', { f: nf(ROUGE) }), donnees: joint([val('f') + ' = ' + f + ' N', 'AB = ' + d + ' m']), type: 'saisie', champs: [{ avant: WAB() + ' =', att: -f * d, unite: 'J' }],
-      erreurs: [{ si: r => memes(r[0], f * d), msg: trad('La force s\'oppose au déplacement : son travail est négatif.') }, { si: r => presque(r[0], f / d) || presque(r[0], -f / d), msg: trad('Multiplier la force par la distance.') }],
-      explication: WAB() + ' = ' + f + ' × ' + d + ' × cos(180°) = ' + fmt(-f * d) + ' J' };
+  function calculerTravail() {
+    const f = parmi([10, 20, 30, 40, 50, 80]), d = parmi([2, 3, 4, 5, 10]), t = parmi([0, 60, 60, 120, 120, 90]), w = net(f * d * Math.cos(t * RAD));
+    return { ...scene(t), enonce: trad('Calculer le travail de la force {f} de A à B.', { f: F(0, ROUGE) }), donnees: joint([val('F') + ' = ' + f + ' N', 'AB = ' + d + ' m', trad('angle : {t}°', { t: t })]), type: 'saisie', champs: [{ avant: WAB() + ' =', att: w, unite: 'J' }],
+      erreurs: [{ si: r => t && memes(r[0], f * d), msg: trad('Il manque le cosinus de l\'angle.') }, { si: r => w && memes(r[0], -w), msg: trad('Vérifier le signe du cosinus.') }, { si: r => t && memes(r[0], f * d * Math.cos(t), 0.6), msg: trad('La calculatrice est réglée en radians.') }],
+      explication: WAB() + ' = ' + val('F') + ' × AB × cos α = ' + f + ' × ' + d + ' × cos(' + t + '°) = ' + fmt(w) + ' J' };
   },
   function travailPoids() {
     const p = parmi([5, 10, 20, 50, 200]), h = parmi([2, 3, 4, 5, 10]), s = parmi([1, -1]), w = -s * p * h, P = c => vecH('P', c);
@@ -530,6 +528,12 @@ const Q_TRAVAIL = [
       enonce: (s > 0 ? trad('Un objet est soulevé verticalement de A à B.') : trad('Un objet tombe verticalement de A à B.')) + ' ' + trad('Calculer le travail de son poids {p}.', { p: P(ROUGE) }), donnees: joint([val('P') + ' = ' + p + ' N', 'AB = ' + h + ' m']), type: 'saisie', champs: [{ avant: WAB() + ' =', att: w, unite: 'J' }],
       erreurs: [{ si: r => memes(r[0], -w), msg: s > 0 ? trad('L\'objet monte et le poids est vers le bas : son travail est négatif.') : trad('L\'objet descend et le poids est vers le bas : son travail est positif.') }],
       explication: WAB() + ' = ' + p + ' × ' + h + ' × cos(' + (s > 0 ? 180 : 0) + '°) = ' + fmt(w) + ' J' };
+  },
+  function frottements() {
+    const f = parmi([5, 10, 15, 20, 50, 100]), d = parmi([2, 3, 4, 5, 10, 20]), nf = c => vecH('f', c);
+    return { ...scene(180, 'f', 3), enonce: trad('Un objet glisse de A à B. Calculer le travail de la force de frottement {f}.', { f: nf(ROUGE) }), donnees: joint([val('f') + ' = ' + f + ' N', 'AB = ' + d + ' m']), type: 'saisie', champs: [{ avant: WAB() + ' =', att: -f * d, unite: 'J' }],
+      erreurs: [{ si: r => memes(r[0], f * d), msg: trad('La force s\'oppose au déplacement : son travail est négatif.') }, { si: r => presque(r[0], f / d) || presque(r[0], -f / d), msg: trad('Multiplier la force par la distance.') }],
+      explication: WAB() + ' = ' + f + ' × ' + d + ' × cos(180°) = ' + fmt(-f * d) + ' J' };
   },
   function trouverForce() {
     const f = parmi([10, 15, 20, 25, 40, 60]), d = parmi([2, 4, 5, 8, 10]), w = f * d;
@@ -551,12 +555,34 @@ const THEMES = [
   { id: 'dynamique', titre: () => trad('Variation de vitesse et forces'), niveau: () => trad('Première'), modeles: Q_DYNAMIQUE },
   { id: 'travail', titre: () => trad('Travail d\'une force'), niveau: () => trad('Première'), modeles: Q_TRAVAIL }
 ];
-const TEST_N = 5;
+// ══════════════════════════════════════════════════════════════════════
+//  Tirage d'une série
+//  Un thème a cinq places, de la plus simple à la plus difficile : l'ordre des
+//  listes Q_… est celui des questions. Une place peut contenir plusieurs
+//  modèles, au choix. En série de 10, chaque place donne deux questions.
+//  Mélange : thèmes et questions au hasard.
+// ══════════════════════════════════════════════════════════════════════
 
-// Cinq questions, une par place du thème ; une place qui contient plusieurs
-// modèles en tire un. Mélange : cinq thèmes différents.
+const TAILLES = [5, 10];
+const serie = { n: 5 };
+
 function tireSerie(idTheme) {
-  const plan = idTheme === 'melange' ? melange(THEMES).map(t => ({ theme: t.id, modele: parmi(t.modeles.flat()) }))
-    : melange(THEMES.find(t => t.id === idTheme).modeles).map(m => ({ theme: idTheme, modele: parmi([m].flat()) }));
-  return plan.slice(0, TEST_N).map(p => ({ ...p.modele(), theme: p.theme }));
+  let plan;
+  if (idTheme === 'melange') {         // les six thèmes avant d'en reprendre un, jamais deux fois le même modèle
+    const l = THEMES.map(t => ({ id: t.id, reste: melange(t.modeles.flat()) }));
+    plan = melange(l).concat(melange(l)).slice(0, serie.n).map(t => ({ theme: t.id, modele: t.reste.pop() }));
+  } else {
+    plan = THEMES.find(t => t.id === idTheme).modeles.flatMap(place => {
+      const l = [place].flat(), choix = melange(l).slice(0, serie.n / 5).sort((a, b) => l.indexOf(a) - l.indexOf(b));
+      while (choix.length < serie.n / 5) choix.push(choix[0]);
+      return choix.map(m => ({ theme: idTheme, modele: m }));
+    });
+  }
+  // Un modèle posé deux fois l'est avec d'autres valeurs
+  const vues = new Set();
+  return plan.map(p => {
+    const q = tire(p.modele, o => !vues.has(JSON.stringify(o)));
+    vues.add(JSON.stringify(q));
+    return { ...q, theme: p.theme };
+  });
 }
