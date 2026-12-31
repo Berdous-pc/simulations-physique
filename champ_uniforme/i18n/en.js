@@ -243,7 +243,7 @@ I18n.ajouter({
   "<strong>Retirer l'épingle</strong>": "<strong>Remove the pin</strong>",
   "<strong>Agrandir la fiche</strong> : tirer son coin. Les fiches suivantes prennent la même taille.": "<strong>Enlarge the card</strong>: pull its corner. The next cards take the same size.",
   "<strong>Déplacer la fiche</strong> : la faire glisser.": "<strong>Move the card</strong>: drag it.",
-  "<strong>Vecteurs affichés en ce point</strong> : chaque épingle a ses propres vecteurs.": "<strong>Vectors shown at this point</strong>: each pin has its own vectors.",
+  "<strong>Vecteurs affichés en ce point</strong> : ici, la vitesse et l'accélération. Chaque épingle a ses propres vecteurs.": "<strong>Vectors shown at this point</strong>: here, velocity and acceleration. Each pin has its own vectors.",
   "<strong>Afficher ou masquer la fiche de coordonnées</strong>": "<strong>Show or hide the coordinate card</strong>",
   "<strong>Retirer l'épingle</strong> : utile quand la fiche est masquée.": "<strong>Remove the pin</strong>: useful when the card is hidden.",
   "<strong>Épingles suivantes</strong> : elles reprennent les derniers réglages choisis.": "<strong>Next pins</strong>: they reuse the last settings chosen.",

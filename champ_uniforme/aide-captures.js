@@ -85,10 +85,20 @@ const communes = [PES, ELE].flatMap(o => [
     fleches: [[1, '#btn-pin-mode', 'haut'], [2, '.fiche .fiche-plier', 'haut', 45], [3, '.fiche .btn-icone:nth-last-child(2)', 'haut', 45],
               [4, '.fiche .btn-icone:last-child', 'droite', 50], [5, '.fiche .fiche-coin', 'droite', 50]] },
   { id: 'regler-epingle-' + o, attente: 1500,
-    async preparer() { await epingler(o); await attendre(2500); ouvrirEpingle(_simActive().analysisPoints[0]); },
-    cadre: ['#bulle-epingle', '.fiche'], marge: 45,
+    async preparer() {      // v et a ; fiche et bulle au-dessus du point, pour voir les deux flèches
+      await epingler(o);
+      const p = _simActive().analysisPoints[0];
+      p.vec.acc = true;
+      p.fiche.dy = -285;
+      await attendre(2500);
+      ouvrirEpingle(p);
+    },
+    cadre: () => {
+      const f = document.querySelector('.fiche').getBoundingClientRect(), p = pointCourse(o === PES ? 0.45 : 0.3);
+      return { x: f.left - 60, y: f.top - 12, w: f.width + 75, h: p.y - f.top + (o === PES ? 125 : 85) };
+    },
     fleches: [[1, '#bulle-epingle .vec-btn-row', 'gauche'], [2, '#bulle-epingle .pin-coords-label', 'gauche'],
-              [3, '#bulle-epingle > .btn-scene', 'droite']] },
+              [3, '#bulle-epingle > .btn-scene', 'droite', 50]] },
   { id: 'comparer-' + o, preparer() { return sauverDeux(o); },
     cadre: () => { const b = document.getElementById('legende').getBoundingClientRect();
                    return { x: b.left - 260, y: b.top - 10, w: b.width + 270, h: b.height + 60 }; },

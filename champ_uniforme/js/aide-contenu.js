@@ -378,7 +378,7 @@ const RUBRIQUES_AIDE = [
     motsCles: 'epingle vecteurs coordonnees fiche bulle reglages retirer',
     image: 'images/aide/regler-epingle-{onglet}.webp',
     html: `
-      <p data-fleche="1"><strong>Vecteurs affichés en ce point</strong> : chaque épingle a ses propres vecteurs.</p>
+      <p data-fleche="1"><strong>Vecteurs affichés en ce point</strong> : ici, la vitesse et l'accélération. Chaque épingle a ses propres vecteurs.</p>
       <p data-fleche="2"><strong>Afficher ou masquer la fiche de coordonnées</strong></p>
       <p data-fleche="3"><strong>Retirer l'épingle</strong> : utile quand la fiche est masquée.</p>
       <p><strong>Épingles suivantes</strong> : elles reprennent les derniers réglages choisis.</p>`
