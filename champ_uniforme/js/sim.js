@@ -65,13 +65,18 @@ var sim = {
     energyCfg2: { runId: null, ec: true, epp: true, em: true },
 
     /* ── Vue canvas animation ── */
-    scale:   20,   // px/m (recalculé par computeScale, = scaleX en mode ortho)
+    /* Tenues par js/vue.js */
     scaleX:  20,   // px/m axe horizontal
     scaleY:  20,   // px/m axe vertical
     axisMode: 'ortho',  // 'ortho' | 'adapted'
     margeX:  65,   // marge gauche (px), place des graduations de l'axe y
-    originX: 65,   // position de l'origine O (px), calculée par computeScale
-    originY: 50,   // marge basse  (px)
+    margeY:  50,   // marge basse (px), place des graduations de l'axe x
+    originX: 65,   // position de O (px), depuis la gauche
+    originY: 50,   // position de O (px), depuis le bas
+    cadre:    null,  // bornes de la scène entière
+    vueAuto:  true,  // la vue suit la scène entière
+    vueCible: null,  // vue en cours d'approche
+    vuePosee: false,
 
     /* ── Vue projection ── */
     viewMode:   'oxy',   // 'oxy' | 'proj-x' | 'proj-y'
@@ -373,37 +378,6 @@ function computeBounds() {
     sim._ownGraphBounds = b;
 }
 
-/* ─────────────────────────────────────────────────
-   computeScale
-   Appelée après computeBounds, quand on connaît la taille du canvas.
-   margeX est la marge gauche réservée aux graduations. L'origine du repère s'y
-   trouve tant que x reste positif, et se décale vers la droite dès que la
-   scène comprend des abscisses négatives.
-───────────────────────────────────────────────── */
-function computeScale(canvasW, canvasH) {
-    var availW = canvasW - sim.margeX - 20;
-    var availH = canvasH - sim.originY - 30;
-    var v  = sim.vue || sim;
-    var sx = availW / ((v.xMax - v.xMin) * 1.05);
-    var sy = availH / (v.yMax * 1.05);
-    if (sim.axisMode === 'adapted') {
-        sim.scaleX = Math.max(2, sx);
-        sim.scaleY = Math.max(2, sy);
-    } else {
-        sim.scaleX = sim.scaleY = Math.max(2, Math.min(sx, sy));
-    }
-    sim.scale   = sim.scaleX;
-    sim.originX = sim.margeX - v.xMin * sim.scaleX;
-}
-
-/* Cadre la scène sur les bornes courantes. Elles sont mémorisées à part :
-   sim.xMin, xMax et yMax changent avec les réglages du prochain tir, alors
-   qu'un redimensionnement de la fenêtre doit conserver la vue affichée. */
-function cadrerVue(canvasW, canvasH) {
-    sim.vue = { xMin: sim.xMin, xMax: sim.xMax, yMax: sim.yMax };
-    computeScale(canvasW, canvasH);
-}
-
 /* ── Formatage nombre français ── */
 function fmt(v, dec) {
     return v.toFixed(dec).replace('.', I18n.virgule);
@@ -531,14 +505,13 @@ var simE = {
     /* ── Graphe ── */
     graphMode: 'single', graphTab1: 'x(t)', graphTab2: 'y(t)',
     /* ── Vue canvas ── */
-    scale: 1000, scaleX: 1000, scaleY: 5000,
+    scaleX: 1000, scaleY: 5000,
     axisMode: 'adapted',
-    originX: 65, originY: 200,
+    margeX: 65, originX: 65, originY: 200,
+    cadre: null, vueAuto: true, vueCible: null, vuePosee: false,
     viewMode: 'oxy', viewTrans: null, splitPhase: false,
     /* ── Échelles vecteurs (calculées par _echellesVecteursE) ── */
     vecScaleVit: 6e-6, vecScaleAcc: 1e-14, vecScaleForce: 2e17,
-    /* ── Zoom (mode parallel-x uniquement) ── */
-    zoomLevel: 0,     // 0 = affichage par défaut, <0 = dézoom, >0 = zoom sur les armatures
     /* ── Mémorise les paramètres communs propres à chaque mode d'armatures
        (particule, v0, alpha, E, écartement, deltaT), restaurés dans setArmatureModeE.
        deltaT y est donné pour une échelle de temps de 1 ── */
@@ -549,31 +522,6 @@ var simE = {
                          e: GAP_DEFAULT_PERP, deltaT: DELTAT_DEFAULT_PERP }
     },
 };
-
-/* ── Constantes de zoom (mode parallel-x) ── */
-var ZOOM_STEP      = 0.05;  // 5 cm par cran (dézoom, sur l'axe y)
-var ZOOM_MIN_LEVEL = -6;    // dézoom max : +30 cm de chaque côté sur y
-var ZOOM_MAX_LEVEL =  3;    // zoom max (3 crans depuis le mode par défaut) : yMax = 0.10, xMax = L
-var ZOOM_IN_MIN_YMAX = 0.10; // yMax au zoom maximal (inchangé quel que soit ZOOM_MAX_LEVEL)
-
-/* ── yMax / xMax effectifs, en tenant compte du zoom ──
-   (s = simE, ou l'alias "sim" pointant vers simE pendant le rendu) ── */
-function _effYMaxE(s) {
-    s = s || simE;
-    if (s.armatureMode !== 'parallel-x') return s.yMax;
-    if (s.zoomLevel <= 0) return s.yMax - s.zoomLevel * ZOOM_STEP;
-    var frac = s.zoomLevel / ZOOM_MAX_LEVEL;
-    return s.yMax - (s.yMax - ZOOM_IN_MIN_YMAX) * frac;
-}
-
-function _effXMaxE(s) {
-    s = s || simE;
-    if (s.zoomLevel <= 0) return s.xMax;
-    /* Au zoom max (ZOOM_MAX_LEVEL), l'affichage se resserre sur les armatures
-       (marge de 0,20 m retirée), en parallel-x comme en perp-x. */
-    var frac = s.zoomLevel / ZOOM_MAX_LEVEL;
-    return s.xMax - 0.20 * frac;
-}
 
 var savedRunsE       = [];
 var _nextSaveIdE     = 1;
@@ -593,21 +541,6 @@ function _updateCurrentRunColorE() {
        doit jamais réattribuer une couleur déjà en cours d'utilisation. */
     if (_currentRunColorE && used.indexOf(_currentRunColorE) === -1) return;
     _currentRunColorE = SAVE_COLORS.find(function(c) { return used.indexOf(c) === -1; }) || null;
-}
-
-function computeScaleE(canvasW, canvasH) {
-    simE.originY = Math.round(canvasH / 2);
-    var availW = canvasW - simE.originX - 20;
-    var availH = canvasH - 60;
-    /* xMax/yMax effectifs : prennent en compte le zoom (mode parallel-x uniquement) */
-    var effXMax = _effXMaxE(simE);
-    var effYMax = _effYMaxE(simE);
-    var sx = effXMax > 0 ? availW / (effXMax * 1.05) : 1000;
-    /* Marge de 3 cm au-dessus/en-dessous de la dernière graduation (±20 cm → ±23 cm affichés) */
-    var sy = effYMax > 0 ? availH / (effYMax * 2 * 1.15) : 5000;
-    simE.scaleX = Math.max(1, sx);
-    simE.scaleY = Math.max(1, sy);
-    simE.scale  = simE.scaleX;
 }
 
 /* ── Longueur des flèches ──
@@ -815,6 +748,7 @@ function computeBoundsE() {
     simE._ownMaxT = simE.maxT;
     simE._ownXMax = simE.xMax;
     simE._ownYMax = simE.yMax;
+    simE._ownYTraj = simE.yTraj = Math.max(b.y.max, -b.y.min);
 
     /* ── Graphes ── */
     if (b.ax.min === b.ax.max) { b.ax.min -= 1e12; b.ax.max += 1e12; }

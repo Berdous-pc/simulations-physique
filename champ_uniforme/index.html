@@ -91,9 +91,10 @@
         </div>
         <div class="toolbar-zoom-group" id="toolbar-zoom-group">
           <span class="toolbar-zoom-label">Zoom :</span>
-          <button id="btn-zoom-out" class="toolbar-btn toolbar-zoom-btn" onclick="zoomOutE()" title="Dézoomer">−</button>
-          <button id="btn-zoom-in"  class="toolbar-btn toolbar-zoom-btn" onclick="zoomInE()"  title="Zoomer">+</button>
-          <button id="btn-zoom-default" class="toolbar-btn" onclick="zoomDefaultE()" title="Revenir à l'affichage par défaut">Défaut</button>
+          <button id="btn-zoom-out" class="toolbar-btn toolbar-zoom-btn" onclick="zoomBouton(-1)" title="Dézoomer" aria-label="Dézoomer">−</button>
+          <button id="btn-zoom-in"  class="toolbar-btn toolbar-zoom-btn" onclick="zoomBouton(1)"  title="Zoomer" aria-label="Zoomer">+</button>
+          <button id="btn-zoom-default" class="toolbar-btn" onclick="recadrer()" title="Revenir à la vue d'ensemble">Recadrer</button>
+          <button id="btn-zoom-armatures" class="toolbar-btn" onclick="voirArmatures()" title="Gros plan sur les armatures" style="display:none">Armatures</button>
         </div>
       </div>
       <div class="toolbar-spacer"></div>
@@ -602,6 +603,7 @@
 ════════════════════════════════════════════════ -->
 <script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/vue.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/ui.js"></script>

@@ -46,7 +46,7 @@ function reglerPesanteurAide(r) {
   setViewMode('oxy');
   if (sim.useFriction) toggleFriction();
   if (sim.splitPhase) toggleSplitPhase();
-  if (sim.axisMode !== 'ortho') toggleAxisMode();
+  if (sim.axisMode !== 'ortho') toggleAxisMode(sim);
   savedRuns.forEach(run => { run.hidden = true; });
   _syncAllUI();            // recale les commandes et ramène à t = 0, à l'arrêt
   renderSavedRuns();
@@ -73,7 +73,9 @@ function reglerElectriqueAide(r) {
   savedRunsE.forEach(run => { run.hidden = true; });
   _syncAllUIE();           // recale les commandes et ramène à t = 0, à l'arrêt
   reglerCommunAide(simE, r);
-  for (let i = 0; i < (r.zoom || 0); i++) zoomInE();
+  if (simE.axisMode !== 'adapted') toggleAxisMode(simE);
+  expandBoundsGlobalE();
+  recadrer(simE);
   commitGraphBoundsE();
 }
 

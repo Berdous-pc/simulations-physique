@@ -240,7 +240,7 @@ function _animFontSize(minPx, refPx, k) {
 }
 
 /* ── Marges du repère ───────────────────────────────────────────
-   sim.margeX / sim.originY sont la marge gauche et la marge basse du
+   margeX et margeY sont la marge gauche et la marge basse du
    canvas, en px : c'est la place réservée aux étiquettes des graduations
    et aux noms d'axes (« 12,5 » aligné à droite de l'axe y, « y (m) » sous
    la pointe de la flèche, « x (m) » sous l'axe x). Fixées à 65 et 50 px,
@@ -257,9 +257,9 @@ var ANIM_MARGIN_LE_REF = 65;   // gauche, mode champ électrique
 
 function _updateAnimMargins() {
     var f = _txtScale();
-    sim.margeX   = Math.round(ANIM_MARGIN_L_REF  * f);   /* l'origine en découle : computeScale */
-    sim.originY  = Math.round(ANIM_MARGIN_B_REF  * f);
-    simE.originX = Math.round(ANIM_MARGIN_LE_REF * f);
+    sim.margeX  = Math.round(ANIM_MARGIN_L_REF  * f);
+    sim.margeY  = Math.round(ANIM_MARGIN_B_REF  * f);
+    simE.margeX = Math.round(ANIM_MARGIN_LE_REF * f);
 }
 
 /* ── Traits du repère ───────────────────────────────────────────
@@ -365,52 +365,49 @@ function initAnimCanvas() {
     _animCtx    = _animCanvas.getContext('2d');
     resizeAnimCanvas();
 
-    _animCanvas.addEventListener('pointermove', function(e) {
-        var rect = _animCanvas.getBoundingClientRect();
-        var cx = (e.clientX - rect.left) * (_animW / rect.width);
-        var cy = (e.clientY - rect.top)  * (_animH / rect.height);
-        if (activeTab === 'champ-electrique') { _updateAnimHoverE(cx, cy); }
-        else { _updateAnimHover(cx, cy); }
-    });
-    _animCanvas.addEventListener('pointerleave', function() {
-        _animHoverSnap = null;
-        _animHoverSnapE = null;
-    });
+    _initGestesVue();
+}
 
-    _animCanvas.addEventListener('click', function() {
-        if (activeTab === 'champ-electrique') { _handleClickE(); return; }
-        if (!_pinModeActive || !_animHoverSnap) return;
-        var snap = _animHoverSnap;
-        var targetList = (snap.runId === null) ? sim.analysisPoints
-                         : savedRuns[snap.runId].analysisPoints;
+function oublierSurvol() {
+    _animHoverSnap  = null;
+    _animHoverSnapE = null;
+}
 
-        /* Supprime si clic sur un pin existant (tolérance 12 px) */
-        for (var i = 0; i < targetList.length; i++) {
-            var pp = toCanvas(targetList[i].x, targetList[i].y);
-            if (Math.hypot(pp.cx - snap._cx, pp.cy - snap._cy) < 12) {
-                targetList.splice(i, 1);
-                return;
-            }
+/* Clic sur la scène : épingle le point désigné, ou retire son épingle */
+function epinglerAnim() {
+    if (activeTab === 'champ-electrique') { _handleClickE(); return; }
+    if (!_pinModeActive || !_animHoverSnap) return;
+    var snap = _animHoverSnap;
+    var targetList = (snap.runId === null) ? sim.analysisPoints
+                     : savedRuns[snap.runId].analysisPoints;
+
+    /* Supprime si clic sur un pin existant (tolérance 12 px) */
+    for (var i = 0; i < targetList.length; i++) {
+        var pp = _toCanvasSplit(targetList[i].x, targetList[i].y, targetList[i].vy);
+        if (Math.hypot(pp.cx - snap._cx, pp.cy - snap._cy) < 12) {
+            targetList.splice(i, 1);
+            return;
         }
-        if (targetList.length >= MAX_ANALYSIS_POINTS) { showAnimToast(MSG_MAX_PINS); return; }
+    }
+    if (targetList.length >= MAX_ANALYSIS_POINTS) { showAnimToast(MSG_MAX_PINS); return; }
 
-        var physCtx = (snap.runId === null)
-            ? { mass: sim.mass, g: sim.g, windForce: sim.windForce, useFriction: sim.useFriction, k: sim.k }
-            : (function(r){ return { mass: r.mass, g: r.g, windForce: r.windForce, useFriction: r.useFriction, k: 0.15 }; })(savedRuns[snap.runId]);
-        targetList.push({
-            x: snap.x, y: snap.y,
-            vx: snap.vx, vy: snap.vy,
-            ax: snap.ax, ay: snap.ay,
-            t: snap.t,
-            color: snap.color,
-            phys: physCtx
-        });
+    var physCtx = (snap.runId === null)
+        ? { mass: sim.mass, g: sim.g, windForce: sim.windForce, useFriction: sim.useFriction, k: sim.k }
+        : (function(r){ return { mass: r.mass, g: r.g, windForce: r.windForce, useFriction: r.useFriction, k: 0.15 }; })(savedRuns[snap.runId]);
+    targetList.push({
+        x: snap.x, y: snap.y,
+        vx: snap.vx, vy: snap.vy,
+        ax: snap.ax, ay: snap.ay,
+        t: snap.t,
+        color: snap.color,
+        phys: physCtx
     });
 }
 
 function resizeAnimCanvas() {
     if (!_animCanvas) return;
-    var wrap = _animCanvas.parentElement;
+    var wrap  = _animCanvas.parentElement;
+    var avant = _avantRedim();
     _animW = wrap.clientWidth  || 600;
     _animH = wrap.clientHeight || 400;
     var dpr = window.devicePixelRatio || 1;
@@ -419,7 +416,8 @@ function resizeAnimCanvas() {
     _animCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     _updateAnimMargins(); /* les marges du repère suivent la taille du texte    */
     _updateVecScales();   /* les longueurs de flèches suivent la taille du canvas */
-    computeScale(_animW, _animH);
+    _redimVue(sim,  avant, true);
+    _redimVue(simE, avant, true);
 }
 
 /* ── Angles de vue : interpolation ease-in-out entre les modes ── */
@@ -491,6 +489,17 @@ function _vecCanvasDelta(vx, vy, vecScale) {
     return { dx: cvx * len / cm, dy: cvy * len / cm };
 }
 
+/* Même rôle pour une force, mais les composantes sont dilatées comme les axes,
+   sans rétablir ensuite la longueur : la transformation reste linéaire, donc ΣF
+   est exactement la somme graphique des forces, et reste parallèle à a. En
+   repère orthonormé, le résultat est celui de _vecCanvasDelta. */
+function _forceCanvasDelta(fx, fy, vecScale) {
+    var p = _viewProjFactors();
+    var m = Math.sqrt(sim.scaleX * sim.scaleY);
+    return { dx:  fx * p.cx * vecScale * sim.scaleX / m,
+             dy: -fy * p.cy * vecScale * sim.scaleY / m };
+}
+
 /* ── Conversion coordonnées physiques → canvas ── */
 function toCanvas(px, py) {
     return {
@@ -510,7 +519,6 @@ function _niceGridStep(range, targetMajor) {
     else if (mant < 7.5) major = 5 * mag;
     else                  major = 10 * mag;
     var minor = major / 5;
-    if (minor < 0.1) minor = major;  // éviter trop de micro-marques
     return { major: major, minor: minor };
 }
 
@@ -563,7 +571,7 @@ function _gridDec(step) {
     /* Autant de décimales qu'il en faut pour écrire le pas exactement : à deux
        décimales, un pas de 0,005 m donnait « 0,01 ; 0,01 » (champ électrique,
        zoom maximal sur un petit condensateur). */
-    while (dec < 6 && Math.abs(step * Math.pow(10, dec) - Math.round(step * Math.pow(10, dec))) > 1e-6) dec++;
+    while (dec < 8 && Math.abs(step * Math.pow(10, dec) - Math.round(step * Math.pow(10, dec))) > 1e-6) dec++;
     return dec;
 }
 
@@ -607,6 +615,37 @@ function _gradLabelW(ctx, maxVal, dec, size, bold) {
 /* ── Position sol en pixels canvas (animée avec l'origine de vue) ── */
 function groundY() {
     return _animH - _viewAngles.oy;
+}
+
+/* ── Où tracer les axes ─────────────────────────────────────────
+   Ils passent par O ; si la vue l'a fait sortir du cadre, ils restent collés au
+   bord, pour que la scène garde toujours ses graduations. horsX (horsY) :
+   l'axe y (x) n'est pas à sa vraie place, et « O » n'est pas écrit. */
+function _posAxes() {
+    var o   = toCanvas(0, 0);
+    var bas = _animH - Math.max(6, _animH * 0.014) - 1.35 * _animFontSize(14, 20, 0.041);
+    var cx  = _borner(o.cx, sim.margeX, _animW - 24);
+    var cy  = _borner(o.cy, 30, bas);
+    return { cx: cx, cy: cy,
+             horsX: Math.abs(cx - o.cx) > 0.5, horsY: Math.abs(cy - o.cy) > 0.5 };
+}
+
+/* L'axe x part de O dans la vue d'ensemble d'une scène sans abscisses
+   négatives ; il traverse tout le cadre, et ses graduations avec lui, dès que
+   la vue en montre. */
+function _axeXDepuisO() {
+    return Math.abs(sim.originX - sim.margeX) < 1;
+}
+function _debutAxeX(ax) { return _axeXDepuisO() ? ax.cx - 5 : 0; }
+
+/* Rangs k des graduations k × pas visibles sur une largeur ou une hauteur de
+   px pixels, O étant à la distance o du bord */
+function _rangsVisibles(o, echelle, px, pas) {
+    return { min: Math.ceil(-o / echelle / pas), max: Math.floor((px - o) / echelle / pas) };
+}
+
+function _estMultiple(v, pas) {
+    return Math.abs(v / pas - Math.round(v / pas)) < 0.001;
 }
 
 /* ─────────────────────────────────────────────────
@@ -708,7 +747,7 @@ function drawAnim() {
    Champ de pesanteur g — grille de vecteurs orange
 ───────────────────────────────────────────────── */
 function _drawFieldG(ctx) {
-    var gndY   = groundY();
+    var gndY   = Math.min(groundY(), _animH);
     var topY   = 20;
     var rows = 2;
     /* Position du MILIEU de chaque rangée, en fraction de la bande utile.
@@ -846,30 +885,20 @@ function _drawPerspectiveFloor(ctx, horizon_y, tx) {
 
 /* ─────────────────────────────────────────────────
    Grille légère + graduations sur les axes
-   • Grandes lignes + labels tous les 5 m
-   • Petites marques sans label tous les 1 m
 ───────────────────────────────────────────────── */
-/* La vue affichée comprend-elle des abscisses négatives ? On le lit sur
-   l'origine, pas sur sim.xMin, qui vaut déjà pour le prochain tir. */
-function _vueNegative() {
-    return sim.originX > sim.margeX + 1;
-}
-
 function _drawGrid(ctx) {
-    if (sim.scaleX < 2 && sim.scaleY < 2) return;
-
-    var xMaxPhy  = (_animW - sim.originX) / sim.scaleX;
-    var xEtendue = (_animW - sim.margeX) / sim.scaleX;   /* largeur visible, côté négatif compris */
-    var yMaxPhy  = (_animH - sim.originY) / sim.scaleY;
-    var gy0      = groundY();
+    var gy0      = _posAxes().cy;
     var fontSize = _animFontSize(11, 16, 0.032);
 
     /* Pas adaptatifs pour chaque axe */
-    var xGrid    = _gridSteps(xEtendue, _animW - sim.margeX, GRID_MAJOR_PX_X);
-    var yGrid    = _gridSteps(yMaxPhy, _animH - sim.originY, GRID_MAJOR_PX_Y);
+    var xGrid    = _gridSteps((_animW - sim.margeX) / sim.scaleX, _animW - sim.margeX, GRID_MAJOR_PX_X);
+    var yGrid    = _gridSteps((_animH - sim.margeY) / sim.scaleY, _animH - sim.margeY, GRID_MAJOR_PX_Y);
     var xMajor   = xGrid.major,  xMinor = xGrid.minor;
     var yMajor   = yGrid.major,  yMinor = yGrid.minor;
-    var ixMin    = _vueNegative() ? -Math.floor(sim.originX / sim.scaleX / xMinor) : 1;
+    var ix_      = _rangsVisibles(sim.originX, sim.scaleX, _animW, xMinor);
+    if (_axeXDepuisO()) ix_.min = 1;
+    var iy_      = _rangsVisibles(sim.originY, sim.scaleY, _animH, yMinor);
+    var iyMin    = Math.max(1, iy_.min);       /* rien sous le sol */
     var xDec     = _gridDec(xMajor);
     var yDec     = _gridDec(yMajor);
 
@@ -894,13 +923,8 @@ function _drawGrid(ctx) {
     /* Titre « x (m) » : aligné à droite sur _ag.xEnd. Les graduations x sont
        centrées sur leur marque, d'où la demi-largeur du plus large label. */
     var xAxisCutoff = _ag.xEnd - _axisTitleW(ctx, 'x (m)', axesFontSz)
-                      - _gradLabelW(ctx, xMaxPhy, xDec, fontSize) / 2
+                      - _gradLabelW(ctx, ix_.max * xMinor, xDec, fontSize) / 2
                       - AXIS_TITLE_PAD;
-
-    /* Tolérance pour distinguer major vs minor (floating point) */
-    function isMultiple(v, step) {
-        return Math.abs(v / step - Math.round(v / step)) < 0.001;
-    }
 
     /* ── Grandes lignes de grille ── */
     ctx.lineWidth   = _axisLW(1);
@@ -914,9 +938,9 @@ function _drawGrid(ctx) {
         var _gapTop   = _labelMid - fontSize * 0.85;         // début de la coupure
         var _gapBot   = _labelMid + fontSize * 0.25;         // fin de la coupure
         ctx.strokeStyle = _ink(0.22 * _gcos_ty);
-        for (var ix = ixMin; ix * xMinor <= xMaxPhy * 1.05; ix++) {
+        for (var ix = ix_.min; ix <= ix_.max; ix++) {
             var gxv = ix * xMinor;
-            if (ix === 0 || !isMultiple(gxv, xMajor)) continue;
+            if (ix === 0 || !_estMultiple(gxv, xMajor)) continue;
             var p = toCanvas(gxv, 0);
             if (p.cx > xAxisCutoff) break;
             /* Segment principal : du haut jusqu'avant le label */
@@ -931,9 +955,9 @@ function _drawGrid(ctx) {
     /* Lignes horizontales (axe y) — masquées si y comprimé */
     if (_gcos_tx >= _PROJ_THRESH) {
         ctx.strokeStyle = _ink(0.22 * _gcos_tx);
-        for (var iy = 1; iy * yMinor <= yMaxPhy * 1.05; iy++) {
+        for (var iy = iyMin; iy <= iy_.max; iy++) {
             var gyv = iy * yMinor;
-            if (!isMultiple(gyv, yMajor)) continue;
+            if (!_estMultiple(gyv, yMajor)) continue;
             var p2 = toCanvas(0, gyv);
             if (p2.cy < yAxisEnd) break;
             ctx.beginPath(); ctx.moveTo(0, p2.cy); ctx.lineTo(_animW, p2.cy); ctx.stroke();
@@ -944,10 +968,10 @@ function _drawGrid(ctx) {
     /* ── Marques sur l'axe X (masquées si x comprimé) ── */
     if (_gcos_ty >= _PROJ_THRESH) {
         var _opX = Math.min(_gcos_ty, 1);
-        for (var jx = ixMin; jx * xMinor <= xMaxPhy * 1.05; jx++) {
+        for (var jx = ix_.min; jx <= ix_.max; jx++) {
             if (jx === 0) continue;
             var xv     = jx * xMinor;
-            var isMajX = isMultiple(xv, xMajor);
+            var isMajX = _estMultiple(xv, xMajor);
             var pcx    = toCanvas(xv, 0);
             if (pcx.cx > xAxisCutoff) break;
             var tLen   = isMajX ? tickMajor : tickMinor;
@@ -973,12 +997,13 @@ function _drawGrid(ctx) {
         var _opY = Math.min(_gcos_tx, 1);
         var _yAxes = _splitActive()
             ? [{ ox: _phaseOx(1), side: 1 }, { ox: _phaseOx(-1), side: -1 }]
-            : [{ ox: _viewAngles.ox, side: 1 }];
+            : [{ ox: _posAxes().cx, side: 1 }];
 
-        for (var jy = 1; jy * yMinor <= yMaxPhy * 1.05; jy++) {
+        for (var jy = iyMin; jy <= iy_.max; jy++) {
             var yv     = jy * yMinor;
-            var isMajY = isMultiple(yv, yMajor);
+            var isMajY = _estMultiple(yv, yMajor);
             var pcy    = toCanvas(0, yv);
+            if (pcy.cy > gy0) continue;
             if (pcy.cy < yAxisEnd) break;
             var tLenY  = isMajY ? tickMajor : tickMinor;
 
@@ -1023,7 +1048,7 @@ function _drawGrid(ctx) {
 ───────────────────────────────────────────────── */
 
 function _drawAxes(ctx) {
-    var origin   = toCanvas(0, 0);
+    var origin   = _posAxes();
     var fontSize = _animFontSize(14, 20, 0.041);
     var ag    = _axisGeom();
     var aLen  = ag.aLen;
@@ -1045,7 +1070,7 @@ function _drawAxes(ctx) {
     /* ── Axe X (visible tant que cos_ty > THRESH) ── */
     if (cos_ty >= THRESH) {
         var opX = Math.min(cos_ty, 1);
-        var xDebut = _vueNegative() ? 0 : _viewAngles.ox - 5;   /* l'axe traverse la scène si x peut être négatif */
+        var xDebut = _debutAxeX(origin);
         ctx.strokeStyle = _ink(0.92 * opX);
         ctx.fillStyle   = _ink(0.92 * opX);
         ctx.beginPath(); ctx.moveTo(xDebut, origin.cy); ctx.lineTo(xEnd - aBase, origin.cy); ctx.stroke();
@@ -1061,15 +1086,15 @@ function _drawAxes(ctx) {
         if (_splitActive()) {
             /* Deux axes Y : montée (gauche) + descente (droite) */
             var oxL = _phaseOx(1), oxR = _phaseOx(-1);
-            var gy  = groundY();
+            var gy  = origin.cy;
             [oxL, oxR].forEach(function(ox) {
                 ctx.beginPath(); ctx.moveTo(ox, gy + 5); ctx.lineTo(ox, yEnd + aBase); ctx.stroke();
                 _reserveInkSeg(ox, gy + 5, ox, yEnd, INK_AXIS);
                 ctx.beginPath(); ctx.moveTo(ox, yEnd); ctx.lineTo(ox - aHalf, yEnd + aLen); ctx.lineTo(ox + aHalf, yEnd + aLen); ctx.closePath(); ctx.fill();
             });
         } else {
-            ctx.beginPath(); ctx.moveTo(origin.cx, groundY() + 5); ctx.lineTo(origin.cx, yEnd + aBase); ctx.stroke();
-            _reserveInkSeg(origin.cx, groundY() + 5, origin.cx, yEnd, INK_AXIS);
+            ctx.beginPath(); ctx.moveTo(origin.cx, origin.cy + 5); ctx.lineTo(origin.cx, yEnd + aBase); ctx.stroke();
+            _reserveInkSeg(origin.cx, origin.cy + 5, origin.cx, yEnd, INK_AXIS);
             ctx.beginPath(); ctx.moveTo(origin.cx, yEnd); ctx.lineTo(origin.cx - aHalf, yEnd + aLen); ctx.lineTo(origin.cx + aHalf, yEnd + aLen); ctx.closePath(); ctx.fill();
         }
     }
@@ -1091,7 +1116,9 @@ function _drawAxes(ctx) {
 
     /* Label O */
     ctx.fillStyle    = _ink(0.95);
-    if (_splitActive()) {
+    if (origin.horsX || origin.horsY) {
+        /* O n'est pas dans le cadre */
+    } else if (_splitActive()) {
         ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
         ctx.fillText('O', _phaseOx(1),  origin.cy + fontSize + 2);
         ctx.fillText('O', _phaseOx(-1), origin.cy + fontSize + 2);
@@ -2101,7 +2128,7 @@ var _labelMaxY = null; // null = auto (ground), number = override
    En proj-y, tx reste nul : la verticale y est toujours physique, le sol
    toujours le sol, et rien ne change. */
 function _labelGroundLimit(M) {
-    var ground = toCanvas(0, 0).cy - M;
+    var ground = _borner(toCanvas(0, 0).cy - M, _animH * 0.35, _animH - M);
     var flat   = Math.min(1, Math.max(0, _viewAngles.tx / (Math.PI / 2)));
     return ground + (_animH - M - ground) * flat;
 }
@@ -2351,6 +2378,10 @@ function _reserveTextBox(ctx, text, x, y, size, weight) {
    redessinée en deux colonnes miroir, et trajPoints ne porte pas la vitesse
    qui dirait de quel côté va chaque point. Réserver la mauvaise colonne
    serait pire que de ne rien réserver. */
+function _horsCadre(p) {
+    return p.cx < 0 || p.cx > _animW || p.cy < 0 || p.cy > _animH;
+}
+
 function _reserveTrajPts(pts) {
     if (!pts || pts.length < 2 || _splitActive()) return;
     var step = Math.max(1, Math.round(pts.length / 120));
@@ -2358,6 +2389,7 @@ function _reserveTrajPts(pts) {
     for (var i = 0; i < pts.length; i += step) {
         if (_labelInk.length >= _INK_MAX) return;
         var q = toCanvas(pts[i].x, pts[i].y);
+        if (_horsCadre(q)) continue;
         _labelInk.push({ x: q.cx, y: q.cy, weight: INK_TRAJ, src: src });
     }
 }
@@ -3244,9 +3276,8 @@ function _hoverOnNamedMobile(snap) {
 
 function _drawAnimHover(ctx, snap, isPinned) {
     var p = _toCanvasSplit(snap.x, snap.y, snap.vy || 0);
-    /* Un point épinglé qui sort du cadre (zoom) ne doit plus être affiché,
-       ni lui ni ses étiquettes. */
-    if (isPinned && (p.cx < 0 || p.cx > _animW || p.cy < 0 || p.cy > _animH)) return;
+    /* Hors du cadre, un point n'est plus affiché, ni lui ni ses étiquettes */
+    if (_horsCadre(p)) return;
 
     var sh = {
         pos:    isPinned ? pinShowVecPos    : sim.showVecPos,
@@ -3290,7 +3321,18 @@ function _drawAnimHover(ctx, snap, isPinned) {
 
    Le corps était celui de _drawAnimHover seul. Le mobile en dessinait sa
    propre copie, plus courte : les mêmes flèches, sans un nom. */
+/* Milieu de la partie visible du segment qui va de p, dans le cadre, vers q */
+function _milieuVisible(p, q) {
+    var dx = q.cx - p.cx, dy = q.cy - p.cy, t = 1;
+    if (q.cx < 0)      t = Math.min(t, -p.cx / dx);
+    if (q.cx > _animW) t = Math.min(t, (_animW - p.cx) / dx);
+    if (q.cy < 0)      t = Math.min(t, -p.cy / dy);
+    if (q.cy > _animH) t = Math.min(t, (_animH - p.cy) / dy);
+    return { cx: p.cx + dx * t / 2, cy: p.cy + dy * t / 2 };
+}
+
 function _drawSnapVectors(ctx, p, snap, sh) {
+    if (_horsCadre(p)) sh.names = false;
     if (sh.names) _namedMobilePts.push({ cx: p.cx, cy: p.cy });
 
     /* ── Prépare les labels à placer ── */
@@ -3300,15 +3342,18 @@ function _drawSnapVectors(ctx, p, snap, sh) {
 
     if (sh.pos) {
         _drawVectorPos(ctx, snap.x, snap.y, 1.0);
+        var mOM = _milieuVisible(p, origin);
+        /* L'électrique se joue au dixième de millimètre près */
+        var dOM = (sim === simE) ? 4 : 2;
         toPlace.push({
-            anchorX: (origin.cx + p.cx) / 2,
-            anchorY: (origin.cy + p.cy) / 2,
+            anchorX: mOM.cx,
+            anchorY: mOM.cy,
             vecName: 'OM',
             compX: 'x', compY: 'y',
-            valX: fmt(snap.x, 2) + ' m',
-            valY: fmt(snap.y, 2) + ' m',
-            line1: 'x = ' + fmt(snap.x, 2) + ' m',
-            line2: 'y = ' + fmt(snap.y, 2) + ' m',
+            valX: fmt(snap.x, dOM) + ' m',
+            valY: fmt(snap.y, dOM) + ' m',
+            line1: 'x = ' + fmt(snap.x, dOM) + ' m',
+            line2: 'y = ' + fmt(snap.y, dOM) + ' m',
             color:  sim.armatureMode === 'perp-x' ? COL_VEC_POS_PERP : COL_VEC_POS,
             prefer: ['lower-right', 'right', 'upper-right', 'lower-left', 'left', 'upper-left', 'above', 'below'],
             showCoords: showCoords
@@ -3525,19 +3570,14 @@ function _renderForceName(ctx, lx, ly, name, color, opacity, m) {
 function _drawForcesAt(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
     var forces = [];
 
-    var _fvp = _viewProjFactors();
-    forces.push({ dx: 0, dy: phys.mass * phys.g * VEC_SCALE_FORCE * _fvp.cy, name: 'P' });
-
-    if (Math.abs(phys.windForce) > 0.01) {
-        forces.push({ dx: phys.windForce * VEC_SCALE_FORCE * _fvp.cx, dy: 0, name: 'Fv' });
+    function ajouter(fx, fy, nom) {
+        var d = _forceCanvasDelta(fx, fy, VEC_SCALE_FORCE);
+        forces.push({ dx: d.dx, dy: d.dy, name: nom });
     }
-
+    ajouter(0, -phys.mass * phys.g, 'P');
+    if (Math.abs(phys.windForce) > 0.01) ajouter(phys.windForce, 0, 'Fv');
     if (phys.useFriction && (Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01)) {
-        forces.push({
-            dx:  -phys.k * vx * VEC_SCALE_FORCE * _fvp.cx,
-            dy:   phys.k * vy * VEC_SCALE_FORCE * _fvp.cy,
-            name: 'f'
-        });
+        ajouter(-phys.k * vx, -phys.k * vy, 'f');
     }
 
     /* Flèches d'abord */
@@ -3557,11 +3597,10 @@ function _drawForcesAt(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
 }
 
 function _drawSumFAt(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
-    var _sfvp = _viewProjFactors();
     var SFx = phys.windForce - (phys.useFriction ? phys.k * vx : 0);
     var SFy = -phys.mass * phys.g - (phys.useFriction ? phys.k * vy : 0);
-    var dxPx = SFx * VEC_SCALE_FORCE * _sfvp.cx;
-    var dyPx = -SFy * VEC_SCALE_FORCE * _sfvp.cy;
+    var d = _forceCanvasDelta(SFx, SFy, VEC_SCALE_FORCE);
+    var dxPx = d.dx, dyPx = d.dy;
 
     _drawVecArrow(ctx, cx, cy, dxPx, dyPx, COL_VEC_SUMF, null, opacity);
     _reserveArrow(cx, cy, dxPx, dyPx, opacity);
@@ -3691,8 +3730,6 @@ var _splitRatio = null;
             dragRaf = null;
             resizeAnimCanvas();
             resizeGraphCanvas();
-            computeScale(_animW, _animH);
-            computeScaleE(_animW, _animH);
         }
 
         function endDrag() {
@@ -3701,8 +3738,6 @@ var _splitRatio = null;
             splitter.classList.remove('dragging');
             resizeAnimCanvas();
             resizeGraphCanvas();
-            computeScale(_animW, _animH);
-            computeScaleE(_animW, _animH);
         }
 
         splitter.addEventListener('pointerup', endDrag);
@@ -3734,13 +3769,11 @@ function _drawBackgroundE(ctx) {
 }
 
 function _drawGridE(ctx) {
-    if (sim.scaleX < 1 && sim.scaleY < 1) return;
-    /* Bornes des graduations x/y fixées sur la plage logique (écran de détection / ±yMax),
-       pas sur la marge visuelle du canvas */
-    var xGridMax = _effXMaxE(sim);
-    var yGridMax = _effYMaxE(sim);
-    var xGrid = _gridSteps(xGridMax, xGridMax * sim.scaleX, GRID_MAJOR_PX_XE);
-    var yGrid = _gridSteps(yGridMax, yGridMax * sim.scaleY, GRID_MAJOR_PX_YE);
+    var xGrid = _gridSteps((_animW - sim.margeX) / sim.scaleX, _animW - sim.margeX, GRID_MAJOR_PX_XE);
+    var yGrid = _gridSteps(_animH / sim.scaleY, _animH, GRID_MAJOR_PX_YE);
+    var ix_   = _rangsVisibles(sim.originX, sim.scaleX, _animW, xGrid.minor);
+    if (_axeXDepuisO()) ix_.min = 1;
+    var iy_   = _rangsVisibles(sim.originY, sim.scaleY, _animH, yGrid.minor);
     var xDec  = _gridDec(xGrid.major);
     var yDec  = _gridDec(yGrid.major);
     var fontSize = _animFontSize(11, 15, 0.030);
@@ -3757,73 +3790,74 @@ function _drawGridE(ctx) {
     var yAxisEndE   = agE.yEnd + agE.aLen + 2 + axesFontSzE + AXIS_TITLE_PAD
                       + fontSize * 0.45;   /* labels y en textBaseline 'middle' : demi-hauteur d'encre */
     var xCutoffE    = agE.xEnd - _axisTitleW(ctx, 'x (m)', axesFontSzE)
-                      - _gradLabelW(ctx, xGridMax, xDec, fontSize, false) / 2
+                      - _gradLabelW(ctx, ix_.max * xGrid.minor, xDec, fontSize, false) / 2
                       - AXIS_TITLE_PAD;
-    var orig = toCanvas(0, 0);
+    var orig = _posAxes();
     /* Labels y du mode électrique : alignés à droite dans la marge gauche ; on
        ne les trace pas s'ils n'y tiennent pas plutôt que de les laisser tronquer. */
     var _yLblFitsE  = (orig.cx - tickLen - 4
-                       - _gradLabelW(ctx, yGridMax, yDec, fontSize, false)) >= 2;
+                       - Math.max(_gradLabelW(ctx, iy_.min * yGrid.minor, yDec, fontSize, false),
+                                  _gradLabelW(ctx, iy_.max * yGrid.minor, yDec, fontSize, false))) >= 2;
 
     ctx.save();
     ctx.strokeStyle = 'rgba(0,0,0,0.10)';
     ctx.lineWidth = _axisLW(1);
     ctx.setLineDash([_axisLW(4), _axisLW(4)]);
 
-    for (var ix = 1; ix * xGrid.minor <= xGridMax * 1.001; ix++) {
+    for (var ix = ix_.min; ix <= ix_.max; ix++) {
+        if (ix === 0 || !_estMultiple(ix * xGrid.minor, xGrid.major)) continue;
         var gx = toCanvas(ix * xGrid.minor, 0).cx;
-        if (gx > _animW - 5) break;
         ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, _animH); ctx.stroke();
     }
-    for (var iy = 1; iy * yGrid.minor <= yGridMax * 1.001; iy++) {
-        var gyP = toCanvas(0,  iy * yGrid.minor).cy;
-        var gyN = toCanvas(0, -iy * yGrid.minor).cy;
-        if (gyP >= 5)          { ctx.beginPath(); ctx.moveTo(0, gyP); ctx.lineTo(_animW, gyP); ctx.stroke(); }
-        if (gyN <= _animH - 5) { ctx.beginPath(); ctx.moveTo(0, gyN); ctx.lineTo(_animW, gyN); ctx.stroke(); }
+    for (var iy = iy_.min; iy <= iy_.max; iy++) {
+        if (iy === 0 || !_estMultiple(iy * yGrid.minor, yGrid.major)) continue;
+        var gy = toCanvas(0, iy * yGrid.minor).cy;
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(_animW, gy); ctx.stroke();
     }
 
     ctx.setLineDash([]);
     ctx.fillStyle = 'rgba(60,60,60,0.72)';
     ctx.font = fontSize + 'px Segoe UI, Arial';
 
+    function marque(maj) {
+        ctx.strokeStyle = 'rgba(60,60,60,' + (maj ? '0.45' : '0.22') + ')';
+        ctx.lineWidth   = _axisLW(maj ? 1.4 : 0.8);
+        return maj ? tickLen : tickLen * 0.6;
+    }
+    function chiffre(txt, x, y) {
+        ctx.fillText(txt, x, y);
+        _reserveTextBox(ctx, txt, x, y, fontSize, INK_GRAD);
+    }
+
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    for (var jx = 1; jx * xGrid.minor <= xGridMax * 1.001; jx++) {
-        var xv = jx * xGrid.minor;
-        var isMaj = Math.abs(xv / xGrid.major - Math.round(xv / xGrid.major)) < 0.001;
+    for (var jx = ix_.min; jx <= ix_.max; jx++) {
+        if (jx === 0) continue;
+        var xv  = jx * xGrid.minor, majX = _estMultiple(xv, xGrid.major);
         var gx2 = toCanvas(xv, 0).cx;
         if (gx2 > _animW - 5 || gx2 > xCutoffE) break;
-        ctx.strokeStyle = 'rgba(60,60,60,' + (isMaj ? '0.45' : '0.22') + ')';
-        ctx.lineWidth = _axisLW(isMaj ? 1.4 : 0.8);
-        ctx.beginPath(); ctx.moveTo(gx2, orig.cy - tickLen); ctx.lineTo(gx2, orig.cy + tickLen); ctx.stroke();
-        if (isMaj) ctx.fillText(fmt(xv, xDec), gx2, orig.cy + tickLen + 2);
-        if (isMaj) _reserveTextBox(ctx, fmt(xv, xDec), gx2, orig.cy + tickLen + 2, fontSize, INK_GRAD);
+        var lx  = marque(majX);
+        ctx.beginPath(); ctx.moveTo(gx2, orig.cy - lx); ctx.lineTo(gx2, orig.cy + lx); ctx.stroke();
+        if (majX && gx2 - ctx.measureText(fmt(xv, xDec)).width / 2 >= 2)
+            chiffre(fmt(xv, xDec), gx2, orig.cy + tickLen + 2);
     }
+    /* Marques : jusqu'au bord. Labels : seulement s'ils ne passent ni sous
+       « y (m) » (en haut) ni hors du canvas (en bas). */
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    for (var jy = 1; jy * yGrid.minor <= yGridMax * 1.001; jy++) {
-        var yv = jy * yGrid.minor;
-        var isMaj2 = Math.abs(yv / yGrid.major - Math.round(yv / yGrid.major)) < 0.001;
-        var pcyP = toCanvas(0,  yv).cy;
-        var pcyN = toCanvas(0, -yv).cy;
-        var ck = 'rgba(60,60,60,' + (isMaj2 ? '0.45' : '0.22') + ')';
-        ctx.strokeStyle = ck; ctx.lineWidth = _axisLW(isMaj2 ? 1.4 : 0.8);
-        /* Marques : jusqu'au bord. Labels : seulement s'ils ne passent ni sous
-           « y (m) » (en haut) ni hors du canvas (en bas). */
-        if (pcyP >= 5) {
-            ctx.beginPath(); ctx.moveTo(orig.cx - tickLen, pcyP); ctx.lineTo(orig.cx + tickLen, pcyP); ctx.stroke();
-            if (isMaj2 && _yLblFitsE && pcyP >= yAxisEndE) ctx.fillText(fmt(yv, yDec), orig.cx - tickLen - 4, pcyP);
-            if (isMaj2 && _yLblFitsE && pcyP >= yAxisEndE) _reserveTextBox(ctx, fmt(yv, yDec), orig.cx - tickLen - 4, pcyP, fontSize, INK_GRAD);
-        }
-        if (pcyN <= _animH - 5) {
-            ctx.beginPath(); ctx.moveTo(orig.cx - tickLen, pcyN); ctx.lineTo(orig.cx + tickLen, pcyN); ctx.stroke();
-            if (isMaj2 && _yLblFitsE && pcyN <= _animH - fontSize * 0.45 - 3) ctx.fillText(fmt(-yv, yDec), orig.cx - tickLen - 4, pcyN);
-            if (isMaj2 && _yLblFitsE && pcyN <= _animH - fontSize * 0.45 - 3) _reserveTextBox(ctx, fmt(-yv, yDec), orig.cx - tickLen - 4, pcyN, fontSize, INK_GRAD);
-        }
+    for (var jy = iy_.min; jy <= iy_.max; jy++) {
+        if (jy === 0) continue;
+        var yv  = jy * yGrid.minor, majY = _estMultiple(yv, yGrid.major);
+        var gy2 = toCanvas(0, yv).cy;
+        if (gy2 < 5 || gy2 > _animH - 5) continue;
+        var ly  = marque(majY);
+        ctx.beginPath(); ctx.moveTo(orig.cx - ly, gy2); ctx.lineTo(orig.cx + ly, gy2); ctx.stroke();
+        if (majY && _yLblFitsE && gy2 >= yAxisEndE && gy2 <= _animH - fontSize * 0.45 - 3)
+            chiffre(fmt(yv, yDec), orig.cx - tickLen - 4, gy2);
     }
     ctx.restore();
 }
 
 function _drawAxesE(ctx) {
-    var orig = toCanvas(0, 0);
+    var orig = _posAxes();
     var ag   = _axisGeom();
     var fontSize = _animFontSize(13, 18, 0.038);
     ctx.save();
@@ -3832,7 +3866,7 @@ function _drawAxesE(ctx) {
     ctx.lineWidth   = _axisLW(2);
 
     /* Axe X */
-    ctx.beginPath(); ctx.moveTo(orig.cx - 5, orig.cy); ctx.lineTo(ag.xEnd - ag.aBase, orig.cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(_debutAxeX(orig), orig.cy); ctx.lineTo(ag.xEnd - ag.aBase, orig.cy); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(ag.xEnd, orig.cy);
     ctx.lineTo(ag.xEnd - ag.aLen, orig.cy - ag.aHalf); ctx.lineTo(ag.xEnd - ag.aLen, orig.cy + ag.aHalf);
     ctx.closePath(); ctx.fill();
@@ -3853,8 +3887,10 @@ function _drawAxesE(ctx) {
     ctx.fillText('y (m)', orig.cx - 6, ag.yEnd + ag.aLen + 2);
     _reserveTextBox(ctx, "y (m)", orig.cx - 6, ag.yEnd + ag.aLen + 2, fontSize, INK_GRAD);
     ctx.textAlign = 'right'; ctx.textBaseline = 'top';
-    ctx.fillText('O', orig.cx - 4, orig.cy + 2);
-    _reserveTextBox(ctx, "O", orig.cx - 4, orig.cy + 2, fontSize, INK_GRAD);
+    if (!orig.horsX && !orig.horsY) {
+        ctx.fillText('O', orig.cx - 4, orig.cy + 2);
+        _reserveTextBox(ctx, "O", orig.cx - 4, orig.cy + 2, fontSize, INK_GRAD);
+    }
     ctx.restore();
 }
 
@@ -3866,7 +3902,6 @@ function _drawArmatures(ctx) {
         var topPt  = toCanvas(0, halfE);
         var botPt  = toCanvas(0, -halfE);
         var exitPt = toCanvas(sim.L, 0);
-        var scrPt  = toCanvas(sim.xMax, 0);
         var platH  = Math.max(7, Math.min(18, Math.abs(toCanvas(0, halfE).cy - toCanvas(0, halfE * 0.8).cy)));
         var platW  = exitPt.cx - topPt.cx;
         var topColor  = isPos ? '#4a90d9' : '#e06060';
@@ -3899,12 +3934,6 @@ function _drawArmatures(ctx) {
         _drawPlate(topY, topColor, topCharge, isPos ? '#2a6aaa' : '#aa3030');
         _drawPlate(botY, botColor, botCharge, isPos ? '#aa3030' : '#2a6aaa');
 
-        /* Écran droit */
-        ctx.strokeStyle = 'rgba(80,80,80,0.45)'; ctx.lineWidth = 1.8;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath(); ctx.moveTo(scrPt.cx, 10); ctx.lineTo(scrPt.cx, _animH - 10); ctx.stroke();
-        ctx.setLineDash([]);
-
     } else {
         /* perp-x */
         var halfE2   = PLATE_HALF_HEIGHT_PERP;
@@ -3912,10 +3941,9 @@ function _drawArmatures(ctx) {
         var botL  = toCanvas(0,     -halfE2);
         var topR  = toCanvas(sim.e,  halfE2);
         var botR  = toCanvas(sim.e, -halfE2);
-        var scrP2 = toCanvas(sim.xMax, 0);
         var platW2  = Math.max(6, Math.min(14, sim.scaleX * sim.e * 0.06));
         var platH2  = botL.cy - topL.cy;
-        var holeSz  = Math.max(6, Math.min(16, platH2 * 0.18));
+        var holeSz  = HOLE_HALF_HEIGHT_PERP * sim.scaleY;   /* à l'échelle : c'est là que la particule passe */
         var holeCy  = topL.cy + platH2 / 2;
         var leftColor  = isPos ? '#e06060' : '#4a90d9';
         var rightColor = isPos ? '#4a90d9' : '#e06060';
@@ -3949,13 +3977,56 @@ function _drawArmatures(ctx) {
         }
         _drawVPlate(topL.cx, leftColor,  leftCharge);
         _drawVPlate(topR.cx, rightColor, rightCharge);
-
-        /* Écran droit */
-        ctx.strokeStyle = 'rgba(80,80,80,0.45)'; ctx.lineWidth = 1.8;
-        ctx.setLineDash([6, 4]);
-        ctx.beginPath(); ctx.moveTo(scrP2.cx, 10); ctx.lineTo(scrP2.cx, _animH - 10); ctx.stroke();
-        ctx.setLineDash([]);
     }
+    ctx.restore();
+    _drawEcran(ctx);
+}
+
+/* Abscisse de l'écran d'une course, ou des réglages en cours (c = simE) */
+function _xEcran(c) {
+    return (c.armatureMode === 'perp-x' ? c.e : c.L) + DISTANCE_ECRAN;
+}
+
+function _drawEcran(ctx) {
+    var cx = toCanvas(_xEcran(sim), 0).cx;
+    if (cx < 0 || cx > _animW) return;
+    var fs = _animFontSize(11, 15, 0.030);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(80,80,80,0.45)'; ctx.lineWidth = _axisLW(1.8);
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, 10); ctx.lineTo(cx, _animH - 10); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(60,60,60,0.8)';
+    ctx.font = 'italic ' + fs + 'px Segoe UI, Arial';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText(trad('écran'), cx - 6, _animH - 8);
+    _reserveTextBox(ctx, trad('écran'), cx - 6, _animH - 8, fs, INK_GRAD);
+    ctx.restore();
+}
+
+/* Marque laissée par la particule là où elle s'arrête : un trait sur l'écran,
+   une croix sur l'armature. Rien si elle est ressortie vers la gauche. */
+function _drawImpactE(ctx, c, couleur) {
+    var pts = c.trajPoints, f = pts[pts.length - 1];
+    if (!f) return;
+    var perp   = c.armatureMode === 'perp-x', tol = 1e-6;
+    var ecran  = f.x >= _xEcran(c) - tol;
+    var plaque = perp ? f.x >= c.e - tol : Math.abs(f.y) >= c.e / 2 - tol && f.x <= c.L + tol;
+    if (!ecran && !plaque) return;
+    var p = toCanvas(f.x, f.y), r = _particleRadius();
+    ctx.save();
+    ctx.lineCap = 'round';
+    [['rgba(255,255,255,0.9)', 6], [couleur || '#2050a0', 3]].forEach(function(t) {
+        ctx.strokeStyle = t[0]; ctx.lineWidth = _axisLW(t[1]);
+        ctx.beginPath();
+        if (ecran) {
+            ctx.moveTo(p.cx - r * 1.8, p.cy); ctx.lineTo(p.cx + r * 1.8, p.cy);
+        } else {
+            ctx.moveTo(p.cx - r * 1.3, p.cy - r * 1.3); ctx.lineTo(p.cx + r * 1.3, p.cy + r * 1.3);
+            ctx.moveTo(p.cx - r * 1.3, p.cy + r * 1.3); ctx.lineTo(p.cx + r * 1.3, p.cy - r * 1.3);
+        }
+        ctx.stroke();
+    });
     ctx.restore();
 }
 
@@ -3982,42 +4053,49 @@ function _drawFieldE(ctx) {
     var f = _vecScaleFactor();
 
     if (sim.armatureMode === 'parallel-x') {
-        var xL   = sim.originX + 12;
+        var xL   = toCanvas(0, 0).cx + 12;
         var xR   = toCanvas(sim.L, 0).cx - 12;
         var cols = Math.max(3, Math.floor((xR - xL) / (50 * f)));
         var halfE  = sim.e / 2;
         var halfPx = Math.abs(toCanvas(0, halfE).cy - toCanvas(0, 0).cy);
-        var vecLen = Math.min(Math.max(14 * f, Math.min(36 * f, halfPx * 0.75)) * eScale, halfPx * 0.9);
+        /* Une rangée de part et d'autre de l'axe x, davantage en gros plan */
+        var rangs  = Math.max(1, Math.round(halfPx / (150 * f)));
+        var pasPx  = halfPx / rangs;
+        var vecLen = Math.min(Math.max(14 * f, Math.min(36 * f, pasPx * 0.75)) * eScale, pasPx * 0.9);
         var midCy  = toCanvas(0, 0).cy;
-        var rowOffset = halfPx * 0.5; /* décale chaque rangée à mi-chemin entre l'axe x et une plaque */
 
-        [-1, 1].forEach(function(side) {
-            var rowCy = midCy - side * rowOffset;
+        for (var rg = -rangs; rg < rangs; rg++) {
+            var rowCy = midCy + (rg + 0.5) * pasPx;
+            if (rowCy < -vecLen || rowCy > _animH + vecLen) continue;
             for (var c = 0; c < cols; c++) {
                 var fx = xL + c * (xR - xL) / Math.max(1, cols - 1);
+                if (fx < 0 || fx > _animW) continue;
                 var fy1 = rowCy - dir * vecLen / 2;
                 _drawVecArrow(ctx, fx, fy1, 0, dir * vecLen, COL, null, OPACITY);
             }
-        });
+        }
     } else {
         /* perp-x : miroir du mode parallel-x (colonnes ↔ rangées, x ↔ y) */
         var yT   = toCanvas(0, PLATE_HALF_HEIGHT_PERP).cy + 12;
         var yB   = toCanvas(0, -PLATE_HALF_HEIGHT_PERP).cy - 12;
         var rows = Math.max(3, Math.floor((yB - yT) / (50 * f)));
         var halfPxH = Math.abs(toCanvas(sim.e, 0).cx - toCanvas(sim.e / 2, 0).cx);
-        var vecLenH = Math.min(Math.max(14 * f, Math.min(36 * f, halfPxH * 0.75)) * eScale, halfPxH * 0.9);
+        var rangsH  = Math.max(1, Math.round(halfPxH / (150 * f)));
+        var pasPxH  = halfPxH / rangsH;
+        var vecLenH = Math.min(Math.max(14 * f, Math.min(36 * f, pasPxH * 0.75)) * eScale, pasPxH * 0.9);
         var midCx   = toCanvas(sim.e / 2, 0).cx;
-        var colOffset = halfPxH * 0.5;
         var dxd = E >= 0 ? 1 : -1;
 
-        [-1, 1].forEach(function(side) {
-            var colCx = midCx - side * colOffset;
+        for (var cg = -rangsH; cg < rangsH; cg++) {
+            var colCx = midCx + (cg + 0.5) * pasPxH;
+            if (colCx < -vecLenH || colCx > _animW + vecLenH) continue;
             for (var r = 0; r < rows; r++) {
                 var fy  = yT + r * (yB - yT) / Math.max(1, rows - 1);
+                if (fy < 0 || fy > _animH) continue;
                 var fx1 = colCx - dxd * vecLenH / 2;
                 _drawVecArrow(ctx, fx1, fy, dxd * vecLenH, 0, COL, null, OPACITY);
             }
-        });
+        }
     }
 }
 
@@ -4034,10 +4112,8 @@ function _drawForcesAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
     var _perp = sim.armatureMode === 'perp-x';
     var _col  = _perp ? COL_VEC_FORCES_PERP : COL_VEC_FORCES;
     var _op   = _perp ? 1.0 : opacity;
-    var _vp = _viewProjFactors();
-    var _sf = _vsE.force;
-    var dxPx =  phys.FEx * _sf * _vp.cx;
-    var dyPx = -phys.FEy * _sf * _vp.cy;
+    var d = _forceCanvasDelta(phys.FEx, phys.FEy, _vsE.force);
+    var dxPx = d.dx, dyPx = d.dy;
     _drawVecArrow(ctx, cx, cy, dxPx, dyPx, _col, null, _op, _perp ? VEC_LW_PERP : undefined);
     /* _op, non opacity : c'est l'opacité à laquelle la flèche est réellement
        tracée, et la vue perpendiculaire la force à 1. */
@@ -4052,10 +4128,8 @@ function _drawSumFAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
     var _perp = sim.armatureMode === 'perp-x';
     var _col  = _perp ? COL_VEC_SUMF_PERP : COL_VEC_SUMF;
     var _op   = _perp ? 1.0 : opacity;
-    var _vp = _viewProjFactors();
-    var _sf = _vsE.force;
-    var dxPx =  phys.FEx * _sf * _vp.cx;
-    var dyPx = -phys.FEy * _sf * _vp.cy;
+    var d = _forceCanvasDelta(phys.FEx, phys.FEy, _vsE.force);
+    var dxPx = d.dx, dyPx = d.dy;
     _drawVecArrow(ctx, cx, cy, dxPx, dyPx, _col, null, _op, _perp ? VEC_LW_PERP : undefined);
     /* _op, non opacity : c'est l'opacité à laquelle la flèche est réellement
        tracée, et la vue perpendiculaire la force à 1. */
@@ -4142,7 +4216,7 @@ function _drawSavedChronoSnapsE(ctx, run) {
 }
 
 function _drawParticleE(ctx) {
-    if (sim.ended && sim.trajPoints.length > 0) return;
+    if (sim.ended) _drawImpactE(ctx, sim, _currentRunColor);
     var p = toCanvas(sim.x, sim.y);
     var r = _particleRadius();
     var charge = sim.q < 0 ? '−' : '+';
@@ -4293,6 +4367,7 @@ function drawAnimE() {
             _poserEchellesE(_sr);
             if (simE.displayMode === 'trajectory' || simE.displayMode === 'both') _drawSavedTrajectory(ctx, _sr);
             if (simE.displayMode === 'chrono'     || simE.displayMode === 'both') _drawSavedChronoSnapsE(ctx, _sr);
+            if (!_replaySessionActive || _replayT >= _sr.graphData[_sr.graphData.length - 1].t) _drawImpactE(ctx, _sr, _sr.color);
             if (_replaySessionActive) {
                 var _leadE = !_leadDoneE;
                 if (_leadE) {

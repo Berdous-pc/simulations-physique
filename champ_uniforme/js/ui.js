@@ -9,10 +9,6 @@
 var activeTab = 'champ-pesanteur';
 var validTabs = ['champ-pesanteur', 'champ-electrique'];
 
-/* Mémorise sim.axisMode d'avant le passage forcé en "Adapté" sur l'onglet
-   champ électrique, pour le restaurer au retour sur champ de pesanteur. */
-var _savedAxisModeBeforeE = null;
-
 /* ─────────────────────────────────────────────────
    Boucle d'animation
 ───────────────────────────────────────────────── */
@@ -56,6 +52,7 @@ function loop(ts) {
             }
         }
 
+        avancerVue(sim, dtReal);
         drawAnim();
         drawGraph();
         _updateChrono(sim.t, false);
@@ -85,6 +82,7 @@ function loop(ts) {
             }
         }
 
+        avancerVue(simE, dtReal);
         drawAnimE();
         drawGraphE();
         _updateChrono(simE.t, true);
@@ -133,6 +131,7 @@ function init() {
     _syncAllUI();
     renderSavedRuns();
     resetSimE();
+    expandBoundsGlobalE();
     _updateCurrentRunColorE();
     commitGraphBoundsE();
     _syncAllUIE();
@@ -250,8 +249,6 @@ function _onResize() {
     resizeGraphCanvas();
     _updateToolbarDensity();
     _updateTabsScrollBtns();
-    computeScale(_animW, _animH);
-    computeScaleE(_animW, _animH);
 }
 
 window.addEventListener('resize', function () {
@@ -302,34 +299,15 @@ function setMainTab(tab) {
         renderSavedRuns();
         _buildGraphCtrl();
     }
-    _updateZoomButtonsE();
-
-    /* Repère / Vue : sans objet en champ électrique (armatures fixes, pas de projection).
-       On force le mode "Adapté" en entrant sur cet onglet, et on restaure l'état
-       précédent (Orthonormé/Adapté) au retour sur champ de pesanteur. */
-    var disableViewToolbar = (tab === 'champ-electrique');
-    if (disableViewToolbar) {
-        if (_savedAxisModeBeforeE === null) _savedAxisModeBeforeE = sim.axisMode;
-        sim.axisMode = 'adapted';
-        computeScale(_animW, _animH);
-        _updateAxisModeBtn();
-        _closeAllToolbarDropdowns();
-    } else if (_savedAxisModeBeforeE !== null) {
-        sim.axisMode = _savedAxisModeBeforeE;
-        _savedAxisModeBeforeE = null;
-        computeScale(_animW, _animH);
-        _updateAxisModeBtn();
-    }
-    var btnAxisMode = document.getElementById('btn-axis-mode');
-    var btnVueDrop  = document.getElementById('btn-vue-dropdown');
-    if (btnAxisMode) btnAxisMode.disabled = disableViewToolbar;
-    if (btnVueDrop)  btnVueDrop.disabled  = disableViewToolbar;
-
-    /* "Adapter" : champ de pesanteur uniquement. Zoom : champ électrique uniquement. */
-    var btnAdapter  = document.getElementById('btn-adapter');
-    var zoomGroup   = document.getElementById('toolbar-zoom-group');
-    if (btnAdapter) btnAdapter.style.display = disableViewToolbar ? 'none' : '';
-    if (zoomGroup)  zoomGroup.style.display  = disableViewToolbar ? '' : 'none';
+    /* Repère et zoom : réglages propres à chaque onglet. Les projections n'ont
+       pas d'objet entre des armatures, ni « Armatures » en pesanteur. */
+    var elec = (tab === 'champ-electrique');
+    _updateAxisModeBtn();
+    _majBoutonsVue();
+    document.getElementById('btn-vue-dropdown').disabled = elec;
+    document.getElementById('btn-adapter').style.display = elec ? 'none' : '';
+    var btnArm = document.getElementById('btn-zoom-armatures');
+    if (btnArm) btnArm.style.display = elec ? '' : 'none';
 
     /* Le rejeu vient d'être interrompu : les deux boutons Lancer/Pause doivent
        repasser sur le libellé correspondant à leur simulation. */
@@ -367,7 +345,6 @@ function togglePause() {
     if (sim.ended) {
         /* Remettre à zéro automatiquement si la simulation est terminée */
         resetSimAnim();
-        expandBoundsGlobal();
         commitGraphBounds();
         sim.paused = false;
     } else {
@@ -379,9 +356,8 @@ function togglePause() {
     _updatePlayBtn();
 }
 
-/* Bornes de l'animation (xMin/xMax/yMax/maxT) : ne se mettent à jour qu'au lancement
-   d'une run (bouton "Lancer"), pas à chaque changement de paramètre — voir
-   togglePause. On s'adapte à la run la plus grande (courante + runs sauvegardées
+/* Bornes de l'animation (xMin/xMax/yMax/maxT) : elles suivent les réglages en
+   direct, comme en champ électrique. On s'adapte à la run la plus grande (courante + runs sauvegardées
    visibles), comme pour commitGraphBounds ci-dessous. */
 function expandBoundsGlobal() {
     sim.xMin        = sim._ownXMin;
@@ -396,7 +372,7 @@ function expandBoundsGlobal() {
         if (r.yMax > sim.yMax) sim.yMax = r.yMax;
         if (r.maxT > sim.maxT) sim.maxT = r.maxT;
     }
-    cadrerVue(_animW, _animH);
+    cadrerVue(sim);
 }
 
 /* Bornes du graphe : ne se mettent à jour qu'au lancement d'une run (bouton "Lancer"),
@@ -431,6 +407,7 @@ function commitGraphBounds() {
    de run), pour revenir au cadrage combiné par défaut. */
 function adapterVue() {
     expandBoundsGlobal();
+    recadrer(sim);
     commitGraphBounds();
 }
 
@@ -438,6 +415,7 @@ function resetSimAnim() {
     _stopReplay();
     sim.paused = true;
     resetSim();
+    expandBoundsGlobal();
     _updateCurrentRunColor();
     _updatePlayBtn();
 }
@@ -621,22 +599,15 @@ function onSliderMass(v) {
     document.getElementById('lbl-mass').textContent = fmt(sim.mass, 2);
     resetSimAnim();
 }
-/* Comme la hauteur ci-dessous, l'abscisse de départ recadre la scène tout de
-   suite : le ballon doit rester visible pendant qu'on le place. */
 function onSliderX0(v) {
     sim.x0 = parseFloat(v);
     _setTxt('lbl-x0', fmt(sim.x0, 0));
     resetSimAnim();
-    expandBoundsGlobal();
 }
 function onSliderH(v) {
     sim.h = parseFloat(v);
     document.getElementById('lbl-h').textContent = fmt(sim.h, 0);
     resetSimAnim();
-    /* Exception : la hauteur redimensionne la zone d'animation (sol/échelle)
-       immédiatement, sans attendre "Lancer" — contrairement aux autres
-       paramètres. Le graphe, lui, reste figé (pas de commitGraphBounds). */
-    expandBoundsGlobal();
 }
 function onSliderV0(v) {
     sim.v0 = parseFloat(v);
@@ -787,27 +758,29 @@ function _setChk(id, val) {
 ═════════════════════════════════════════════════ */
 
 /* Libellés par niveau de densité ('' = complet, puis de plus en plus court) */
-var _TOOLBAR_DENSITY_LEVELS = ['', 'tb-compact', 'tb-mini'];
+var _TOOLBAR_DENSITY_LEVELS = ['', 'tb-compact', 'tb-mini', 'tb-micro'];
 var _TOOLBAR_LABELS = {
     '': {
         axisOrtho: trad('Repère : Orthonormé'), axisAdapt: trad('Repère : Adapté'),
-        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Défaut')
+        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Recadrer')
     },
     'tb-compact': {
         axisOrtho: trad('Orthonormé'), axisAdapt: trad('Adapté'),
-        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Défaut')
+        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Recadrer')
     },
     'tb-mini': {
         axisOrtho: trad('Ortho'), axisAdapt: trad('Adapté'),
         vecteurs: trad('Vect. ▾'), pin: '📍', zoomDefault: '⟲'
     }
 };
+/* Dernier cran : sans + ni −, la molette et le pincement suffisent */
+_TOOLBAR_LABELS['tb-micro'] = _TOOLBAR_LABELS['tb-mini'];
 
 /* Place minimale à laisser au groupe de droite avant de resserrer le groupe
    de gauche d'un cran. Elle dépend du niveau : au niveau complet, la droite
    comprend encore le libellé "SIMULATIONS SAUVEGARDÉES :" (~130 px) en plus
    des deux boutons d'action et d'au moins un onglet de run. */
-var _TOOLBAR_RIGHT_MIN = { '': 330, 'tb-compact': 210, 'tb-mini': 190 };
+var _TOOLBAR_RIGHT_MIN = { '': 330, 'tb-compact': 210, 'tb-mini': 190, 'tb-micro': 0 };
 
 var _toolbarDensity = '';
 
@@ -816,13 +789,14 @@ function _applyToolbarDensity(level) {
     _toolbarDensity = level;
     var tb = document.getElementById('anim-toolbar');
     if (tb) {
-        tb.classList.remove('tb-compact', 'tb-mini');
-        if (level) tb.classList.add(level);
+        tb.classList.toggle('tb-compact', level === 'tb-compact');
+        tb.classList.toggle('tb-mini',    level === 'tb-mini' || level === 'tb-micro');
+        tb.classList.toggle('tb-micro',   level === 'tb-micro');
     }
     var L = _TOOLBAR_LABELS[level];
     _setBtnLabel('btn-vecteurs-dropdown', L.vecteurs,    trad('Affichage des vecteurs'));
     _setBtnLabel('btn-pin-mode',          L.pin,         trad('Épingler un point de la trajectoire'));
-    _setBtnLabel('btn-zoom-default',      L.zoomDefault, trad("Revenir à l'affichage par défaut"));
+    _setBtnLabel('btn-zoom-default',      L.zoomDefault, trad('Revenir à la vue d\'ensemble'));
     _updateAxisModeBtn();   /* pioche les libellés dans le niveau courant */
     _lockAxisBtnWidth();
 }
@@ -856,16 +830,20 @@ function _updateAxisModeBtn() {
     var btn = document.getElementById('btn-axis-mode');
     if (!btn) return;
     var L      = _TOOLBAR_LABELS[_toolbarDensity];
-    var isOrtho = (sim.axisMode === 'ortho');
+    var isOrtho = (_simActive().axisMode === 'ortho');
     btn.textContent = isOrtho ? L.axisOrtho : L.axisAdapt;
     btn.title = isOrtho ? trad('Repère : Orthonormé — cliquer pour changer')
                         : trad('Repère : Adapté — cliquer pour changer');
     btn.classList.toggle('active', !isOrtho);
 }
 
-function toggleAxisMode() {
-    sim.axisMode = (sim.axisMode === 'ortho') ? 'adapted' : 'ortho';
-    computeScale(_animW, _animH);
+/* s : simulation dont on change le repère, celle de l'onglet ouvert par défaut */
+function toggleAxisMode(s) {
+    s = s || _simActive();
+    var avant = _avantRedim();
+    s.axisMode = (s.axisMode === 'ortho') ? 'adapted' : 'ortho';
+    cadrerVue(s);
+    if (!s.vueAuto) _redimVue(s, avant, false);
     _updateAxisModeBtn();
 }
 
@@ -892,7 +870,7 @@ function togglePinMode() {
     _pinModeActive = !_pinModeActive;
     var btn = document.getElementById('btn-pin-mode');
     if (btn) btn.classList.toggle('active', _pinModeActive);
-    if (_animCanvas) _animCanvas.style.cursor = _pinModeActive ? 'crosshair' : '';
+    if (_animCanvas) _animCanvas.classList.toggle('epingler', _pinModeActive);
 }
 
 /* ─────────────────────────────────────────────────
@@ -976,7 +954,8 @@ function adapterVueRun(id) {
     sim.xMin = xMin;
     sim.xMax = xMin < 0 ? Math.max(xMax, -0.15 * xMin) : Math.max(xMax, 2);
     sim.yMax = Math.max(yMax, run.h + 1, 1);
-    cadrerVue(_animW, _animH);
+    cadrerVue(sim);
+    recadrer(sim);
 
     /* ── Graphes : recalcul des bornes depuis les données de cette run ── */
     var data = run.graphData;
@@ -1461,7 +1440,6 @@ function _reglerLimiteE(cle, voulu, pas) {
 
 function setArmatureModeE(mode) {
     simE.armatureMode = mode;
-    simE.zoomLevel = 0;
     document.getElementById('btn-e-arm-parallel').classList.toggle('active', mode === 'parallel-x');
     document.getElementById('btn-e-arm-perp').classList.toggle('active',     mode === 'perp-x');
     document.getElementById('e-row-L').style.display   = (mode === 'parallel-x') ? '' : 'none';
@@ -1475,53 +1453,7 @@ function setArmatureModeE(mode) {
     _syncModeParamWidgetsE();
     resetSimAnimE();
     renderSavedRunsE();   /* les runs sauvegardées sont propres à chaque mode d'armatures */
-    _updateZoomButtonsE();
-}
-
-/* ─────────────────────────────────────────────────
-   Zoom (champ électrique, parallel-x et perp-x)
-   En perp-x : pas de dézoom sous l'affichage par défaut
-   (seul l'axe x est resserré sur le condensateur, l'axe y
-   n'est jamais modifié — voir _effYMaxE).
-───────────────────────────────────────────────── */
-function _zoomEnabledE() {
-    return activeTab === 'champ-electrique';
-}
-
-function _zoomMinLevelE() {
-    return simE.armatureMode === 'parallel-x' ? ZOOM_MIN_LEVEL : 0;
-}
-
-function _updateZoomButtonsE() {
-    var btnOut = document.getElementById('btn-zoom-out');
-    var btnIn  = document.getElementById('btn-zoom-in');
-    var btnDef = document.getElementById('btn-zoom-default');
-    if (!btnOut || !btnIn || !btnDef) return;
-    var enabled = _zoomEnabledE();
-    btnOut.disabled = !enabled || simE.zoomLevel <= _zoomMinLevelE();
-    btnIn.disabled  = !enabled || simE.zoomLevel >= ZOOM_MAX_LEVEL;
-    btnDef.disabled = !enabled || simE.zoomLevel === 0;
-}
-
-function zoomOutE() {
-    if (!_zoomEnabledE() || simE.zoomLevel <= _zoomMinLevelE()) return;
-    simE.zoomLevel--;
-    computeScaleE(_animW, _animH);
-    _updateZoomButtonsE();
-}
-
-function zoomInE() {
-    if (!_zoomEnabledE() || simE.zoomLevel >= ZOOM_MAX_LEVEL) return;
-    simE.zoomLevel++;
-    computeScaleE(_animW, _animH);
-    _updateZoomButtonsE();
-}
-
-function zoomDefaultE() {
-    if (!_zoomEnabledE() || simE.zoomLevel === 0) return;
-    simE.zoomLevel = 0;
-    computeScaleE(_animW, _animH);
-    _updateZoomButtonsE();
+    recadrer(simE, true);
 }
 
 /* Changer de particule conserve tous les réglages, v₀ compris : c'est à vitesse
@@ -1638,6 +1570,7 @@ function sauvegarderRunE() {
         analysisPoints: simE.analysisPoints.map(function(p) { return Object.assign({}, p); }),
         xMax:         simE._ownXMax,
         yMax:         simE._ownYMax,
+        yTraj:        simE._ownYTraj,
         maxT:         simE._ownMaxT,
         graphBounds:  JSON.parse(JSON.stringify(simE._ownGraphBounds || simE.graphBounds)),
         vecScaleVit:   simE.vecScaleVit,
@@ -1681,15 +1614,17 @@ function expandBoundsGlobalE() {
     simE.xMax = simE._ownXMax || simE.xMax;
     simE.yMax = simE._ownYMax || simE.yMax;
     simE.maxT = simE._ownMaxT || simE.maxT;
+    simE.yTraj = simE._ownYTraj;
     var visibleAB = _visibleSavedRunsE();
     for (var i = 0; i < visibleAB.length; i++) {
         var r = visibleAB[i];
         if (r.hidden) continue;
         if (r.xMax > simE.xMax) simE.xMax = r.xMax;
         if (r.yMax > simE.yMax) simE.yMax = r.yMax;
+        if (r.yTraj > simE.yTraj) simE.yTraj = r.yTraj;
         if (r.maxT > simE.maxT) simE.maxT = r.maxT;
     }
-    computeScaleE(_animW, _animH);
+    cadrerVue(simE);
 }
 
 /* Bornes du graphe : ne se mettent à jour qu'au lancement d'une run (bouton "Lancer"),

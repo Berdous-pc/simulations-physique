@@ -67,7 +67,11 @@ main {
   display: block;
   width: 100%;
   height: 100%;
+  cursor: grab;
+  touch-action: none;   /* les gestes déplacent et zooment la scène */
 }
+#anim-canvas.epingler    { cursor: crosshair; }
+#anim-canvas.deplacement { cursor: grabbing; }
 
 /* ── Bouton overlay "Séparer la phase de descente" ── */
 .anim-phase-btn {
@@ -242,6 +246,9 @@ main {
 #anim-toolbar.tb-mini .toolbar-btn        { padding: 0 5px; }
 #anim-toolbar.tb-mini .toolbar-action-btn { padding: 0 4px; }
 #anim-toolbar.tb-mini .toolbar-sep        { margin: 5px 1px; }
+#anim-toolbar.tb-micro .toolbar-zoom-btn  { display: none; }
+/* En tête : le retour à la vue d'ensemble doit rester à l'écran sur téléphone */
+#anim-toolbar.tb-micro .toolbar-zoom-group { order: -1; }
 
 #saved-runs-tabs-wrap {
   display: flex;

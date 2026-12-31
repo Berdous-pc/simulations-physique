@@ -609,24 +609,6 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         xMin = 0; xMax = 10; yMin = -1; yMax = 10;
     }
 
-    /* Zoom (armatures parallèles à l'axe x, champ électrique) : tous les graphes
-       suivent la même fenêtre que l'animation zoomée — position, vitesse et
-       accélération inclus. */
-    if (typeof activeTab !== 'undefined' && activeTab === 'champ-electrique' &&
-        sim.armatureMode === 'parallel-x' && sim.zoomLevel !== 0) {
-        var _effX = _effXMaxE(sim);
-        var _effY = _effYMaxE(sim);
-        /* vx constante en mode parallel-x (le champ ne dévie que selon y) :
-           le temps pour atteindre _effX se déduit directement de v0·cos(alpha). */
-        var _vxConst = sim.v0 * Math.cos(sim.alpha * Math.PI / 180);
-        var _effT    = Math.abs(_vxConst) > 1e-9 ? _effX / Math.abs(_vxConst) * _xScale : xMax;
-
-        if (tabKey === 'x(t)') { xMax = _effT; yMax = _effX; yMin = Math.max(yMin, 0); }
-        else if (tabKey === 'y(t)') { xMax = _effT; yMax = _effY; yMin = -_effY; }
-        else if (tabKey === 'y(x)') { xMax = _effX; yMax = _effY; yMin = -_effY; }
-        else if (_isTimeTab) { xMax = _effT; } /* vx(t), vy(t), ax(t), ay(t) */
-    }
-
     /* Vitesses/accélérations/énergie en champ électrique : écriture scientifique (3 c.s.) */
     var _isVelAccTab = (tabKey === 'vx(t)' || tabKey === 'vy(t)' || tabKey === 'ax(t)' || tabKey === 'ay(t)' || tabKey === 'ec(t)');
     var _useSciY = _isVelAccTab && typeof activeTab !== 'undefined' && activeTab === 'champ-electrique';
