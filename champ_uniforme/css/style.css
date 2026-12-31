@@ -1035,7 +1035,8 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   border-radius: 1px;
 }
 /* Position des repères = valeur de référence sur la plage du curseur */
-.tick-e-v0 { left: 14.1%; }   /* v₀ = 2,27×10⁷ m/s sur [10 ; 99,9] */
+.tick-e-v0 { left: 22.7%; }   /* v₀ = 2,27×10⁷ m/s sur [0 ; 9,99] */
+.tick-x0   { left: 50%; }     /* x₀ = 0 sur [−20 ; 20] */
 .tick-g    { left: 46.4%; }   /* g = 9,81 m/s² sur [1 ; 20] */
 .tick-wind { left: 50%; }     /* vent nul sur [−5 ; 5] */
 

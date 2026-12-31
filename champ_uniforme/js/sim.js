@@ -8,6 +8,7 @@
 
 var sim = {
     /* ── Paramètres physiques ── */
+    x0:          0,      // abscisse initiale (m), négative à gauche de l'axe y
     h:           0,      // hauteur initiale (m)
     v0:          15,     // norme vitesse initiale (m/s)
     alpha:       45,     // angle avec l'horizontal (degrés)
@@ -47,6 +48,7 @@ var sim = {
 
     /* ── Durée totale pré-calculée ── */
     maxT: 0,
+    xMin: 0,      // négatif si la scène comprend des abscisses négatives
     xMax: 0,
     yMax: 0,
 
@@ -67,7 +69,8 @@ var sim = {
     scaleX:  20,   // px/m axe horizontal
     scaleY:  20,   // px/m axe vertical
     axisMode: 'ortho',  // 'ortho' | 'adapted'
-    originX: 65,   // marge gauche (px)
+    margeX:  65,   // marge gauche (px), place des graduations de l'axe y
+    originX: 65,   // position de l'origine O (px), calculée par computeScale
     originY: 50,   // marge basse  (px)
 
     /* ── Vue projection ── */
@@ -79,360 +82,326 @@ var sim = {
 /* ── Facteurs de vitesse selon le cran du slider ── */
 var SPEED_VALUES = [0.10, 0.25, 0.50, 1.00];
 
-/* ── Constante d'intégration ── */
-var PHYS_DT = 1 / 300;  // pas de temps simulation (s)
-
 /* ── Pas d'échantillonnage des données de graphe ──
-   La physique est intégrée à 300 Hz, mais enregistrer un point de graphe à
-   chaque pas est inutilement lourd : sur un tir long (g = 1 m/s², v0 = 40,
-   α = 90° → 80 s) cela faisait 24 000 points par simulation, parcourus
-   intégralement à chaque déplacement de souris (survol) et retracés à chaque
-   frame, pour cinq simulations sauvegardées en plus de la courante.
+   Les courbes n'ont pas besoin de plus d'un point tous les 0,01 s, et un tir
+   long (g = 1 m/s², v0 = 40, α = 90° → 80 s) en ferait déjà 8 000, relus à
+   chaque déplacement de souris. Le pas s'allonge donc avec la durée du vol, et
+   se resserre sur un vol très court, dont la courbe n'aurait que deux points.
+   Il ne règle que la finesse du tracé : l'état du mobile, lui, est exact à
+   tout instant. */
+function _pasEnregistrement(T) {
+    return Math.max(Math.min(0.01, T / 150), T / 1500) || 0.01;
+}
 
-   0,01 s est choisi pour diviser exactement tous les Δt possibles du slider
-   de chronophotographie (de 0,05 à 1,00 s par pas de 0,05) : la régénération
-   des poses par _regenerateChronoSnaps, qui rééchantillonne graphData, reste
-   donc exacte. Le mode champ électrique applique déjà le même principe
-   (_nextGraphRecordE). */
-var GRAPH_REC_DT = 0.01;
-var _nextGraphRecord = 0;
+/* ══════════════════════════════════════════════════
+   TRAJET — l'état du mobile, fonction exacte du temps
+   ──────────────────────────────────────────────────
+   Un trajet est calculé une fois pour toutes à partir des réglages :
+     T          durée du mouvement (0 si le mobile ne peut pas partir)
+     etat(t)    { t, x, y, vx, vy, ax, ay } à l'instant t
+     ruptures   instants où l'accélération saute (sortie du condensateur)
+   L'animation, les bornes, la chronophotographie et le rembobinage lisent
+   tous cette même fonction : ils donnent donc les mêmes nombres, quelles que
+   soient la vitesse d'animation et la fréquence de l'écran.
+══════════════════════════════════════════════════ */
 
-/* ─────────────────────────────────────────────────
-   resetSim — réinitialise l'état au début du lancer
-───────────────────────────────────────────────── */
-function resetSim() {
-    var alphaRad = sim.alpha * Math.PI / 180;
-    sim.t  = 0;
-    sim.x  = 0;
-    sim.y  = sim.h;
-    sim.vx = sim.v0 * Math.cos(alphaRad);
-    sim.vy = sim.v0 * Math.sin(alphaRad);
-    computeAcceleration();
-    sim.trajPoints     = [{x: sim.x, y: sim.y, t: 0}];
-    sim.chronoSnaps    = [];
-    sim.graphData      = [{t:0, x:sim.x, y:sim.y, vx:sim.vx, vy:sim.vy, ax:sim.ax, ay:sim.ay}];
-    sim.analysisPoints = [];
-    sim.nextChronoTime = 0;
-    /* Le point t = 0 vient d'être enregistré : le suivant est attendu à
-       GRAPH_REC_DT (mêmes conventions que _nextGraphRecordE en électrique). */
-    _nextGraphRecord   = GRAPH_REC_DT;
-    sim.ended = false;
-    if (sim.displayMode === 'chrono' || sim.displayMode === 'both') {
-        pushChronoSnap();
-        sim.nextChronoTime = sim.deltaT;
+/* ── Champ de pesanteur ──
+   Sans frottements, l'accélération est constante : x = x₀ + v₀t + at²/2.
+   Avec f = −kv, l'équation reste linéaire et a aussi une solution exacte :
+   la vitesse rejoint sa valeur limite F/k avec la durée caractéristique
+   τ = m/k. */
+function trajetPesanteur(p) {
+    var alphaRad = p.alpha * Math.PI / 180;
+    var x0  = p.x0 || 0;
+    var vx0 = p.v0 * Math.cos(alphaRad);
+    var vy0 = p.v0 * Math.sin(alphaRad);
+    var ax0 = p.windForce / p.mass;
+    var tau = p.useFriction ? p.mass / p.k : 0;
+    var vlx = ax0 * tau, vly = -p.g * tau;      /* vitesses limites */
+    var T   = 0;
+
+    function etat(t) {
+        var s = { t: t };
+        if (tau > 0) {
+            var e = Math.exp(-t / tau);
+            s.vx = vlx + (vx0 - vlx) * e;
+            s.vy = vly + (vy0 - vly) * e;
+            s.x  = x0  + vlx * t + (vx0 - vlx) * tau * (1 - e);
+            s.y  = p.h + vly * t + (vy0 - vly) * tau * (1 - e);
+            s.ax = (vlx - s.vx) / tau;
+            s.ay = (vly - s.vy) / tau;
+        } else {
+            s.vx = vx0 + ax0 * t;
+            s.vy = vy0 - p.g * t;
+            s.x  = x0  + vx0 * t + ax0 * t * t / 2;
+            s.y  = p.h + vy0 * t - p.g * t * t / 2;
+            s.ax = ax0;
+            s.ay = -p.g;
+        }
+        /* À l'impact, y vaut 0 exactement ; la vitesse est celle que le ballon
+           a en touchant le sol. */
+        if (T > 0 && t >= T) s.y = 0;
+        return s;
     }
-    computeTrajectoryBounds();
-    computeGraphBounds();
-}
 
-/* ── Calcul accélération en fonction de l'état courant ── */
-function computeAcceleration() {
-    var Fx = sim.windForce;
-    var Fy = -sim.g * sim.mass;
-    if (sim.useFriction) {
-        Fx -= sim.k * sim.vx;
-        Fy -= sim.k * sim.vy;
+    /* Instant de l'impact. Posé au sol sans vitesse vers le haut, le ballon ne
+       décolle pas : T reste nul. */
+    var tSommet = tau > 0 ? tau * Math.log((vy0 - vly) / -vly) : vy0 / p.g;
+    if (p.h > 0 || vy0 > 1e-9) {
+        var tSol = (vy0 + Math.sqrt(vy0 * vy0 + 2 * p.g * p.h)) / p.g;
+        if (tau > 0) {
+            /* Après le sommet, y ne fait que décroître : une seule solution,
+               encadrée puis resserrée par dichotomie. */
+            var lo = tSommet, hi = tSol;
+            while (etat(hi).y > 0) hi *= 2;
+            for (var i = 0; i < 60; i++) {
+                var mid = (lo + hi) / 2;
+                if (etat(mid).y > 0) lo = mid; else hi = mid;
+            }
+            tSol = hi;
+        }
+        T = tSol;
     }
-    sim.ax = Fx / sim.mass;
-    sim.ay = Fy / sim.mass;
+    return { T: T, etat: etat, ruptures: [], tSommet: tSommet };
 }
 
-/* ── Euler-Cromer, un pas de dt ── */
-function stepPhysics(dt) {
-    computeAcceleration();
-    sim.vx += sim.ax * dt;
-    sim.vy += sim.ay * dt;
-    sim.x  += sim.vx * dt;
-    sim.y  += sim.vy * dt;
-    sim.t  += dt;
+/* ══════════════════════════════════════════════════
+   DÉROULEMENT — commun aux deux onglets (s = sim ou simE)
+══════════════════════════════════════════════════ */
+
+function _point(s) {
+    return { t: s.t, x: s.x, y: s.y, vx: s.vx, vy: s.vy, ax: s.ax, ay: s.ay, mass: s.mass };
 }
 
-/* ── Enregistre un snapshot chronophotographie ── */
-function pushChronoSnap() {
-    sim.chronoSnaps.push({
-        x: sim.x, y: sim.y,
-        vx: sim.vx, vy: sim.vy,
-        ax: sim.ax, ay: sim.ay,
-        t: sim.t
-    });
+function _poser(s, e) {
+    s.t = e.t; s.x = e.x; s.y = e.y;
+    s.vx = e.vx; s.vy = e.vy;
+    s.ax = e.ax; s.ay = e.ay;
 }
 
-/* ── Avance la simulation de dtReal secondes réelles ── */
-function advanceSim(dtReal) {
-    if (sim.paused || sim.ended) return;
+/* Ramène s au départ du trajet tr.
+   pas : pas d'enregistrement des graphes ; ecartMin : distance entre deux
+   points de la trajectoire tracée. */
+function _initTrajet(s, tr, pas, ecartMin) {
+    s._trajet   = tr;
+    s._pas      = pas;
+    s._ecartMin = ecartMin;
+    _poser(s, tr.etat(0));
+    s.trajPoints     = [{ x: s.x, y: s.y, t: 0 }];
+    s.graphData      = [_point(s)];
+    s.analysisPoints = [];
+    s._prochainPoint = pas;
+    s.ended = false;
+    _regenererChrono(s);
+}
 
-    var dtSim = dtReal * sim.speedFactor;
-    var elapsed = 0;
+/* Chronophotographie : un instantané à chaque multiple de Δt déjà passé */
+function _regenererChrono(s) {
+    s.chronoSnaps = [];
+    if (s.displayMode === 'chrono' || s.displayMode === 'both') {
+        for (var n = 0; n * s.deltaT <= s.t; n++) {
+            var e = s._trajet.etat(n * s.deltaT);
+            e.mass = s.mass;
+            s.chronoSnaps.push(e);
+        }
+    }
+    s.nextChronoTime = s.chronoSnaps.length * s.deltaT;
+}
 
-    while (elapsed < dtSim) {
-        var step = Math.min(PHYS_DT, dtSim - elapsed);
-        stepPhysics(step);
-        elapsed += step;
+/* Avance s de dt secondes simulées, en s'arrêtant à chaque instant à
+   enregistrer : point de graphe, instantané, rupture, impact. */
+function _avancer(s, dt) {
+    var tr     = s._trajet;
+    var fin    = Math.min(s.t + dt, tr.T);
+    var chrono = (s.displayMode === 'chrono' || s.displayMode === 'both');
+    var tn, i, rupture;
 
-        /* Enregistrement trajectoire (toutes les 2 frames env.) */
-        if (sim.trajPoints.length === 0 ||
-            Math.hypot(sim.x - sim.trajPoints[sim.trajPoints.length-1].x,
-                       sim.y - sim.trajPoints[sim.trajPoints.length-1].y) > 0.05) {
-            sim.trajPoints.push({x: sim.x, y: sim.y, t: sim.t});
+    do {
+        tn = Math.min(fin, s._prochainPoint);
+        if (chrono) tn = Math.min(tn, s.nextChronoTime);
+        rupture = false;
+        for (i = 0; i < tr.ruptures.length; i++) {
+            if (tr.ruptures[i] > s.t && tr.ruptures[i] <= tn) {
+                tn = tr.ruptures[i];
+                rupture = true;
+                break;
+            }
         }
 
-        /* Enregistrement données graphes (voir GRAPH_REC_DT) */
-        if (sim.t >= _nextGraphRecord) {
-            sim.graphData.push({
-                t: sim.t, x: sim.x, y: sim.y,
-                vx: sim.vx, vy: sim.vy,
-                ax: sim.ax, ay: sim.ay
-            });
-            _nextGraphRecord += GRAPH_REC_DT;
+        if (rupture) {
+            /* Deux points au même instant, juste avant et juste après : la
+               courbe de l'accélération s'interrompt là où elle saute. */
+            _poser(s, tr.etat(tn, true));
+            s.graphData.push(_point(s));
+        }
+        _poser(s, tr.etat(tn));
+        if (rupture || tn >= s._prochainPoint) {
+            var pt = _point(s);
+            if (rupture) pt.saut = true;
+            s.graphData.push(pt);
+            s._prochainPoint = tn + s._pas;
         }
 
-        /* Chronophotographie */
-        if ((sim.displayMode === 'chrono' || sim.displayMode === 'both') &&
-            sim.t >= sim.nextChronoTime) {
-            pushChronoSnap();
-            sim.nextChronoTime += sim.deltaT;
+        var der = s.trajPoints[s.trajPoints.length - 1];
+        if (rupture || Math.hypot(s.x - der.x, s.y - der.y) > s._ecartMin) {
+            s.trajPoints.push({ x: s.x, y: s.y, t: s.t });
         }
 
-        /* Arrêt au sol */
-        if (sim.y <= 0 && sim.t > 0.001) {
-            sim.y = 0;
-            sim.vx = 0; sim.vy = 0; sim.ax = 0; sim.ay = 0;
-            sim.ended = true;
-            sim.trajPoints.push({x: sim.x, y: 0, t: sim.t});
-            sim.graphData.push({
-                t: sim.t, x: sim.x, y: 0,
-                vx: 0, vy: 0, ax: 0, ay: 0
-            });
-            break;
+        if (chrono && tn >= s.nextChronoTime) {
+            s.chronoSnaps.push(_point(s));
+            s.nextChronoTime = s.chronoSnaps.length * s.deltaT;
         }
+    } while (tn < fin);
+
+    if (s.t >= tr.T) {
+        s.ended = true;
+        s.trajPoints.push({ x: s.x, y: s.y, t: s.t });
+        if (s.graphData[s.graphData.length - 1].t < s.t) s.graphData.push(_point(s));
     }
 }
 
 /* ─────────────────────────────────────────────────
    Rembobinage — la course se rejoue à l'envers
 
-   Le mouvement n'est pas intégrable à rebours : les frottements dissipent,
-   et repartir en arrière avec un pas négatif ne redonnerait pas la
-   trajectoire parcourue mais une autre, qui s'en écarterait un peu plus à
-   chaque pas. La course a heureusement laissé sa trace — graphData retient
-   l'état complet tous les GRAPH_REC_DT. Rembobiner, ce n'est donc pas
-   recalculer : c'est relire cette trace, et défaire ce qu'elle a produit.
-
-   Défaire compte autant que relire. La trajectoire tracée, la
-   chronophotographie et les courbes des graphes sont l'histoire de la
-   course : les laisser derrière une balle qui recule montrerait un futur
-   que la balle n'a plus vécu. On les tronque au même instant, et la course
-   redevient exactement ce qu'elle était en passant là la première fois —
-   reprendre la lecture la poursuit sans couture.
+   L'état à l'instant visé se relit sur le trajet. Reste à défaire ce que la
+   course a produit : la trajectoire tracée, la chronophotographie et les
+   courbes des graphes en sont l'histoire, et les laisser derrière une balle
+   qui recule montrerait un futur qu'elle n'a plus vécu. On les tronque au même
+   instant, et la course redevient exactement ce qu'elle était en passant là la
+   première fois — reprendre la lecture la poursuit sans couture.
 
    s.ended tombe au passage : une course rembobinée n'est plus finie, et le
    ballon resté au sol repartirait sinon pour toujours.
 ───────────────────────────────────────────────── */
-function _rewindRun(s, tTarget, recDt) {
-    var g = s.graphData;
-    if (g.length === 0) return recDt;
-    if (tTarget < 0) tTarget = 0;
+function _reculer(s, dt) {
+    var t = Math.max(0, s.t - dt);
 
-    /* Dernier état enregistré à ou avant l'instant visé, et interpolation
-       jusqu'à lui : sans elle, le mobile reculerait par sauts d'un pas
-       d'enregistrement, visibles au ralenti. */
-    var i = g.length - 1;
-    while (i > 0 && g[i].t > tTarget) i--;
-    var a = g[i];
-    var b = (i + 1 < g.length) ? g[i + 1] : a;
-    var f = (b.t > a.t) ? (tTarget - a.t) / (b.t - a.t) : 0;
-    if (f > 1) f = 1;
-
-    s.t  = tTarget;
-    s.x  = a.x  + f * (b.x  - a.x);
-    s.y  = a.y  + f * (b.y  - a.y);
-    s.vx = a.vx + f * (b.vx - a.vx);
-    s.vy = a.vy + f * (b.vy - a.vy);
-    s.ax = a.ax + f * (b.ax - a.ax);
-    s.ay = a.ay + f * (b.ay - a.ay);
-
-    /* ── Pourquoi l'instant courant est réinscrit dans la trace ──
-       Tronquer à g[i] emporterait le point d'après, seul partenaire possible
-       de l'interpolation : à l'image suivante il ne resterait plus rien
-       au-dessus de l'instant visé, et l'état retomberait sur g[i] tel quel.
-       Le mobile restait donc figé sur un point d'enregistrement, puis
-       sautait au précédent — invisible à vitesse normale, où chaque image
-       franchit au moins un pas, mais très saccadé au ralenti, où il en faut
-       six pour en franchir un.
-
-       Réinscrire l'état interpolé en fin de trace donne à l'image suivante
-       le point supérieur qui lui manque, et la trace se termine exactement
-       là où est le mobile — ce que les graphes montrent aussi. */
-    g.length = i + 1;
-    if (tTarget > a.t) {
-        var p = { t: tTarget, x: s.x, y: s.y, vx: s.vx, vy: s.vy, ax: s.ax, ay: s.ay };
-        if (a.mass !== undefined) p.mass = a.mass;   /* champ électrique */
-        g.push(p);
+    function tronquer(liste, garder) {
+        while (liste.length > garder && liste[liste.length - 1].t > t) liste.pop();
     }
-
-    /* Le premier point de trajectoire est le départ : il ne se retire pas,
-       sans quoi il ne resterait rien à tracer. */
-    while (s.trajPoints.length > 1 &&
-           s.trajPoints[s.trajPoints.length - 1].t > tTarget) {
-        s.trajPoints.pop();
-    }
-
-    while (s.chronoSnaps.length > 0 &&
-           s.chronoSnaps[s.chronoSnaps.length - 1].t > tTarget) {
-        s.chronoSnaps.pop();
-    }
-    /* Les instantanés tombent aux multiples de deltaT : leur nombre dit à
-       lui seul quand tombera le suivant. */
+    /* Le premier point est le départ : il ne se retire pas. */
+    tronquer(s.trajPoints, 1);
+    tronquer(s.graphData, 1);
+    tronquer(s.chronoSnaps, 0);
     s.nextChronoTime = s.chronoSnaps.length * s.deltaT;
 
+    _poser(s, s._trajet.etat(t));
+    /* La courbe se termine là où est le mobile */
+    if (s.graphData[s.graphData.length - 1].t < t) s.graphData.push(_point(s));
+    s._prochainPoint = t + s._pas;
     s.ended = false;
-    /* La trace s'arrête à l'instant courant : le prochain enregistrement se
-       compte à partir de là, sinon la reprise en poserait un aussitôt, collé
-       au précédent. */
-    return tTarget + recDt;
+}
+
+/* ─────────────────────────────────────────────────
+   Champ de pesanteur : départ, avance, recul
+───────────────────────────────────────────────── */
+function resetSim() {
+    var tr = trajetPesanteur(sim);
+    _initTrajet(sim, tr, _pasEnregistrement(tr.T), 0.05);
+    computeBounds();
+}
+
+/* Avance la simulation de dtReal secondes réelles */
+function advanceSim(dtReal) {
+    if (sim.paused || sim.ended) return;
+    _avancer(sim, dtReal * sim.speedFactor);
 }
 
 /* Recule de dtReal secondes réelles, à la vitesse d'animation courante —
    le curseur Vitesse règle donc la marche arrière comme la marche avant. */
 function rewindSim(dtReal) {
-    _nextGraphRecord = _rewindRun(sim, sim.t - dtReal * sim.speedFactor, GRAPH_REC_DT);
+    _reculer(sim, dtReal * sim.speedFactor);
+}
+
+/* ── Bornes d'une grandeur, élargies au fil des valeurs lues ── */
+function _elargir(b, v) {
+    if (v < b.min) b.min = v;
+    if (v > b.max) b.max = v;
 }
 
 /* ─────────────────────────────────────────────────
-   computeTrajectoryBounds
-   Intègre toute la trajectoire pour trouver xMax/yMax
-   et calculer l'échelle canvas appropriée.
+   computeBounds — parcourt le trajet complet et relève les extrêmes :
+   ceux de la scène (xMin, xMax, yMax) et ceux des graphes.
+   xMin est négatif quand le ballon part ou passe à gauche de l'axe y.
 ───────────────────────────────────────────────── */
-function computeTrajectoryBounds() {
-    var alphaRad = sim.alpha * Math.PI / 180;
-    var tx = 0, ty = sim.h;
-    var tvx = sim.v0 * Math.cos(alphaRad);
-    var tvy = sim.v0 * Math.sin(alphaRad);
-    var xMax = 0, yMax = sim.h;
-    var dt = PHYS_DT * 4;
-    var maxSteps = 20000;
-
-    for (var i = 0; i < maxSteps; i++) {
-        var Fx = sim.windForce;
-        var Fy = -sim.g * sim.mass;
-        if (sim.useFriction) {
-            Fx -= sim.k * tvx;
-            Fy -= sim.k * tvy;
-        }
-        var ax = Fx / sim.mass;
-        var ay = Fy / sim.mass;
-        tvx += ax * dt;
-        tvy += ay * dt;
-        tx  += tvx * dt;
-        ty  += tvy * dt;
-
-        if (tx > xMax) xMax = tx;
-        if (ty > yMax) yMax = ty;
-
-        if (ty <= 0 && i > 2) break;
-    }
-
-    /* Durée totale approximative */
-    sim.maxT  = i * dt;
-    sim.xMax  = Math.max(xMax, 2);
-    sim.yMax  = Math.max(yMax, sim.h + 1, 1);
-    /* Bornes propres à ce run (avant fusion avec les runs sauvegardées) */
-    sim._ownMaxT = sim.maxT;
-    sim._ownXMax = sim.xMax;
-    sim._ownYMax = sim.yMax;
-}
-
-/* ─────────────────────────────────────────────────
-   computeGraphBounds
-   Simule la trajectoire complète et collecte les
-   bornes min/max de toutes les grandeurs graphables.
-───────────────────────────────────────────────── */
-function computeGraphBounds() {
-    var alphaRad = sim.alpha * Math.PI / 180;
-    var tx = 0, ty = sim.h;
-    var tvx = sim.v0 * Math.cos(alphaRad);
-    var tvy = sim.v0 * Math.sin(alphaRad);
-    var dt = PHYS_DT * 4;
-
-    /* Accélération initiale */
-    var Fx0 = sim.windForce - (sim.useFriction ? sim.k * tvx : 0);
-    var Fy0 = -sim.g * sim.mass - (sim.useFriction ? sim.k * tvy : 0);
-    var tax0 = Fx0 / sim.mass, tay0 = Fy0 / sim.mass;
-
-    var ec0  = 0.5 * sim.mass * (tvx * tvx + tvy * tvy);
-    var epp0 = sim.mass * sim.g * ty;
-    var em0  = ec0 + epp0;
+function computeBounds() {
+    var tr = sim._trajet, T = tr.T;
     var b = {
-        t:  { min: 0, max: 0 },
-        x:  { min: 0, max: Math.max(tx, 0.01) },
-        y:  { min: 0, max: Math.max(ty, 0.01) },
-        vx: { min: tvx, max: tvx },
-        vy: { min: tvy, max: tvy },
-        ax: { min: tax0, max: tax0 },
-        ay: { min: tay0, max: tay0 },
-        energy: { min: Math.min(ec0, epp0, em0, 0), max: Math.max(ec0, epp0, em0) }
+        t:  { min: 0, max: T || 1 },
+        x:  { min: 0, max: 0.01 },
+        y:  { min: 0, max: 0.01 },
+        vx: { min: Infinity, max: -Infinity },
+        vy: { min: Infinity, max: -Infinity },
+        ax: { min: Infinity, max: -Infinity },
+        ay: { min: Infinity, max: -Infinity },
+        energy: { min: 0, max: 0 }
     };
 
-    for (var i = 0; i < 20000; i++) {
-        var Fx = sim.windForce - (sim.useFriction ? sim.k * tvx : 0);
-        var Fy = -sim.g * sim.mass - (sim.useFriction ? sim.k * tvy : 0);
-        var tax = Fx / sim.mass, tay = Fy / sim.mass;
-        tvx += tax * dt;
-        tvy += tay * dt;
-        tx  += tvx * dt;
-        ty  += tvy * dt;
-        var tt = (i + 1) * dt;
-
-        if (tx  > b.x.max)  b.x.max  = tx;
-        if (tvx > b.vx.max) b.vx.max = tvx;
-        if (tvx < b.vx.min) b.vx.min = tvx;
-        if (tvy > b.vy.max) b.vy.max = tvy;
-        if (tvy < b.vy.min) b.vy.min = tvy;
-        if (tax > b.ax.max) b.ax.max = tax;
-        if (tax < b.ax.min) b.ax.min = tax;
-        if (tay > b.ay.max) b.ay.max = tay;
-        if (tay < b.ay.min) b.ay.min = tay;
-        if (ty  > b.y.max)  b.y.max  = ty;
-        var ect  = 0.5 * sim.mass * (tvx * tvx + tvy * tvy);
-        var eppt = sim.mass * sim.g * ty;
-        var emt  = ect + eppt;
-        if (ect  > b.energy.max) b.energy.max = ect;
-        if (eppt > b.energy.max) b.energy.max = eppt;
-        if (emt  > b.energy.max) b.energy.max = emt;
-        if (eppt < b.energy.min) b.energy.min = eppt;
-        b.t.max = tt;
-
-        if (ty <= 0 && i > 2) break;
+    function lire(e) {
+        _elargir(b.x,  e.x);  _elargir(b.y,  e.y);
+        _elargir(b.vx, e.vx); _elargir(b.vy, e.vy);
+        _elargir(b.ax, e.ax); _elargir(b.ay, e.ay);
+        var ec  = 0.5 * sim.mass * (e.vx * e.vx + e.vy * e.vy);
+        var epp = sim.mass * sim.g * e.y;
+        _elargir(b.energy, ec);
+        _elargir(b.energy, epp);
+        _elargir(b.energy, ec + epp);
     }
 
-    /* Garanties minimales */
-    b.x.max  = Math.max(b.x.max,  1);
-    b.y.max  = Math.max(b.y.max,  sim.h + 1, 1);
-    b.y.min  = 0;  /* jamais sous le sol */
+    var N = 400;
+    for (var i = 0; i <= N; i++) lire(tr.etat(T * i / N));
+    if (tr.tSommet > 0 && tr.tSommet < T) lire(tr.etat(tr.tSommet));
+
+    /* ── Scène ── */
+    sim.maxT = T;
+    sim.xMin = b.x.min;
+    sim.xMax = b.x.min < 0 ? Math.max(b.x.max, 0.5, -0.15 * b.x.min) : Math.max(b.x.max, 2);
+    sim.yMax = Math.max(b.y.max, sim.h + 1, 1);
+    /* Bornes propres à ce run (avant fusion avec les runs sauvegardées) */
+    sim._ownMaxT = sim.maxT;
+    sim._ownXMin = sim.xMin;
+    sim._ownXMax = sim.xMax;
+    sim._ownYMax = sim.yMax;
+
+    /* ── Graphes ── garanties minimales */
+    if (b.x.min === 0) b.x.max = Math.max(b.x.max, 1);
+    b.y.max = Math.max(b.y.max, sim.h + 1, 1);
     if (b.energy.min === b.energy.max) { b.energy.max += 1; }
 
     /* Ces bornes ne sont "en attente" que jusqu'au prochain Lancer : le graphe affiché
        (sim.graphBounds) n'est mis à jour qu'au lancement d'une run (voir commitGraphBounds). */
-    sim._ownGraphBounds = JSON.parse(JSON.stringify(b));
+    sim._ownGraphBounds = b;
 }
 
 /* ─────────────────────────────────────────────────
    computeScale
-   Appelée après computeTrajectoryBounds, quand on
-   connaît la taille du canvas.
+   Appelée après computeBounds, quand on connaît la taille du canvas.
+   margeX est la marge gauche réservée aux graduations. L'origine du repère s'y
+   trouve tant que x reste positif, et se décale vers la droite dès que la
+   scène comprend des abscisses négatives.
 ───────────────────────────────────────────────── */
 function computeScale(canvasW, canvasH) {
-    var availW = canvasW - sim.originX - 20;
+    var availW = canvasW - sim.margeX - 20;
     var availH = canvasH - sim.originY - 30;
-    var sx = availW / (sim.xMax * 1.05);
-    var sy = availH / (sim.yMax * 1.05);
+    var v  = sim.vue || sim;
+    var sx = availW / ((v.xMax - v.xMin) * 1.05);
+    var sy = availH / (v.yMax * 1.05);
     if (sim.axisMode === 'adapted') {
         sim.scaleX = Math.max(2, sx);
         sim.scaleY = Math.max(2, sy);
     } else {
         sim.scaleX = sim.scaleY = Math.max(2, Math.min(sx, sy));
     }
-    sim.scale = sim.scaleX;
+    sim.scale   = sim.scaleX;
+    sim.originX = sim.margeX - v.xMin * sim.scaleX;
+}
+
+/* Cadre la scène sur les bornes courantes. Elles sont mémorisées à part :
+   sim.xMin, xMax et yMax changent avec les réglages du prochain tir, alors
+   qu'un redimensionnement de la fenêtre doit conserver la vue affichée. */
+function cadrerVue(canvasW, canvasH) {
+    sim.vue = { xMin: sim.xMin, xMax: sim.xMax, yMax: sim.yMax };
+    computeScale(canvasW, canvasH);
 }
 
 /* ── Formatage nombre français ── */
@@ -493,11 +462,31 @@ var PARTICLES = [
     { name: trad('Ion H⁻'),     q: -1.602e-19, m: 1.674e-27  },
 ];
 
-var PHYS_DT_E      = 5e-12;
 /* speedFactor = secondes simulées par seconde réelle (ex: 6e-9 = "6 ns/s").
    Cran par défaut (6 ns/s) calibré pour qu'un mouvement de ~12,6 ns (paramètres
    par défaut) se déroule en ~2 s réelles. */
 var SPEED_VALUES_E = [6e-10, 1.5e-9, 3e-9, 6e-9];
+
+/* ── Échelle de temps ──
+   Selon v₀, E et la particule, le mouvement dure de quelques nanosecondes à
+   plusieurs microsecondes. La vitesse d'animation et Δt sont multipliés par la
+   puissance de 10 qui le garde observable : 1 jusqu'à 40 ns, 10 jusqu'à 400 ns,
+   etc. Pendant « Tout rejouer », c'est le plus long des mouvements qui compte. */
+function _facteurTempsE(T) {
+    return T > 0 ? Math.pow(10, Math.max(0, Math.ceil(Math.log(T / 4e-8) / Math.LN10))) : 1;
+}
+
+function tempsE() {
+    return _replaySessionActiveE ? _facteurTempsE(_replayMaxTE) : simE.temps;
+}
+
+function vitesseAnimE() {
+    return simE.speedFactor * tempsE();
+}
+
+/* Vitesse au-delà de laquelle le calcul, non relativiste, n'est plus acceptable
+   (écart de 6 % sur la quantité de mouvement à 10⁸ m/s) */
+var V_MAX_E = 1e8;
 
 var simE = {
     /* ── Paramètres physiques ── */
@@ -505,8 +494,10 @@ var simE = {
     q:    -1.602e-19,
     mass:  9.109e-31,
     v0:    22.7e6,        // norme vitesse initiale (m/s)
+    expV0: 7,             // exposant affiché pour v0 (5 à 7)
     alpha: 0,             // angle (degrés)
     E:     1.5e4,         // champ électrique (V/m)
+    expE:  4,             // exposant affiché pour E (3 à 5)
     armatureMode: 'parallel-x',
     L:    0.085,          // longueur armatures parallèles (m)
     e:    0.20,           // écartement / distance entre plaques (m)
@@ -518,6 +509,7 @@ var simE = {
     ax: 0, ay: 0,
     paused: true, ended: false,
     speedFactor: 6e-9,
+    temps: 1,             // échelle de temps (cf. _facteurTempsE)
     /* ── Options d'affichage ── */
     displayMode:   'chrono',
     showFieldE:    false,
@@ -543,12 +535,13 @@ var simE = {
     axisMode: 'adapted',
     originX: 65, originY: 200,
     viewMode: 'oxy', viewTrans: null, splitPhase: false,
-    /* ── Échelles vecteurs (calculées dans resetSimE) ── */
+    /* ── Échelles vecteurs (calculées par _echellesVecteursE) ── */
     vecScaleVit: 6e-6, vecScaleAcc: 1e-14, vecScaleForce: 2e17,
     /* ── Zoom (mode parallel-x uniquement) ── */
     zoomLevel: 0,     // 0 = affichage par défaut, <0 = dézoom, >0 = zoom sur les armatures
     /* ── Mémorise les paramètres communs propres à chaque mode d'armatures
-       (particule, v0, alpha, E, écartement, deltaT), restaurés dans setArmatureModeE ── */
+       (particule, v0, alpha, E, écartement, deltaT), restaurés dans setArmatureModeE.
+       deltaT y est donné pour une échelle de temps de 1 ── */
     _modeParams: {
         'parallel-x': { particleIdx: 0, v0: 22.7e6, alpha: 0, E: E_DEFAULT_PARALLEL,
                          e: GAP_DEFAULT_PARALLEL, deltaT: DELTAT_DEFAULT_PARALLEL },
@@ -568,9 +561,9 @@ var ZOOM_IN_MIN_YMAX = 0.10; // yMax au zoom maximal (inchangé quel que soit ZO
 function _effYMaxE(s) {
     s = s || simE;
     if (s.armatureMode !== 'parallel-x') return s.yMax;
-    if (s.zoomLevel <= 0) return 0.20 - s.zoomLevel * ZOOM_STEP;
+    if (s.zoomLevel <= 0) return s.yMax - s.zoomLevel * ZOOM_STEP;
     var frac = s.zoomLevel / ZOOM_MAX_LEVEL;
-    return 0.20 - (0.20 - ZOOM_IN_MIN_YMAX) * frac;
+    return s.yMax - (s.yMax - ZOOM_IN_MIN_YMAX) * frac;
 }
 
 function _effXMaxE(s) {
@@ -617,59 +610,50 @@ function computeScaleE(canvasW, canvasH) {
     simE.scale  = simE.scaleX;
 }
 
+/* ── Longueur des flèches ──
+   Échelles fixes, pour qu'une flèche deux fois plus longue veuille dire une
+   grandeur deux fois plus grande :
+   • vitesse : une échelle par puissance de 10 de v₀, ou de la vitesse maximale
+     si la particule est accélérée bien au-delà de v₀ ;
+   • accélération et force : une échelle par particule et par puissance de 10
+     de E, car E varie d'un facteur 1 000 d'un bout à l'autre du réglage.
+   La force reste plus courte que l'accélération pour que les deux flèches,
+   superposées, ne se confondent pas.
+   Longueurs en px, pour une valeur de 1 devant la puissance de 10. */
+var PX_VIT_PAR  = 18;   // vitesse, armatures parallèles
+var PX_VIT_PERP = 24;   // vitesse, armatures perpendiculaires
+var PX_ACC_E    = 28;   // accélération
+var RAPPORT_F_A = 0.6;
+
+function _echellesVecteursE() {
+    var pxV  = simE.armatureMode === 'parallel-x' ? PX_VIT_PAR : PX_VIT_PERP;
+    var vMax = _vitesseMaxE(simE);
+    var expV = vMax > 0 ? Math.max(simE.expV0, Math.floor(Math.log(vMax) / Math.LN10)) : simE.expV0;
+    var FRef = Math.abs(simE.q) * Math.pow(10, simE.expE);     /* force pour une mantisse de 1 */
+    simE.vecScaleVit   = pxV / Math.pow(10, expV);
+    simE.vecScaleAcc   = PX_ACC_E * simE.mass / FRef;
+    simE.vecScaleForce = PX_ACC_E * RAPPORT_F_A / FRef;
+}
+
 function resetSimE() {
     var p = PARTICLES[simE.particleIdx];
     simE.q    = p.q;
     simE.mass = p.m;
-    var alphaRad = simE.alpha * Math.PI / 180;
-    simE.t = 0; simE.x = 0; simE.y = 0;
-    simE.vx = simE.v0 * Math.cos(alphaRad);
-    simE.vy = simE.v0 * Math.sin(alphaRad);
-    _nextGraphRecordE = 0;
-    computeAccelerationE();
-    /* Échelles vecteurs : target ~55 px pour la valeur initiale.
-       La force est calibrée à moitié moins longue que l'accélération (F = ma),
-       pour qu'elles ne se confondent jamais visuellement (comme en pesanteur). */
-    var _tpx = 55;
-    simE.vecScaleVit   = simE.v0 > 0 ? _tpx / simE.v0 : 6e-6;
-    /* Flèches vitesse 25% plus courtes en mode armatures parallèles à l'axe x */
-    if (simE.armatureMode === 'parallel-x') simE.vecScaleVit *= 0.75;
-    var _maxA = Math.abs(simE.q * simE.E) / simE.mass;
-    simE.vecScaleAcc   = _maxA > 0 ? _tpx / _maxA : 1e-14;
-    simE.vecScaleForce = simE.vecScaleAcc / simE.mass * 0.5;
-
-    simE.trajPoints     = [{x: 0, y: 0, t: 0}];
-    simE.chronoSnaps    = [];
-    simE.graphData      = [{t:0, x:0, y:0, vx:simE.vx, vy:simE.vy, ax:simE.ax, ay:simE.ay, mass:simE.mass}];
-    simE.analysisPoints = [];
-    simE.nextChronoTime = 0;
-    simE.ended = false;
-    if (simE.displayMode === 'chrono' || simE.displayMode === 'both') {
-        _pushChronoSnapE();
-        simE.nextChronoTime = simE.deltaT;
-    }
-    computeTrajectoryBoundsE();
-    computeGraphBoundsE();
-}
-
-function computeAccelerationE() {
-    if (simE.armatureMode === 'perp-x') {
-        var inField = (simE.x >= 0 && simE.x <= simE.e);
-        simE.ax = inField ? (simE.q * simE.E) / simE.mass : 0;
-        simE.ay = 0;
-    } else {
-        var inField2 = (simE.x >= 0 && simE.x <= simE.L && Math.abs(simE.y) < simE.e / 2);
-        simE.ax = 0;
-        simE.ay = inField2 ? (simE.q * simE.E) / simE.mass : 0;
-    }
+    _echellesVecteursE();
+    var tr = trajetElectrique(simE);
+    simE.temps  = _facteurTempsE(tr.T);
+    simE.deltaT = simE._modeParams[simE.armatureMode].deltaT * simE.temps;
+    _initTrajet(simE, tr, tr.T / 300 || 1e-11, 2e-4);
+    computeBoundsE();
 }
 
 /* ── Force électrique en un point (x,y) donné : nulle hors du condensateur ──
-   cfg = {armatureMode, q, E, mass, L, e} (mêmes conditions que computeAccelerationE) */
+   cfg = {armatureMode, q, E, mass, L, e}. La tolérance fait que la force existe
+   encore au point d'impact, sur l'armature même. */
 function _fieldForceAt(cfg, x, y) {
     var inField = cfg.armatureMode === 'perp-x'
         ? (x >= 0 && x <= cfg.e)
-        : (x >= 0 && x <= cfg.L && Math.abs(y) < cfg.e / 2);
+        : (x >= 0 && x <= cfg.L && Math.abs(y) <= cfg.e / 2 * (1 + 1e-9));
     return {
         FEx:  (cfg.armatureMode === 'perp-x'     && inField) ? cfg.q * cfg.E : 0,
         FEy:  (cfg.armatureMode === 'parallel-x' && inField) ? cfg.q * cfg.E : 0,
@@ -677,201 +661,166 @@ function _fieldForceAt(cfg, x, y) {
     };
 }
 
-function stepPhysicsE(dt) {
-    computeAccelerationE();
-    simE.vx += simE.ax * dt;
-    simE.vy += simE.ay * dt;
-    simE.x  += simE.vx * dt;
-    simE.y  += simE.vy * dt;
-    simE.t  += dt;
-}
+/* Écran de détection : toujours à 20 cm de la sortie du condensateur */
+var DISTANCE_ECRAN = 0.20;
 
-function _pushChronoSnapE() {
-    simE.chronoSnaps.push({
-        x: simE.x, y: simE.y,
-        vx: simE.vx, vy: simE.vy,
-        ax: simE.ax, ay: simE.ay,
-        t: simE.t, mass: simE.mass
-    });
-}
-
-function _hitsBoundaryE(prevX) {
-    if (simE.armatureMode === 'parallel-x') {
-        if (simE.x > 0 && simE.x <= simE.L && Math.abs(simE.y) >= simE.e / 2) return true;
-        if (simE.x >= simE.xMax) return true;
-    } else {
-        /* Collision avec une armature si la particule ne passe pas par le trou
-           au moment où elle franchit le plan d'une des deux plaques (x=0 ou x=e) */
-        if (prevX !== undefined && Math.abs(simE.y) >= HOLE_HALF_HEIGHT_PERP) {
-            var crossedLeft  = (prevX < 0 && simE.x >= 0) || (prevX >= 0 && simE.x < 0);
-            var crossedRight = (prevX < simE.e && simE.x >= simE.e) || (prevX >= simE.e && simE.x < simE.e);
-            if (crossedLeft || crossedRight) return true;
-        }
-        if (simE.x < 0) return true;
-        if (simE.x >= simE.xMax) return true;
+/* Plus petit t > 0 tel que v·t + a·t²/2 = d (d ≠ 0) ; Infinity s'il n'existe pas */
+function _dureePour(d, v, a) {
+    var delta = v * v + 2 * a * d;
+    if (delta < 0) return Infinity;
+    var r = Math.sqrt(delta), best = Infinity, dens = [v + r, v - r];
+    for (var i = 0; i < 2; i++) {
+        var t = dens[i] !== 0 ? 2 * d / dens[i] : Infinity;
+        if (t > 0 && t < best) best = t;
     }
-    return false;
+    return best;
 }
 
-var _nextGraphRecordE = 0;
+/* ── Trajet dans le condensateur, puis en ligne droite jusqu'à l'écran ──
+   Deux phases à accélération constante : le mouvement se calcule exactement.
+   fin : 'ecran', 'armature', 'retour' (ressort par où elle est entrée) ou
+   'immobile' (ni vitesse, ni force). T vaut 0 si la particule ne part pas. */
+function trajetElectrique(p) {
+    var alphaRad = p.alpha * Math.PI / 180;
+    var vx0 = p.v0 * Math.cos(alphaRad), vy0 = p.v0 * Math.sin(alphaRad);
+    var a   = p.q * p.E / p.mass;
+    var perp = p.armatureMode === 'perp-x';
+    var phases = [{ t: 0, x: 0, y: 0, vx: vx0, vy: vy0, ax: perp ? a : 0, ay: perp ? 0 : a }];
+    var T = 0, fin, t1, sortie;
 
+    function dansPhase(ph, t) {
+        var d = t - ph.t;
+        return { t: t,
+                 x: ph.x + ph.vx * d + ph.ax * d * d / 2,
+                 y: ph.y + ph.vy * d + ph.ay * d * d / 2,
+                 vx: ph.vx + ph.ax * d, vy: ph.vy + ph.ay * d,
+                 ax: ph.ax, ay: ph.ay };
+    }
+    /* avant = true : à l'instant d'une rupture, état juste avant celle-ci */
+    function etat(t, avant) {
+        var ph = phases[0];
+        if (phases.length > 1 && (avant ? t > phases[1].t : t >= phases[1].t)) ph = phases[1];
+        return dansPhase(ph, t);
+    }
+
+    if (perp) {
+        sortie = p.e;
+        t1 = _dureePour(p.e, vx0, a);
+        if (t1 === Infinity) {
+            /* Freinée puis ramenée en arrière, ou incapable de partir */
+            fin = (vx0 > 0 || a < 0) ? 'retour' : 'immobile';
+            T   = vx0 > 0 ? -2 * vx0 / a : 0;
+        }
+    } else {
+        sortie = p.L;
+        t1 = vx0 > 0 ? p.L / vx0 : Infinity;
+        var tPlaque = Math.min(_dureePour(p.e / 2, vy0, a), _dureePour(-p.e / 2, vy0, a));
+        if (tPlaque <= t1 && tPlaque < Infinity) { fin = 'armature'; T = tPlaque; }
+        else if (t1 === Infinity) fin = 'immobile';
+    }
+
+    if (!fin) {
+        var s = etat(t1);
+        s.x = sortie;
+        if (perp && Math.abs(s.y) >= HOLE_HALF_HEIGHT_PERP) {
+            fin = 'armature';
+            T   = t1;
+        } else {
+            s.ax = 0; s.ay = 0;
+            phases.push(s);
+            fin = 'ecran';
+            T   = t1 + DISTANCE_ECRAN / s.vx;
+        }
+    }
+    return { T: T, etat: etat, fin: fin, ruptures: phases.length > 1 ? [phases[1].t] : [] };
+}
+
+/* ── Limite de validité du calcul ──
+   Plus grande vitesse atteinte avec les réglages p : elle l'est au départ, à la
+   sortie du champ ou à la fin. */
+function _vitesseMaxE(p) {
+    var tr = trajetElectrique(p), ts = [0, tr.T].concat(tr.ruptures), v = 0;
+    for (var i = 0; i < ts.length; i++) {
+        var e = tr.etat(ts[i]);
+        v = Math.max(v, Math.hypot(e.vx, e.vy));
+    }
+    return v;
+}
+
+/* Valeur la plus proche de « voulu » qui laisse la particule sous V_MAX_E, les
+   autres réglages étant conservés. pas : arrondi, du côté permis. */
+function limiterReglageE(cle, voulu, pas) {
+    var p = { armatureMode: simE.armatureMode, q: simE.q, mass: simE.mass,
+              v0: simE.v0, alpha: simE.alpha, E: simE.E, L: simE.L, e: simE.e };
+    function permis(v) { p[cle] = v; return _vitesseMaxE(p) <= V_MAX_E; }
+    if (permis(voulu)) return voulu;
+
+    var bon = (cle === 'E' || cle === 'v0') ? 0 : simE[cle], depart = bon, mauvais = voulu;
+    if (!permis(bon)) return voulu;
+    for (var i = 0; i < 50; i++) {
+        var mid = (bon + mauvais) / 2;
+        if (permis(mid)) bon = mid; else mauvais = mid;
+    }
+    if (cle === 'E') {
+        if (bon === 0) return 0;
+        pas = Math.pow(10, Math.floor(Math.log(Math.abs(bon)) / Math.LN10) - 1);
+    }
+    var n = Math.floor(Math.abs(bon - depart) / pas + 1e-9);
+    return depart + (bon < depart ? -n : n) * pas;
+}
+
+/* ── Avance et recul ── */
 function advanceSimE(dtReal) {
     if (simE.paused || simE.ended) return;
-    var dtSim = dtReal * simE.speedFactor;
-    var elapsed = 0;
-    while (elapsed < dtSim) {
-        var step = Math.min(PHYS_DT_E, dtSim - elapsed);
-        var prevX = simE.x;
-        stepPhysicsE(step);
-        elapsed += step;
-        var last = simE.trajPoints[simE.trajPoints.length - 1];
-        if (Math.hypot(simE.x - last.x, simE.y - last.y) > 2e-4) {
-            simE.trajPoints.push({x: simE.x, y: simE.y, t: simE.t});
-        }
-        if (simE.t >= _nextGraphRecordE) {
-            simE.graphData.push({t:simE.t, x:simE.x, y:simE.y,
-                vx:simE.vx, vy:simE.vy, ax:simE.ax, ay:simE.ay, mass:simE.mass});
-            _nextGraphRecordE += PHYS_DT_E * 10;
-        }
-        if ((simE.displayMode === 'chrono' || simE.displayMode === 'both') &&
-            simE.t >= simE.nextChronoTime) {
-            _pushChronoSnapE();
-            simE.nextChronoTime += simE.deltaT;
-        }
-        if (_hitsBoundaryE(prevX)) {
-            simE.ended = true;
-            simE.trajPoints.push({x: simE.x, y: simE.y, t: simE.t});
-            simE.graphData.push({t:simE.t, x:simE.x, y:simE.y,
-                vx:simE.vx, vy:simE.vy, ax:0, ay:0, mass:simE.mass});
-            break;
-        }
-    }
+    _avancer(simE, dtReal * vitesseAnimE());
 }
 
-/* Rembobinage de la particule — même trace, même pas d'enregistrement que
-   celui d'advanceSimE. */
 function rewindSimE(dtReal) {
-    _nextGraphRecordE = _rewindRun(simE, simE.t - dtReal * simE.speedFactor, PHYS_DT_E * 10);
+    _reculer(simE, dtReal * vitesseAnimE());
 }
 
-function computeTrajectoryBoundsE() {
-    var p = PARTICLES[simE.particleIdx];
-    var halfE = simE.e / 2;
+/* ─────────────────────────────────────────────────
+   computeBoundsE — bornes de la scène et des graphes, relevées sur le trajet
+───────────────────────────────────────────────── */
+function computeBoundsE() {
+    var tr = simE._trajet, T = tr.T;
+    var b = {
+        t:  { min: 0, max: T || 1e-9 },
+        x:  { min: 0, max: 0.001 },
+        y:  { min: 0, max: 0.001 },
+        vx: { min: Infinity, max: -Infinity },
+        vy: { min: Infinity, max: -Infinity },
+        ax: { min: Infinity, max: -Infinity },
+        ay: { min: Infinity, max: -Infinity },
+        ec: { min: Infinity, max: -Infinity }
+    };
 
-    if (simE.armatureMode === 'parallel-x') {
-        /* Écran de détection toujours à 20 cm de la sortie des plaques */
-        simE.xMax = simE.L + 0.20;
-        /* Simuler la déviation y au bout des plaques pour calibrer yMax */
-        var alphaRad = simE.alpha * Math.PI / 180;
-        var tx = 0, ty = 0;
-        var tvx = simE.v0 * Math.cos(alphaRad);
-        var tvy = simE.v0 * Math.sin(alphaRad);
-        var dt = PHYS_DT_E * 20;
-        var maxT_est = 0;
-        for (var i = 0; i < 300000; i++) {
-            var inF = (tx >= 0 && tx <= simE.L && Math.abs(ty) < halfE);
-            var ay_t = inF ? (p.q * simE.E) / p.m : 0;
-            tvx += 0; tvy += ay_t * dt;
-            tx  += tvx * dt; ty  += tvy * dt;
-            maxT_est = (i + 1) * dt;
-            if (tx > 0 && tx <= simE.L && Math.abs(ty) >= halfE) break;
-            if (tx >= simE.xMax) { maxT_est = (i + 1) * dt; break; }
-        }
-        /* Axe y toujours affiché entre -20 cm et +20 cm, quels que soient les paramètres */
-        simE.yMax = 0.20;
-        simE.maxT = maxT_est;
-    } else {
-        /* Écran de détection toujours à 20 cm de la sortie du condensateur */
-        simE.xMax = simE.e + 0.20;
-        /* Simuler la déviation dans la direction x */
-        var alphaRad2 = simE.alpha * Math.PI / 180;
-        var tx2 = 0, ty2 = 0;
-        var tvx2 = simE.v0 * Math.cos(alphaRad2);
-        var tvy2 = simE.v0 * Math.sin(alphaRad2);
-        var dt2 = PHYS_DT_E * 20;
-        var maxT2 = 0;
-        for (var j = 0; j < 300000; j++) {
-            var inF2 = (tx2 >= 0 && tx2 <= simE.e);
-            var ax_t2 = inF2 ? (p.q * simE.E) / p.m : 0;
-            tvx2 += ax_t2 * dt2;
-            tx2  += tvx2  * dt2; ty2  += tvy2  * dt2;
-            maxT2 = (j + 1) * dt2;
-            if (tx2 < 0 || tx2 >= simE.xMax) break;
-        }
-        /* Axe y toujours affiché entre -15 cm et +15 cm, quel que soit l'écartement */
-        simE.yMax = PLATE_HALF_HEIGHT_PERP;
-        simE.maxT = maxT2;
+    function lire(e) {
+        _elargir(b.x,  e.x);  _elargir(b.y,  e.y);
+        _elargir(b.vx, e.vx); _elargir(b.vy, e.vy);
+        _elargir(b.ax, e.ax); _elargir(b.ay, e.ay);
+        _elargir(b.ec, 0.5 * simE.mass * (e.vx * e.vx + e.vy * e.vy));
     }
+
+    var N = 400;
+    for (var i = 0; i <= N; i++) lire(tr.etat(T * i / N));
+    for (var j = 0; j < tr.ruptures.length; j++) lire(tr.etat(tr.ruptures[j]));
+
+    /* ── Scène ── l'axe y va au moins jusqu'à ±20 cm (±15 cm entre armatures
+       perpendiculaires), et plus loin si la particule s'en écarte davantage. */
+    var perp = simE.armatureMode === 'perp-x';
+    simE.xMax = (perp ? simE.e : simE.L) + DISTANCE_ECRAN;
+    simE.yMax = Math.max(perp ? PLATE_HALF_HEIGHT_PERP : 0.20, b.y.max, -b.y.min);
+    simE.maxT = T;
     simE._ownMaxT = simE.maxT;
     simE._ownXMax = simE.xMax;
     simE._ownYMax = simE.yMax;
-}
 
-function computeGraphBoundsE() {
-    var p = PARTICLES[simE.particleIdx];
-    var alphaRad = simE.alpha * Math.PI / 180;
-    var tx = 0, ty = 0;
-    var tvx = simE.v0 * Math.cos(alphaRad);
-    var tvy = simE.v0 * Math.sin(alphaRad);
-    var halfE = simE.e / 2;
-    var ax0 = simE.armatureMode === 'perp-x' ? (p.q * simE.E) / p.m : 0;
-    var ay0 = simE.armatureMode === 'parallel-x' ? (p.q * simE.E) / p.m : 0;
-    var ec0 = 0.5 * p.m * (tvx * tvx + tvy * tvy);
-    var b = {
-        t:  { min: 0, max: 0 },
-        x:  { min: 0, max: 0.001 },
-        y:  { min: 0, max: 0.001 },
-        vx: { min: tvx, max: tvx },
-        vy: { min: tvy, max: tvy },
-        ax: { min: ax0, max: ax0 },
-        ay: { min: ay0, max: ay0 },
-        ec: { min: ec0, max: ec0 }
-    };
-    var dt = PHYS_DT_E * 20;
-    for (var i = 0; i < 200000; i++) {
-        var axt, ayt;
-        if (simE.armatureMode === 'perp-x') {
-            axt = (tx >= 0 && tx <= simE.e) ? (p.q * simE.E) / p.m : 0;
-            ayt = 0;
-        } else {
-            axt = 0;
-            ayt = (tx >= 0 && tx <= simE.L && Math.abs(ty) < halfE) ? (p.q * simE.E) / p.m : 0;
-        }
-        tvx += axt * dt; tvy += ayt * dt;
-        tx  += tvx  * dt; ty  += tvy  * dt;
-        var tt = (i + 1) * dt;
-        if (tx  > b.x.max)  b.x.max  = tx;
-        if (tx  < b.x.min)  b.x.min  = tx;
-        if (ty  > b.y.max)  b.y.max  = ty;
-        if (ty  < b.y.min)  b.y.min  = ty;
-        if (tvx > b.vx.max) b.vx.max = tvx;
-        if (tvx < b.vx.min) b.vx.min = tvx;
-        if (tvy > b.vy.max) b.vy.max = tvy;
-        if (tvy < b.vy.min) b.vy.min = tvy;
-        var ect = 0.5 * p.m * (tvx * tvx + tvy * tvy);
-        if (ect > b.ec.max) b.ec.max = ect;
-        if (ect < b.ec.min) b.ec.min = ect;
-        if (axt > b.ax.max) b.ax.max = axt;
-        if (axt < b.ax.min) b.ax.min = axt;
-        if (ayt > b.ay.max) b.ay.max = ayt;
-        if (ayt < b.ay.min) b.ay.min = ayt;
-        b.t.max = tt;
-        var stop = false;
-        if (simE.armatureMode === 'parallel-x') {
-            if (tx > 0 && tx <= simE.L && Math.abs(ty) >= halfE) stop = true;
-            if (tx >= simE.xMax * 1.1) stop = true;
-        } else {
-            if (tx < 0) stop = true;
-            if (tx >= simE.xMax * 1.1) stop = true;
-        }
-        if (stop) break;
-    }
-    if (b.x.min === b.x.max) { b.x.max += 0.001; }
-    if (b.y.min === b.y.max) { b.y.min -= simE.e / 4; b.y.max += simE.e / 4; }
+    /* ── Graphes ── */
     if (b.ax.min === b.ax.max) { b.ax.min -= 1e12; b.ax.max += 1e12; }
     if (b.ay.min === b.ay.max) { b.ay.min -= 1e12; b.ay.max += 1e12; }
     if (b.ec.min === b.ec.max) { b.ec.max += Math.max(b.ec.max * 0.1, 1e-25); }
     /* Ces bornes ne sont "en attente" que jusqu'au prochain Lancer : le graphe affiché
        (simE.graphBounds) n'est mis à jour qu'au lancement d'une run (voir commitGraphBoundsE). */
-    simE._ownGraphBounds = JSON.parse(JSON.stringify(b));
+    simE._ownGraphBounds = b;
 }

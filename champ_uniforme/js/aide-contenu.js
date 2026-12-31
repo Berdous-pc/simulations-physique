@@ -33,7 +33,7 @@ function reglerCommunAide(s, r) {
 // Remet l'onglet Champ de pesanteur à zéro, puis applique r
 function reglerPesanteurAide(r) {
   Object.assign(sim, {
-    h: 0, v0: 15, alpha: r.alpha || 45, g: 9.81, mass: 0.43, windForce: 0,
+    x0: 0, h: 0, v0: 15, alpha: r.alpha || 45, g: 9.81, mass: 0.43, windForce: 0,
     speedFactor: 1, displayMode: 'both', deltaT: 0.3,
     showFieldG: false, hoverShowCoords: !!r.coordonnees,
     showVecPos: !!r.pos, showVecVit: !!r.vit, showVecAcc: !!r.acc,
@@ -186,7 +186,7 @@ const NOTIONS_AIDE = [
     parametres: ['Valeur du champ', 'Distance entre les armatures', 'Particule'],
     reglages: [
       'Armatures perpendiculaires à la vitesse',
-      'Vitesse initiale au minimum',
+      'Vitesse initiale de 1,00 × 10⁷ m/s',
       'Champ électrique représenté',
       'Vecteurs vitesse et force électrique affichés',
       'Trajectoire seule, sans chronophotographie',

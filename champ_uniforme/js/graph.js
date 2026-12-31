@@ -468,17 +468,10 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
         ctx.save();
         ctx.beginPath(); ctx.rect(x0 + ml, y0 + mt, plotW, plotH); ctx.clip();
         ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
-        var yRange = yMax - yMin;
         ctx.beginPath();
         ctx.moveTo(toGX(tArr[0]), toGY(vals[0]));
         for (var j = 1; j < tArr.length; j++) {
-            /* Discontinuité (ex : Em qui chute au contact du sol) : lever le
-               stylo au lieu de tracer un trait vertical artificiel */
-            if (Math.abs(vals[j] - vals[j - 1]) > yRange * 0.25) {
-                ctx.moveTo(toGX(tArr[j]), toGY(vals[j]));
-            } else {
-                ctx.lineTo(toGX(tArr[j]), toGY(vals[j]));
-            }
+            ctx.lineTo(toGX(tArr[j]), toGY(vals[j]));
         }
         ctx.stroke();
         ctx.restore();
@@ -759,7 +752,6 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
             if (_srData.length >= 2) {
                 var _srX = _srData.map(_xFn);
                 var _srY = _srData.map(info.col);
-                var _yRange = yMax - yMin;
                 ctx.save();
                 ctx.beginPath();
                 ctx.rect(x0 + ml, y0 + mt, plotW, plotH);
@@ -771,7 +763,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
                 ctx.beginPath();
                 ctx.moveTo(toGX(_srX[0]), toGY(_srY[0]));
                 for (var _sj = 1; _sj < _srX.length; _sj++) {
-                    if (Math.abs(_srY[_sj] - _srY[_sj - 1]) > _yRange * 0.25) {
+                    if (_srData[_sj].saut) {   /* accélération discontinue : pas de trait vertical */
                         ctx.moveTo(toGX(_srX[_sj]), toGY(_srY[_sj]));
                     } else {
                         ctx.lineTo(toGX(_srX[_sj]), toGY(_srY[_sj]));
@@ -800,11 +792,10 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         ctx.strokeStyle = _currentRunColor || '#2a5080';
         ctx.lineWidth   = 2;
         ctx.lineJoin    = 'round';
-        var yRange = yMax - yMin;
         ctx.beginPath();
         ctx.moveTo(toGX(xVals[0]), toGY(yVals[0]));
         for (var j = 1; j < xVals.length; j++) {
-            if (Math.abs(yVals[j] - yVals[j - 1]) > yRange * 0.25) {
+            if (data[j].saut) {
                 ctx.moveTo(toGX(xVals[j]), toGY(yVals[j]));
             } else {
                 ctx.lineTo(toGX(xVals[j]), toGY(yVals[j]));

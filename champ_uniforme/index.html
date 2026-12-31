@@ -246,14 +246,19 @@
           </div>
 
           <div class="param-row">
-            <label>
+            <label for="sl-e-v0">
               Vitesse initiale v₀
-              <span class="param-value"><span id="lbl-e-v0">2,27</span> × 10⁷ m/s</span>
+              <span class="param-value"><span id="lbl-e-v0">2,27</span> × 10
+                <select id="e-v0-exp" class="sci-exp-sel" aria-label="Puissance de 10 de la vitesse initiale" onchange="onChangeEV0()">
+                  <option value="5">⁵</option>
+                  <option value="6">⁶</option>
+                  <option value="7" selected>⁷</option>
+                </select> m/s</span>
             </label>
             <div class="slider-tick-wrap">
               <input type="range" id="sl-e-v0"
-                     min="10" max="99.9" step="0.1" value="22.7"
-                     oninput="onSliderEV0(this.value)">
+                     min="0" max="9.99" step="0.01" value="2.27"
+                     oninput="onChangeEV0()">
               <span class="slider-tick tick-e-v0"></span>
             </div>
           </div>
@@ -436,8 +441,21 @@
               <span class="param-value"><span id="lbl-mass">0,43</span> kg</span>
             </label>
             <input type="range" id="sl-mass"
-                   min="0.1" max="2" step="0.1" value="0.43"
+                   min="0.1" max="2" step="0.01" value="0.43"
                    oninput="onSliderMass(this.value)">
+          </div>
+
+          <div class="param-row">
+            <label>
+              Abscisse initiale x₀
+              <span class="param-value"><span id="lbl-x0">0</span> m</span>
+            </label>
+            <div class="slider-tick-wrap">
+              <input type="range" id="sl-x0"
+                     min="-20" max="20" step="1" value="0"
+                     oninput="onSliderX0(this.value)">
+              <span class="slider-tick tick-x0"></span>
+            </div>
           </div>
 
           <div class="param-row">

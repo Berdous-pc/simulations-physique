@@ -65,7 +65,7 @@ function loop(ts) {
         if (_rewindHeldE) {
             rewindSimE(dtReal);
             if (_replaySessionActiveE) {
-                _replayTE = Math.max(0, _replayTE - dtReal * simE.speedFactor);
+                _replayTE = Math.max(0, _replayTE - dtReal * vitesseAnimE());
             }
             if (_wasEndedE && !simE.ended) { simE.paused = true; _updatePlayBtnE(); }
         } else {
@@ -74,7 +74,7 @@ function loop(ts) {
         }
 
         if (!_rewindHeldE && _replayPlayingE) {
-            _replayTE += dtReal * simE.speedFactor;
+            _replayTE += dtReal * vitesseAnimE();
             if (_replayTE >= _replayMaxTE) {
                 _replayTE = _replayMaxTE;
                 _replayPlayingE = false;
@@ -346,6 +346,14 @@ function setMainTab(tab) {
 /* ─────────────────────────────────────────────────
    Contrôles play / pause / reset
 ───────────────────────────────────────────────── */
+/* Un départ impossible (trajet de durée nulle) s'explique à l'écran plutôt que
+   de finir aussitôt sans un mot. */
+function _departImpossible() {
+    if (sim._trajet.T > 0) return false;
+    showAnimToast(trad('Le ballon est posé au sol : lui donner de la hauteur, ou une vitesse vers le haut'));
+    return true;
+}
+
 function togglePause() {
     if (_replaySessionActive) {
         /* L'animation "tout rejouer" est en cours : le bouton pilote sa pause/reprise */
@@ -355,6 +363,7 @@ function togglePause() {
         _updatePlayBtn();
         return;
     }
+    if (sim.t === 0 && sim.paused && _departImpossible()) return;
     if (sim.ended) {
         /* Remettre à zéro automatiquement si la simulation est terminée */
         resetSimAnim();
@@ -370,22 +379,24 @@ function togglePause() {
     _updatePlayBtn();
 }
 
-/* Bornes de l'animation (xMax/yMax/maxT) : ne se mettent à jour qu'au lancement
+/* Bornes de l'animation (xMin/xMax/yMax/maxT) : ne se mettent à jour qu'au lancement
    d'une run (bouton "Lancer"), pas à chaque changement de paramètre — voir
    togglePause. On s'adapte à la run la plus grande (courante + runs sauvegardées
    visibles), comme pour commitGraphBounds ci-dessous. */
 function expandBoundsGlobal() {
+    sim.xMin        = sim._ownXMin;
     sim.xMax        = sim._ownXMax || sim.xMax;
     sim.yMax        = sim._ownYMax || sim.yMax;
     sim.maxT        = sim._ownMaxT || sim.maxT;
     for (var i = 0; i < savedRuns.length; i++) {
         var r = savedRuns[i];
         if (r.hidden) continue;
+        if (r.xMin < sim.xMin) sim.xMin = r.xMin;
         if (r.xMax > sim.xMax) sim.xMax = r.xMax;
         if (r.yMax > sim.yMax) sim.yMax = r.yMax;
         if (r.maxT > sim.maxT) sim.maxT = r.maxT;
     }
-    computeScale(_animW, _animH);
+    cadrerVue(_animW, _animH);
 }
 
 /* Bornes du graphe : ne se mettent à jour qu'au lancement d'une run (bouton "Lancer"),
@@ -569,22 +580,8 @@ function setDisplayMode(mode) {
     var dtRow = document.getElementById('deltat-row');
     if (dtRow) dtRow.style.display = (mode === 'chrono' || mode === 'both') ? '' : 'none';
     if (mode === 'chrono' || mode === 'both') {
-        _regenerateChronoSnaps();
+        _regenererChrono(sim);
     }
-}
-
-/* Régénère les chronoSnaps de la run courante depuis graphData */
-function _regenerateChronoSnaps() {
-    sim.chronoSnaps = [];
-    var nextT = 0;
-    for (var i = 0; i < sim.graphData.length; i++) {
-        var d = sim.graphData[i];
-        if (d.t >= nextT) {
-            sim.chronoSnaps.push({ x: d.x, y: d.y, vx: d.vx, vy: d.vy, ax: d.ax, ay: d.ay, t: d.t });
-            nextT += sim.deltaT;
-        }
-    }
-    sim.nextChronoTime = nextT;
 }
 
 /* ─────────────────────────────────────────────────
@@ -623,6 +620,14 @@ function onSliderMass(v) {
     sim.mass = parseFloat(v);
     document.getElementById('lbl-mass').textContent = fmt(sim.mass, 2);
     resetSimAnim();
+}
+/* Comme la hauteur ci-dessous, l'abscisse de départ recadre la scène tout de
+   suite : le ballon doit rester visible pendant qu'on le place. */
+function onSliderX0(v) {
+    sim.x0 = parseFloat(v);
+    _setTxt('lbl-x0', fmt(sim.x0, 0));
+    resetSimAnim();
+    expandBoundsGlobal();
 }
 function onSliderH(v) {
     sim.h = parseFloat(v);
@@ -708,7 +713,7 @@ function onSliderDeltaT(v) {
     sim.deltaT = parseFloat(v);
     document.getElementById('lbl-deltat').textContent = fmt(sim.deltaT, 2);
     if (sim.displayMode === 'chrono' || sim.displayMode === 'both') {
-        _regenerateChronoSnaps();
+        _regenererChrono(sim);
     }
 }
 
@@ -726,6 +731,7 @@ function _syncAllUI() {
 
     /* Conditions initiales */
     _setSl('sl-mass',  sim.mass);    _setTxt('lbl-mass',  fmt(sim.mass, 2));
+    _setSl('sl-x0',    sim.x0);      _setTxt('lbl-x0',    fmt(sim.x0, 0));
     _setSl('sl-h',     sim.h);       _setTxt('lbl-h',     fmt(sim.h, 0));
     _setSl('sl-v0',    sim.v0);      _setTxt('lbl-v0',    fmt(sim.v0, 0));
     _setSl('sl-alpha', sim.alpha);   _setTxt('lbl-alpha', fmt(sim.alpha, 0));
@@ -910,6 +916,7 @@ function _stopReplay() {
     _replayTE             = 0;
     var btn = document.getElementById('btn-tout-rejouer');
     if (btn) btn.classList.remove('active');
+    _majTempsE();   /* l'échelle de temps redevient celle de la course en cours */
 }
 
 function toutRejouer() {
@@ -949,6 +956,7 @@ function toutRejouerE() {
     _replaySessionActiveE = true;
     simE.paused = true;
     resetSimE();
+    _majTempsE();
     _updatePlayBtnE();
     var btn = document.getElementById('btn-tout-rejouer');
     if (btn) btn.classList.add('active');
@@ -959,14 +967,16 @@ function adapterVueRun(id) {
     if (!run) return;
 
     /* ── Animation ── */
-    var xMax = 1, yMax = 1;
+    var xMin = 0, xMax = 1, yMax = 1;
     for (var j = 0; j < run.trajPoints.length; j++) {
+        if (run.trajPoints[j].x < xMin) xMin = run.trajPoints[j].x;
         if (run.trajPoints[j].x > xMax) xMax = run.trajPoints[j].x;
         if (run.trajPoints[j].y > yMax) yMax = run.trajPoints[j].y;
     }
-    sim.xMax = Math.max(xMax, 2);
+    sim.xMin = xMin;
+    sim.xMax = xMin < 0 ? Math.max(xMax, -0.15 * xMin) : Math.max(xMax, 2);
     sim.yMax = Math.max(yMax, run.h + 1, 1);
-    computeScale(_animW, _animH);
+    cadrerVue(_animW, _animH);
 
     /* ── Graphes : recalcul des bornes depuis les données de cette run ── */
     var data = run.graphData;
@@ -974,7 +984,7 @@ function adapterVueRun(id) {
     var d0 = data[0];
     var gb = {
         t:  { min: 0, max: 0 },
-        x:  { min: 0, max: Math.max(d0.x, 0.01) },
+        x:  { min: Math.min(d0.x, 0), max: Math.max(d0.x, 0.01) },
         y:  { min: 0, max: Math.max(d0.y, 0.01) },
         vx: { min: d0.vx, max: d0.vx },
         vy: { min: d0.vy, max: d0.vy },
@@ -984,6 +994,7 @@ function adapterVueRun(id) {
     for (var j = 1; j < data.length; j++) {
         var d = data[j];
         if (d.t  > gb.t.max)  gb.t.max  = d.t;
+        if (d.x  < gb.x.min)  gb.x.min  = d.x;
         if (d.x  > gb.x.max)  gb.x.max  = d.x;
         if (d.vx > gb.vx.max) gb.vx.max = d.vx;
         if (d.vx < gb.vx.min) gb.vx.min = d.vx;
@@ -995,7 +1006,7 @@ function adapterVueRun(id) {
         if (d.ay < gb.ay.min) gb.ay.min = d.ay;
         if (d.y  > gb.y.max)  gb.y.max  = d.y;
     }
-    gb.x.max = Math.max(gb.x.max, 1);
+    if (gb.x.min === 0) gb.x.max = Math.max(gb.x.max, 1);
     gb.y.max = Math.max(gb.y.max, run.h + 1, 1);
     gb.y.min = 0;
     sim.graphBounds = gb;
@@ -1061,6 +1072,7 @@ function sauvegarderRun() {
         id: _nextSaveId++,
         color: color,
         mass: sim.mass,
+        x0: sim.x0,
         h: sim.h,
         v0: sim.v0,
         alpha: sim.alpha,
@@ -1072,6 +1084,7 @@ function sauvegarderRun() {
         chronoSnaps:    sim.chronoSnaps.map(function(s) { return Object.assign({}, s); }),
         graphData:      sim.graphData.map(function(d) { return Object.assign({}, d); }),
         analysisPoints: sim.analysisPoints.map(function(p) { return Object.assign({}, p); }),
+        xMin:         sim._ownXMin,
         xMax:         sim._ownXMax,
         yMax:         sim._ownYMax,
         maxT:         sim._ownMaxT,
@@ -1232,6 +1245,7 @@ function _renderDropdown(run) {
     var l1 = document.createElement('div'); l1.className = 'run-drop-line';
     var l2 = document.createElement('div'); l2.className = 'run-drop-line';
     ['m = ' + fmt(run.mass, 2) + ' kg',
+     'x₀ = ' + fmt(run.x0, 0) + ' m',
      'h = ' + fmt(run.h, 0) + ' m',
      'v₀ = ' + fmt(run.v0, 0) + ' m/s',
      'α = ' + fmt(run.alpha, 0) + '°'
@@ -1300,6 +1314,14 @@ function toggleSavedVec(id, key) {
    CHAMP ÉLECTRIQUE — handlers UI
 ══════════════════════════════════════════════════ */
 
+function _departImpossibleE() {
+    if (simE._trajet.T > 0) return false;
+    showAnimToast(simE._trajet.fin === 'retour'
+        ? trad('La force électrique pousse la particule vers l\'arrière : inverser le sens du champ')
+        : trad('Ni vitesse initiale, ni force électrique : la particule reste immobile'));
+    return true;
+}
+
 function togglePauseE() {
     if (_replaySessionActiveE) {
         /* L'animation "tout rejouer" est en cours : le bouton pilote sa pause/reprise */
@@ -1309,6 +1331,7 @@ function togglePauseE() {
         _updatePlayBtnE();
         return;
     }
+    if (simE.t === 0 && simE.paused && _departImpossibleE()) return;
     if (simE.ended) {
         resetSimAnimE();
         commitGraphBoundsE();
@@ -1354,21 +1377,9 @@ function resetSimAnimE() {
     simE.paused = true;
     resetSimE();
     expandBoundsGlobalE();
+    _majTempsE();
     _updateCurrentRunColorE();
     _updatePlayBtnE();
-}
-
-function _regenerateChronoSnapsE() {
-    simE.chronoSnaps = [];
-    var nextT = 0;
-    for (var i = 0; i < simE.graphData.length; i++) {
-        var d = simE.graphData[i];
-        if (d.t >= nextT) {
-            simE.chronoSnaps.push({x: d.x, y: d.y, vx: d.vx, vy: d.vy, ax: d.ax, ay: d.ay, t: d.t});
-            nextT += simE.deltaT;
-        }
-    }
-    simE.nextChronoTime = nextT;
 }
 
 function setDisplayModeE(mode) {
@@ -1380,26 +1391,73 @@ function setDisplayModeE(mode) {
     var row = document.getElementById('e-deltat-row');
     if (row) row.style.display = (mode === 'trajectory') ? 'none' : '';
     if (mode === 'chrono' || mode === 'both') {
-        _regenerateChronoSnapsE();
+        _regenererChrono(simE);
     }
 }
 
-var _SPEED_LABELS_E = [trad('0,6 ns/s'), trad('1,5 ns/s'), '3 ns/s', '6 ns/s'];
+/* Vitesses d'animation et Δt affichés : ils suivent l'échelle de temps du
+   mouvement (cf. _facteurTempsE). */
+function _speedLabelE(idx) {
+    var v = SPEED_VALUES_E[idx] * tempsE() / 1e-9;
+    return fmt(v, v < 2 ? 1 : 0) + ' ns/s';
+}
+
+function _majTempsE() {
+    var idx = SPEED_VALUES_E.indexOf(simE.speedFactor);
+    _setTxt('lbl-e-speed', _speedLabelE(idx === -1 ? 3 : idx));
+    document.querySelectorAll('#section-champ-electrique .speed-ticks span').forEach(function(el, i) {
+        el.textContent = _speedLabelE(i);
+    });
+    _setSl('sl-e-deltat', simE._modeParams[simE.armatureMode].deltaT / 1e-9);
+    _setTxt('lbl-e-deltat', fmt(simE.deltaT / 1e-9, simE.temps === 1 ? 1 : 0));
+}
 
 function onSliderSpeedE(v) {
-    var idx = parseInt(v);
-    simE.speedFactor = SPEED_VALUES_E[idx] || SPEED_VALUES_E[0];
-    _setTxt('lbl-e-speed', _SPEED_LABELS_E[idx] || '6 ns/s');
+    simE.speedFactor = SPEED_VALUES_E[parseInt(v)] || SPEED_VALUES_E[0];
+    _majTempsE();
 }
 
 function onSliderDeltaTE(v) {
-    simE.deltaT = parseFloat(v) * 1e-9;
-    simE._modeParams[simE.armatureMode].deltaT = simE.deltaT;
-    _setTxt('lbl-e-deltat', parseFloat(v).toFixed(1).replace('.', I18n.virgule));
+    simE._modeParams[simE.armatureMode].deltaT = parseFloat(v) * 1e-9;
+    simE.deltaT = parseFloat(v) * 1e-9 * simE.temps;
+    _majTempsE();
     if (simE.displayMode === 'chrono' || simE.displayMode === 'both') {
-        _regenerateChronoSnapsE();
+        _regenererChrono(simE);
     }
 }
+
+/* ── v₀ : une valeur et un exposant, les mêmes pour toutes les particules ── */
+var _EXPOSANTS_E = { 5: '⁵', 6: '⁶', 7: '⁷' };
+
+function _exposantV0(v0) {
+    if (!(v0 > 0)) return 7;
+    return Math.max(5, Math.min(7, Math.floor(Math.log(v0) / Math.LN10 + 1e-9)));
+}
+
+function _majV0E() {
+    var mant = simE.v0 / Math.pow(10, simE.expV0);
+    _setSl('sl-e-v0', mant);
+    _setTxt('lbl-e-v0', fmt(mant, 2));
+    _setSl('e-v0-exp', simE.expV0);
+    /* Le repère du curseur marque la vitesse par défaut, 2,27 × 10⁷ m/s */
+    var tick = document.querySelector('.tick-e-v0');
+    if (tick) tick.style.display = (simE.expV0 === 7) ? '' : 'none';
+}
+
+/* Réglage borné par la validité du calcul (cf. limiterReglageE), avec un
+   message quand la valeur demandée n'a pas pu être appliquée. */
+function _reglerLimiteE(cle, voulu, pas) {
+    var v = limiterReglageE(cle, voulu, pas);
+    if (v !== voulu) {
+        showAnimToast(trad('Réglage limité : la particule dépasserait 10⁸ m/s, et le calcul ne serait plus valable'));
+    }
+    simE[cle] = v;
+    if (simE._modeParams[simE.armatureMode][cle] !== undefined) {
+        simE._modeParams[simE.armatureMode][cle] = v;
+    }
+    return v === voulu;
+}
+
 
 function setArmatureModeE(mode) {
     simE.armatureMode = mode;
@@ -1414,9 +1472,7 @@ function setArmatureModeE(mode) {
     simE.alpha  = p.alpha;
     simE.E      = p.E;
     simE.e      = p.e;
-    simE.deltaT = p.deltaT;
     _syncModeParamWidgetsE();
-    if (simE.displayMode === 'chrono' || simE.displayMode === 'both') _regenerateChronoSnapsE();
     resetSimAnimE();
     renderSavedRunsE();   /* les runs sauvegardées sont propres à chaque mode d'armatures */
     _updateZoomButtonsE();
@@ -1468,28 +1524,31 @@ function zoomDefaultE() {
     _updateZoomButtonsE();
 }
 
+/* Changer de particule conserve tous les réglages, v₀ compris : c'est à vitesse
+   initiale égale que l'effet de la masse et de la charge se voit. */
 function onSelectParticleE(v) {
     simE.particleIdx = parseInt(v);
     simE._modeParams[simE.armatureMode].particleIdx = simE.particleIdx;
+    simE.q    = PARTICLES[simE.particleIdx].q;
+    simE.mass = PARTICLES[simE.particleIdx].m;
+    if (!_reglerLimiteE('E', simE.E)) _restoreEFieldWidget(simE.E);
     resetSimAnimE();
 }
 
-function onSliderEV0(v) {
-    var val = parseFloat(v);
-    /* Pas d'aimantation : 22,7 tombe exactement sur un cran du slider
-       (min 10, pas 0,1) et est donc directement atteignable. L'ancien aimant
-       à ±1,0 rendait au contraire 19 crans inaccessibles autour de 2,27×10⁷,
-       dont 2,20 et 2,35. */
-    simE.v0 = val * 1e6;
-    simE._modeParams[simE.armatureMode].v0 = simE.v0;
-    _setTxt('lbl-e-v0', (val / 10).toFixed(2).replace('.', I18n.virgule));
+function onChangeEV0() {
+    var exp   = parseInt(document.getElementById('e-v0-exp').value);
+    var mant  = Math.round(parseFloat(document.getElementById('sl-e-v0').value) * 100);
+    var unite = Math.pow(10, exp - 2);
+    simE.expV0 = exp;
+    _reglerLimiteE('v0', mant * unite, unite);
+    _majV0E();
     resetSimAnimE();
 }
 
 function onSliderEAlpha(v) {
-    simE.alpha = parseFloat(v);
-    simE._modeParams[simE.armatureMode].alpha = simE.alpha;
-    _setTxt('lbl-e-alpha', parseInt(v));
+    _reglerLimiteE('alpha', parseFloat(v), 1);
+    _setSl('sl-e-alpha', simE.alpha);
+    _setTxt('lbl-e-alpha', simE.alpha);
     resetSimAnimE();
 }
 
@@ -1511,8 +1570,8 @@ function onEFieldChange() {
     mant = Math.round(mant * 10) / 10;
     if (mant < E_MANT_MIN) mant = E_MANT_MIN;
     if (mant > E_MANT_MAX) mant = E_MANT_MAX;
-    simE.E = mant * Math.pow(10, exp);
-    simE._modeParams[simE.armatureMode].E = simE.E;
+    simE.expE = exp;
+    if (!_reglerLimiteE('E', mant * Math.pow(10, exp))) _restoreEFieldWidget(simE.E);
     resetSimAnimE();
 }
 
@@ -1520,6 +1579,7 @@ function onEFieldChange() {
    utilisée (bornée et arrondie au dixième). */
 function onEFieldCommit() {
     _restoreEFieldWidget(simE.E);
+    _echellesVecteursE();   /* l'exposant affiché a pu changer */
 }
 
 function _restoreEFieldWidget(E) {
@@ -1532,18 +1592,20 @@ function _restoreEFieldWidget(E) {
     var expEl  = document.getElementById('e-field-exp');
     if (mantEl) mantEl.value = mant.toFixed(1);
     if (expEl)  expEl.value  = exp;
+    simE.expE = exp;
 }
 
 function onSliderEL(v) {
-    simE.L = parseFloat(v) / 100;
-    _setTxt('lbl-e-L', parseFloat(v).toFixed(1).replace('.', I18n.virgule));
+    _reglerLimiteE('L', parseFloat(v) / 100, 0.005);
+    _setSl('sl-e-L', simE.L * 100);
+    _setTxt('lbl-e-L', fmt(simE.L * 100, 1));
     resetSimAnimE();
 }
 
 function onSliderEGap(v) {
-    simE.e = parseFloat(v);
-    simE._modeParams[simE.armatureMode].e = simE.e;
-    _setTxt('lbl-e-gap', parseFloat(v).toFixed(2).replace('.', I18n.virgule));
+    _reglerLimiteE('e', parseFloat(v), 0.01);
+    _setSl('sl-e-gap', simE.e);
+    _setTxt('lbl-e-gap', fmt(simE.e, 2));
     resetSimAnimE();
 }
 
@@ -1746,7 +1808,7 @@ function _renderDropdownE(run) {
     var l1 = document.createElement('div'); l1.className = 'run-drop-line';
     var l2 = document.createElement('div'); l2.className = 'run-drop-line';
     [pName,
-     'v₀ = ' + fmt(run.v0 / 1e6, 1) + ' ×10⁶ m/s',
+     'v₀ = ' + (run.v0 > 0 ? fmt(run.v0 / Math.pow(10, _exposantV0(run.v0)), 2) + '×10' + _EXPOSANTS_E[_exposantV0(run.v0)] : '0') + ' m/s',
      'α = ' + run.alpha + '°',
      'E = ' + run.E + ' V/m'
     ].forEach(function(txt) {
@@ -1794,15 +1856,13 @@ function toggleSavedVecE(id, key) {
    (particule, v0, alpha, E, écartement, deltaT) sur l'état courant de simE. */
 function _syncModeParamWidgetsE() {
     _setSl('sel-e-particle', simE.particleIdx);
-    _setSl('sl-e-v0',    simE.v0 / 1e6);
-    _setTxt('lbl-e-v0', (simE.v0 / 1e7).toFixed(2).replace('.', I18n.virgule));
+    simE.expV0 = _exposantV0(simE.v0);
+    _majV0E();
     _setSl('sl-e-alpha', simE.alpha);
     _setTxt('lbl-e-alpha', simE.alpha);
     _restoreEFieldWidget(simE.E);
     _setSl('sl-e-gap', simE.e);
     _setTxt('lbl-e-gap', simE.e.toFixed(2).replace('.', I18n.virgule));
-    _setSl('sl-e-deltat', simE.deltaT / 1e-9);
-    _setTxt('lbl-e-deltat', (simE.deltaT / 1e-9).toFixed(1).replace('.', I18n.virgule));
 }
 
 function _syncAllUIE() {
@@ -1810,7 +1870,6 @@ function _syncAllUIE() {
     var spIdx = SPEED_VALUES_E.indexOf(simE.speedFactor);
     if (spIdx === -1) spIdx = 0;
     _setSl('sl-e-speed', spIdx);
-    _setTxt('lbl-e-speed', _SPEED_LABELS_E[spIdx] || '6 ns/s');
 
     /* Conditions initiales */
     _syncModeParamWidgetsE();
