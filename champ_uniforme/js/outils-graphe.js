@@ -87,9 +87,9 @@ function oublierVuesGraphe(s) {
    l'on clique. Le bouton porte le nom de l'outil actif, et une croix pour le quitter.
 ───────────────────────────────────────────────── */
 var _OUTILS_GRAPHE = {
-    tangente: { signe: '╱', nom: 'Tangente',  aide: 'Cliquer sur une courbe' },
-    reticule: { signe: '+', nom: 'Réticule',  aide: 'Lire des coordonnées' },
-    zoom:     { signe: '🔍', nom: 'Zoom',     aide: 'Encadrer une zone' }
+    tangente: { signe: '╱', nom: trad('Tangente'),  aide: trad('Cliquer sur une courbe') },
+    reticule: { signe: '+', nom: trad('Réticule'),  aide: trad('Lire des coordonnées') },
+    zoom:     { signe: '🔍', nom: trad('Zoom'),     aide: trad('Encadrer une zone') }
 };
 
 function _makeOutils() {
@@ -133,7 +133,7 @@ function _ouvrirMenuOutils() {
     }
     Object.keys(_OUTILS_GRAPHE).forEach(function(o) {
         var d = _OUTILS_GRAPHE[o];
-        ligne('btn-graphe-' + o, d.signe, trad(d.nom), trad(d.aide), function() {
+        ligne('btn-graphe-' + o, d.signe, d.nom, d.aide, function() {
             fermerMenuOutils();
             choisirOutilGraphe(o);
         });
@@ -187,10 +187,10 @@ function quitterOutilGraphe() {
 function majOutilsGraphe() {
     var b = document.getElementById('btn-graphe-outils');
     if (b) {
-        var o = _OUTILS_GRAPHE[_outilGraphe] || { signe: '🛠', nom: 'Outils' };
-        _libelle(b, o.signe, trad(o.nom));
+        var o = _OUTILS_GRAPHE[_outilGraphe] || { signe: '🛠', nom: trad('Outils') };
+        _libelle(b, o.signe, o.nom);
         b.appendChild(document.createTextNode(' ▾'));
-        b.title = trad(o.nom);
+        b.title = o.nom;
         b.classList.toggle('active', !!_outilGraphe);
         document.getElementById('btn-graphe-quitter').hidden = !_outilGraphe;
     }

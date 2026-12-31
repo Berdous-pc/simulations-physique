@@ -185,7 +185,7 @@ function _drawValeurPrise(ctx, g) {
         x = g.x + u.ux * bout;
         y = g.y + u.uy * bout - 10 * f;
     } else {
-        txt = 'x₀ = ' + fmtSaisie(sim.x0, 1, 2) + ' m ; h = ' + fmtSaisie(sim.h, 1, 2) + ' m';
+        txt = 'x₀ = ' + fmtSaisie(sim.x0, 1, 2) + ' m' + trad(' ;') + ' h = ' + fmtSaisie(sim.h, 1, 2) + ' m';
         x = g.x;
         y = g.y - 26 * f;
     }
