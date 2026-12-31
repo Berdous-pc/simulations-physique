@@ -9,12 +9,11 @@
 var _gCanvas   = null;
 var _gCtx      = null;
 var _gW = 0, _gH = 0;
-var _gHoverPos = null;   // {x, y} en coordonnées canvas
 
 /* Quand true, l'axe du temps est affiché en nanosecondes (mode champ électrique) */
 var _graphTimeNs = false;
 
-/* Marge intérieure des graphes — calculée dynamiquement dans _drawOneGraph */
+/* Marge intérieure des graphes — calculée dynamiquement dans _cadreGraphe */
 
 /* Informations par onglet : clé → {label, unit, accessor} */
 var GRAPH_TABS = [
@@ -25,7 +24,7 @@ var GRAPH_TABS = [
     {key: 'ax(t)',  xlabel: 't (s)', ylabel: 'a_x (m/s²)',col: function(d){return d.ax;}, xFn: function(d){return d.t;}},
     {key: 'ay(t)',  xlabel: 't (s)', ylabel: 'a_y (m/s²)',col: function(d){return d.ay;}, xFn: function(d){return d.t;}},
     {key: 'y(x)',   xlabel: 'x (m)', ylabel: 'y (m)',    col: function(d){return d.y;},  xFn: function(d){return d.x;}},
-    /* Champ de pesanteur uniquement : rendu entièrement spécifique (voir _drawEnergiesGraph) */
+    /* Champ de pesanteur uniquement : rendu entièrement spécifique (voir _grapheEnergies) */
     {key: 'energies', label: trad('Énergies'), xlabel: 't (s)', ylabel: 'E (J)', modes: ['pesanteur']},
     /* Champ électrique uniquement : Ec = 1/2 m v² (Epp électrique hors programme) */
     {key: 'ec(t)', label: 'Ec(t)', xlabel: 't (s)', ylabel: 'E_c (J)',
@@ -55,16 +54,13 @@ function initGraphCanvas() {
     resizeGraphCanvas();
     _buildGraphCtrl();
 
-    _gCanvas.addEventListener('pointermove', function(e) {
-        var rect = _gCanvas.getBoundingClientRect();
-        _gHoverPos = {
-            x: (e.clientX - rect.left) * (_gCanvas.clientWidth  / rect.width),
-            y: (e.clientY - rect.top)  * (_gCanvas.clientHeight / rect.height)
-        };
-    });
-    _gCanvas.addEventListener('pointerleave', function() {
-        _gHoverPos = null;
-    });
+    initOutilsGraphe(_gCanvas);
+
+    /* La barre passe à la ligne selon la largeur et les graphes choisis : la zone
+       de tracé change alors de hauteur sans que la fenêtre ait bougé. */
+    new ResizeObserver(function() {
+        if (_resizeRaf === null) _resizeRaf = requestAnimationFrame(_onResize);
+    }).observe(_gCanvas.parentElement);
 }
 
 function resizeGraphCanvas() {
@@ -85,15 +81,15 @@ function _buildGraphCtrl() {
     var ctrl = document.getElementById('graph-ctrl');
     var sep  = document.getElementById('graph-dual-sep');
     if (!ctrl) return;
+    fermerMenuOutils();
     ctrl.innerHTML = '';
     var _s = (typeof activeTab !== 'undefined' && activeTab === 'champ-electrique') ? simE : sim;
+    document.getElementById('left-col').classList.toggle('graphes-2', _s.graphMode === 'dual');
 
     if (_s.graphMode === 'single') {
-        ctrl.style.cssText = '';
         if (sep) sep.style.display = 'none';
 
-        ctrl.appendChild(_makeDualBtn(_s));
-        ctrl.appendChild(_makeAdaptBtn());
+        ctrl.appendChild(_makeCommuns(_s));
         ctrl.appendChild(_makeSelect('sel-tab1', _s.graphTab1, function(key) {
             _s.graphTab1 = key;
             _buildGraphCtrl();
@@ -103,14 +99,11 @@ function _buildGraphCtrl() {
     } else {
         /* Mode dual : le séparateur DOM (#graph-dual-sep) couvre toute la hauteur.
            Les deux moitiés du ctrl s'alignent sur 50% sans border CSS. */
-        ctrl.style.cssText = 'display:flex;align-items:stretch;padding:0;gap:0';
         if (sep) sep.style.display = 'block';
 
         var leftHalf = document.createElement('div');
-        leftHalf.style.cssText = 'flex:1;display:flex;align-items:center;gap:6px;' +
-            'padding:3px 8px;min-width:0;overflow-x:auto';
-        leftHalf.appendChild(_makeDualBtn(_s));
-        leftHalf.appendChild(_makeAdaptBtn());
+        leftHalf.className = 'graph-moitie';
+        leftHalf.appendChild(_makeCommuns(_s));
         leftHalf.appendChild(_makeSelect('sel-tab1', _s.graphTab1, function(key) {
             _s.graphTab1 = key;
             _buildGraphCtrl();
@@ -119,8 +112,7 @@ function _buildGraphCtrl() {
         ctrl.appendChild(leftHalf);
 
         var rightHalf = document.createElement('div');
-        rightHalf.style.cssText = 'flex:1;display:flex;align-items:center;gap:6px;' +
-            'padding:3px 8px;min-width:0;overflow-x:auto';
+        rightHalf.className = 'graph-moitie droite';
         rightHalf.appendChild(_makeSelect('sel-tab2', _s.graphTab2, function(key) {
             _s.graphTab2 = key;
             _buildGraphCtrl();
@@ -128,17 +120,42 @@ function _buildGraphCtrl() {
         if (_s.graphTab2 === 'energies') rightHalf.appendChild(_makeEnergyControls(2));
         ctrl.appendChild(rightHalf);
     }
+    majOutilsGraphe();
+}
+
+/* Commandes qui valent pour tous les graphes affichés */
+function _makeCommuns(_s) {
+    var grp = document.createElement('span');
+    grp.className = 'graph-communs';
+    grp.appendChild(_makeDualBtn(_s));
+    grp.appendChild(_makeAdaptBtn());
+    grp.appendChild(_makeOutils());
+    return grp;
 }
 
 /* Sélecteur de run + checkboxes Ec/Epp/Em pour le graphe "Energies" (pesanteur) */
 function _makeEnergyControls(slot) {
     var cfg = (slot === 2) ? sim.energyCfg2 : sim.energyCfg1;
-    var wrap = document.createElement('span');
-    wrap.style.cssText = 'display:flex;align-items:center;gap:6px;flex-shrink:0';
+    var grp = document.createElement('span'), wrap = document.createElement('span'), plus = document.createElement('button');
+    grp.className  = 'graph-energies-grp';
+    wrap.className = 'graph-energies';
+    /* Petit écran : les réglages s'ouvrent en menu sous ce bouton (cf. style.css) */
+    plus.type = 'button';
+    plus.className = 'graph-mode-btn graph-energies-plus';
+    plus.textContent = '⋯';
+    plus.title = trad('Simulation et énergies tracées');
+    plus.setAttribute('aria-label', plus.title);
+    plus.setAttribute('aria-expanded', 'false');
+    plus.onclick = function() {
+        if (fermerMenuOutils()) return;
+        wrap.classList.add('ouvert');
+        _placerMenu(wrap, plus);
+    };
+    grp.appendChild(plus);
+    grp.appendChild(wrap);
 
     var runSel = document.createElement('select');
     runSel.className = 'graph-select';
-    runSel.style.cssText = 'min-width:130px;flex-shrink:0';
     var optCur = document.createElement('option');
     optCur.value = 'current';
     optCur.textContent = trad('Simulation actuelle');
@@ -178,7 +195,19 @@ function _makeEnergyControls(slot) {
     wrap.appendChild(makeCheckbox('E', 'pp', COL_ENERGY_EPP, 'epp'));
     wrap.appendChild(makeCheckbox('E', 'm',  COL_ENERGY_EM,  'em'));
 
-    return wrap;
+    return grp;
+}
+
+/* Bouton dont le mot laisse la place à un signe sur petit écran */
+function _libelle(btn, signe, mot) {
+    btn.textContent = '';
+    [['signe', signe], ['mot', mot]].forEach(function(p) {
+        var s = document.createElement('span');
+        s.className = p[0];
+        s.textContent = p[1];
+        btn.appendChild(s);
+    });
+    btn.setAttribute('aria-label', mot);
 }
 
 function _makeDualBtn(_s) {
@@ -186,7 +215,8 @@ function _makeDualBtn(_s) {
     var btn = document.createElement('button');
     btn.className = 'graph-mode-btn' + (_s.graphMode === 'dual' ? ' active' : '');
     btn.id = 'btn-graph-dual';
-    btn.textContent = _s.graphMode === 'dual' ? trad('2 graphes') : trad('1 graphe');
+    _libelle(btn, _s.graphMode === 'dual' ? '◫' : '▭', _s.graphMode === 'dual' ? trad('2 graphes') : trad('1 graphe'));
+    btn.title = _s.graphMode === 'dual' ? trad('Afficher un seul graphe') : trad('Afficher deux graphes');
     btn.style.cssText = 'flex-shrink:0';
     btn.onclick = function () { toggleDualGraph(); };
     return btn;
@@ -195,7 +225,7 @@ function _makeDualBtn(_s) {
 function _makeAdaptBtn() {
     var btn = document.createElement('button');
     btn.className = 'graph-mode-btn';
-    btn.textContent = trad('Adapter');
+    _libelle(btn, '⤢', trad('Adapter'));
     btn.title = trad('Adapter les axes à toutes les simulations affichées');
     btn.style.cssText = 'flex-shrink:0';
     btn.onclick = adapterGraphes;
@@ -226,36 +256,44 @@ function toggleDualGraph() {
 /* ─────────────────────────────────────────────────
    drawGraph — point d'entrée
 ───────────────────────────────────────────────── */
+/* Graphes de la dernière image, pour les gestes (js/outils-graphe.js) */
+var _gPanneaux = [];
+
 function drawGraph() {
-    if (!_gCtx) return;
+    if (!_gCtx || !graphVisible) return;
     var ctx = _gCtx;
     ctx.clearRect(0, 0, _gW, _gH);
+    _gPanneaux = [];
 
     /* Fond */
     ctx.fillStyle = '#faf9f6';
     ctx.fillRect(0, 0, _gW, _gH);
 
     if (sim.graphMode === 'dual') {
-        var halfW  = Math.floor(_gW / 2);
-        var leftW  = halfW - 1;
-        var rightW = _gW - halfW - 1;
-        var hoverRight = _gHoverPos
-            ? { x: _gHoverPos.x - (halfW + 1), y: _gHoverPos.y }
-            : null;
-
-        ctx.save();
-        ctx.beginPath(); ctx.rect(0, 0, leftW, _gH); ctx.clip();
-        _drawOneGraph(ctx, 0, 0, leftW, _gH, sim.graphTab1, _gHoverPos, 1);
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(halfW + 1, 0);
-        ctx.beginPath(); ctx.rect(0, 0, rightW, _gH); ctx.clip();
-        _drawOneGraph(ctx, 0, 0, rightW, _gH, sim.graphTab2, hoverRight, 2);
-        ctx.restore();
+        var halfW = Math.floor(_gW / 2);
+        _drawPanneau(ctx, 0, halfW - 1, sim.graphTab1, 1);
+        _drawPanneau(ctx, halfW + 1, _gW - halfW - 1, sim.graphTab2, 2);
     } else {
-        _drawOneGraph(ctx, 0, 0, _gW, _gH, sim.graphTab1, _gHoverPos, 1);
+        _drawPanneau(ctx, 0, _gW, sim.graphTab1, 1);
     }
+}
+
+/* Un graphe, de largeur W à partir de l'abscisse ox du canvas */
+function _drawPanneau(ctx, ox, W, tabKey, slot) {
+    ctx.save();
+    ctx.translate(ox, 0);
+    ctx.beginPath(); ctx.rect(0, 0, W, _gH); ctx.clip();
+    var g = (tabKey === 'energies') ? _grapheEnergies(ctx, W, _gH, slot)
+                                    : _grapheGrandeur(ctx, W, _gH, tabKey, slot);
+    if (g) {
+        g.ox = ox;
+        _gPanneaux.push(g);
+        g.series.forEach(function(s) { _tracerSerie(ctx, g, s); });
+        _tracerSurvolScene(ctx, g);
+        _tracerCurseurTemps(ctx, g);
+        _tracerOutils(ctx, g);
+    }
+    ctx.restore();
 }
 
 /* ─────────────────────────────────────────────────
@@ -365,604 +403,279 @@ var COL_ENERGY_EC  = '#b86e00';
 var COL_ENERGY_EPP = '#00808a';
 var COL_ENERGY_EM  = '#39434e';
 
-/* ─────────────────────────────────────────────────
-   _drawEnergiesGraph — graphe "Energies" (champ de pesanteur uniquement)
-   Rendu dédié : une seule run affichée (sélecteur), Ec/Epp/Em au choix
-   (checkboxes), cadrage indépendant du graphBounds partagé/du bouton loupe.
-───────────────────────────────────────────────── */
-function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
-    var cfg = (slot === 2) ? sim.energyCfg2 : sim.energyCfg1;
-    var run = (cfg.runId === null) ? null : savedRuns.find(function(r) { return r.id === cfg.runId; });
-    var data = run ? run.graphData : sim.graphData;
-    var mass = run ? run.mass : sim.mass;
-    var g    = run ? run.g    : sim.g;
-    /* Bornes figées au dernier Lancer, propres à la run sélectionnée dans le
-       sélecteur — jamais recalculées à chaque changement de paramètre, et
-       jamais affectées par "Adapter" (🔍) sur une autre run ou par la fusion
-       multi-runs utilisée pour les autres graphes. */
-    var gb = run ? run.graphBounds : sim.committedOwnGraphBounds;
-
-    _updateGraphFontSizes(H);
-
-    var displayMode = run ? run.displayMode : sim.displayMode;
-    var isChrono = (displayMode === 'chrono');
-    var isBoth   = (displayMode === 'both');
-
-    if (run) data = _jusquAuRejeu(data);
-
-    var tArr = [], ecArr = [], eppArr = [], emArr = [];
-    if (data) {
-        for (var i = 0; i < data.length; i++) {
-            var d = data[i];
-            var ec  = 0.5 * mass * (d.vx * d.vx + d.vy * d.vy);
-            var epp = mass * g * d.y;
-            tArr.push(d.t); ecArr.push(ec); eppArr.push(epp); emArr.push(ec + epp);
-        }
-    }
-
-    /* Chronophotographie : mêmes grandeurs calculées sur les instants figés */
-    var tArrC = [], ecArrC = [], eppArrC = [], emArrC = [];
-    if (isChrono || isBoth) {
-        var snaps = run ? _jusquAuRejeu(run.chronoSnaps) : sim.chronoSnaps;
-        if (snaps) {
-            for (var si = 0; si < snaps.length; si++) {
-                var s = snaps[si];
-                var ecs  = 0.5 * mass * (s.vx * s.vx + s.vy * s.vy);
-                var epps = mass * g * s.y;
-                tArrC.push(s.t); ecArrC.push(ecs); eppArrC.push(epps); emArrC.push(ecs + epps);
-            }
-        }
-    }
-
-    var xMin, xMax, yMin, yMax;
-    if (gb && gb.t && gb.energy) {
-        xMin = 0; xMax = gb.t.max;
-        yMin = gb.energy.min; yMax = gb.energy.max;
-        if (xMin === xMax) { xMax += 0.5; }
-        var yPad = (yMax - yMin) * 0.12; yMin -= yPad; yMax += yPad;
-        var xPad = (xMax - xMin) * 0.04; xMax += xPad;
-    } else {
-        xMin = 0; xMax = 10; yMin = -1; yMax = 10;
-    }
-
-    var mt = Math.max(10, Math.round(_gFontTick * 0.8));
-    var mb = Math.max(28, Math.round(_gFontTick * 1.6 + _gFontTitle * 1.5 + 4));
-    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, _fmtTick, H - mt - mb);
-    var ml = mlRaw + _gFontTitle + 8;
-    var mr = Math.max(10, Math.min(20, W * 0.04));
-    var plotW = W - ml - mr, plotH = H - mt - mb;
-    if (plotW < 20 || plotH < 20) return;
-
-    function toGX(v) { return x0 + ml + (v - xMin) / (xMax - xMin) * plotW; }
-    function toGY(v) { return y0 + mt + plotH - (v - yMin) / (yMax - yMin) * plotH; }
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(x0 + ml, y0 + mt, plotW, plotH);
-
-    /* Grille Y */
-    var stepY = _niceStep(yMax - yMin, _nbTicksY(plotH));
-    var startY = Math.ceil(yMin / stepY) * stepY;
-    ctx.font = _gFontTick + 'px monospace';
-    ctx.fillStyle = '#7a8a96';
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    for (var vy = startY; vy <= yMax + stepY * 0.01; vy += stepY) {
-        var vyr = Math.round(vy / stepY) * stepY;
-        var gy = toGY(vyr);
-        if (gy < y0 + mt - 2 || gy > y0 + mt + plotH + 2) continue;
-        ctx.strokeStyle = (vyr === 0) ? 'rgba(44,62,80,0.20)' : 'rgba(200,192,180,0.55)';
-        ctx.lineWidth = (vyr === 0) ? 1.2 : 0.8;
-        ctx.beginPath(); ctx.moveTo(x0 + ml, gy); ctx.lineTo(x0 + ml + plotW, gy); ctx.stroke();
-        ctx.fillText(_fmtTick(vyr, stepY), x0 + ml - 6, gy);
-    }
-
-    /* Grille X */
-    var stepX = _pasAxeX(ctx, xMin, xMax, plotW);
-    var startX = Math.ceil(xMin / stepX) * stepX;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    for (var vx = startX; vx <= xMax + stepX * 0.01; vx += stepX) {
-        var vxr = Math.round(vx / stepX) * stepX;
-        var gx = toGX(vxr);
-        if (gx < x0 + ml - 2 || gx > x0 + ml + plotW + 2) continue;
-        ctx.strokeStyle = 'rgba(200,192,180,0.55)'; ctx.lineWidth = 0.8;
-        ctx.beginPath(); ctx.moveTo(gx, y0 + mt); ctx.lineTo(gx, y0 + mt + plotH); ctx.stroke();
-        ctx.fillText(_fmtTick(vxr, stepX), gx, y0 + mt + plotH + 4);
-    }
-
-    if (yMin < 0 && yMax > 0) {
-        var zy = toGY(0);
-        ctx.save();
-        ctx.strokeStyle = 'rgba(44,62,80,0.30)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(x0 + ml, zy); ctx.lineTo(x0 + ml + plotW, zy); ctx.stroke();
-        ctx.restore();
-    }
-
-    ctx.strokeStyle = '#c8c0b4'; ctx.lineWidth = 1;
-    ctx.strokeRect(x0 + ml, y0 + mt, plotW, plotH);
-
-    function drawCurve(vals, color) {
-        ctx.save();
-        ctx.beginPath(); ctx.rect(x0 + ml, y0 + mt, plotW, plotH); ctx.clip();
-        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(toGX(tArr[0]), toGY(vals[0]));
-        for (var j = 1; j < tArr.length; j++) {
-            ctx.lineTo(toGX(tArr[j]), toGY(vals[j]));
-        }
-        ctx.stroke();
-        ctx.restore();
-    }
-    function drawCrosses(vals, color) {
-        if (tArrC.length === 0) return;
-        ctx.save();
-        ctx.beginPath(); ctx.rect(x0 + ml, y0 + mt, plotW, plotH); ctx.clip();
-        ctx.strokeStyle = color; ctx.lineWidth = 2;
-        var S = 5;
-        for (var ci2 = 0; ci2 < tArrC.length; ci2++) {
-            var cgx = toGX(tArrC[ci2]), cgy = toGY(vals[ci2]);
-            ctx.beginPath();
-            ctx.moveTo(cgx - S, cgy - S); ctx.lineTo(cgx + S, cgy + S);
-            ctx.moveTo(cgx + S, cgy - S); ctx.lineTo(cgx - S, cgy + S);
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-    if (!isChrono && tArr.length >= 2) {
-        if (cfg.ec)  drawCurve(ecArr,  COL_ENERGY_EC);
-        if (cfg.epp) drawCurve(eppArr, COL_ENERGY_EPP);
-        if (cfg.em)  drawCurve(emArr,  COL_ENERGY_EM);
-    }
-    if (isChrono || isBoth) {
-        if (cfg.ec)  drawCrosses(ecArrC,  COL_ENERGY_EC);
-        if (cfg.epp) drawCrosses(eppArrC, COL_ENERGY_EPP);
-        if (cfg.em)  drawCrosses(emArrC,  COL_ENERGY_EM);
-    }
-
-    /* Hover : point le plus proche parmi les courbes affichées
-       (mêmes données que celles tracées : graphData en trajectoire/both, chronoSnaps en chrono) */
-    var hoverT = isChrono ? tArrC : tArr;
-    if (hoverPos && hoverT.length >= 2) {
-        var mx = hoverPos.x, my = hoverPos.y;
-        if (mx >= x0 + ml && mx <= x0 + ml + plotW && my >= y0 + mt && my <= y0 + mt + plotH) {
-            var cands = [];
-            if (cfg.ec)  cands.push({ vals: isChrono ? ecArrC  : ecArr,  color: COL_ENERGY_EC,  name: 'E_c' });
-            if (cfg.epp) cands.push({ vals: isChrono ? eppArrC : eppArr, color: COL_ENERGY_EPP, name: 'E_pp' });
-            if (cfg.em)  cands.push({ vals: isChrono ? emArrC  : emArr,  color: COL_ENERGY_EM,  name: 'E_m' });
-            var bestDist = Infinity, bestX = 0, bestY = 0, bestColor = '#333', bestName = '', bestXVal = 0, bestYVal = 0;
-            for (var ci = 0; ci < cands.length; ci++) {
-                for (var k = 0; k < hoverT.length; k++) {
-                    var bx = toGX(hoverT[k]), by = toGY(cands[ci].vals[k]);
-                    var byc = Math.max(y0 + mt, Math.min(y0 + mt + plotH, by));
-                    var dd = Math.hypot(bx - mx, byc - my);
-                    if (dd < bestDist) {
-                        bestDist = dd; bestX = bx; bestY = byc;
-                        bestColor = cands[ci].color; bestName = cands[ci].name;
-                        bestXVal = hoverT[k]; bestYVal = cands[ci].vals[k];
-                    }
-                }
-            }
-            if (bestDist < Infinity) {
-                ctx.save();
-                ctx.setLineDash([4, 4]);
-                ctx.strokeStyle = 'rgba(60,60,60,0.45)'; ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(bestX, bestY); ctx.lineTo(bestX, y0 + mt + plotH); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(bestX, bestY); ctx.lineTo(x0 + ml, bestY); ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.fillStyle = bestColor;
-                ctx.beginPath(); ctx.arc(bestX, bestY, 5, 0, Math.PI * 2); ctx.fill();
-
-                var lbl = 't = ' + _fmtTick(bestXVal, stepX / 10) + ' s    ' + bestName + ' = ' + _fmtTick(bestYVal, stepY / 10) + ' J';
-                var lblW = _measureSubText(ctx, lbl, _gFontTick, _gTooltipFont), lblH = _gFontTick, PAD = 5;
-                var lx = bestX + 12;
-                if (lx + lblW + 8 > x0 + W) lx = bestX - 12 - lblW;
-                lx = Math.max(x0 + PAD, Math.min(x0 + W - lblW - PAD, lx));
-                var ly = bestY - lblH - 12;
-                if (ly < y0 + PAD) ly = bestY + 10;
-                ly = Math.max(y0 + PAD, Math.min(y0 + H - lblH - PAD, ly));
-                ctx.fillStyle = 'rgba(255,255,255,0.88)';
-                ctx.fillRect(lx - PAD, ly - 2, lblW + PAD * 2, lblH + 6);
-                ctx.fillStyle = bestColor;
-                ctx.textBaseline = 'top';
-                _drawSubText(ctx, lbl, lx, ly + 1, _gFontTick, _gTooltipFont);
-                ctx.restore();
-            }
-        }
-    }
-
-    /* Labels axes */
-    ctx.fillStyle = '#5a6a78';
-    ctx.font = _gFontTitle + 'px "Segoe UI", Arial, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    ctx.fillText('t (s)', x0 + ml + plotW / 2, y0 + H - 2);
-    ctx.save();
-    ctx.translate(x0 + Math.max(4, ml - mlRaw - _gFontTitle - 4), y0 + mt + plotH / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.font = _gFontTitle + 'px "Segoe UI", Arial, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText('E (J)', 0, 0);
-    ctx.restore();
-}
-
 /* Pendant un rejeu, les courbes des simulations s'arrêtent à son horloge */
 function _jusquAuRejeu(pts) {
     return _replaySessionActive ? pts.filter(function(d) { return d.t <= _replayT; }) : pts;
 }
 
 /* ─────────────────────────────────────────────────
-   _drawOneGraph — dessine un graphe dans (x0,y0,W,H)
+   _cadreGraphe — fond, grille, graduations et noms des axes
+   plein : bornes de la vue d'ensemble { xMin, xMax, yMin, yMax }, remplacées par
+   la vue de l'utilisateur s'il a zoomé ou déplacé ce graphe.
+   Renvoie la géométrie du graphe, ou null s'il n'a pas la place.
 ───────────────────────────────────────────────── */
-function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
-    if (tabKey === 'energies') { _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot || 1); return; }
-    var info = _tabInfo(tabKey);
-    var data = sim.graphData;
-
-    /* Mode nanoseconde : scale temporel pour x quand tabKey ≠ 'y(x)' */
-    var _isTimeTab = (tabKey !== 'y(x)');
-    var _xScale    = (_graphTimeNs && _isTimeTab) ? 1e9 : 1;
-    var _xFn       = _xScale === 1 ? info.xFn : function(d) { return info.xFn(d) * 1e9; };
-    var _xlabel    = (_graphTimeNs && _isTimeTab) ? info.xlabel.replace('(s)', '(ns)') : info.xlabel;
-
-    /* ── Bornes fixes pré-calculées depuis les conditions initiales ── */
-    var xMin, xMax, yMin, yMax;
-    var gb = sim.graphBounds;
-    var keyMap = {
-        'x(t)':  { xb: gb && gb.t,  yb: gb && gb.x  },
-        'y(t)':  { xb: gb && gb.t,  yb: gb && gb.y  },
-        'vx(t)': { xb: gb && gb.t,  yb: gb && gb.vx },
-        'vy(t)': { xb: gb && gb.t,  yb: gb && gb.vy },
-        'ax(t)': { xb: gb && gb.t,  yb: gb && gb.ax },
-        'ay(t)': { xb: gb && gb.t,  yb: gb && gb.ay },
-        'y(x)':  { xb: gb && gb.x,  yb: gb && gb.y  },
-        'ec(t)': { xb: gb && gb.t,  yb: gb && gb.ec }
-    };
-    var bnd = keyMap[tabKey];
-    if (gb && bnd && bnd.xb && bnd.yb) {
-        xMin = bnd.xb.min * _xScale; xMax = bnd.xb.max * _xScale;
-        yMin = bnd.yb.min; yMax = bnd.yb.max;
-        if (xMin === xMax) { xMin -= 0.5; xMax += 0.5; }
-        var _bY = _ouvrirBornes(yMin, yMax, tabKey === 'ec(t)' ? 0 : 1);
-        yMin = _bY.min; yMax = _bY.max;
-        var yPad = (yMax - yMin) * 0.12;
-        yMin -= yPad; yMax += yPad;
-        var xPad = (xMax - xMin) * 0.04;
-        xMax += xPad;
-    } else {
-        xMin = 0; xMax = 10; yMin = -1; yMax = 10;
-    }
-
-    /* Vitesses/accélérations/énergie en champ électrique : écriture scientifique (3 c.s.) */
-    var _isVelAccTab = (tabKey === 'vx(t)' || tabKey === 'vy(t)' || tabKey === 'ax(t)' || tabKey === 'ay(t)' || tabKey === 'ec(t)');
-    var _useSciY = _isVelAccTab && typeof activeTab !== 'undefined' && activeTab === 'champ-electrique';
-    var _yFmtFn  = _useSciY ? _fmtTickSci : _fmtTick;
+function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel) {
+    var vue  = _vueGraphe(sim, slot, cle) || plein;
+    var xMin = vue.xMin, xMax = vue.xMax, yMin = vue.yMin, yMax = vue.yMax;
 
     /* ── Polices et marges dynamiques ── */
     _updateGraphFontSizes(H);
     var mt    = Math.max(10, Math.round(_gFontTick * 0.8));
     var mb    = Math.max(28, Math.round(_gFontTick * 1.6 + _gFontTitle * 1.5 + 4));
-    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, _yFmtFn, H - mt - mb);
+    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, fmtY, H - mt - mb);
     var ml    = mlRaw + _gFontTitle + 8;
     var mr    = Math.max(10, Math.min(20, W * 0.04));
+    var plotW = W - ml - mr, plotH = H - mt - mb;
+    if (plotW < 20 || plotH < 20) return null;
 
-    var plotW = W - ml - mr;
-    var plotH = H - mt - mb;
-    if (plotW < 20 || plotH < 20) return;
+    function toGX(v) { return ml + (v - xMin) / (xMax - xMin) * plotW; }
+    function toGY(v) { return mt + plotH - (v - yMin) / (yMax - yMin) * plotH; }
 
-    function toGX(v) { return x0 + ml + (v - xMin) / (xMax - xMin) * plotW; }
-    function toGY(v) { return y0 + mt + plotH - (v - yMin) / (yMax - yMin) * plotH; }
-
-    /* ── Fond zone de tracé ── */
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(x0 + ml, y0 + mt, plotW, plotH);
+    ctx.fillRect(ml, mt, plotW, plotH);
 
     /* ── Grille Y ── */
     var stepY  = _niceStep(yMax - yMin, _nbTicksY(plotH));
     var startY = Math.ceil(yMin / stepY) * stepY;
-
     ctx.font         = _gFontTick + 'px monospace';
     ctx.fillStyle    = '#7a8a96';
     ctx.textAlign    = 'right';
     ctx.textBaseline = 'middle';
-
     for (var vy = startY; vy <= yMax + stepY * 0.01; vy += stepY) {
         var vyr = Math.round(vy / stepY) * stepY;
         var gy  = toGY(vyr);
-        if (gy < y0 + mt - 2 || gy > y0 + mt + plotH + 2) continue;
-
+        if (gy < mt - 2 || gy > mt + plotH + 2) continue;
         ctx.strokeStyle = (vyr === 0) ? 'rgba(44,62,80,0.20)' : 'rgba(200,192,180,0.55)';
         ctx.lineWidth   = (vyr === 0) ? 1.2 : 0.8;
-        ctx.beginPath();
-        ctx.moveTo(x0 + ml, gy);
-        ctx.lineTo(x0 + ml + plotW, gy);
-        ctx.stroke();
-
-        ctx.fillText(_yFmtFn(vyr, stepY), x0 + ml - 6, gy);
+        ctx.beginPath(); ctx.moveTo(ml, gy); ctx.lineTo(ml + plotW, gy); ctx.stroke();
+        ctx.fillText(fmtY(vyr, stepY), ml - 6, gy);
     }
 
     /* ── Grille X ── */
     var stepX  = _pasAxeX(ctx, xMin, xMax, plotW);
     var startX = Math.ceil(xMin / stepX) * stepX;
-
     ctx.textAlign    = 'center';
     ctx.textBaseline = 'top';
-
     for (var vx = startX; vx <= xMax + stepX * 0.01; vx += stepX) {
         var vxr = Math.round(vx / stepX) * stepX;
         var gx  = toGX(vxr);
-        if (gx < x0 + ml - 2 || gx > x0 + ml + plotW + 2) continue;
-
+        if (gx < ml - 2 || gx > ml + plotW + 2) continue;
         ctx.strokeStyle = 'rgba(200,192,180,0.55)';
         ctx.lineWidth   = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(gx, y0 + mt);
-        ctx.lineTo(gx, y0 + mt + plotH);
-        ctx.stroke();
-
-        ctx.fillText(_fmtTick(vxr, stepX), gx, y0 + mt + plotH + 4);
+        ctx.beginPath(); ctx.moveTo(gx, mt); ctx.lineTo(gx, mt + plotH); ctx.stroke();
+        ctx.fillText(_fmtTick(vxr, stepX), gx, mt + plotH + 4);
     }
 
     /* ── Ligne zéro Y ── */
     if (yMin < 0 && yMax > 0) {
         var zy = toGY(0);
-        ctx.save();
         ctx.strokeStyle = 'rgba(44,62,80,0.30)';
         ctx.lineWidth   = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(x0 + ml, zy);
-        ctx.lineTo(x0 + ml + plotW, zy);
-        ctx.stroke();
-        ctx.restore();
+        ctx.beginPath(); ctx.moveTo(ml, zy); ctx.lineTo(ml + plotW, zy); ctx.stroke();
     }
 
-    /* ── Bordure zone de tracé ── */
     ctx.strokeStyle = '#c8c0b4';
     ctx.lineWidth   = 1;
-    ctx.strokeRect(x0 + ml, y0 + mt, plotW, plotH);
+    ctx.strokeRect(ml, mt, plotW, plotH);
 
-    var _isChrono = (sim.displayMode === 'chrono');
-    var _isBoth   = (sim.displayMode === 'both');
-
-    /* ── Helper : dessine des croix discrètes pour un dataset ── */
-    function _drawCrosses(pts, color, alpha) {
-        if (pts.length === 0) return;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x0 + ml, y0 + mt, plotW, plotH);
-        ctx.clip();
-        ctx.strokeStyle = color;
-        ctx.lineWidth   = 2;
-        ctx.globalAlpha = alpha || 0.85;
-        var S = 5; /* demi-taille de la croix */
-        for (var _ci2 = 0; _ci2 < pts.length; _ci2++) {
-            var _gx = toGX(_xFn(pts[_ci2]));
-            var _gy = toGY(info.col(pts[_ci2]));
-            ctx.beginPath();
-            ctx.moveTo(_gx - S, _gy - S); ctx.lineTo(_gx + S, _gy + S);
-            ctx.moveTo(_gx + S, _gy - S); ctx.lineTo(_gx - S, _gy + S);
-            ctx.stroke();
-        }
-        ctx.restore();
-    }
-
-    /* ── Courbes des runs sauvegardées ── */
-    for (var _si = 0; _si < savedRuns.length; _si++) {
-        var _sr = savedRuns[_si];
-        if (_sr.hidden) continue;
-
-        if (_sr.graphData.length >= 2 && !_isChrono) {
-            var _srData = _jusquAuRejeu(_sr.graphData);
-            if (_srData.length >= 2) {
-                var _srX = _srData.map(_xFn);
-                var _srY = _srData.map(info.col);
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(x0 + ml, y0 + mt, plotW, plotH);
-                ctx.clip();
-                ctx.strokeStyle = _sr.color;
-                ctx.lineWidth   = 2;
-                ctx.lineJoin    = 'round';
-                ctx.globalAlpha = 0.85;
-                ctx.beginPath();
-                ctx.moveTo(toGX(_srX[0]), toGY(_srY[0]));
-                for (var _sj = 1; _sj < _srX.length; _sj++) {
-                    if (_srData[_sj].saut) {   /* accélération discontinue : pas de trait vertical */
-                        ctx.moveTo(toGX(_srX[_sj]), toGY(_srY[_sj]));
-                    } else {
-                        ctx.lineTo(toGX(_srX[_sj]), toGY(_srY[_sj]));
-                    }
-                }
-                ctx.stroke();
-                ctx.restore();
-            }
-        }
-        if (_isChrono || _isBoth) {
-            var _srSnaps = _jusquAuRejeu(_sr.chronoSnaps);
-            _drawCrosses(_srSnaps, _sr.color, 0.85);
-        }
-    }
-
-    /* ── Courbe (et/ou croix chrono) courante ── */
-    if (!_isChrono && data.length >= 2) {
-        var xVals = data.map(_xFn);
-        var yVals = data.map(info.col);
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(x0 + ml, y0 + mt, plotW, plotH);
-        ctx.clip();
-        ctx.strokeStyle = _currentRunColor;
-        ctx.lineWidth   = 2;
-        ctx.lineJoin    = 'round';
-        ctx.beginPath();
-        ctx.moveTo(toGX(xVals[0]), toGY(yVals[0]));
-        for (var j = 1; j < xVals.length; j++) {
-            if (data[j].saut) {
-                ctx.moveTo(toGX(xVals[j]), toGY(yVals[j]));
-            } else {
-                ctx.lineTo(toGX(xVals[j]), toGY(yVals[j]));
-            }
-        }
-        ctx.stroke();
-        ctx.restore();
-    }
-    if (_isChrono || _isBoth) {
-        if (!_replaySessionActive) _drawCrosses(sim.chronoSnaps, _currentRunColor, 1.0);
-    }
-
-    /* ── Hover point le plus proche (toutes courbes visibles) ── */
-    if (hoverPos) {
-        var mx = hoverPos.x;
-        var my = hoverPos.y;
-        if (mx >= x0 + ml && mx <= x0 + ml + plotW &&
-            my >= y0 + mt && my <= y0 + mt + plotH) {
-
-            /* Construire la liste de tous les datasets visibles */
-            var _candidates = [];
-            if (_isChrono) {
-                if (sim.chronoSnaps.length > 0 && !_replaySessionActive) {
-                    _candidates.push({ pts: sim.chronoSnaps, color: _currentRunColor });
-                }
-                for (var _hi = 0; _hi < savedRuns.length; _hi++) {
-                    var _hsr = savedRuns[_hi];
-                    if (!_hsr.hidden && _hsr.chronoSnaps.length > 0) {
-                        _candidates.push({ pts: _jusquAuRejeu(_hsr.chronoSnaps), color: _hsr.color });
-                    }
-                }
-            } else {
-                if (data.length >= 2) {
-                    _candidates.push({ pts: data, color: _currentRunColor });
-                }
-                for (var _hi = 0; _hi < savedRuns.length; _hi++) {
-                    var _hsr = savedRuns[_hi];
-                    if (!_hsr.hidden && _hsr.graphData.length >= 2) {
-                        _candidates.push({ pts: _jusquAuRejeu(_hsr.graphData), color: _hsr.color });
-                    }
-                }
-            }
-
-            var bestX = 0, bestY = 0, bestColor = '#2a5080', bestDist = Infinity;
-            var xl = _parseAxisLabel(_xlabel);
-            var yl = _parseAxisLabel(info.ylabel);
-            var bestXVal = 0, bestYVal = 0;
-
-            for (var _ci = 0; _ci < _candidates.length; _ci++) {
-                var _cpts  = _candidates[_ci].pts;
-                var _cXV   = _cpts.map(_xFn);
-                var _cYV   = _cpts.map(info.col);
-                for (var k = 0; k < _cXV.length; k++) {
-                    var bx  = toGX(_cXV[k]);
-                    var by  = toGY(_cYV[k]);
-                    var byc = Math.max(y0 + mt, Math.min(y0 + mt + plotH, by));
-                    var dd  = Math.sqrt((bx - mx) * (bx - mx) + (byc - my) * (byc - my));
-                    if (dd < bestDist) {
-                        bestDist  = dd;
-                        bestX     = bx;
-                        bestY     = byc;
-                        bestColor = _candidates[_ci].color;
-                        bestXVal  = _cXV[k];
-                        bestYVal  = _cYV[k];
-                    }
-                }
-            }
-
-            if (bestDist < Infinity) {
-                ctx.save();
-                ctx.setLineDash([4, 4]);
-                ctx.strokeStyle = 'rgba(60,60,60,0.45)';
-                ctx.lineWidth   = 1;
-                ctx.beginPath(); ctx.moveTo(bestX, bestY); ctx.lineTo(bestX, y0 + mt + plotH); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(bestX, bestY); ctx.lineTo(x0 + ml, bestY);         ctx.stroke();
-                ctx.setLineDash([]);
-
-                ctx.fillStyle = bestColor;
-                ctx.beginPath();
-                ctx.arc(bestX, bestY, 5, 0, Math.PI * 2);
-                ctx.fill();
-
-                var lbl  = xl.name + ' = ' + _fmtTick(bestXVal, stepX / 10) + (xl.unit ? ' ' + xl.unit : '') +
-                           '    ' +
-                           yl.name + ' = ' + _yFmtFn(bestYVal, stepY / 10) + (yl.unit ? ' ' + yl.unit : '');
-
-                var lblW  = _measureSubText(ctx, lbl, _gFontTick, _gTooltipFont);
-                var lblH  = _gFontTick;
-                var PAD   = 5;
-
-                var lx = bestX + 12;
-                if (lx + lblW + 8 > x0 + W) lx = bestX - 12 - lblW;
-                lx = Math.max(x0 + PAD, Math.min(x0 + W - lblW - PAD, lx));
-
-                var ly = bestY - lblH - 12;
-                if (ly < y0 + PAD) ly = bestY + 10;
-                ly = Math.max(y0 + PAD, Math.min(y0 + H - lblH - PAD, ly));
-
-                ctx.fillStyle = 'rgba(255,255,255,0.88)';
-                ctx.fillRect(lx - PAD, ly - 2, lblW + PAD * 2, lblH + 6);
-
-                ctx.fillStyle    = bestColor;
-                ctx.textBaseline = 'top';
-                _drawSubText(ctx, lbl, lx, ly + 1, _gFontTick, _gTooltipFont);
-                ctx.restore();
-            }
-        }
-    }
-
-    /* ── Point correspondant au hover animation ── */
-    if (_animHoverSnap) {
-        var snapGX  = toGX(_xFn(_animHoverSnap));
-        var snapGY  = toGY(info.col(_animHoverSnap));
-        var snapGYc = Math.max(y0 + mt, Math.min(y0 + mt + plotH, snapGY));
-        if (snapGX >= x0 + ml && snapGX <= x0 + ml + plotW) {
-            ctx.save();
-            ctx.setLineDash([4, 4]);
-            ctx.strokeStyle = 'rgba(60,60,60,0.35)';
-            ctx.lineWidth   = 1;
-            ctx.beginPath(); ctx.moveTo(snapGX, snapGYc); ctx.lineTo(snapGX, y0 + mt + plotH); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(snapGX, snapGYc); ctx.lineTo(x0 + ml, snapGYc);        ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.fillStyle   = _animHoverSnap.color;
-            ctx.strokeStyle = '#fff';
-            ctx.lineWidth   = 2;
-            ctx.beginPath();
-            ctx.arc(snapGX, snapGYc, 5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.restore();
-        }
-    }
-
-    /* ── Curseur temporel ── */
-    if (tabKey !== 'y(x)' && (_replaySessionActive || (!sim.ended && !sim.paused))) {
-        var cx = toGX((_replaySessionActive ? _replayT : sim.t) * _xScale);
-        if (cx >= x0 + ml && cx <= x0 + ml + plotW) {
-            ctx.save();
-            ctx.strokeStyle = 'rgba(180,80,20,0.6)';
-            ctx.lineWidth   = 1.5;
-            ctx.setLineDash([4, 3]);
-            ctx.beginPath();
-            ctx.moveTo(cx, y0 + mt);
-            ctx.lineTo(cx, y0 + mt + plotH);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.restore();
-        }
-    }
-
-    /* ── Labels axes ──
+    /* ── Noms des axes ──
        Tracés via _drawSubText (draw.js) : les composantes portent un souligné
        dans GRAPH_TABS ('v_x (m/s)') et sortent avec un vrai indice. Comme ce
        rendu ne connaît que l'alignement à gauche, on centre à la main à partir
        de la largeur mesurée. */
-    ctx.fillStyle = '#5a6a78';
-
-    /* Axe X (centré sous la zone de tracé) */
+    ctx.fillStyle    = '#5a6a78';
     ctx.textBaseline = 'bottom';
-    var _xlw = _measureSubText(ctx, _xlabel, _gFontTitle, _gAxisFont);
-    _drawSubText(ctx, _xlabel, x0 + ml + plotW / 2 - _xlw / 2, y0 + H - 2, _gFontTitle, _gAxisFont);
-
-    /* Axe Y (pivoté, placé à gauche des chiffres) */
+    var xlw = _measureSubText(ctx, xlabel, _gFontTitle, _gAxisFont);
+    _drawSubText(ctx, xlabel, ml + plotW / 2 - xlw / 2, H - 2, _gFontTitle, _gAxisFont);
     ctx.save();
-    ctx.translate(x0 + Math.max(4, ml - mlRaw - _gFontTitle - 4), y0 + mt + plotH / 2);
+    ctx.translate(Math.max(4, ml - mlRaw - _gFontTitle - 4), mt + plotH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textBaseline = 'top';
-    var _ylw = _measureSubText(ctx, info.ylabel, _gFontTitle, _gAxisFont);
-    _drawSubText(ctx, info.ylabel, -_ylw / 2, 0, _gFontTitle, _gAxisFont);
+    var ylw = _measureSubText(ctx, ylabel, _gFontTitle, _gAxisFont);
+    _drawSubText(ctx, ylabel, -ylw / 2, 0, _gFontTitle, _gAxisFont);
+    ctx.restore();
+
+    return { slot: slot, cle: cle, W: W, H: H, plein: plein,
+             ml: ml, mt: mt, w: plotW, h: plotH,
+             xMin: xMin, xMax: xMax, yMin: yMin, yMax: yMax,
+             toGX: toGX, toGY: toGY, stepX: stepX, stepY: stepY, fmtY: fmtY,
+             xl: _parseAxisLabel(xlabel), yl: _parseAxisLabel(ylabel), series: [] };
+}
+
+function _couperAuCadre(ctx, g) {
+    ctx.beginPath();
+    ctx.rect(g.ml, g.mt, g.w, g.h);
+    ctx.clip();
+}
+
+function _dansCadre(g, x, y) {
+    return x >= g.ml - 1 && x <= g.ml + g.w + 1 && y >= g.mt - 1 && y <= g.mt + g.h + 1;
+}
+
+/* ─────────────────────────────────────────────────
+   Séries — une courbe du graphe
+     { run, couleur, courbe, croix, x(p), y(p), nom, unite, pente }
+     run    : simulation sauvegardée, null pour celle en cours
+     courbe : points reliés, ou null ; croix : points de la chronophotographie, ou null
+     nom    : ordonnée, telle que l'infobulle l'écrit
+───────────────────────────────────────────────── */
+function _tracerSerie(ctx, g, s) {
+    var i;
+    ctx.save();
+    _couperAuCadre(ctx, g);
+    ctx.strokeStyle = s.couleur;
+    ctx.globalAlpha = (s.run && g.cle !== 'energies') ? 0.85 : 1;
+    ctx.lineWidth   = 2;
+    ctx.lineJoin    = 'round';
+    if (s.courbe && s.courbe.length >= 2) {
+        ctx.beginPath();
+        for (i = 0; i < s.courbe.length; i++) {
+            var p = s.courbe[i];
+            /* Accélération discontinue : pas de trait vertical */
+            if (i === 0 || p.saut) ctx.moveTo(g.toGX(s.x(p)), g.toGY(s.y(p)));
+            else                   ctx.lineTo(g.toGX(s.x(p)), g.toGY(s.y(p)));
+        }
+        ctx.stroke();
+    }
+    if (s.croix) {
+        var S = 5;   /* demi-taille d'une croix */
+        for (i = 0; i < s.croix.length; i++) {
+            var cx = g.toGX(s.x(s.croix[i])), cy = g.toGY(s.y(s.croix[i]));
+            ctx.beginPath();
+            ctx.moveTo(cx - S, cy - S); ctx.lineTo(cx + S, cy + S);
+            ctx.moveTo(cx + S, cy - S); ctx.lineTo(cx - S, cy + S);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+
+/* ─────────────────────────────────────────────────
+   Graphe d'une grandeur, toutes simulations visibles
+───────────────────────────────────────────────── */
+function _grapheGrandeur(ctx, W, H, tabKey, slot) {
+    var info  = _tabInfo(tabKey);
+    var elec  = _graphTimeNs;
+    var temps = (tabKey !== 'y(x)');
+
+    /* Temps en nanosecondes en champ électrique */
+    var ech    = (elec && temps) ? 1e9 : 1;
+    var xFn    = ech === 1 ? info.xFn : function(d) { return info.xFn(d) * 1e9; };
+    var xlabel = ech === 1 ? info.xlabel : info.xlabel.replace('(s)', '(ns)');
+
+    /* ── Bornes relevées sur le trajet, au dernier lancement ── */
+    var gb    = sim.graphBounds;
+    var nomsY = { 'x(t)': 'x', 'y(t)': 'y', 'vx(t)': 'vx', 'vy(t)': 'vy',
+                  'ax(t)': 'ax', 'ay(t)': 'ay', 'y(x)': 'y', 'ec(t)': 'ec' };
+    var xb = gb && (temps ? gb.t : gb.x), yb = gb && gb[nomsY[tabKey]];
+    var plein = { xMin: 0, xMax: 10, yMin: -1, yMax: 10 };
+    if (xb && yb) {
+        var xMin = xb.min * ech, xMax = xb.max * ech;
+        if (xMin === xMax) { xMin -= 0.5; xMax += 0.5; }
+        var bY  = _ouvrirBornes(yb.min, yb.max, tabKey === 'ec(t)' ? 0 : 1);
+        var pad = (bY.max - bY.min) * 0.12;
+        plein = { xMin: xMin, xMax: xMax + (xMax - xMin) * 0.04, yMin: bY.min - pad, yMax: bY.max + pad };
+    }
+
+    /* Vitesses, accélérations et énergie en champ électrique : écriture scientifique */
+    var sci = elec && ['vx(t)', 'vy(t)', 'ax(t)', 'ay(t)', 'ec(t)'].indexOf(tabKey) !== -1;
+    var g = _cadreGraphe(ctx, W, H, slot, tabKey, plein, sci ? _fmtTickSci : _fmtTick, xlabel, info.ylabel);
+    if (!g) return null;
+
+    var chrono = (sim.displayMode === 'chrono'), croix = chrono || sim.displayMode === 'both';
+    function serie(run, couleur, data, snaps) {
+        var src = run || sim;
+        g.series.push({ run: run, couleur: couleur, courbe: chrono ? null : data, croix: croix ? snaps : null,
+                        x: xFn, y: info.col, nom: g.yl.name, unite: g.yl.unit,
+                        pente: function(p) { return _penteDe(tabKey, p, src); } });
+    }
+    savedRuns.forEach(function(r) {
+        if (!r.hidden) serie(r, r.color, _jusquAuRejeu(r.graphData), _jusquAuRejeu(r.chronoSnaps));
+    });
+    serie(null, _currentRunColor, sim.graphData, _replaySessionActive ? [] : sim.chronoSnaps);
+    return g;
+}
+
+/* ─────────────────────────────────────────────────
+   Graphe des énergies (champ de pesanteur) : une seule simulation, choisie dans
+   la liste, et Ec, Epp, Em au choix. Les bornes sont celles de cette simulation.
+───────────────────────────────────────────────── */
+function _energies(p, r) {
+    var ec = 0.5 * r.mass * (p.vx * p.vx + p.vy * p.vy), epp = r.mass * r.g * p.y;
+    return { ec: ec, epp: epp, em: ec + epp };
+}
+
+function _grapheEnergies(ctx, W, H, slot) {
+    var cfg = (slot === 2) ? sim.energyCfg2 : sim.energyCfg1;
+    var run = savedRuns.find(function(r) { return r.id === cfg.runId; }) || null;
+    var src = run || sim;
+    var gb  = run ? run.graphBounds : sim.committedOwnGraphBounds;
+    var plein = { xMin: 0, xMax: 10, yMin: -1, yMax: 10 };
+    if (gb && gb.t && gb.energy) {
+        var pad = (gb.energy.max - gb.energy.min) * 0.12;
+        plein = { xMin: 0, xMax: gb.t.max * 1.04, yMin: gb.energy.min - pad, yMax: gb.energy.max + pad };
+    }
+    var g = _cadreGraphe(ctx, W, H, slot, 'energies', plein, _fmtTick, 't (s)', 'E (J)');
+    if (!g) return null;
+
+    var chrono = (src.displayMode === 'chrono'), croix = chrono || src.displayMode === 'both';
+    var data   = run ? _jusquAuRejeu(run.graphData)   : sim.graphData;
+    var snaps  = run ? _jusquAuRejeu(run.chronoSnaps) : sim.chronoSnaps;
+    [['ec', 'E_c', COL_ENERGY_EC], ['epp', 'E_pp', COL_ENERGY_EPP], ['em', 'E_m', COL_ENERGY_EM]].forEach(function(e) {
+        if (!cfg[e[0]]) return;
+        g.series.push({ run: run, couleur: e[2], courbe: chrono ? null : data, croix: croix ? snaps : null,
+                        x: function(p) { return p.t; }, y: function(p) { return _energies(p, src)[e[0]]; },
+                        nom: e[1], unite: 'J',
+                        pente: function(p) { return _penteDe(e[0], p, src); } });
+    });
+    return g;
+}
+
+/* ─────────────────────────────────────────────────
+   Repères venus de la scène
+───────────────────────────────────────────────── */
+/* Point survolé dans l'animation */
+function _tracerSurvolScene(ctx, g) {
+    if (!_animHoverSnap || g.cle === 'energies') return;
+    var s = g.series[g.series.length - 1];
+    var x = g.toGX(s.x(_animHoverSnap)), y = g.toGY(s.y(_animHoverSnap));
+    if (!_dansCadre(g, x, y)) return;
+    _projeterPoint(ctx, g, x, y, 0.35);
+    ctx.save();
+    ctx.fillStyle   = _animHoverSnap.color;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth   = 2;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+}
+
+/* Pointillés d'un point jusqu'aux deux axes */
+function _projeterPoint(ctx, g, x, y, opacite) {
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(60,60,60,' + opacite + ')';
+    ctx.lineWidth   = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x, g.mt + g.h);
+    ctx.moveTo(x, y); ctx.lineTo(g.ml, y);
+    ctx.stroke();
+    ctx.restore();
+}
+
+/* Instant courant, en pause comme en lecture */
+function _tracerCurseurTemps(ctx, g) {
+    if (g.cle === 'y(x)') return;
+    var t = null;
+    if (_replaySessionActive) t = _replayT;
+    else if (sim.t > 0 && !sim.ended && !(g.series[0] && g.cle === 'energies' && g.series[0].run)) t = sim.t;
+    if (t === null) return;
+    var x = g.toGX(_graphTimeNs ? t * 1e9 : t);
+    if (x < g.ml || x > g.ml + g.w) return;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(180,80,20,0.6)';
+    ctx.lineWidth   = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x, g.mt); ctx.lineTo(x, g.mt + g.h); ctx.stroke();
     ctx.restore();
 }
 
@@ -970,7 +683,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
    CHAMP ÉLECTRIQUE — graphe (sim-swap)
 ══════════════════════════════════════════════════ */
 function drawGraphE() {
-    if (!_gCtx) return;
+    if (!_gCtx || !graphVisible) return;
     var _simOrig   = sim;
     var _runsOrig  = savedRuns;
     var _colOrig   = _currentRunColor;

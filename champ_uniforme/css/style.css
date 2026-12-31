@@ -429,7 +429,7 @@ main {
   border-radius: 5px;
   cursor: pointer;
   min-width: 0;
-  flex: 1;
+  flex: 0 0 auto;
   max-width: 120px;
 }
 /* Anciennement outline:none, ce qui supprimait le seul repère de focus clavier
@@ -472,6 +472,66 @@ label:focus-visible {
   color: #1a3a5a;
 }
 
+/* Commandes communes, puis choix de la courbe ; à deux graphes, une moitié de
+   barre au-dessus de chacun */
+.graph-communs { display: flex; flex-shrink: 0; gap: 6px; }
+.graph-mode-btn .signe, .graph-energies-plus { display: none; }
+.graphes-2 #graph-ctrl { align-items: stretch; padding: 0; gap: 0; }
+.graph-moitie {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  padding: 3px 8px;
+}
+
+/* Graphe des énergies : simulation et énergies tracées */
+.graph-energies { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.graph-energies .graph-select { flex: 0 0 130px; max-width: none; }
+
+/* Bouton « Outils » et son menu : tangente, réticule, zoom, vue précédente */
+#graph-outils { display: flex; flex-shrink: 0; }
+#btn-graphe-quitter { margin-left: -1px; border-radius: 0 5px 5px 0; }
+#btn-graphe-quitter[hidden] { display: none; }
+#btn-graphe-outils.active { border-radius: 5px 0 0 5px; }
+#menu-outils {
+  position: fixed;
+  z-index: 40;
+  width: 206px;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid #b9c1c9;
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+}
+#menu-outils button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #2c3e50;
+  text-align: left;
+  cursor: pointer;
+}
+#menu-outils .signe { flex: 0 0 20px; text-align: center; font-size: 15px; }
+#menu-outils small { display: block; font-size: 11.5px; font-weight: 400; color: #5a6a78; }
+#menu-outils button:hover:not(:disabled) { background: #ece8e1; }
+#menu-outils button.active { background: #2a6aaa; color: #fff; }
+#menu-outils button.active small { color: #dce8f4; }
+#menu-outils button:disabled { opacity: 0.4; cursor: not-allowed; }
+.graph-mode-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
 #graph-canvas-wrap {
   flex: 1;
   min-height: 0;
@@ -484,6 +544,7 @@ label:focus-visible {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;   /* les gestes déplacent et zooment les graphes */
 }
 
 /* ══════════════════════════════════════════════════
@@ -990,18 +1051,9 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   .scene-sel { max-width: 135px; }
 }
 
-/* Téléphone tenu droit : la scène au-dessus, le panneau en dessous. Les
-   commandes passent au-dessus de la scène ; deux doigts remplacent + et −. */
-@media (max-width: 700px) {
-  main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  #left-col { height: 50vh; height: 50dvh; }
-  #left-col:not(.graph-off) { height: 66vh; height: 66dvh; }
-  #anim-area, #graph-area { border-right: none; }
-  #panel { border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
-
+/* Scène très étroite : les commandes passent au-dessus d'elle, sur une ligne ;
+   la molette ou deux doigts remplacent + et −. */
+@container (max-width: 520px) {
   #scene-outils {
     position: static;
     flex: none;
@@ -1013,12 +1065,29 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
     background: #e8e4de;
     border-bottom: 1px solid #c8c0b4;
   }
+  .scene-grp { flex: none; }
   #btn-zoom-in, #btn-zoom-out { display: none; }
-  .scene-grp button { height: 34px; padding: 0 7px; }
-  .scene-sel { height: 36px; flex: 0 1 118px; max-width: none; }
+  .scene-grp button { padding: 0 6px; }
+  .scene-sel { flex: 0 1 118px; min-width: 0; max-width: none; }
 
   /* Pas la place d'un menu à côté de la légende : il se pose dessus */
   .legende-menu { right: -1px; }
+}
+
+/* Téléphone tenu droit : la scène au-dessus, le panneau en dessous */
+@media (max-width: 500px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #left-col { height: 50vh; height: 50dvh; }
+  #left-col:not(.graph-off) { height: 66vh; height: 66dvh; }
+  #anim-area, #graph-area { border-right: none; }
+  #panel { border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
+
+  .scene-grp button { height: 34px; }
+  .scene-sel { height: 36px; }
+
   #legende .btn-icone, .legende-num { min-width: 30px; height: 30px; }
   .legende-num { width: 30px; line-height: 30px; }
   .legende-ligne { min-height: 34px; }
@@ -1031,10 +1100,52 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   .param-row input[type="range"] { min-height: 26px; }
   .btn-vec-compact { min-height: 36px; padding: 4px 7px; }
   .btn-rewind { padding: 8px 12px; }
+  .graph-mode-btn, .graph-select { height: 32px; font-size: 13px; }
+}
+
+/* Petit écran : barre des graphes sur une seule ligne. Des signes remplacent les
+   mots (le nom reste au survol), et les réglages des énergies s'ouvrent en menu.
+   À deux graphes, les commandes communes passent au milieu, entre les deux listes. */
+@media (max-width: 900px) {
+  #graph-ctrl, .graphes-2 #graph-ctrl {
+    position: relative;
+    z-index: 30;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 4px;
+  }
+  .graph-moitie { display: contents; }
+  .graph-communs { gap: 4px; }
+  .graphes-2 .graph-communs { order: 1; }
+  .graph-moitie.droite > * { order: 2; }
+  #graph-ctrl .graph-mode-btn .mot { display: none; }
+  #graph-ctrl .graph-mode-btn .signe { display: inline; }
+  #graph-ctrl .graph-mode-btn { min-width: 30px; padding: 0 5px; }
+  #graph-ctrl #btn-graphe-quitter { min-width: 24px; padding: 0 4px; }
+  #graph-ctrl > .graph-select, .graph-moitie > .graph-select { flex: 1 1 0; max-width: none; }
+
+  .graph-energies-grp { flex: none; }
+  .graph-energies-plus { display: block; }
+  .graph-energies { display: none; }
+  .graph-energies.ouvert {
+    position: fixed;
+    z-index: 40;
+    display: flex;
+    gap: 8px 14px;
+    width: 206px;
+    padding: 9px;
+    background: #fff;
+    border: 1px solid #b9c1c9;
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  }
+  .graph-energies.ouvert .graph-select { flex: 1 0 100%; height: 32px; }
+  .graph-energies.ouvert label { min-height: 28px; font-size: 14px !important; }
 }
 
 /* Téléphone couché */
-@media (max-height: 480px) and (min-width: 701px) {
+@media (max-height: 480px) and (min-width: 501px) {
   #btn-zoom-in, #btn-zoom-out { display: none; }
   .scene-grp button { height: 28px; }
   .scene-sel { height: 30px; }

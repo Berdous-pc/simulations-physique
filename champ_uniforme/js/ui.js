@@ -186,7 +186,8 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Tab') { _focusParTab = true; return; }
     if (e.key === 'Escape') {
         if (e.target && e.target.tagName && _enSaisie(e.target)) return;   /* annule la saisie, rien d'autre */
-        if (!fermerMenuCourse() && !fermerEpingle() && _pinModeActive) togglePinMode();
+        if (fermerMenuCourse() || fermerMenuOutils() || fermerEpingle()) return;
+        if (_pinModeActive) togglePinMode(); else quitterOutilGraphe();
         return;
     }
     if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -216,6 +217,7 @@ var _resizeRaf = null;
 
 function _onResize() {
     _resizeRaf = null;
+    fermerMenuOutils();
     /* La proportion choisie au splitter est portée par des flex-grow
        (cf. initSplitter) : le navigateur la conserve tout seul au
        redimensionnement ; on ne fait que recalculer les canvas. */
@@ -360,25 +362,36 @@ function commitGraphBounds() {
         }
     }
     sim.graphBounds = gb;
+    sim.bornesRun   = null;
 }
 
 /* Vue d'ensemble de la scène et des graphes, toutes simulations visibles */
 function adapterVue() {
     expandBoundsGlobal();
     recadrer(sim);
+    oublierVuesGraphe(sim);
     commitGraphBounds();
 }
 
 /* « Adapter », au-dessus des graphes */
 function adapterGraphes() {
+    oublierVuesGraphe(_simActive());
     if (activeTab === 'champ-electrique') commitGraphBoundsE(); else commitGraphBounds();
+}
+
+/* La simulation id vient d'être masquée, affichée ou supprimée : les graphes se
+   recalent, sauf s'ils sont adaptés à une autre. Une vue choisie par
+   l'utilisateur est conservée. */
+function _majBornesGraphes(s, id) {
+    if (s.bornesRun !== null && s.bornesRun !== id) return;
+    if (s === simE) commitGraphBoundsE(); else commitGraphBounds();
 }
 
 /* Appelée à chaque changement de réglage : les épingles de la simulation en
    cours disparaissent avec elle, sauf si l'on relance sans rien changer. */
 function resetSimAnim(garderEpingles) {
     var epingles = sim.analysisPoints;
-    if (garderEpingles !== true) garderFantome(sim);
+    if (garderEpingles !== true) { garderFantome(sim); oublierTangentes(sim, null); }
     _stopReplay();
     sim.paused = true;
     resetSim();
@@ -821,7 +834,9 @@ function adapterVueRun(id) {
     if (!run) return;
     if (run.hidden) masquerCourse(id);
     voirCadre(s, (s === simE) ? cadreE(run.xMax, run.yMax, run.yTraj) : cadreP(run.xMin, run.xMax, run.yMax));
+    oublierVuesGraphe(s);
     s.graphBounds = JSON.parse(JSON.stringify(run.graphBounds));
+    s.bornesRun   = id;
 }
 
 /* ─────────────────────────────────────────────────
@@ -879,6 +894,7 @@ function sauvegarderRun() {
     });
     renderSavedRuns();
     _buildGraphCtrl();
+    confierTangentes(sim, _nextSaveId - 1);
     oublierTrajet(sim);
     resetSimAnim();   /* efface la run courante — elle est désormais affichée via la couche sauvegardée */
 }
@@ -888,7 +904,9 @@ function supprimerSauvegardeRun(id) {
     _updateCurrentRunColor();
     if (sim.energyCfg1.runId === id) sim.energyCfg1.runId = null;
     if (sim.energyCfg2.runId === id) sim.energyCfg2.runId = null;
+    oublierTangentes(sim, id);
     expandBoundsGlobal();
+    _majBornesGraphes(sim, id);
     renderSavedRuns();
     _buildGraphCtrl();
     _majDureeRejeu();
@@ -899,6 +917,7 @@ function masquerSauvegardeRun(id) {
     var run = savedRuns.find(function(r) { return r.id === id; });
     if (run) run.hidden = !run.hidden;
     expandBoundsGlobal();
+    _majBornesGraphes(sim, id);
     _majDureeRejeu();
     renderSavedRuns();
 }
@@ -948,7 +967,7 @@ function _updatePlayBtnE() {
 
 function resetSimAnimE(garderEpingles) {
     var epingles = simE.analysisPoints;
-    if (garderEpingles !== true) garderFantome(simE);
+    if (garderEpingles !== true) { garderFantome(simE); oublierTangentes(simE, null); }
     _stopReplay();
     simE.paused = true;
     resetSimE();
@@ -1160,6 +1179,7 @@ function sauvegarderRunE() {
     });
     _updateCurrentRunColorE();
     renderSavedRunsE();
+    confierTangentes(simE, _nextSaveIdE - 1);
     oublierTrajet(simE);
     resetSimAnimE();
 }
@@ -1167,7 +1187,9 @@ function sauvegarderRunE() {
 function supprimerSauvegardeRunE(id) {
     savedRunsE = savedRunsE.filter(function(r) { return r.id !== id; });
     _updateCurrentRunColorE();
+    oublierTangentes(simE, id);
     expandBoundsGlobalE();
+    _majBornesGraphes(simE, id);
     renderSavedRunsE();
     _majDureeRejeu();
     _updatePlayBtnE();
@@ -1177,6 +1199,7 @@ function masquerSauvegardeRunE(id) {
     var run = savedRunsE.find(function(r) { return r.id === id; });
     if (run) run.hidden = !run.hidden;
     expandBoundsGlobalE();
+    _majBornesGraphes(simE, id);
     _majDureeRejeu();
     renderSavedRunsE();
 }
@@ -1220,6 +1243,7 @@ function commitGraphBoundsE() {
         }
     }
     simE.graphBounds = gb;
+    simE.bornesRun   = null;
 }
 
 /* Synchronise les widgets des paramètres communs aux deux modes d'armatures

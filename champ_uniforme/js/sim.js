@@ -45,6 +45,9 @@ var sim = {
     graphData:       [],  // [{t,x,y,vx,vy,ax,ay}]
     analysisPoints:  [],  // [{x,y,vx,vy,ax,ay,t,color}]
     fantome:         null, // trajectoire précédente, en pâle (cf. prises.js)
+    /* Graphes : vues choisies par l'utilisateur et tangentes (cf. outils-graphe.js) */
+    vuesGraphe: {}, histGraphe: [], tangentes: [],
+    bornesRun:  null,   // simulation à laquelle les graphes sont adaptés, null pour toutes
     nextChronoTime: 0,
 
     /* ── Durée totale pré-calculée ── */
@@ -502,6 +505,7 @@ var simE = {
     deltaT: 1e-9,
     /* ── Données run courant ── */
     trajPoints: [], chronoSnaps: [], graphData: [], analysisPoints: [], fantome: null,
+    vuesGraphe: {}, histGraphe: [], tangentes: [], bornesRun: null,
     nextChronoTime: 0,
     /* ── Bornes ── */
     maxT: 0, xMax: 0, yMax: 0,
