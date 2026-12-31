@@ -74,6 +74,7 @@ main {
 }
 #anim-canvas.epingler    { cursor: crosshair; }
 #anim-canvas.prise       { cursor: grab; }
+#anim-canvas.sur-epingle { cursor: pointer; }
 #anim-canvas.deplacement { cursor: grabbing; }
 
 /* ══════════════════════════════════════════════════
@@ -263,6 +264,71 @@ main {
 .btn-scene.active { background: #fde8c8; color: #7a3a10; border-color: #d0a060; }
 .btn-scene:disabled { opacity: 0.45; cursor: not-allowed; }
 #btn-tout-rejouer { width: 100%; margin-top: 4px; }
+
+/* ── Fiche de coordonnées d'un point (js/fiches.js) ── */
+.fiche {
+  position: absolute;
+  z-index: 3;
+  top: 0; left: 0;             /* placée par transform */
+  max-width: calc(100% - 12px);
+  padding: 3px 12px 5px 8px;
+  background: rgba(255,255,255,0.92);
+  border: 1px solid #b9c1c9;
+  border-radius: 7px;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.18);
+  line-height: 1.25;
+  color: #2c3e50;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.fiche:active { cursor: grabbing; }
+.fiche-survol { pointer-events: none; }
+/* L'en-tête reste discret : ce sont les coordonnées qu'on lit de loin */
+.fiche-tete { display: flex; align-items: center; gap: 5px; font-size: max(12px, 0.68em); font-weight: 700; }
+.fiche.reduite .fiche-corps, .fiche.reduite .fiche-coin { display: none; }
+.fiche-plier::after {          /* chevron, comme la légende */
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(1px) rotate(-135deg);
+}
+.fiche.reduite .fiche-plier::after { transform: translateY(-2px) rotate(45deg); }
+.fiche-coin {
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 18px; height: 18px;
+  cursor: nwse-resize;
+}
+.fiche-coin::after {
+  content: '';
+  position: absolute;
+  right: 4px; bottom: 4px;
+  width: 7px; height: 7px;
+  border: solid #8a9aaa;
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 3px 0;
+}
+@media (pointer: coarse) { .fiche-coin { width: 30px; height: 30px; } }
+.fiche-tete i { width: 9px; height: 9px; border-radius: 50%; }
+.fiche-tete .fiche-val { margin-right: auto; padding-right: 8px; }
+.fiche-corps { display: flex; flex-wrap: wrap; gap: 3px 12px; }
+.fiche-vec { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+.fiche-vec math { font-size: 1.15em; }
+.fiche-vec sub { font-size: 0.72em; line-height: 0; }
+.fiche-col {                   /* les deux coordonnées, entre parenthèses */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px;
+  border-radius: 9px / 50%;
+}
 
 /* ── Menu ⋯ d'une simulation, bulle d'une épingle ── */
 .legende-menu, #bulle-epingle {
@@ -1079,6 +1145,8 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 }
 
 @container (max-width: 520px) {
+  .fiche { max-width: min(20.6em, calc(100% - 12px)); }   /* deux vecteurs de front */
+
   /* Pas la place d'un menu à côté de la légende : il se pose dessus */
   .legende-menu { right: -1px; }
 }

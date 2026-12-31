@@ -10,11 +10,13 @@
    propres réglages :
      vec      { pos, vit, acc, forces, sumF } : vecteurs affichés
      coords   coordonnées affichées ou non
+     fiche    place de sa fiche de coordonnées (cf. fiches.js)
    Bouton « Épingler », puis clic sur un point : pose une épingle. Clic sur une
-   épingle, à tout moment : ouvre sa bulle de réglages. */
+   épingle, à tout moment, ou sur le ⋯ de sa fiche : ouvre sa bulle de réglages. */
 
 var _pinModeActive  = false;
 var _epingleOuverte = null;
+var _epingleVisee   = null;    // sous le pointeur : dessinée plus grande
 var _zoneBulle      = null;    // sa bulle, en px du canvas : les étiquettes l'évitent
 /* Dernier choix fait dans une bulle, repris par l'épingle suivante */
 var _vecEpingle     = { pos: false, vit: true, acc: false, forces: false, sumF: false };
@@ -133,6 +135,7 @@ function clicScene(px, py, auDoigt) {
                        useFriction: course.useFriction, k: 0.15 },
         vec: Object.assign({}, _vecEpingle), coords: _coordsEpingle
     });
+    oublierSurvol();      /* la fiche de l'épingle remplace celle du survol */
 }
 
 /* ─────────────────────────────────────────────────
@@ -174,16 +177,19 @@ function ouvrirEpingle(p) {
     oter.type = 'button';
     oter.className = 'btn-scene';
     oter.textContent = trad('Retirer l\'épingle');
-    oter.onclick = function() {
-        _epinglesVisibles().forEach(function(e) {
-            if (e.p === p) e.liste.splice(e.liste.indexOf(p), 1);
-        });
-        fermerEpingle();
-    };
+    oter.onclick = function() { retirerEpingle(p); };
     b.appendChild(oter);
 
     b.hidden = false;
     placerBulle();
+}
+
+function retirerEpingle(p) {
+    _epinglesVisibles().forEach(function(e) {
+        if (e.p === p) e.liste.splice(e.liste.indexOf(p), 1);
+    });
+    if (_epingleOuverte === p) fermerEpingle();
+    _epingleVisee = null;
 }
 
 /* Vrai s'il y avait une bulle à fermer */
@@ -209,6 +215,18 @@ function placerBulle() {
     var haut = q.cy - h + 12;
     if (gauche < 6 || gauche + w > _animW - 6)   /* scène étroite : dessous, ou dessus */
         haut = (q.cy + ecart + h < _animH) ? q.cy + ecart : q.cy - ecart - h;
+    /* Contre la fiche du point s'il en a une : dessous, dessus, à droite, à gauche */
+    var f = _fiches['e' + p.idFiche];
+    if (f && f.w) {
+        [[f.x, f.y + f.h + 6], [f.x, f.y - h - 6], [f.x + f.w + 6, f.y], [f.x - w - 6, f.y]].some(function(c) {
+            var x = _borner(c[0], 6, Math.max(6, _animW - w - 6)), y = _borner(c[1], 6, Math.max(6, _animH - h - 6));
+            if (x < f.x + f.w && x + w > f.x && y < f.y + f.h && y + h > f.y) return false;
+            if (q.cx > x - 10 && q.cx < x + w + 10 && q.cy > y - 10 && q.cy < y + h + 10) return false;
+            gauche = x;
+            haut   = y;
+            return true;
+        });
+    }
     gauche = _borner(gauche, 6, Math.max(6, _animW - w - 6));
     haut   = _borner(haut, 6, Math.max(6, _animH - h - 6));
     _zoneBulle = { x: gauche, y: haut, w: w, h: h };
@@ -219,5 +237,5 @@ function placerBulle() {
 /* Un clic ailleurs referme la bulle ; ceux de la scène sont traités par
    clicScene. Phase de capture : avant qu'une action ne redessine la légende. */
 document.addEventListener('click', function(e) {
-    if (_epingleOuverte && !e.target.closest('#bulle-epingle, #anim-canvas')) fermerEpingle();
+    if (_epingleOuverte && !e.target.closest('#bulle-epingle, #anim-canvas, .fiche')) fermerEpingle();
 }, true);

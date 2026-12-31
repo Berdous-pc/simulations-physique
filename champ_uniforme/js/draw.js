@@ -1358,7 +1358,8 @@ function _drawSavedBall(ctx, run, withVec) {
             forces: run.showVecForces,
             sumF:   run.showVecSumF,
             coords: sim.hoverShowCoords,
-            names:  true
+            names:  true,
+            course: run
         });
     }
 }
@@ -1419,7 +1420,8 @@ function _drawSavedBallE(ctx, run, withVec) {
             forces: run.showVecForces,
             sumF:   run.showVecSumF,
             coords: sim.hoverShowCoords,
-            names:  true
+            names:  true,
+            course: run
         });
     }
 }
@@ -2072,43 +2074,6 @@ function _drawSubText(ctx, line, x, y, size, fontFn, outlineW) {
         ctx.fillText(p.t, cx, py);
         cx += ctx.measureText(p.t).width;
     }
-}
-
-/* Affiche les coordonnées d'un vecteur en notation mathématique :
-   grande parenthèse avec deux lignes (ligne1 / ligne2)  */
-/* Calcule les dimensions d'un label coordonnées (sans dessiner). */
-function _measureVecLabel(ctx, vecName, line1, line2, scale) {
-    /* Tailles calibrées pour rester lisibles vidéoprojetées, au fond d'une
-       salle : ~6 % de la hauteur du canvas, avec un plancher confortable. */
-    var k        = (scale || 1) * _labelCrowdScale;
-    var fontSize = _animFontSize(20, 30, 0.060) * k;
-    var nameSize = _animFontSize(19, 28, 0.056) * k;
-
-    var w1    = _measureSubText(ctx, line1, fontSize);
-    var w2    = _measureSubText(ctx, line2, fontSize);
-    var textW = Math.max(w1, w2);
-    var lineH = fontSize * 1.45;
-    var parenH = lineH * 2;
-    var parenW = Math.max(7, fontSize * 0.38);
-    var iPad   = 7 * k;
-    var blockW = parenW * 2 + iPad * 2 + textW;
-
-    var nameW      = _measureMathName(ctx, vecName, nameSize);
-    var arrow      = _measureMathArrow(ctx, nameSize);
-    var accW       = Math.max(nameW, arrow.w);          // largeur du composé <mover>
-    var arrowGap   = Math.max(1, nameSize * 0.07);      // jeu flèche / sommet des lettres
-    var arrowExtra = arrow.h + arrowGap;
-    var nameColW   = accW + 10 * k;
-    var nameColH   = arrowExtra + nameSize;
-
-    return {
-        fontSize: fontSize, nameSize: nameSize,
-        textW: textW, lineH: lineH, parenH: parenH, parenW: parenW, iPad: iPad, blockW: blockW,
-        nameW: nameW, accW: accW, arrowW: arrow.w, arrowH: arrow.h,
-        arrowExtra: arrowExtra, nameColW: nameColW, nameColH: nameColH,
-        totalW: nameColW + blockW,
-        totalH: Math.max(parenH, nameColH)
-    };
 }
 
 /* Retourne {lx, ly} : première position dans preferOrder qui :
@@ -2978,6 +2943,8 @@ function _queueLabel(req) {
    restaure les globales qu'il a permutées : _bestLabelPos lit _labelMaxY et
    _viewAngles, qui valent alors ceux de la scène électrique. */
 function _flushLabels(ctx) {
+    placerFiches(ctx);
+
     var order = _labelQueue.slice();
     order.sort(function (a, b) { return (a.prio - b.prio) || (a.seq - b.seq); });
 
@@ -3035,195 +3002,7 @@ function _queueForceName(ctx, anchorX, anchorY, name, color, opacity, prefer) {
     });
 }
 
-/* Dessine le label à la position (lx, ly) déjà calculée. */
-function _renderVecLabel(ctx, lx, ly, m, vecName, line1, line2, color) {
-    var nameCenterY = ly + m.totalH / 2;
-    var nameTopY    = nameCenterY - m.nameColH / 2;
-
-    ctx.save();
-    ctx.lineCap     = 'round';
-    ctx.lineJoin    = 'round';
-
-    /* Halo : même bien placé, un bloc passe sur la grille, sur un rayon de
-       champ ou sur la trajectoire — c'est ce qui rend tolérable, dans le
-       calcul de coût, de croiser un trait fin plutôt que de s'exiler. */
-    var halo = _axisLW(3.2) * _labelHaloFrac;
-
-    /* Flèche au-dessus du nom, puis nom : les deux centrés dans la largeur du
-       composé, comme les deux étages d'un <mover>. */
-    /* Le composé est centré dans la colonne des noms, et non calé à gauche :
-       en panneau, cette colonne est élargie à la plus longue des lignes, et
-       un OM calé à gauche pendrait hors de l'axe des v et des a. */
-    var nameX = lx + (m.nameColW - m.accW) / 2;
-    _drawMathArrow(ctx, nameX, nameTopY, m.accW, m.nameSize, color, halo);
-    _drawMathName(ctx, vecName, nameX + (m.accW - m.nameW) / 2, nameTopY + m.arrowExtra,
-                  m.nameSize, color, halo);
-
-    /* Parenthèses */
-    var bx  = lx + m.nameColW;
-    var bly = ly + (m.totalH - m.parenH) / 2;
-
-    /* Trait des parenthèses : la seule épaisseur restée fixe dans le bloc,
-       alors que sa police, elle, suit la taille du canvas.
-       Tracé deux fois — blanc épais, puis couleur — pour leur donner le même
-       halo qu'au texte : sans lui, elles seules resteraient à nu. */
-    var parenLW = 2.5 * _txtScale();
-
-    function strokeParen(px, dir) {
-        ctx.beginPath();
-        ctx.moveTo(px, bly);
-        ctx.bezierCurveTo(px + dir * m.parenW * 1.3, bly + m.parenH * 0.18,
-                          px + dir * m.parenW * 1.3, bly + m.parenH * 0.82,
-                          px, bly + m.parenH);
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth   = parenLW + halo;
-        ctx.stroke();
-        ctx.strokeStyle = color;
-        ctx.lineWidth   = parenLW;
-        ctx.stroke();
-    }
-
-    strokeParen(bx + m.parenW, -1);
-    strokeParen(bx + m.parenW + m.iPad + m.textW + m.iPad, 1);
-
-    /* Texte */
-    ctx.fillStyle    = color;
-    ctx.textBaseline = 'middle';
-    /* Chaque ligne est centrée dans la largeur de la colonne, et non calée à
-       gauche : cette largeur est celle de la plus longue — de la plus longue
-       du panneau entier quand les blocs sont groupés — et une ligne courte
-       calée à gauche laisserait un vide sous la parenthèse droite. */
-    var textX = bx + m.parenW + m.iPad;
-    var w1 = _measureSubText(ctx, line1, m.fontSize);
-    var w2 = _measureSubText(ctx, line2, m.fontSize);
-    _drawSubText(ctx, line1, textX + (m.textW - w1) / 2, bly + m.lineH * 0.5, m.fontSize, null, halo);
-    _drawSubText(ctx, line2, textX + (m.textW - w2) / 2, bly + m.lineH * 1.5, m.fontSize, null, halo);
-
-    ctx.restore();
-}
-
-
-/* ── Panneau : plusieurs vecteurs d'un même point dans une seule étiquette ──
-   En vue normale, OM, v et a affichés ensemble donnaient trois blocs
-   séparés qui se disputaient le voisinage du mobile — trois boîtes à placer
-   pour une seule information, celle de ce point-là. Rangés en panneau, ils
-   n'en forment plus qu'une, reliée au point par un trait de rappel dès
-   qu'elle doit s'éloigner.
-
-   Ce qui distingue un panneau d'un tas, c'est l'alignement : une seule
-   largeur de colonne de noms et une seule largeur de coordonnées, prises au
-   maximum des lignes, pour que les parenthèses se superposent au cordeau.
-   Chaque ligne garde en revanche sa couleur — c'est elle qui rattache la
-   ligne à sa flèche.
-
-   La police décroît avec le nombre de lignes : trois blocs à pleine taille
-   dépasseraient la demi-hauteur du canvas sur grand écran. La réduction
-   reste modeste et très au-dessus du seuil de lisibilité au vidéoprojecteur,
-   qui a présidé au calibrage de ces tailles.
-
-   items = [{ vecName, line1, line2, color }] */
-function _measureVecPanel(ctx, items) {
-    var scale = items.length >= 3 ? 0.85 : items.length === 2 ? 0.93 : 1;
-    var rows  = [];
-    var nameColW = 0, textW = 0, parenW = 0, iPad = 0;
-
-    var i, m;
-    for (i = 0; i < items.length; i++) {
-        m = _measureVecLabel(ctx, items[i].vecName, items[i].line1, items[i].line2, scale);
-        rows.push(m);
-        nameColW = Math.max(nameColW, m.nameColW);
-        textW    = Math.max(textW,    m.textW);
-        parenW   = Math.max(parenW,   m.parenW);
-        iPad     = Math.max(iPad,     m.iPad);
-    }
-
-    /* Colonnes unifiées, puis largeurs dérivées recalculées sur ces colonnes.
-       accW et nameW restent propres à chaque ligne : ce sont les dimensions
-       du composé <mover> lui-même, que _renderVecLabel centre dans la
-       colonne commune. */
-    var blockW = parenW * 2 + iPad * 2 + textW;
-    var gap    = rows.length ? rows[0].fontSize * 0.25 : 0;
-    var totalH = 0;
-    for (i = 0; i < rows.length; i++) {
-        m = rows[i];
-        m.nameColW = nameColW;
-        m.textW    = textW;
-        m.parenW   = parenW;
-        m.iPad     = iPad;
-        m.blockW   = blockW;
-        m.totalW   = nameColW + blockW;
-        totalH += m.totalH;
-        if (i) totalH += gap;
-    }
-
-    return { rows: rows, gap: gap, totalW: nameColW + blockW, totalH: totalH };
-}
-
-function _renderVecPanel(ctx, lx, ly, pm, items) {
-    var y = ly;
-    for (var i = 0; i < items.length; i++) {
-        var m = pm.rows[i];
-        _renderVecLabel(ctx, lx, y, m, items[i].vecName, items[i].line1, items[i].line2,
-                        items[i].color);
-        y += m.totalH + pm.gap;
-    }
-}
-/* Étiquettes des vues projetées (proj-x / proj-y) : le vecteur n'a plus de
-   sens hors de son axe de projection, donc plus de flèche ni de nom
-   vectoriel — seule la coordonnée projetée reste affichée.
-
-   Les trois grandeurs sont réunies dans un bloc unique, une par ligne. La
-   projection écrase les trois ancres — milieu de OM, milieu de v, milieu de
-   a — sur la même ligne : séparées, elles se disputaient littéralement le
-   même point. Réunies, la compétition disparaît au lieu d'être arbitrée, et
-   trois rectangles n'en font plus qu'un.
-
-   Chaque ligne garde la couleur de SON vecteur : c'est ce qui préserve le
-   lien avec la flèche correspondante, sans quoi le bloc gagnerait de la
-   place en perdant toute lecture.
-
-   Les noms sont alignés à droite et les valeurs à gauche, de part et
-   d'autre du signe égal : empilées au fil du texte, des lignes de largeurs
-   différentes dessinent un escalier.
-
-     rows = [{ name, value, color }]   ex. { name: 'v_x', value: '3,20 m/s' } */
-function _measureProjBlock(ctx, rows) {
-    var fontSize = _animFontSize(20, 30, 0.060) * _labelCrowdScale;
-    var gap      = fontSize * 0.28;
-    var nameW = 0, valW = 0;
-    for (var i = 0; i < rows.length; i++) {
-        nameW = Math.max(nameW, _measureSubText(ctx, rows[i].name,  fontSize));
-        valW  = Math.max(valW,  _measureSubText(ctx, rows[i].value, fontSize));
-    }
-    var eqW = _measureSubText(ctx, '=', fontSize);
-    return {
-        fontSize: fontSize, lineH: fontSize * 1.45, gap: gap,
-        nameW: nameW, eqW: eqW, valW: valW,
-        totalW: nameW + gap + eqW + gap + valW,
-        totalH: fontSize * 1.45 * rows.length
-    };
-}
-
-function _renderProjBlock(ctx, lx, ly, m, rows) {
-    ctx.save();
-    ctx.textBaseline = 'middle';
-    var eqX  = lx + m.nameW + m.gap;
-    var valX = eqX + m.eqW + m.gap;
-    for (var i = 0; i < rows.length; i++) {
-        var r  = rows[i];
-        var y  = ly + m.lineH * (i + 0.5);
-        var nw = _measureSubText(ctx, r.name, m.fontSize);
-        ctx.fillStyle = r.color;
-        _drawSubText(ctx, r.name,  lx + m.nameW - nw, y, m.fontSize, null, _axisLW(3) * _labelHaloFrac);
-        _drawSubText(ctx, "=",     eqX,               y, m.fontSize, null, _axisLW(3) * _labelHaloFrac);
-        _drawSubText(ctx, r.value, valX,              y, m.fontSize, null, _axisLW(3) * _labelHaloFrac);
-    }
-    ctx.restore();
-}
-
-/* Même idée que ci-dessus mais pour le nom seul (sans bloc coordonnées),
-   utilisée quand « Afficher les coordonnées » est désactivé : en vue
-   projetée, plus de flèche ni de <mover> — juste le nom scalaire (v_x, a_y…),
+/* Nom d'une composante, en vue projetée : plus de flèche ni de <mover> — juste le nom scalaire (v_x, a_y…),
    à la taille des noms de force pour rester cohérent avec eux. */
 function _measureScalarName(ctx, text) {
     var sz = _animFontSize(16, 21, 0.042) * _labelCrowdScale;
@@ -3244,10 +3023,9 @@ function _renderScalarName(ctx, lx, ly, text, color, m) {
    besoin de sa propre portée, sinon les fermetures, honorées après la
    boucle, verraient toutes la dernière mesure. */
 function _queueKinLabel(ctx, lbl, projLine) {
-    if (lbl.showCoords === false && projLine && lbl.compX) {
-        /* Vue projetée, sans bloc coordonnées : juste le nom scalaire
-           (v_x, a_y…), sans flèche ni <mover> — un vecteur n'a plus de
-           sens hors de son axe de projection. */
+    if (projLine) {
+        /* Vue projetée : juste le nom scalaire (v_x, a_y…), sans flèche ni
+           <mover> — un vecteur n'a plus de sens hors de son axe de projection. */
         var compName = projLine === 1 ? lbl.compX : lbl.compY;
         var cm = _measureScalarName(ctx, compName);
         _queueLabel({
@@ -3256,24 +3034,9 @@ function _queueKinLabel(ctx, lbl, projLine) {
             prefer: lbl.prefer, color: lbl.color, kind: lbl.vecName,
             render: function (lx, ly) { _renderScalarName(ctx, lx, ly, compName, lbl.color, cm); }
         });
-    } else if (lbl.showCoords === false) {
-        /* Juste la flèche + nom, sans bloc coordonnées : la même étiquette
-           que celle des forces, au même rendu près. */
+    } else {
         _queueForceName(ctx, lbl.anchorX, lbl.anchorY, lbl.vecName,
                         lbl.color, 1.0, lbl.prefer);
-    } else {
-        /* Vue normale : notation vectorielle complète. Le cas « vue projetée
-           avec coordonnées » n'arrive jamais ici, il a été traité en bloc
-           par l'appelant. */
-        var m = _measureVecLabel(ctx, lbl.vecName, lbl.line1, lbl.line2);
-        _queueLabel({
-            anchorX: lbl.anchorX, anchorY: lbl.anchorY,
-            w: m.totalW, h: m.totalH,
-            prefer: lbl.prefer, color: lbl.color, kind: lbl.vecName,
-            render: function (lx, ly) {
-                _renderVecLabel(ctx, lx, ly, m, lbl.vecName, lbl.line1, lbl.line2, lbl.color);
-            }
-        });
     }
 }
 
@@ -3317,10 +3080,14 @@ function _drawAnimHover(ctx, snap, isPinned) {
         forces: isPinned ? snap.vec.forces : sim.showVecForces,
         sumF:   isPinned ? snap.vec.sumF   : sim.showVecSumF,
         coords: isPinned ? snap.coords     : sim.hoverShowCoords,
-        names:  true
+        names:  true,
+        epingle: isPinned ? snap : null,
+        survol:  !isPinned,
+        course:  isPinned || snap.runId === null ? null : savedRuns.find(function(r) { return r.id === snap.runId; })
     };
 
-    /* ── Point survolé ── */
+    /* ── Point survolé ou épinglé, un peu plus gros sous le pointeur ── */
+    var rayon = _hoverRadius() * (isPinned && snap === _epingleVisee ? 1.3 : 1);
     ctx.save();
     ctx.fillStyle   = snap.color;
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -3328,14 +3095,14 @@ function _drawAnimHover(ctx, snap, isPinned) {
     ctx.shadowColor = 'rgba(0,0,0,0.4)';
     ctx.shadowBlur  = _axisLW(5);
     ctx.beginPath();
-    ctx.arc(p.cx, p.cy, _hoverRadius(), 0, 2 * Math.PI);
+    ctx.arc(p.cx, p.cy, rayon, 0, 2 * Math.PI);
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.stroke();
     /* Point visé en mode Épingler, ou épingle dont la bulle est ouverte */
     if (isPinned ? snap === _epingleOuverte : _pinModeActive) {
         ctx.beginPath();
-        ctx.arc(p.cx, p.cy, _hoverRadius() + _axisLW(6), 0, 2 * Math.PI);
+        ctx.arc(p.cx, p.cy, rayon + _axisLW(6), 0, 2 * Math.PI);
         ctx.strokeStyle = _ink(0.85);
         ctx.stroke();
     }
@@ -3374,9 +3141,8 @@ function _drawSnapVectors(ctx, p, snap, sh) {
     if (sh.names) _namedMobilePts.push({ cx: p.cx, cy: p.cy });
 
     /* ── Prépare les labels à placer ── */
-    var toPlace  = [];   /* { anchorX, anchorY, vecName, line1, line2, color, prefer } */
+    var toPlace  = [];   /* { anchorX, anchorY, vecName, compX, compY, valX, valY, unite, color, prefer } */
     var origin   = toCanvas(0, 0);
-    var showCoords = sh.coords;
 
     if (sh.pos) {
         _drawVectorPos(ctx, snap.x, snap.y, 1.0);
@@ -3388,13 +3154,9 @@ function _drawSnapVectors(ctx, p, snap, sh) {
             anchorY: mOM.cy,
             vecName: 'OM',
             compX: 'x', compY: 'y',
-            valX: fmt(snap.x, dOM) + ' m',
-            valY: fmt(snap.y, dOM) + ' m',
-            line1: 'x = ' + fmt(snap.x, dOM) + ' m',
-            line2: 'y = ' + fmt(snap.y, dOM) + ' m',
+            valX: fmt(snap.x, dOM), valY: fmt(snap.y, dOM), unite: 'm',
             color:  COL_VEC_POS,
-            prefer: ['lower-right', 'right', 'upper-right', 'lower-left', 'left', 'upper-left', 'above', 'below'],
-            showCoords: showCoords
+            prefer: ['lower-right', 'right', 'upper-right', 'lower-left', 'left', 'upper-left', 'above', 'below']
         });
     }
     if (sh.vit) {
@@ -3421,13 +3183,11 @@ function _drawSnapVectors(ctx, p, snap, sh) {
             anchorY: p.cy + dvy / 2,
             vecName: 'v',
             compX: 'v_x', compY: 'v_y',
-            valX: (_vecScaleVitOverride !== null ? fmtSci(snap.vx, 3) : fmt(snap.vx, 2)) + ' m/s',
-            valY: (_vecScaleVitOverride !== null ? fmtSci(snap.vy, 3) : fmt(snap.vy, 2)) + ' m/s',
-            line1: 'v_x = ' + (_vecScaleVitOverride !== null ? fmtSci(snap.vx, 3) : fmt(snap.vx, 2)) + ' m/s',
-            line2: 'v_y = ' + (_vecScaleVitOverride !== null ? fmtSci(snap.vy, 3) : fmt(snap.vy, 2)) + ' m/s',
+            valX: _vecScaleVitOverride !== null ? fmtSci(snap.vx, 3) : fmt(snap.vx, 2),
+            valY: _vecScaleVitOverride !== null ? fmtSci(snap.vy, 3) : fmt(snap.vy, 2),
+            unite: 'm/s',
             color:  _colVit,
-            prefer: vPrefer,
-            showCoords: showCoords
+            prefer: vPrefer
         });
     }
     if (sh.acc) {
@@ -3451,85 +3211,27 @@ function _drawSnapVectors(ctx, p, snap, sh) {
                 anchorY: p.cy + day / 2,
                 vecName: 'a',
                 compX: 'a_x', compY: 'a_y',
-                valX: (_vecScaleAccOverride !== null ? fmtSci(snap.ax, 3) : fmt(snap.ax, 2)) + ' m/s²',
-                valY: (_vecScaleAccOverride !== null ? fmtSci(snap.ay, 3) : fmt(snap.ay, 2)) + ' m/s²',
-                line1: 'a_x = ' + (_vecScaleAccOverride !== null ? fmtSci(snap.ax, 3) : fmt(snap.ax, 2)) + ' m/s²',
-                line2: 'a_y = ' + (_vecScaleAccOverride !== null ? fmtSci(snap.ay, 3) : fmt(snap.ay, 2)) + ' m/s²',
+                valX: _vecScaleAccOverride !== null ? fmtSci(snap.ax, 3) : fmt(snap.ax, 2),
+                valY: _vecScaleAccOverride !== null ? fmtSci(snap.ay, 3) : fmt(snap.ay, 2),
+                unite: 'm/s²',
                 color:  _colAcc,
-                prefer: ['right', 'upper-right', 'left', 'upper-left', 'above', 'lower-right', 'lower-left', 'below'],
-                showCoords: showCoords
+                prefer: ['right', 'upper-right', 'left', 'upper-left', 'above', 'lower-right', 'lower-left', 'below']
             });
         }
     }
 
     /* En vue projetée sur un axe (pesanteur uniquement), seule la coordonnée
-       projetée a un sens : proj-x → composante x (line1), proj-y → composante
-       y (line2). */
+       projetée a un sens : proj-x → composante x, proj-y → composante
+       y. */
     var projLine = (sim.viewMode === 'proj-x') ? 1 : (sim.viewMode === 'proj-y') ? 2 : 0;
 
-    /* ── Dépose chaque label cinématique ; la position viendra plus tard ──
-       Registre de l'image : les points épinglés et le survol se partagent le
-       même, ils ne se recouvrent donc plus entre eux. Il n'est plus nommé
-       ici — toutes ces étiquettes sont tracées en pleine opacité, et
-       _flushLabels en déduit le registre dur, celui-là même. */
-
-    /* ── Vue projetée, coordonnées demandées : un seul bloc pour les trois ──
-       Ancré sur le mobile lui-même, seul point que les trois grandeurs
-       partagent honnêtement : origine de v et de a, extrémité de OM.
-       Le côté préféré suit l'axe d'écrasement — proj-x aplatit la scène sur
-       une bande horizontale, l'espace libre est donc au-dessus et en dessous ;
-       proj-y la réduit à une colonne, l'espace est à droite et à gauche. */
-    if (sh.names && projLine && showCoords !== false && toPlace.length > 0) {
-        var rows = [];
-        for (var ri = 0; ri < toPlace.length; ri++) {
-            var rl = toPlace[ri];
-            rows.push({
-                name:  projLine === 1 ? rl.compX : rl.compY,
-                value: projLine === 1 ? rl.valX  : rl.valY,
-                color: rl.color
-            });
-        }
-        var bm  = _measureProjBlock(ctx, rows);
-        var bpr = projLine === 1
-            ? ['above', 'upper-right', 'upper-left', 'below', 'lower-right', 'lower-left', 'right', 'left']
-            : ['right', 'upper-right', 'lower-right', 'left', 'upper-left', 'lower-left', 'above', 'below'];
-        _queueLabel({
-            anchorX: p.cx, anchorY: p.cy,
-            w: bm.totalW, h: bm.totalH,
-            prefer: bpr, color: rows[0].color, kind: 'proj',
-            render: function (lx, ly) { _renderProjBlock(ctx, lx, ly, bm, rows); }
-        });
-        toPlace.length = 0;
-    }
-
-    /* ── Vue normale, coordonnées demandées : un panneau pour les trois ──
-       Même raison qu'en vue projetée, sous une autre forme. Trois blocs
-       séparés se disputaient le voisinage du mobile : trois boîtes à placer
-       pour une seule information, celle de ce point-là. Rangés en panneau,
-       colonnes alignées, ils n'en forment plus qu'une.
-
-       Seule différence avec la vue projetée : la notation vectorielle est
-       conservée telle quelle — flèche, nom, grandes parenthèses. C'est elle
-       qui a un sens ici, puisque le vecteur en a un. */
-    if (sh.names && !projLine && showCoords !== false && toPlace.length > 1) {
-        var items = [];
-        for (var pi2 = 0; pi2 < toPlace.length; pi2++) {
-            items.push({
-                vecName: toPlace[pi2].vecName,
-                line1:   toPlace[pi2].line1,
-                line2:   toPlace[pi2].line2,
-                color:   toPlace[pi2].color
-            });
-        }
-        var pm   = _measureVecPanel(ctx, items);
-        var ppr  = ['right', 'upper-right', 'lower-right', 'left', 'upper-left', 'lower-left', 'above', 'below'];
-        _queueLabel({
-            anchorX: p.cx, anchorY: p.cy,
-            w: pm.totalW, h: pm.totalH,
-            prefer: ppr, color: items[0].color, kind: 'panneau',
-            render: function (lx, ly) { _renderVecPanel(ctx, lx, ly, pm, items); }
-        });
-        toPlace.length = 0;
+    /* ── Les coordonnées vont dans la fiche du point (fiches.js) ; à côté des
+       flèches, il ne reste que les noms. ── */
+    if (sh.names && sh.coords && (toPlace.length || sh.epingle)) {
+        demanderFiche({ epingle: sh.epingle, survol: sh.survol, p: p, course: sh.course,
+                        t: snap.t !== undefined ? snap.t : _replaySessionActive ? _replayT : sim.t,
+                        couleur: snap.color || (sh.course || {}).color || _currentRunColor,
+                        proj: projLine, lignes: toPlace });
     }
 
     if (sh.names) {
@@ -3558,7 +3260,7 @@ function _drawSnapVectors(ctx, p, snap, sh) {
    (version allégée sans bloc coordonnées)
 ───────────────────────────────────────────────── */
 function _measureForceName(ctx, name) {
-    /* Même logique de lisibilité en projection que _measureVecLabel : ces noms
+    /* Même logique de lisibilité en projection que les autres étiquettes : ces noms
        sont plus petits (ils accompagnent chaque flèche de force, souvent
        plusieurs à la fois), mais suivent le même agrandissement. */
     var sz    = _animFontSize(16, 21, 0.042) * _labelCrowdScale;

@@ -72,7 +72,8 @@
         <div id="vue-nom" hidden></div>
         <button type="button" id="btn-split-phase" class="anim-phase-btn" aria-pressed="false" onclick="toggleSplitPhase()" hidden>Séparer la phase de descente</button>
       </div>
-      <!-- Remplis par js/legende.js et js/epingles.js -->
+      <!-- Remplis par js/fiches.js, js/legende.js et js/epingles.js -->
+      <div id="fiches"></div>
       <div id="legende" hidden></div>
       <div id="bulle-epingle" hidden></div>
     </div>
@@ -590,7 +591,7 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → vue → draw → graph → saisie → épingles, prises, légende → ui → aide
+     Ordre de chargement : sim → vue → draw → graph → saisie → épingles, fiches, prises, légende → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
@@ -600,6 +601,7 @@
 <script src="js/outils-graphe.js"></script>
 <script src="js/saisie.js"></script>
 <script src="js/epingles.js"></script>
+<script src="js/fiches.js"></script>
 <script src="js/prises.js"></script>
 <script src="js/valeurs.js"></script>
 <script src="js/legende.js"></script>

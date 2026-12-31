@@ -224,6 +224,9 @@ function _priseSous(px, py, auDoigt) {
 function survolerPrise(px, py) {
     _priseVisee = _priseSous(px, py);
     _animCanvas.classList.toggle('prise', _priseVisee !== null);
+    _epingleVisee = _epingleSous(px, py);
+    _animCanvas.classList.toggle('sur-epingle', _epingleVisee !== null && !_priseVisee);
+    if (_epingleVisee) oublierSurvol();   /* sa fiche dit déjà tout */
     if (_priseVisee && !_simActive().ended && !_pinModeActive && !(_priseVisee === 'pos' && _simActive().hoverShowCoords)) oublierSurvol();
 }
 

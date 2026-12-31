@@ -305,18 +305,21 @@ function _posCanvas(e) {
              y: (e.clientY - r.top)  * (_animH / r.height) };
 }
 
+/* Au-dessus de la scène ou d'une fiche posée dessus */
+function moletteVue(e) {
+    e.preventDefault();
+    if (_prise) return;
+    var p = _posCanvas(e);
+    /* deltaMode 1 : défilement compté en lignes (Firefox). ctrlKey : geste
+       de pincement d'un pavé tactile, aux deltas bien plus petits. */
+    var d = _borner(e.deltaY * (e.deltaMode ? 30 : 1), -120, 120);
+    zoomer(Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0016)), p.x, p.y);
+}
+
 function _initGestesVue() {
     var c = _animCanvas;
 
-    c.addEventListener('wheel', function(e) {
-        e.preventDefault();
-        if (_prise) return;
-        var p = _posCanvas(e);
-        /* deltaMode 1 : défilement compté en lignes (Firefox). ctrlKey : geste
-           de pincement d'un pavé tactile, aux deltas bien plus petits. */
-        var d = _borner(e.deltaY * (e.deltaMode ? 30 : 1), -120, 120);
-        zoomer(Math.exp(-d * (e.ctrlKey ? 0.01 : 0.0016)), p.x, p.y);
-    }, { passive: false });
+    c.addEventListener('wheel', moletteVue, { passive: false });
 
     c.addEventListener('pointerdown', function(e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -376,7 +379,7 @@ function _initGestesVue() {
 
     /* Au doigt, le point touché reste désigné : il n'y a pas de survol */
     c.addEventListener('pointerleave', function(e) {
-        if (e.pointerType === 'mouse') oublierSurvol();
+        if (e.pointerType === 'mouse') { oublierSurvol(); _epingleVisee = null; }
     });
 
     c.addEventListener('click', function(e) {
