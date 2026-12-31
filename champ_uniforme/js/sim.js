@@ -346,6 +346,7 @@ function computeBounds() {
         vy: { min: Infinity, max: -Infinity },
         ax: { min: Infinity, max: -Infinity },
         ay: { min: Infinity, max: -Infinity },
+        v:  { min: 0, max: 0 },     // depuis 0 : on voit si la vitesse s'annule
         energy: { min: 0, max: 0 }
     };
 
@@ -353,6 +354,7 @@ function computeBounds() {
         _elargir(b.x,  e.x);  _elargir(b.y,  e.y);
         _elargir(b.vx, e.vx); _elargir(b.vy, e.vy);
         _elargir(b.ax, e.ax); _elargir(b.ay, e.ay);
+        _elargir(b.v, Math.hypot(e.vx, e.vy));
         var ec  = 0.5 * sim.mass * (e.vx * e.vx + e.vy * e.vy);
         var epp = sim.mass * sim.g * e.y;
         _elargir(b.energy, ec);
@@ -733,6 +735,7 @@ function computeBoundsE() {
         vy: { min: Infinity, max: -Infinity },
         ax: { min: Infinity, max: -Infinity },
         ay: { min: Infinity, max: -Infinity },
+        v:  { min: 0, max: 0 },     // depuis 0 : on voit si la vitesse s'annule
         ec: { min: Infinity, max: -Infinity }
     };
 
@@ -740,6 +743,7 @@ function computeBoundsE() {
         _elargir(b.x,  e.x);  _elargir(b.y,  e.y);
         _elargir(b.vx, e.vx); _elargir(b.vy, e.vy);
         _elargir(b.ax, e.ax); _elargir(b.ay, e.ay);
+        _elargir(b.v, Math.hypot(e.vx, e.vy));
         _elargir(b.ec, 0.5 * simE.mass * (e.vx * e.vx + e.vy * e.vy));
     }
 

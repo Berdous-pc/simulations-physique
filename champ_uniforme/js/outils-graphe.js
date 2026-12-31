@@ -220,7 +220,7 @@ function _pointProche(g, mx, my, dMax) {
     var best = null;
     function essai(s, p) {
         var x = g.toGX(s.x(p)), y = g.toGY(s.y(p)), d = Math.hypot(x - mx, y - my);
-        if (d < dMax && _dansCadre(g, x, y)) { dMax = d; best = { serie: s, p: p, x: x, y: y }; }
+        if (d < dMax && _dansTrace(g, x, y)) { dMax = d; best = { serie: s, p: p, x: x, y: y }; }
     }
     g.series.forEach(function(s) {
         if (!s.courbe) { (s.croix || []).forEach(function(p) { essai(s, p); }); return; }
@@ -254,6 +254,9 @@ function _penteDe(grandeur, p, r) {
         case 'y(t)':  return { dx: 1, dy: p.vy };
         case 'vx(t)': return { dx: 1, dy: p.ax };
         case 'vy(t)': return { dx: 1, dy: p.ay };
+        case 'v(t)':                                                    /* dv/dt = v·a / v */
+            var v = Math.hypot(p.vx, p.vy);
+            return { dx: 1, dy: v ? pEc / m / v : Math.hypot(p.ax, p.ay) };
         case 'ax(t)': return { dx: 1, dy: k ? -k / m * p.ax : 0 };      /* ma = F − kv */
         case 'ay(t)': return { dx: 1, dy: k ? -k / m * p.ay : 0 };
         case 'ec(t)':
@@ -288,18 +291,21 @@ function _tracerOutils(ctx, g) {
         var pt = { serie: s, p: tg.p, x: g.toGX(s.x(tg.p)), y: g.toGY(s.y(tg.p)) };
         fixes.push(pt);
         _tracerTangente(ctx, g, pt);
-        if (_dansCadre(g, pt.x, pt.y)) _etiquettePoint(ctx, g, pt, true, boites, tg);
+        if (_dansTrace(g, pt.x, pt.y)) _etiquettePoint(ctx, g, pt, true, boites, tg);
     });
 
     var h = _gHoverPos && { x: _gHoverPos.x - g.ox, y: _gHoverPos.y };
     if (_gZone && _gZone.slot === g.slot) _tracerZone(ctx);
-    if (!h || _gesteGraphe || !_dansCadre(g, h.x, h.y) || _croixSous(_gHoverPos)) return;
+    if (!h || _gesteGraphe || !_dansTrace(g, h.x, h.y) || _croixSous(_gHoverPos)) return;
 
     if (_outilGraphe === 'reticule') {
         _tracerReticule(ctx, g, h, boites);
     } else if (_outilGraphe !== 'zoom') {
         var tan = (_outilGraphe === 'tangente'), pr = _pointProche(g, h.x, h.y, tan ? 45 : Infinity);
         if (!pr) return;
+        var q = pr.p, run = pr.serie.run;
+        _gSurvol = { x: q.x, y: q.y, vx: q.vx, vy: q.vy, ax: q.ax, ay: q.ay, t: q.t,
+                     color: run ? run.color : _currentRunColor, runId: run ? run.id : null };
         /* Déjà fixée ici : pas d'aperçu par-dessus */
         if (tan && fixes.some(function(f) { return f.serie === pr.serie && Math.hypot(f.x - pr.x, f.y - pr.y) < 10; })) return;
         if (tan) _tracerTangente(ctx, g, pr); else _projeterPoint(ctx, g, pr.x, pr.y, 0.45);
@@ -466,7 +472,7 @@ function confierTangentes(s, run) {
 var _gesteGraphe = null;   // { type: 'vue' | 'zone' | 'pince', g, vue, … } une fois commencé
 
 function _panneauSous(p) {
-    return _gPanneaux.find(function(g) { return _dansCadre(g, p.x - g.ox, p.y); }) || null;
+    return _gPanneaux.find(function(g) { return _dansTrace(g, p.x - g.ox, p.y); }) || null;
 }
 
 function _curseurGraphe() {

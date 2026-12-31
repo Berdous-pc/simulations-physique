@@ -21,6 +21,7 @@ var GRAPH_TABS = [
     {key: 'y(t)',   xlabel: 't (s)', ylabel: 'y (m)',    col: function(d){return d.y;},  xFn: function(d){return d.t;}},
     {key: 'vx(t)',  xlabel: 't (s)', ylabel: 'v_x (m/s)', col: function(d){return d.vx;}, xFn: function(d){return d.t;}},
     {key: 'vy(t)',  xlabel: 't (s)', ylabel: 'v_y (m/s)', col: function(d){return d.vy;}, xFn: function(d){return d.t;}},
+    {key: 'v(t)',   xlabel: 't (s)', ylabel: 'v (m/s)',  col: function(d){return Math.hypot(d.vx, d.vy);}, xFn: function(d){return d.t;}},
     {key: 'ax(t)',  xlabel: 't (s)', ylabel: 'a_x (m/s²)',col: function(d){return d.ax;}, xFn: function(d){return d.t;}},
     {key: 'ay(t)',  xlabel: 't (s)', ylabel: 'a_y (m/s²)',col: function(d){return d.ay;}, xFn: function(d){return d.t;}},
     {key: 'y(x)',   xlabel: 'x (m)', ylabel: 'y (m)',    col: function(d){return d.y;},  xFn: function(d){return d.x;}},
@@ -264,6 +265,7 @@ function drawGraph() {
     var ctx = _gCtx;
     ctx.clearRect(0, 0, _gW, _gH);
     _gPanneaux = [];
+    _gSurvol   = null;
 
     /* Fond */
     ctx.fillStyle = '#faf9f6';
@@ -276,6 +278,7 @@ function drawGraph() {
     } else {
         _drawPanneau(ctx, 0, _gW, sim.graphTab1, 1);
     }
+    _porterSurvol();
 }
 
 /* Un graphe, de largeur W à partir de l'abscisse ox du canvas */
@@ -289,6 +292,8 @@ function _drawPanneau(ctx, ox, W, tabKey, slot) {
         g.ox = ox;
         _gPanneaux.push(g);
         g.series.forEach(function(s) { _tracerSerie(ctx, g, s); });
+        if (tabKey === 'energies') _nommerCourbes(ctx, g);
+        _tracerEpingles(ctx, g);
         _tracerSurvolScene(ctx, g);
         _tracerCurseurTemps(ctx, g);
         _tracerOutils(ctx, g);
@@ -311,25 +316,38 @@ function _niceStep(range, targetTicks) {
     return 10 * mag;
 }
 
-/* ── Graduations ─────────────────────────────────────────────────
-   Le nombre de chiffres suit le PAS de l'axe : à précision fixe, deux
-   graduations voisines s'écrivaient pareil dès que le pas passait sous le
-   dernier chiffre affiché (0,005 → « 0,01 ; 0,01 », ou vx = 2,27×10⁷ répété
-   sur tout l'axe). La précision habituelle reste le minimum. Séparateur
-   décimal français, comme fmt() et fmtSci() côté animation. */
+/* ── Graduations ── autant de décimales qu'en demande le pas, les mêmes sur
+   tout l'axe : 0, 5, 10 ou 0, 0,5, 1,0 */
+function _fmtGrad(v, step) {
+    if (v === 0) return '0';
+    var dec = Math.min(12, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
+    return v.toFixed(dec).replace('.', I18n.virgule).replace('-', '−');
+}
+
+/* Puissance de 10 écrite une seule fois, dans le nom de l'axe ; 0 : aucune */
+function _exposantAxe(min, max, step) {
+    var m = Math.floor(Math.max(Math.abs(min), Math.abs(max)) / step + 1e-9) * step;
+    var e = Math.floor(Math.log10(m) + 1e-9);
+    if (m / Math.pow(10, e) < 2 && step < 0.99 * Math.pow(10, e)) e--;      /* 2, 4… 10 plutôt que 0,2… 1,0 */
+    return e > 3 || e < -2 ? e : 0;
+}
+
+/* ── Valeurs lues sur une courbe ──
+   Le nombre de chiffres suit le pas demandé, la précision habituelle restant le
+   minimum. Séparateur décimal français, comme fmt() et fmtSci() côté animation. */
 function _fmtTick(v, step) {
     if (v === 0) return '0';
     var av  = Math.abs(v);
     var dec = av >= 100 ? 0 : av >= 10 ? 1 : 2;
     dec = Math.min(12, Math.max(dec, -Math.floor(Math.log10(step) + 1e-9)));
-    return v.toFixed(dec).replace('.', I18n.virgule);
+    return v.toFixed(dec).replace('.', I18n.virgule).replace('-', '−');
 }
 
 /* Même règle en écriture scientifique (3 chiffres significatifs au moins) */
 function _fmtTickSci(v, step) {
     if (v === 0) return '0';
     var sig = Math.floor(Math.log10(Math.abs(v)) + 1e-9) - Math.floor(Math.log10(step) + 1e-9) + 1;
-    return fmtSci(v, Math.min(12, Math.max(3, sig)));
+    return fmtSci(v, Math.min(12, Math.max(3, sig))).replace('-', '−');
 }
 
 /* Grandeur constante, ou presque (moins d'un millième de sa valeur) : l'axe
@@ -352,8 +370,8 @@ function _pasAxeX(ctx, xMin, xMax, plotW) {
     var n     = Math.max(3, Math.floor(plotW / 80));
     var step  = _niceStep(range, n);
     while (n > 1) {
-        var large = Math.max(ctx.measureText(_fmtTick(xMin + step, step)).width,
-                             ctx.measureText(_fmtTick(xMax, step)).width);
+        var large = Math.max(ctx.measureText(_fmtGrad(xMin + step, step)).width,
+                             ctx.measureText(_fmtGrad(xMax, step)).width);
         if (step / range * plotW >= large + 6) break;
         n--;
         step = _niceStep(range, n);
@@ -364,18 +382,18 @@ function _pasAxeX(ctx, xMin, xMax, plotW) {
 /* Nombre de graduations visé selon la hauteur de tracé */
 function _nbTicksY(h) { return Math.max(3, Math.floor(h / 55)); }
 
-/* Tailles de police dynamiques (recalculées par frame) */
+/* Tailles de police dynamiques (recalculées par frame), lisibles du fond de la classe */
 var _gFontTick  = 12;
 var _gFontTitle = 13;
 
 function _updateGraphFontSizes(H) {
-    _gFontTick  = Math.max(10, Math.min(18, Math.round(H * 0.038)));
-    _gFontTitle = Math.max(11, Math.min(20, Math.round(H * 0.046)));
+    _gFontTick  = Math.max(11, Math.min(22, Math.round(H * 0.05)));
+    _gFontTitle = Math.max(12, Math.min(25, Math.round(H * 0.058)));
 }
 
 /* Marge gauche minimale mesurée depuis la largeur réelle des labels Y */
 function _calcGraphLeftMarginRaw(ctx, yMin, yMax, fmtFn, plotH) {
-    ctx.font = _gFontTick + 'px monospace';
+    ctx.font = _gAxisFont(_gFontTick);
     var step  = _niceStep(yMax - yMin, _nbTicksY(plotH));   // le pas réellement tracé
     var start = Math.ceil(yMin / step) * step;
     var wMax  = 0;
@@ -389,6 +407,7 @@ function _calcGraphLeftMarginRaw(ctx, yMin, yMax, fmtFn, plotH) {
 /* Police des labels d'axes et de l'infobulle, au format attendu par
    _drawSubText (draw.js) : une fonction taille → ctx.font. */
 function _gAxisFont(sz)    { return sz + 'px "Segoe UI", Arial, sans-serif'; }
+function _gNomFont(sz)     { return 'bold ' + _gAxisFont(sz); }
 function _gTooltipFont(sz) { return sz + 'px monospace'; }
 
 /* Extrait nom et unité depuis un label d'axe du type "v_x (m/s)" */
@@ -398,9 +417,9 @@ function _parseAxisLabel(label) {
     return { name: label, unit: '' };
 }
 
-/* Ni le rouge, ni le bleu, ni le vert des vecteurs */
+/* Ni les couleurs des vecteurs, ni celles des simulations (SAVE_COLORS) */
 var COL_ENERGY_EC  = '#b86e00';
-var COL_ENERGY_EPP = '#00808a';
+var COL_ENERGY_EPP = '#1f86dd';
 var COL_ENERGY_EM  = '#39434e';
 
 /* Pendant un rejeu, les courbes des simulations s'arrêtent à son horloge */
@@ -412,9 +431,11 @@ function _jusquAuRejeu(pts) {
    _cadreGraphe — fond, grille, graduations et noms des axes
    plein : bornes de la vue d'ensemble { xMin, xMax, yMin, yMax }, remplacées par
    la vue de l'utilisateur s'il a zoomé ou déplacé ce graphe.
+   fmtY : écriture d'une ordonnée lue sur une courbe ; sci : sur l'axe, la
+   puissance de 10 passe dans le nom. noms : noms écrits à droite des courbes.
    Renvoie la géométrie du graphe, ou null s'il n'a pas la place.
 ───────────────────────────────────────────────── */
-function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel) {
+function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel, sci, noms) {
     var vue  = _vueGraphe(sim, slot, cle) || plein;
     var xMin = vue.xMin, xMax = vue.xMax, yMin = vue.yMin, yMax = vue.yMax;
 
@@ -422,9 +443,16 @@ function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel) {
     _updateGraphFontSizes(H);
     var mt    = Math.max(10, Math.round(_gFontTick * 0.8));
     var mb    = Math.max(28, Math.round(_gFontTick * 1.6 + _gFontTitle * 1.5 + 4));
-    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, fmtY, H - mt - mb);
+    var stepY = _niceStep(yMax - yMin, _nbTicksY(H - mt - mb));
+    var expY  = sci ? _exposantAxe(yMin, yMax, stepY) : 0, ech = Math.pow(10, -expY);
+    function gradY(v, pas) { return _fmtGrad(v * ech, pas * ech); }
+    var titreY = expY ? ylabel.replace('(', '(×10' + _toSup(expY) + ' ') : ylabel;
+    var mlRaw = _calcGraphLeftMarginRaw(ctx, yMin, yMax, gradY, H - mt - mb);
     var ml    = mlRaw + _gFontTitle + 8;
     var mr    = Math.max(10, Math.min(20, W * 0.04));
+    (noms || []).forEach(function(n) {
+        mr = Math.max(mr, _measureSubText(ctx, n, _gFontTitle, _gNomFont) + 10);
+    });
     var plotW = W - ml - mr, plotH = H - mt - mb;
     if (plotW < 20 || plotH < 20) return null;
 
@@ -435,10 +463,9 @@ function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel) {
     ctx.fillRect(ml, mt, plotW, plotH);
 
     /* ── Grille Y ── */
-    var stepY  = _niceStep(yMax - yMin, _nbTicksY(plotH));
     var startY = Math.ceil(yMin / stepY) * stepY;
-    ctx.font         = _gFontTick + 'px monospace';
-    ctx.fillStyle    = '#7a8a96';
+    ctx.font         = _gAxisFont(_gFontTick);
+    ctx.fillStyle    = '#5a6a78';
     ctx.textAlign    = 'right';
     ctx.textBaseline = 'middle';
     for (var vy = startY; vy <= yMax + stepY * 0.01; vy += stepY) {
@@ -448,7 +475,7 @@ function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel) {
         ctx.strokeStyle = (vyr === 0) ? 'rgba(44,62,80,0.20)' : 'rgba(200,192,180,0.55)';
         ctx.lineWidth   = (vyr === 0) ? 1.2 : 0.8;
         ctx.beginPath(); ctx.moveTo(ml, gy); ctx.lineTo(ml + plotW, gy); ctx.stroke();
-        ctx.fillText(fmtY(vyr, stepY), ml - 6, gy);
+        ctx.fillText(gradY(vyr, stepY), ml - 6, gy);
     }
 
     /* ── Grille X ── */
@@ -463,7 +490,7 @@ function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel) {
         ctx.strokeStyle = 'rgba(200,192,180,0.55)';
         ctx.lineWidth   = 0.8;
         ctx.beginPath(); ctx.moveTo(gx, mt); ctx.lineTo(gx, mt + plotH); ctx.stroke();
-        ctx.fillText(_fmtTick(vxr, stepX), gx, mt + plotH + 4);
+        ctx.fillText(_fmtGrad(vxr, stepX), gx, mt + plotH + 4);
     }
 
     /* ── Ligne zéro Y ── */
@@ -491,8 +518,8 @@ function _cadreGraphe(ctx, W, H, slot, cle, plein, fmtY, xlabel, ylabel) {
     ctx.translate(Math.max(4, ml - mlRaw - _gFontTitle - 4), mt + plotH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.textBaseline = 'top';
-    var ylw = _measureSubText(ctx, ylabel, _gFontTitle, _gAxisFont);
-    _drawSubText(ctx, ylabel, -ylw / 2, 0, _gFontTitle, _gAxisFont);
+    var ylw = _measureSubText(ctx, titreY, _gFontTitle, _gAxisFont);
+    _drawSubText(ctx, titreY, -ylw / 2, 0, _gFontTitle, _gAxisFont);
     ctx.restore();
 
     return { slot: slot, cle: cle, W: W, H: H, plein: plein,
@@ -508,7 +535,7 @@ function _couperAuCadre(ctx, g) {
     ctx.clip();
 }
 
-function _dansCadre(g, x, y) {
+function _dansTrace(g, x, y) {
     return x >= g.ml - 1 && x <= g.ml + g.w + 1 && y >= g.mt - 1 && y <= g.mt + g.h + 1;
 }
 
@@ -537,16 +564,47 @@ function _tracerSerie(ctx, g, s) {
         }
         ctx.stroke();
     }
+    ctx.restore();
     if (s.croix) {
+        /* Sans découpe : au bord du cadre, une croix reste entière */
+        ctx.save();
+        ctx.strokeStyle = s.couleur;
+        ctx.lineWidth   = 2;
         var S = 5;   /* demi-taille d'une croix */
         for (i = 0; i < s.croix.length; i++) {
             var cx = g.toGX(s.x(s.croix[i])), cy = g.toGY(s.y(s.croix[i]));
+            if (!_dansTrace(g, cx, cy)) continue;
             ctx.beginPath();
             ctx.moveTo(cx - S, cy - S); ctx.lineTo(cx + S, cy + S);
             ctx.moveTo(cx + S, cy - S); ctx.lineTo(cx - S, cy + S);
             ctx.stroke();
         }
+        ctx.restore();
     }
+}
+
+/* Nom de chaque courbe à droite de son dernier point visible, écarté des autres
+   quand elles finissent au même endroit */
+function _nommerCourbes(ctx, g) {
+    var sz = _gFontTitle, h = sz * 1.1, noms = [];
+    g.series.forEach(function(s) {
+        var pts = s.courbe || s.croix || [];
+        for (var i = pts.length - 1; i >= 0; i--) {
+            var x = g.toGX(s.x(pts[i])), y = g.toGY(s.y(pts[i]));
+            if (_dansTrace(g, x, y)) { noms.push({ s: s, x: x + 8, y: y }); return; }
+        }
+    });
+    noms.sort(function(a, b) { return a.y - b.y; });
+    noms.forEach(function(n, i) { n.y = Math.max(n.y, i ? noms[i - 1].y + h : g.mt + h / 2); });
+    for (var i = noms.length - 1, bas = g.mt + g.h - h / 2; i >= 0; i--, bas -= h) noms[i].y = Math.min(noms[i].y, bas);
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    noms.forEach(function(n) {
+        ctx.fillStyle = n.s.couleur;
+        /* Le liseré d'abord : celui d'un indice mordrait sur la lettre d'avant */
+        _drawSubText(ctx, n.s.nom, n.x, n.y, sz, _gNomFont, 4);
+        _drawSubText(ctx, n.s.nom, n.x, n.y, sz, _gNomFont);
+    });
     ctx.restore();
 }
 
@@ -565,7 +623,7 @@ function _grapheGrandeur(ctx, W, H, tabKey, slot) {
 
     /* ── Bornes relevées sur le trajet, au dernier lancement ── */
     var gb    = sim.graphBounds;
-    var nomsY = { 'x(t)': 'x', 'y(t)': 'y', 'vx(t)': 'vx', 'vy(t)': 'vy',
+    var nomsY = { 'x(t)': 'x', 'y(t)': 'y', 'vx(t)': 'vx', 'vy(t)': 'vy', 'v(t)': 'v',
                   'ax(t)': 'ax', 'ay(t)': 'ay', 'y(x)': 'y', 'ec(t)': 'ec' };
     var xb = gb && (temps ? gb.t : gb.x), yb = gb && gb[nomsY[tabKey]];
     var plein = { xMin: 0, xMax: 10, yMin: -1, yMax: 10 };
@@ -578,8 +636,8 @@ function _grapheGrandeur(ctx, W, H, tabKey, slot) {
     }
 
     /* Vitesses, accélérations et énergie en champ électrique : écriture scientifique */
-    var sci = elec && ['vx(t)', 'vy(t)', 'ax(t)', 'ay(t)', 'ec(t)'].indexOf(tabKey) !== -1;
-    var g = _cadreGraphe(ctx, W, H, slot, tabKey, plein, sci ? _fmtTickSci : _fmtTick, xlabel, info.ylabel);
+    var sci = elec && ['vx(t)', 'vy(t)', 'v(t)', 'ax(t)', 'ay(t)', 'ec(t)'].indexOf(tabKey) !== -1;
+    var g = _cadreGraphe(ctx, W, H, slot, tabKey, plein, sci ? _fmtTickSci : _fmtTick, xlabel, info.ylabel, sci);
     if (!g) return null;
 
     var chrono = (sim.displayMode === 'chrono'), croix = chrono || sim.displayMode === 'both';
@@ -613,16 +671,18 @@ function _grapheEnergies(ctx, W, H, slot) {
     var plein = { xMin: 0, xMax: 10, yMin: -1, yMax: 10 };
     if (gb && gb.t && gb.energy) {
         var pad = (gb.energy.max - gb.energy.min) * 0.12;
-        plein = { xMin: 0, xMax: gb.t.max * 1.04, yMin: gb.energy.min - pad, yMax: gb.energy.max + pad };
+        plein = { xMin: 0, xMax: gb.t.max, yMin: gb.energy.min - pad, yMax: gb.energy.max + pad };
     }
-    var g = _cadreGraphe(ctx, W, H, slot, 'energies', plein, _fmtTick, 't (s)', 'E (J)');
+    var traces = [['ec', 'E_c', COL_ENERGY_EC], ['epp', 'E_p_p', COL_ENERGY_EPP], ['em', 'E_m', COL_ENERGY_EM]]
+        .filter(function(e) { return cfg[e[0]]; });
+    var g = _cadreGraphe(ctx, W, H, slot, 'energies', plein, _fmtTick, 't (s)', 'E (J)', false,
+                         traces.map(function(e) { return e[1]; }));
     if (!g) return null;
 
     var chrono = (src.displayMode === 'chrono'), croix = chrono || src.displayMode === 'both';
     var data   = run ? _jusquAuRejeu(run.graphData)   : sim.graphData;
     var snaps  = run ? _jusquAuRejeu(run.chronoSnaps) : sim.chronoSnaps;
-    [['ec', 'E_c', COL_ENERGY_EC], ['epp', 'E_pp', COL_ENERGY_EPP], ['em', 'E_m', COL_ENERGY_EM]].forEach(function(e) {
-        if (!cfg[e[0]]) return;
+    traces.forEach(function(e) {
         g.series.push({ run: run, couleur: e[2], courbe: chrono ? null : data, croix: croix ? snaps : null,
                         x: function(p) { return p.t; }, y: function(p) { return _energies(p, src)[e[0]]; },
                         nom: e[1], unite: 'J',
@@ -634,19 +694,54 @@ function _grapheEnergies(ctx, W, H, slot) {
 /* ─────────────────────────────────────────────────
    Repères venus de la scène
 ───────────────────────────────────────────────── */
-/* Point survolé dans l'animation */
+/* Point p d'une simulation (null : celle en cours), sur chaque courbe qui la montre */
+function _marquerPoint(ctx, g, p, run, rayon, projeter) {
+    var q = Object.assign({}, p, { mass: (run || sim).mass });
+    g.series.forEach(function(s) {
+        if (s.run !== run) return;
+        var x = g.toGX(s.x(q)), y = g.toGY(s.y(q));
+        if (!_dansTrace(g, x, y)) return;
+        if (projeter) _projeterPoint(ctx, g, x, y, 0.35);
+        ctx.save();
+        ctx.fillStyle   = s.couleur;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth   = 2;
+        ctx.shadowColor = 'rgba(0,0,0,0.4)';
+        ctx.shadowBlur  = 3;
+        ctx.beginPath(); ctx.arc(x, y, rayon, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+        ctx.restore();
+    });
+}
+
+/* Points épinglés dans la scène, une fois leur instant atteint */
+function _tracerEpingles(ctx, g) {
+    function tracer(pts, run, fin) {
+        pts.forEach(function(p) { if (p.t <= fin + 1e-15) _marquerPoint(ctx, g, p, run, 6.5); });
+    }
+    if (!_replaySessionActive) tracer(sim.analysisPoints, null, sim.t);
+    savedRuns.forEach(function(r) {
+        if (!r.hidden) tracer(r.analysisPoints, r, _replaySessionActive ? _replayT : Infinity);
+    });
+}
+
+/* Point survolé, dans la scène ou sur l'autre graphe */
 function _tracerSurvolScene(ctx, g) {
-    if (!_animHoverSnap || g.cle === 'energies') return;
-    var s = g.series[g.series.length - 1];
-    var x = g.toGX(s.x(_animHoverSnap)), y = g.toGY(s.y(_animHoverSnap));
-    if (!_dansCadre(g, x, y)) return;
-    _projeterPoint(ctx, g, x, y, 0.35);
-    ctx.save();
-    ctx.fillStyle   = _animHoverSnap.color;
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth   = 2;
-    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.restore();
+    var h = _animHoverSnap;
+    if (!h || (_gHoverPos && _dansTrace(g, _gHoverPos.x - g.ox, _gHoverPos.y))) return;
+    var run = (h.runId === null) ? null : savedRuns.find(function(r) { return r.id === h.runId; });
+    if (run !== undefined) _marquerPoint(ctx, g, h, run, 5, true);
+}
+
+/* Point survolé sur un graphe : la scène et l'autre graphe le montrent comme si
+   on l'avait survolé sur la trajectoire. Relevé par _tracerOutils. */
+var _gSurvol = null, _gSurvolPose = false;
+
+function _porterSurvol() {
+    if (!_gSurvol && !_gSurvolPose) return;      /* le survol de la scène ne nous regarde pas */
+    if (_graphTimeNs) _animHoverSnapE = _gSurvol; else _animHoverSnap = _gSurvol;
+    _gSurvolPose = !!_gSurvol;
 }
 
 /* Pointillés d'un point jusqu'aux deux axes */
