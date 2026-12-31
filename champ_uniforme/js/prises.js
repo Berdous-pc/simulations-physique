@@ -71,13 +71,18 @@ function _drawPrises(ctx) {
     ctx.save();
     ctx.strokeStyle = COL_VEC_VIT;
 
-    /* Horizontale et arc de l'angle */
+    /* Horizontale et arc de l'angle ; si la flèche s'arrête avant l'arc, un
+       pointillé la prolonge jusqu'un peu après la poignée */
     ctx.globalAlpha = 0.7;
     ctx.lineWidth = _axisLW(1.5);
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
     ctx.moveTo(g.x, g.y);
     ctx.lineTo(g.x + rayon + 14 * f, g.y);
+    if (g.l < rayon && Math.abs(g.uy) > 0.02) {
+        ctx.moveTo(g.x + g.ux * (g.l + 3 * f), g.y + g.uy * (g.l + 3 * f));
+        ctx.lineTo(g.x + g.ux * (rayon + 22 * f), g.y + g.uy * (rayon + 22 * f));
+    }
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
