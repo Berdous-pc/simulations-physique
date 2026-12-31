@@ -26,7 +26,7 @@ function _reglagesCourse(r) {
         var v = r.v0 > 0 ? sci(r.v0, _exposantV0(r.v0), 2) + ' m/s' : '0 m/s';
         var d = r.armatureMode === 'parallel-x'
             ? { cle: 'L', val: r.L, txt: 'L = ' + fmtSaisie(r.L * 100, 1, 1) + ' cm' }
-            : { cle: 'e', val: r.e, txt: 'e = ' + fmtSaisie(r.e, 2, 2) + ' m' };
+            : { cle: 'e', val: r.e, txt: 'e = ' + fmtSaisie(r.e * 100, 0, 1) + ' cm' };
         return [
             { cle: 'v0', val: r.v0, txt: 'v₀ = ' + v, court: v },
             alpha,

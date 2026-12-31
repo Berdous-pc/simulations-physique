@@ -28,7 +28,7 @@ var sim = {
     speedFactor: 1.0,
 
     /* ── Options d'affichage ── */
-    displayMode: 'chrono',  // 'trajectory' | 'chrono' | 'both'
+    displayMode: 'both',    // 'trajectory' | 'chrono' | 'both'
     showFieldG:    false,
     showVecPos:    false,
     showVecVit:    true,
@@ -496,7 +496,7 @@ var simE = {
     speedFactor: 6e-9,
     temps: 1,             // échelle de temps (cf. _facteurTempsE)
     /* ── Options d'affichage ── */
-    displayMode:   'chrono',
+    displayMode:   'both',
     showFieldE:    false,
     showFieldG:    false,
     showVecPos:    false,

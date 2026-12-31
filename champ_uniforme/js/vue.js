@@ -66,7 +66,7 @@ function _surveillerZones() {
 
 /* ── Scène étroite : commandes rangées dans le menu du bouton « Outils » ──
    Il reste ouvert pour les réglages de vue ; épingler le ferme, puisqu'il faut
-   ensuite viser la trajectoire. Vrai s'il y avait un menu à fermer. */
+   ensuite viser la trajectoire, et le graphe aussi, pour qu'on le voie. Vrai s'il y avait un menu à fermer. */
 function fermerMenuScene() {
     var m = document.getElementById('scene-commandes');
     if (!m.classList.contains('ouvert')) return false;

@@ -61,6 +61,9 @@
         <button type="button" id="btn-zoom-default" onclick="recadrer()" title="Revenir à la vue d'ensemble">Recadrer</button>
         <button type="button" id="btn-zoom-armatures" onclick="voirArmatures()" title="Gros plan sur les armatures" style="display:none">Armatures</button>
       </div>
+      <div class="scene-grp">
+        <button type="button" id="btn-graphe" aria-pressed="false" onclick="toggleGraphVisible()" title="Afficher ou masquer le graphe">Graphe</button>
+      </div>
       </div>
     </div>
 
@@ -127,8 +130,6 @@
             <button class="btn btn-raz"
                     onclick="remettreAZero()">↺ RAZ</button>
           </div>
-          <button id="btn-e-save" class="btn btn-save"
-                  onclick="sauvegarderRunE()" disabled>✦ Sauvegarder</button>
           <div class="param-row param-row-after-btn">
             <label>
               Vitesse d'animation
@@ -137,72 +138,53 @@
             <div class="speed-line">
               <button id="btn-e-rewind" class="btn-rewind" type="button"
                       title="Maintenir pour rembobiner">⏪</button>
-              <div class="speed-col">
-                <input type="range" id="sl-e-speed"
+              <input type="range" id="sl-e-speed"
                        min="0" max="3" step="1" value="3"
                        oninput="onSliderSpeedE(this.value)">
-                <div class="speed-ticks">
-                  <span>0,6 ns/s</span>
-                  <span>1,5 ns/s</span>
-                  <span>3 ns/s</span>
-                  <span>6 ns/s</span>
-                </div>
-              </div>
             </div>
+          </div>
+          <button id="btn-e-save" class="btn btn-save"
+                  onclick="sauvegarderRunE()" disabled>✦ Sauvegarder</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <!-- TRAJECTOIRE -->
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Trajectoire</div>
+          <div class="btn-group">
+            <button class="btn btn-toggle-one" id="btn-e-disp-chrono"
+                    onclick="setDisplayModeE('chrono')">Chronophoto.</button>
+            <button class="btn btn-toggle-one active" id="btn-e-disp-both"
+                    onclick="setDisplayModeE('both')">Les deux</button>
+            <button class="btn btn-toggle-one" id="btn-e-disp-trajectory"
+                    onclick="setDisplayModeE('trajectory')">Trajectoire</button>
+          </div>
+          <div class="param-row" id="e-deltat-row">
+            <div class="param-label">
+              <label for="num-e-deltat">Intervalle Δt</label>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-e-deltat" title="Durée entre deux points de la chronophotographie"> ns</span>
+            </div>
+            <input type="range" id="sl-e-deltat" aria-label="Intervalle Δt"
+                   min="0.1" max="3.0" step="0.1" value="1"
+                   oninput="onSliderDeltaTE(this.value)">
           </div>
         </div>
 
         <div class="sep"></div>
 
-        <!-- CONDITIONS INITIALES -->
+        <!-- CONDENSATEUR -->
         <div class="panel-section">
-          <div class="section-title" data-repliable="ouvert">Conditions initiales</div>
-
-          <!-- Orientation des armatures : pilote les curseurs L / e plus bas -->
+          <div class="section-title" data-repliable>Condensateur</div>
           <div class="param-row">
             <label>Armatures</label>
             <div class="btn-group">
               <button class="btn btn-toggle-one active" id="btn-e-arm-parallel"
-                      onclick="setArmatureModeE('parallel-x')">Parallèles à l'axe x</button>
+                      onclick="setArmatureModeE('parallel-x')">Parallèles à (Ox)</button>
               <button class="btn btn-toggle-one" id="btn-e-arm-perp"
-                      onclick="setArmatureModeE('perp-x')">Perpendiculaires à l'axe x</button>
+                      onclick="setArmatureModeE('perp-x')">Perpendiculaires à (Ox)</button>
             </div>
           </div>
-
-          <div class="param-row">
-            <label>Particule</label>
-            <select id="sel-e-particle" class="select-particle" onchange="onSelectParticleE(this.value)">
-              <option value="0">Électron  (q = −e, m = 9,11×10⁻³¹ kg)</option>
-              <option value="1">Positon   (q = +e, m = 9,11×10⁻³¹ kg)</option>
-              <option value="2">Proton    (q = +e, m = 1,67×10⁻²⁷ kg)</option>
-              <option value="3">Noyau He²⁺ (q = +2e, m = 6,64×10⁻²⁷ kg)</option>
-              <option value="4">Ion H⁻   (q = −e, m = 1,67×10⁻²⁷ kg)</option>
-            </select>
-          </div>
-
-          <div class="param-row">
-            <div class="param-label">
-              <label for="num-e-v0">Vitesse initiale v₀</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-e-v0" title="Entre 0 et 9,99"> × 10<select id="e-v0-exp" class="sci-exp-sel" aria-label="Puissance de 10 de la vitesse initiale" onchange="onChangeEV0()"><option value="5">⁵</option><option value="6">⁶</option><option value="7" selected>⁷</option></select> m/s</span>
-            </div>
-            <div class="slider-tick-wrap">
-              <input type="range" id="sl-e-v0" aria-label="Vitesse initiale v₀"
-                   min="0" max="9.99" step="0.01" value="2.27"
-                   oninput="onChangeEV0()">
-              <span class="slider-tick tick-e-v0"></span>
-            </div>
-          </div>
-
-          <div class="param-row">
-            <div class="param-label">
-              <label for="num-e-alpha">Angle α</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-e-alpha" title="Entre −45 et 45°"> °</span>
-            </div>
-            <input type="range" id="sl-e-alpha" aria-label="Angle α"
-                   min="-45" max="45" step="1" value="0"
-                   oninput="onSliderEAlpha(this.value)">
-          </div>
-
           <div class="param-row">
             <div class="param-label">
               <label for="num-e-E">Champ <i>E</i></label>
@@ -215,7 +197,6 @@
               <span class="slider-tick tick-e-E"></span>
             </div>
           </div>
-
           <!-- L : armatures parallèles à l'axe x ; e : perpendiculaires -->
           <div class="param-row" id="e-row-L">
             <div class="param-label">
@@ -226,31 +207,59 @@
                    min="5" max="50" step="0.5" value="8.5"
                    oninput="onSliderEL(this.value)">
           </div>
-
           <div class="param-row" id="e-row-gap" style="display:none;">
             <div class="param-label">
               <label for="num-e-gap">Écartement e</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-e-gap" title="Entre 0,02 et 0,20 m"> m</span>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-e-gap" title="Entre 2 et 20 cm"> cm</span>
             </div>
             <input type="range" id="sl-e-gap" aria-label="Écartement e"
-                   min="0.02" max="0.2" step="0.01" value="0.2"
+                   min="2" max="20" step="1" value="10"
                    oninput="onSliderEGap(this.value)">
           </div>
+        </div>
 
-          <label class="pin-coords-label">
-            <input type="checkbox" id="chk-e-field" onchange="toggleFieldECb(this.checked)">
-            Représenter le champ
-            <span class="field-arrow">
-              <math><mover><mi>E</mi><mo>&#x2192;</mo></mover></math>
-            </span>
-          </label>
+        <div class="sep"></div>
+
+        <!-- PARTICULE -->
+        <div class="panel-section">
+          <div class="section-title" data-repliable="ouvert">Particule</div>
+          <div class="param-row">
+            <select id="sel-e-particle" class="select-particle" aria-label="Particule" onchange="onSelectParticleE(this.value)">
+              <option value="0">Électron  (q = −e, m = 9,11×10⁻³¹ kg)</option>
+              <option value="1">Positon   (q = +e, m = 9,11×10⁻³¹ kg)</option>
+              <option value="2">Proton    (q = +e, m = 1,67×10⁻²⁷ kg)</option>
+              <option value="3">Noyau He²⁺ (q = +2e, m = 6,64×10⁻²⁷ kg)</option>
+              <option value="4">Ion H⁻   (q = −e, m = 1,67×10⁻²⁷ kg)</option>
+            </select>
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <label for="num-e-v0">Vitesse initiale v₀</label>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-e-v0" title="Entre 0 et 9,99"> × 10<select id="e-v0-exp" class="sci-exp-sel" aria-label="Puissance de 10 de la vitesse initiale" onchange="onChangeEV0()"><option value="5">⁵</option><option value="6">⁶</option><option value="7" selected>⁷</option></select> m/s</span>
+            </div>
+            <div class="slider-tick-wrap">
+              <input type="range" id="sl-e-v0" aria-label="Vitesse initiale v₀"
+                   min="0" max="9.99" step="0.01" value="2.27"
+                   oninput="onChangeEV0()">
+              <span class="slider-tick tick-e-v0"></span>
+            </div>
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <label for="num-e-alpha">Angle α</label>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-e-alpha" title="Entre −45 et 45°"> °</span>
+            </div>
+            <input type="range" id="sl-e-alpha" aria-label="Angle α"
+                   min="-45" max="45" step="1" value="0"
+                   oninput="onSliderEAlpha(this.value)">
+          </div>
         </div>
 
         <div class="sep"></div>
 
         <!-- VECTEURS -->
         <div class="panel-section">
-          <div class="section-title" data-repliable="ouvert">Vecteurs</div>
+          <div class="section-title" data-repliable>Vecteurs</div>
           <div class="vec-btn-row">
             <button class="btn-vec-compact vec-pos" id="btn-e-vec-pos" onclick="toggleVecPosE()" title="Vecteur position">
               <span class="btn-vec-compact-dot"></span>
@@ -281,46 +290,22 @@
               <option value="vecteur-composantes">Vecteurs et composantes</option>
             </select>
           </label>
-          <label class="pin-coords-label">
+          <label class="pin-coords-label" title="Coordonnées des vecteurs OM, v et a, en vol et au survol">
             <input type="checkbox" id="chk-e-hover-coords" onchange="setHoverShowCoords(this.checked)">
-            Afficher les coordonnées des vecteurs cinématiques
+            Afficher les coordonnées
+          </label>
+          <label class="pin-coords-label">
+            <input type="checkbox" id="chk-e-field" onchange="toggleFieldECb(this.checked)">
+            Représenter le champ
+            <span class="field-arrow">
+              <math><mover><mi>E</mi><mo>&#x2192;</mo></mover></math>
+            </span>
           </label>
         </div>
 
         <div class="sep"></div>
 
-        <!-- TRAJECTOIRE -->
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Trajectoire</div>
-          <div class="btn-group">
-            <button class="btn btn-toggle-one active" id="btn-e-disp-chrono"
-                    onclick="setDisplayModeE('chrono')">Chronophoto.</button>
-            <button class="btn btn-toggle-one" id="btn-e-disp-both"
-                    onclick="setDisplayModeE('both')">Les deux</button>
-            <button class="btn btn-toggle-one" id="btn-e-disp-trajectory"
-                    onclick="setDisplayModeE('trajectory')">Trajectoire</button>
-          </div>
-          <div class="param-row" id="e-deltat-row" style="display:none;">
-            <label>
-              Δt
-              <span class="param-value"><span id="lbl-e-deltat">1,0</span> ns</span>
-            </label>
-            <input type="range" id="sl-e-deltat"
-                   min="0.1" max="3.0" step="0.1" value="1"
-                   oninput="onSliderDeltaTE(this.value)">
-          </div>
-        </div>
-
-        <div class="sep"></div>
-
-        <!-- VALEURS ET ÉQUATIONS (js/valeurs.js) -->
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Valeurs</div>
-          <div class="readout" id="valeurs-e"></div>
-        </div>
-
-        <div class="sep"></div>
-
+        <!-- ÉQUATIONS ET VALEURS (js/valeurs.js) -->
         <div class="panel-section">
           <div class="section-title" data-repliable>Équations</div>
           <div class="readout equations" id="equations-e"></div>
@@ -328,12 +313,9 @@
 
         <div class="sep"></div>
 
-        <!-- OPTIONS -->
         <div class="panel-section">
-          <div class="section-title">Options</div>
-          <button class="btn btn-toggle-one btn-toggle-graph" id="btn-e-toggle-graph"
-                  aria-pressed="false"
-                  onclick="toggleGraphVisible()">Afficher graphe</button>
+          <div class="section-title" data-repliable>Valeurs</div>
+          <div class="readout" id="valeurs-e"></div>
         </div>
 
       </div><!-- fin #section-champ-electrique -->
@@ -350,8 +332,6 @@
             <button class="btn btn-raz"
                     onclick="remettreAZero()">↺ RAZ</button>
           </div>
-          <button id="btn-save" class="btn btn-save"
-                  onclick="sauvegarderRun()" disabled>✦ Sauvegarder</button>
           <div class="param-row param-row-after-btn">
             <label>
               Vitesse d'animation
@@ -360,18 +340,36 @@
             <div class="speed-line">
               <button id="btn-rewind" class="btn-rewind" type="button"
                       title="Maintenir pour rembobiner">⏪</button>
-              <div class="speed-col">
-                <input type="range" id="sl-speed"
+              <input type="range" id="sl-speed"
                        min="0" max="3" step="1" value="3"
                        oninput="onSliderSpeed(this.value)">
-                <div class="speed-ticks">
-                  <span>×0,10</span>
-                  <span>×0,25</span>
-                  <span>×0,50</span>
-                  <span>×1,00</span>
-                </div>
-              </div>
             </div>
+          </div>
+          <button id="btn-save" class="btn btn-save"
+                  onclick="sauvegarderRun()" disabled>✦ Sauvegarder</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <!-- TRAJECTOIRE -->
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Trajectoire</div>
+          <div class="btn-group">
+            <button class="btn btn-toggle-one" id="btn-disp-chrono"
+                    onclick="setDisplayMode('chrono')">Chronophoto.</button>
+            <button class="btn btn-toggle-one active" id="btn-disp-both"
+                    onclick="setDisplayMode('both')">Les deux</button>
+            <button class="btn btn-toggle-one" id="btn-disp-trajectory"
+                    onclick="setDisplayMode('trajectory')">Trajectoire</button>
+          </div>
+          <div class="param-row" id="deltat-row">
+            <div class="param-label">
+              <label for="num-deltat">Intervalle Δt</label>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-deltat" title="Durée entre deux points de la chronophotographie"> s</span>
+            </div>
+            <input type="range" id="sl-deltat" aria-label="Intervalle Δt"
+                   min="0.05" max="1.0" step="0.05" value="0.3"
+                   oninput="onSliderDeltaT(this.value)">
           </div>
         </div>
 
@@ -380,7 +378,6 @@
         <!-- CONDITIONS INITIALES -->
         <div class="panel-section">
           <div class="section-title" data-repliable="ouvert">Conditions initiales</div>
-
           <div class="param-row">
             <div class="param-label">
               <label for="num-v0">Vitesse initiale v₀</label>
@@ -390,7 +387,6 @@
                    min="0" max="40" step="1" value="15"
                    oninput="onSliderV0(this.value)">
           </div>
-
           <div class="param-row">
             <div class="param-label">
               <label for="num-alpha">Angle α</label>
@@ -400,28 +396,76 @@
                    min="0" max="90" step="1" value="45"
                    oninput="onSliderAlpha(this.value)">
           </div>
-
-          <div class="param-row">
-            <div class="param-label">
-              <label for="num-x0">Abscisse initiale x₀</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-x0" title="Entre −20 et 20 m"> m</span>
+          <!-- Côte à côte si le panneau est assez large -->
+          <div class="param-duo">
+            <div class="param-row">
+              <div class="param-label">
+                <label for="num-h">Hauteur h</label>
+                <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-h" title="Entre 0 et 20 m"> m</span>
+              </div>
+              <input type="range" id="sl-h" aria-label="Hauteur h"
+                     min="0" max="20" step="1" value="0"
+                     oninput="onSliderH(this.value)">
             </div>
-            <div class="slider-tick-wrap">
-              <input type="range" id="sl-x0" aria-label="Abscisse initiale x₀"
-                   min="-20" max="20" step="1" value="0"
-                   oninput="onSliderX0(this.value)">
-              <span class="slider-tick tick-x0"></span>
+            <div class="param-row">
+              <div class="param-label">
+                <label for="num-x0" title="Abscisse initiale">x₀</label>
+                <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-x0" title="Entre −20 et 20 m"> m</span>
+              </div>
+              <div class="slider-tick-wrap">
+                <input type="range" id="sl-x0" aria-label="Abscisse initiale x₀"
+                     min="-20" max="20" step="1" value="0"
+                     oninput="onSliderX0(this.value)">
+                <span class="slider-tick tick-x0"></span>
+              </div>
             </div>
           </div>
+        </div>
 
+        <div class="sep"></div>
+
+        <!-- FORCES -->
+        <div class="panel-section">
+          <div class="section-title" data-repliable>Forces</div>
           <div class="param-row">
             <div class="param-label">
-              <label for="num-h">Hauteur h</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-h" title="Entre 0 et 20 m"> m</span>
+              <label for="num-mass">Masse m</label>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-mass" title="Entre 0,1 et 2 kg"> kg</span>
             </div>
-            <input type="range" id="sl-h" aria-label="Hauteur h"
-                   min="0" max="20" step="1" value="0"
-                   oninput="onSliderH(this.value)">
+            <input type="range" id="sl-mass" aria-label="Masse m"
+                   min="0.1" max="2" step="0.01" value="0.43"
+                   oninput="onSliderMass(this.value)">
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <label for="num-g">Pesanteur g</label>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-g" title="Entre 1 et 20 m/s²"> m/s²</span>
+            </div>
+            <div class="slider-tick-wrap">
+              <input type="range" id="sl-g" aria-label="Pesanteur g"
+                   min="1" max="20" step="0.1" value="9.81"
+                   oninput="onSliderG(this.value)">
+              <span class="slider-tick tick-g"></span>
+            </div>
+          </div>
+          <button class="btn btn-toggle-one" id="btn-friction"
+                  onclick="toggleFriction()">
+            Activer les frottements (f = −kv)
+          </button>
+          <div class="field-hint field-hint-bas">
+            Modèle linéaire, k = 0,15 N·s/m
+          </div>
+          <div class="param-row">
+            <div class="param-label">
+              <label for="num-wind">Force du vent</label>
+              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-wind" title="Entre −5 et 5 N ; négatif vers la gauche"> N</span>
+            </div>
+            <div class="slider-tick-wrap">
+              <input type="range" id="sl-wind" aria-label="Force du vent"
+                   min="-5" max="5" step="0.1" value="0"
+                   oninput="onSliderWind(this.value)">
+              <span class="slider-tick tick-wind"></span>
+            </div>
           </div>
         </div>
 
@@ -429,7 +473,7 @@
 
         <!-- VECTEURS -->
         <div class="panel-section">
-          <div class="section-title" data-repliable="ouvert">Vecteurs</div>
+          <div class="section-title" data-repliable>Vecteurs</div>
           <div class="vec-btn-row">
             <button class="btn-vec-compact vec-pos" id="btn-vec-pos" onclick="toggleVecPos()" title="Vecteur position">
               <span class="btn-vec-compact-dot"></span>
@@ -460,54 +504,10 @@
               <option value="vecteur-composantes">Vecteurs et composantes</option>
             </select>
           </label>
-          <label class="pin-coords-label">
+          <label class="pin-coords-label" title="Coordonnées des vecteurs OM, v et a, en vol et au survol">
             <input type="checkbox" id="chk-hover-coords" onchange="setHoverShowCoords(this.checked)">
-            Afficher les coordonnées des vecteurs cinématiques
+            Afficher les coordonnées
           </label>
-        </div>
-
-        <div class="sep"></div>
-
-        <!-- TRAJECTOIRE -->
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Trajectoire</div>
-          <div class="btn-group">
-            <button class="btn btn-toggle-one active" id="btn-disp-chrono"
-                    onclick="setDisplayMode('chrono')">Chronophoto.</button>
-            <button class="btn btn-toggle-one" id="btn-disp-both"
-                    onclick="setDisplayMode('both')">Les deux</button>
-            <button class="btn btn-toggle-one" id="btn-disp-trajectory"
-                    onclick="setDisplayMode('trajectory')">Trajectoire</button>
-          </div>
-          <div class="param-row" id="deltat-row" style="display:none;">
-            <label>
-              Δt
-              <span class="param-value"><span id="lbl-deltat">0,30</span> s</span>
-            </label>
-            <input type="range" id="sl-deltat"
-                   min="0.05" max="1.0" step="0.05" value="0.3"
-                   oninput="onSliderDeltaT(this.value)">
-          </div>
-        </div>
-
-        <div class="sep"></div>
-
-        <!-- FORCES EXTÉRIEURES -->
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Forces extérieures</div>
-
-          <div class="param-row">
-            <div class="param-label">
-              <label for="num-g">Pesanteur g</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-g" title="Entre 1 et 20 m/s²"> m/s²</span>
-            </div>
-            <div class="slider-tick-wrap">
-              <input type="range" id="sl-g" aria-label="Pesanteur g"
-                   min="1" max="20" step="0.1" value="9.81"
-                   oninput="onSliderG(this.value)">
-              <span class="slider-tick tick-g"></span>
-            </div>
-          </div>
           <label class="pin-coords-label">
             <input type="checkbox" id="chk-field-g" onchange="toggleFieldG(this.checked)">
             Représenter le champ
@@ -515,51 +515,11 @@
               <math><mover><mi>g</mi><mo>&#x2192;</mo></mover></math>
             </span>
           </label>
-
-          <div class="param-row">
-            <div class="param-label">
-              <label for="num-mass">Masse m</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-mass" title="Entre 0,1 et 2 kg"> kg</span>
-            </div>
-            <input type="range" id="sl-mass" aria-label="Masse m"
-                   min="0.1" max="2" step="0.01" value="0.43"
-                   oninput="onSliderMass(this.value)">
-          </div>
-          <button class="btn btn-toggle-one" id="btn-friction"
-                  onclick="toggleFriction()">
-            Activer les frottements (f = −kv)
-          </button>
-          <div class="field-hint field-hint-bas">
-            Modèle linéaire, k = 0,15 N·s/m
-          </div>
-          <div class="param-row">
-            <div class="param-label">
-              <label for="num-wind">Vent horizontal</label>
-              <span class="param-field"><input type="text" inputmode="decimal" autocomplete="off" class="param-num" id="num-wind" title="Entre −5 et 5 N ; négatif vers la gauche"> N</span>
-            </div>
-            <div class="slider-tick-wrap">
-              <input type="range" id="sl-wind" aria-label="Vent horizontal"
-                   min="-5" max="5" step="0.1" value="0"
-                   oninput="onSliderWind(this.value)">
-              <span class="slider-tick tick-wind"></span>
-            </div>
-            <div class="wind-labels">
-              <span>← gauche</span>
-              <span>droite →</span>
-            </div>
-          </div>
         </div>
 
         <div class="sep"></div>
 
-        <!-- VALEURS ET ÉQUATIONS (js/valeurs.js) -->
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Valeurs</div>
-          <div class="readout" id="valeurs"></div>
-        </div>
-
-        <div class="sep"></div>
-
+        <!-- ÉQUATIONS ET VALEURS (js/valeurs.js) -->
         <div class="panel-section">
           <div class="section-title" data-repliable>Équations</div>
           <div class="readout equations" id="equations"></div>
@@ -567,12 +527,9 @@
 
         <div class="sep"></div>
 
-        <!-- OPTIONS -->
         <div class="panel-section">
-          <div class="section-title">Options</div>
-          <button class="btn btn-toggle-one btn-toggle-graph" id="btn-toggle-graph"
-                  aria-pressed="false"
-                  onclick="toggleGraphVisible()">Afficher graphe</button>
+          <div class="section-title" data-repliable>Valeurs</div>
+          <div class="readout" id="valeurs"></div>
         </div>
 
       </div><!-- fin #section-champ-pesanteur -->

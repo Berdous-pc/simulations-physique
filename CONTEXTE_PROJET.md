@@ -236,7 +236,7 @@ Le reste (onglets, sous-onglets, variantes de boutons, `.param-row`, `.readout`,
 | `interferences/` | ✅ terminée | Paramètres, Graphes temporels, Options, Valeurs, Paramètres expérimentaux (×3 onglets) ; tous les boutons « Afficher les valeurs » supprimés — dans l'onglet 1D, déplier Valeurs affiche aussi les valeurs en M sur le canvas (événement `sectionrepliee`) |
 | `ondes/` | ✅ terminée | Propriétés du milieu / de la corde, Options, Propriétés de l'onde (×3 onglets) ; boutons « Propriétés de l'onde » remplacés par la section du même nom (événement `sectionrepliee`) |
 | `kepler/` | ✅ terminée | Paramètres de l'ellipse (1ʳᵉ et 2ᵉ lois), Affichage, Grandeurs, Mesures, Données du système, Loi des aires (**dépliée par défaut**, `data-repliable="ouvert"`) |
-| `champ_uniforme/` | ✅ terminée | Conditions initiales et Vecteurs (**dépliées par défaut**, `data-repliable="ouvert"`), Trajectoire, Forces extérieures (pesanteur seulement), Valeurs, Équations, Options (×2 onglets) |
+| `champ_uniforme/` | ✅ terminée | dans l'ordre : Trajectoire ; puis Conditions initiales (**dépliée par défaut**, `data-repliable="ouvert"`) et Forces en pesanteur, Condensateur et Particule (**dépliée par défaut**) en électrique ; Vecteurs, Équations, Valeurs. Le bouton « Graphe » est dans les commandes de la scène |
 | `derivee/` | ✅ terminée | Paramètres, Encadrement (**dépliée par défaut**, `data-repliable="ouvert"`), Options, Mesures |
 | `vecteurs/` | ✅ terminée | Comparer deux vecteurs, Décomposer (une seule ouverte à la fois), Affichage (**dépliée par défaut**, `data-repliable="ouvert"`) |
 | `radioactivite/` | ✅ terminée | Paramètres (×2 onglets), Valeurs (bloc `#bloc-valeurs` masqué en mode automatique) |

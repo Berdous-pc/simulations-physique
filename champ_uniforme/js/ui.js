@@ -233,17 +233,17 @@ window.addEventListener('resize', function () {
 /* ─────────────────────────────────────────────────
    Affichage de la zone graphes (masquée par défaut :
    l'animation occupe alors toute la colonne gauche).
-   L'état est partagé par les boutons des deux onglets.
+   Le bouton, dans les commandes de la scène, sert aux deux onglets.
 ───────────────────────────────────────────────── */
 var graphVisible = false;
 
 function toggleGraphVisible() {
     graphVisible = !graphVisible;
     document.getElementById('left-col').classList.toggle('graph-off', !graphVisible);
-    document.querySelectorAll('.btn-toggle-graph').forEach(function (btn) {
-        btn.classList.toggle('active', graphVisible);
-        btn.setAttribute('aria-pressed', String(graphVisible));
-    });
+    var btn = document.getElementById('btn-graphe');
+    btn.classList.toggle('active', graphVisible);
+    btn.setAttribute('aria-pressed', String(graphVisible));
+    fermerMenuScene();
     _onResize();
 }
 
@@ -650,7 +650,7 @@ function _updateWindTrack(v) {
 ───────────────────────────────────────────────── */
 function onSliderDeltaT(v) {
     sim.deltaT = parseFloat(v);
-    document.getElementById('lbl-deltat').textContent = fmt(sim.deltaT, 2);
+    Saisie.maj();
     if (sim.displayMode === 'chrono' || sim.displayMode === 'both') {
         _regenererChrono(sim);
     }
@@ -678,7 +678,7 @@ function _syncAllUI() {
     _majBornesAlpha();
     _setSl('sl-g',     sim.g);
     onSliderWind(sim.windForce);     /* remet aussi la simulation au départ */
-    _setSl('sl-deltat', sim.deltaT); _setTxt('lbl-deltat', fmt(sim.deltaT, 2));
+    _setSl('sl-deltat', sim.deltaT);
 
     /* Modes */
     setDisplayMode(sim.displayMode);
@@ -744,6 +744,8 @@ function _lierSaisies() {
     lier('g',     1,   20, 2, 2, function() { return sim.g; },         function(v) { _regler('g', 'sl-g', v); });
     lier('mass',  0.1, 2,  2, 2, function() { return sim.mass; },      onSliderMass);
     lier('wind',  -5,  5,  1, 1, function() { return sim.windForce; }, onSliderWind);
+    lier('deltat', 0.05, 1, 2, 2, function() { return sim.deltaT; },
+         function(v) { _setSl('sl-deltat', v); onSliderDeltaT(v); });
 
     lier('e-v0',    0,    9.99, 2, 2, function() { return simE.v0 / Math.pow(10, simE.expV0); },
          parCurseur('sl-e-v0', onChangeEV0));
@@ -751,7 +753,10 @@ function _lierSaisies() {
     lier('e-E',     -9.9, 9.9,  1, 1, function() { return simE.E / Math.pow(10, simE.expE); },
          parCurseur('sl-e-E', onChangeEE));
     lier('e-L',     5,    50,   1, 1, function() { return simE.L * 100; }, onSliderEL);
-    lier('e-gap',   0.02, 0.20, 2, 2, function() { return simE.e; },       onSliderEGap);
+    lier('e-gap',   2,    20,   0, 1, function() { return simE.e * 100; }, onSliderEGap);
+    _saisieDeltaTE = lier('e-deltat', 0.1, 3, 0, 1, function() { return simE.deltaT / 1e-9; },
+         function(v) { onSliderDeltaTE(v / simE.temps); });
+    _majTempsE();
 }
 
 /* ─────────────────────────────────────────────────
@@ -1022,6 +1027,8 @@ function setDisplayModeE(mode) {
     }
 }
 
+var _saisieDeltaTE = null;   // champ Δt, dont les bornes suivent l'échelle de temps
+
 /* Vitesses d'animation et Δt affichés : ils suivent l'échelle de temps du
    mouvement (cf. _facteurTempsE). */
 function _speedLabelE(idx) {
@@ -1032,11 +1039,12 @@ function _speedLabelE(idx) {
 function _majTempsE() {
     var idx = SPEED_VALUES_E.indexOf(simE.speedFactor);
     _setTxt('lbl-e-speed', _speedLabelE(idx === -1 ? 3 : idx));
-    document.querySelectorAll('#section-champ-electrique .speed-ticks span').forEach(function(el, i) {
-        el.textContent = _speedLabelE(i);
-    });
     _setSl('sl-e-deltat', simE._modeParams[simE.armatureMode].deltaT / 1e-9);
-    _setTxt('lbl-e-deltat', fmt(simE.deltaT / 1e-9, simE.temps === 1 ? 1 : 0));
+    if (_saisieDeltaTE) {
+        _saisieDeltaTE.min = 0.1 * simE.temps;
+        _saisieDeltaTE.max = 3 * simE.temps;
+        _saisieDeltaTE.p   = simE.temps === 1 ? 10 : 1;
+    }
 }
 
 function onSliderSpeedE(v) {
@@ -1048,6 +1056,7 @@ function onSliderDeltaTE(v) {
     simE._modeParams[simE.armatureMode].deltaT = parseFloat(v) * 1e-9;
     simE.deltaT = parseFloat(v) * 1e-9 * simE.temps;
     _majTempsE();
+    Saisie.maj();
     if (simE.displayMode === 'chrono' || simE.displayMode === 'both') {
         _regenererChrono(simE);
     }
@@ -1159,8 +1168,8 @@ function onSliderEL(v) {
 }
 
 function onSliderEGap(v) {
-    _reglerLimiteE('e', parseFloat(v), 0.01);
-    _setSl('sl-e-gap', simE.e);
+    _reglerLimiteE('e', parseFloat(v) / 100, 0.01);
+    _setSl('sl-e-gap', simE.e * 100);
     resetSimAnimE();
 }
 
@@ -1283,7 +1292,7 @@ function _syncModeParamWidgetsE() {
     _setSl('sl-e-alpha', simE.alpha);
     simE.expE = _exposantE(simE.E);
     _majEE();
-    _setSl('sl-e-gap', simE.e);
+    _setSl('sl-e-gap', simE.e * 100);
 }
 
 function _syncAllUIE() {

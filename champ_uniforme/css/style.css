@@ -371,8 +371,6 @@ main {
 /* Case à cocher sous un curseur ou sous la rangée de vecteurs */
 .param-row + .pin-coords-label { margin-top: 5px; }
 .vec-btn-row + .pin-coords-label { margin-top: 7px; }
-/* Bouton placé sous une case à cocher (frottements sous « Représenter le champ g ») */
-.pin-coords-label + .btn, .pin-coords-label + .param-row { margin-top: 8px; }
 /* Flèche du vecteur champ dans le libellé « Représenter le champ » */
 .field-arrow { color: #c96a00; font-style: normal; margin-left: 2px; }
 /* Aide courte sous un champ de saisie ou un bouton */
@@ -419,9 +417,9 @@ main {
   font: inherit;
   color: #2c3e50;
 }
-.ligne-choix + .pin-coords-label { margin-top: 7px; }
+.ligne-choix + .pin-coords-label, .pin-coords-label + .pin-coords-label { margin-top: 7px; }
 
-/* ── Option « Afficher graphe » désactivée : zone graphes + splitter
+/* ── Bouton « Graphe » de la scène éteint : zone graphes + splitter
    masqués, l'animation occupe alors toute la colonne gauche ── */
 #left-col.graph-off #graph-area,
 #left-col.graph-off #left-splitter { display: none; }
@@ -793,6 +791,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 /* Groupe de 2 ou 3 boutons toggle côte à côte */
 .btn-group {
   display: flex;
+  flex-wrap: wrap;   /* panneau étroit : le dernier bouton passe à la ligne */
   gap: 4px;
   margin-bottom: 8px;
 }
@@ -869,7 +868,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   gap: 3px;
   margin-bottom: 10px;
 }
-/* Curseur placé juste sous des boutons (vitesse sous Lancer/RAZ/Sauvegarder) */
+/* Curseur placé juste sous des boutons (vitesse sous Lancer/RAZ) */
 .param-row-after-btn { margin-top: 8px; }
 
 .param-row label {
@@ -880,6 +879,15 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   align-items: baseline;
   gap: 6px;
 }
+
+/* Deux réglages côte à côte, l'un sous l'autre dès que la largeur manque */
+.param-duo { display: flex; flex-wrap: wrap; gap: 0 0.4em; }
+.param-duo .param-row { flex: 1 1 auto; }
+.param-duo .param-label { flex-wrap: nowrap; gap: 0.2em; }
+.param-duo .param-label label { white-space: nowrap; }
+.param-duo .param-num { width: 3.7em; padding: 1px 2px; }   /* −12,55 */
+.param-duo #num-h { width: 2.95em; }                         /* 12,55 */
+.param-duo .param-row input[type="range"] { width: 0; min-width: 100%; }
 
 /* Nom du réglage, puis champ de saisie et unité (js/saisie.js) */
 .param-label {
@@ -988,31 +996,14 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .tick-g    { left: 46.4%; }   /* g = 9,81 m/s² sur [1 ; 20] */
 .tick-wind { left: 50%; }     /* vent nul sur [−5 ; 5] */
 
-.wind-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: clamp(9px, 0.85vw, 11px);
-  color: #7a8a96;
-  padding: 0 2px;
-  margin-top: 1px;
-}
-
-/* ── Speed ticks ─────────────────────────────── */
 /* ── Ligne « vitesse » : le bouton de rembobinage, puis le curseur ──
-      Le bouton garde sa largeur d'icône ; le curseur prend tout le reste.
-      Les graduations sont dans la même colonne que lui, sinon elles
-      resteraient calées sur la largeur d'avant et ne montreraient plus le
-      bon repère sous le bon cran. ── */
+      Le bouton garde sa largeur d'icône ; le curseur prend tout le reste. ── */
 .speed-line {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 7px;
 }
-
-.speed-col {
-  flex: 1 1 auto;
-  min-width: 0;   /* sans quoi le curseur refuse de se comprimer */
-}
+.speed-line input { flex: 1 1 0; min-width: 0; }
 
 .btn-rewind {
   flex: 0 0 auto;
@@ -1037,18 +1028,6 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   color: #7a3a10;
   border-color: #d0a060;
 }
-
-.speed-ticks {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr) 0fr;
-  font-size: clamp(9px, 0.85vw, 11px);
-  color: #7a8a96;
-  padding: 0 7px;
-  line-height: 1;
-  margin-top: 1px;
-}
-.speed-ticks span:not(:last-child) { text-align: left; }
-.speed-ticks span:last-child { text-align: right; white-space: nowrap; }
 
 /* ── Afficheurs ─────────────────────────────── */
 .readout {
@@ -1114,14 +1093,14 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 ══════════════════════════════════════════════════ */
 
 /* Scène étroite : boutons raccourcis, leur nom complet reste au survol */
-@container (max-width: 750px) {
+@container (max-width: 805px) {
   .scene-grp .mot { display: none; }
   .scene-sel { max-width: 135px; }
 }
 
 /* Les commandes ne tiennent plus sur une ligne à côté du chronomètre : elles se
    rangent dans le menu du bouton « Outils » */
-@container (max-width: 680px) {
+@container (max-width: 745px) {
   #scene-outils #scene-outils-bouton { display: flex; }
   #scene-commandes { display: none; }
   #scene-commandes.ouvert {
@@ -1172,6 +1151,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   .panel-main-tab, .param-label, .param-field, .param-row label, .param-value,
   .btn-toggle-one, .btn-group .btn-toggle-one, .btn-raz, #btn-save, #btn-e-save { font-size: 14px; }
   .param-num { width: 66px; padding: 4px 6px; font-size: 16px; }   /* 16 px : iOS ne zoome pas sur le champ */
+  .param-duo .param-num { padding: 4px 2px; }
   .sci-exp-sel, .select-particle, .ligne-choix select { padding: 4px; font-size: 16px; }
   .pin-coords-label, .ligne-choix { font-size: 13px; }
   .param-row input[type="range"] { min-height: 26px; }
