@@ -566,9 +566,35 @@ function _regler(cle, curseur, v) {
 }
 function onSliderMass(v)  { _regler('mass',  'sl-mass',  v); }
 function onSliderX0(v)    { _regler('x0',    'sl-x0',    v); }
-function onSliderH(v)     { _regler('h',     'sl-h',     v); }
 function onSliderV0(v)    { _regler('v0',    'sl-v0',    v); }
-function onSliderAlpha(v) { _regler('alpha', 'sl-alpha', v); }
+function onSliderAlpha(v) { sim.alphaHaut = null; _regler('alpha', 'sl-alpha', v); }
+
+/* Un lancer vers le bas n'a de sens qu'au-dessus du sol : au sol, un angle négatif
+   passe à 0°, et revient si l'on remonte le ballon sans avoir touché à l'angle. */
+function onSliderH(v) {
+    sim.h = parseFloat(v);
+    if (sim.h === 0 && sim.alpha < 0) {
+        sim.alphaHaut = sim.alpha;
+        sim.alpha = 0;
+    } else if (sim.h > 0 && sim.alphaHaut !== null) {
+        sim.alpha = sim.alphaHaut;
+        sim.alphaHaut = null;
+    }
+    _majBornesAlpha();
+    _regler('h', 'sl-h', v);
+}
+
+var _saisieAlpha = null;
+
+function alphaMin() { return sim.h > 0 ? -90 : 0; }
+
+function _majBornesAlpha() {
+    var min = alphaMin();
+    document.getElementById('sl-alpha').min = min;
+    document.getElementById('num-alpha').title = min ? trad('Entre −90 et 90°') : trad('Entre 0 et 90° (dès −90° si h > 0)');
+    if (_saisieAlpha) _saisieAlpha.min = min;
+    _setSl('sl-alpha', sim.alpha);
+}
 
 /* Ballon déplacé dans la scène : les deux à la fois */
 function reglerPosition(x0, h) {
@@ -647,7 +673,8 @@ function _syncAllUI() {
     _setSl('sl-x0',    sim.x0);
     _setSl('sl-h',     sim.h);
     _setSl('sl-v0',    sim.v0);
-    _setSl('sl-alpha', sim.alpha);
+    sim.alphaHaut = null;
+    _majBornesAlpha();
     _setSl('sl-g',     sim.g);
     onSliderWind(sim.windForce);     /* remet aussi la simulation au départ */
     _setSl('sl-deltat', sim.deltaT); _setTxt('lbl-deltat', fmt(sim.deltaT, 2));
@@ -698,7 +725,7 @@ function fmtSaisie(v, min, max) {
 
 function _lierSaisies() {
     function lier(cle, min, max, dMin, dMax, lire, regler) {
-        Saisie.lier({
+        return Saisie.lier({
             champ: 'num-' + cle, curseur: 'sl-' + cle, min: min, max: max, decimales: dMax,
             lire: function() { return fmtSaisie(lire(), dMin, dMax); },
             /* Une valeur retapée à l'identique n'efface pas la simulation */
@@ -709,7 +736,8 @@ function _lierSaisies() {
     function parCurseur(id, f) { return function(v) { _setSl(id, v); f(); }; }
 
     lier('v0',    0,   40, 0, 2, function() { return sim.v0; },        onSliderV0);
-    lier('alpha', 0,   90, 0, 1, function() { return sim.alpha; },     onSliderAlpha);
+    _saisieAlpha = lier('alpha', 0, 90, 0, 1, function() { return sim.alpha; }, onSliderAlpha);
+    _majBornesAlpha();
     lier('x0',    -20, 20, 0, 2, function() { return sim.x0; },        onSliderX0);
     lier('h',     0,   20, 0, 2, function() { return sim.h; },         onSliderH);
     lier('g',     1,   20, 2, 2, function() { return sim.g; },         function(v) { _regler('g', 'sl-g', v); });

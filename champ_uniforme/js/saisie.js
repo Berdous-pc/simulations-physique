@@ -65,6 +65,7 @@ const Saisie = (() => {
     suivre();
     liens.push(l);
     l.el.value = l.lire();
+    return l;   // ses bornes peuvent changer ensuite
   }
 
   // À appeler quand une valeur change ; un champ en cours de saisie est laissé

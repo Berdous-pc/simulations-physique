@@ -275,7 +275,8 @@ function bougerPrise(p) {
         if (Math.hypot(p.x - d.dx - g.x, p.y - d.dy - g.y) < 6) return;
         v = Math.round(Math.atan2(y, x) * 180 / Math.PI);
         if (elec) v = _borner(v, -45, 45);
-        else v = v < -90 ? 90 : _borner(v, 0, 90);
+        /* Côté gauche : la verticale la plus proche, si elle est permise */
+        else v = (v < -90 && alphaMin() === 0) ? 90 : _borner(v, alphaMin(), 90);
         if (v !== s.alpha) { if (elec) onSliderEAlpha(v); else onSliderAlpha(v); }
 
     } else {

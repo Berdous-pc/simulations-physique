@@ -11,7 +11,8 @@ var sim = {
     x0:          0,      // abscisse initiale (m), négative à gauche de l'axe y
     h:           0,      // hauteur initiale (m)
     v0:          15,     // norme vitesse initiale (m/s)
-    alpha:       45,     // angle avec l'horizontal (degrés)
+    alpha:       45,     // angle avec l'horizontal (degrés) ; négatif seulement si h > 0
+    alphaHaut:   null,   // angle négatif quitté en posant le ballon au sol, repris s'il remonte
     g:           9.81,   // pesanteur (m/s²)
     mass:        0.43,   // masse balle de foot (kg, fixe)
     useFriction: false,
@@ -153,9 +154,11 @@ function trajetPesanteur(p) {
         return s;
     }
 
+    /* Lancé vers le bas ou à l'horizontale, le ballon est à son sommet au départ */
+    var tSommet = !(vy0 > 0) ? 0 : tau > 0 ? tau * Math.log((vy0 - vly) / -vly) : vy0 / p.g;
+
     /* Instant de l'impact. Posé au sol sans vitesse vers le haut, le ballon ne
        décolle pas : T reste nul. */
-    var tSommet = tau > 0 ? tau * Math.log((vy0 - vly) / -vly) : vy0 / p.g;
     if (p.h > 0 || vy0 > 1e-9) {
         var tSol = (vy0 + Math.sqrt(vy0 * vy0 + 2 * p.g * p.h)) / p.g;
         if (tau > 0) {
