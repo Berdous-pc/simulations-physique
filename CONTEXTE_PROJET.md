@@ -982,6 +982,6 @@ Un clic sur une notion dans l'index **ouvre sa fiche**, sans rien appliquer.
 |---|---|
 | OS | Windows 10 |
 | Dossier de travail | `C:\Users\mathi\Desktop\site\` |
-| Python | `C:\Users\mathi\anaconda3\python.exe` |
+| Python | `C:\Users\mathi\anaconda3\python.exe` ; sur le PC sans Anaconda, celui de Spyder 6 : `C:\Users\mathi\AppData\Local\spyder-6\envs\spyder-runtime\python.exe` (sans le module `websocket-client`, que `aide/captures.py` demande) |
 | IDE Python | Spyder |
 | Navigateurs | Chrome, Firefox |

@@ -13,6 +13,8 @@ sys.path.insert(0,R+'aide'); sys.stdout.reconfigure(encoding='utf-8')
 import captures as c
 from PIL import Image
 os.makedirs(R+'assets/previews/en',exist_ok=True)
+# Champ uniforme : cache les commandes posées sur la scène
+SCENE_SEULE="document.head.insertAdjacentHTML('beforeend','<style>#scene-outils,#anim-area>*:not(#anim-canvas){opacity:0!important}</style>');"
 # nom, page anglaise, canvas (id) ou sélecteur CSS à cadrer, réglages, attente (s), page française
 # (facultatif : son aide-captures.js est chargé, pour ses fonctions de mise en place). La première
 # instruction des réglages est jouée deux fois (choix de l'onglet) : pas de bouton à bascule en premier.
@@ -26,8 +28,8 @@ L=[('refraction-snell','refraction','canvas-snell',"setMainTab('snell-descartes'
 ('titrage-principe','titration','#sim-area',"setOnglet('principe');principe(3)",1.2,'titrage'),
 ('courant','electric-current','scene-canvas',"0;toggleCircuit()",1.5),
 ('cinematique','motion-graphs','#left-col',"0;courseA(1.97)",.8,'cinematique'),
-('champ_electrique','projectile-motion','anim-canvas',"setMainTab('champ-electrique');reglerElectriqueAide({vit:true,acc:true});document.getElementById('btn-e-playpause').click()",2.4),
-('mecanique_pesanteur','projectile-motion','anim-canvas',"setMainTab('champ-pesanteur');reglerPesanteurAide({alpha:45,vit:true,acc:true});document.getElementById('btn-playpause').click()",1.9),
+('champ_electrique','projectile-motion','anim-canvas',"setMainTab('champ-electrique');reglerElectriqueAide({E:-3.5e4,vitesse:2e-9,vit:true,acc:true});document.getElementById('btn-zoom-armatures').click();"+SCENE_SEULE+"(async()=>{togglePauseE();while(simE.t<3.3e-9)await new Promise(requestAnimationFrame);togglePauseE()})()",.5),
+('mecanique_pesanteur','projectile-motion','anim-canvas',"setMainTab('champ-pesanteur');reglerPesanteurAide({alpha:50,vit:true,acc:true});"+SCENE_SEULE+"(async()=>{togglePause();while(sim.t<1.67)await new Promise(requestAnimationFrame);togglePause()})()",.5),
 ('kepler-loi1','keplers-laws','canvas-loi1',"setMainTab('premiere-loi');lancer(1)",3,'kepler'),
 ('kepler-loi2','keplers-laws','canvas-loi2',"setMainTab('deuxieme-loi');reglerLoi2Aide({e:0.6,rayon:true,vitesse:true,accel:true});sim2.aires=[-0.3,1.4,2.85,4.3].map((m,i)=>({E0:solveKepler(m,0.6),E1:solveKepler(m+0.6,0.6),aire:0,colorIdx:i,tStart:0,tEnd:0}));sim2.M=7.17;sim2.t=417;drawLoi2()",.5),
 ('kepler-loi3','keplers-laws','canvas-sys3',"setMainTab('troisieme-loi')",.8),
