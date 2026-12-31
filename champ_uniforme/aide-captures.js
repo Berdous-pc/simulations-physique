@@ -9,57 +9,125 @@ function onglet(o) { document.getElementById('tab-' + o).click(); }
 function cmd(o, id) { return document.getElementById(o === ELE ? id.replace('-', '-e-') : id); }
 function tirer(o, r) { onglet(o); if (o === PES) reglerPesanteurAide(r); else reglerElectriqueAide(r); cmd(o, 'btn-playpause').click(); }
 function fini(o) { return (o === PES ? sim : simE).ended; }
+async function attendreFin(o) { for (let i = 0; i < 90 && !fini(o); i++) await attendre(100); }
 // Deux mouvements menés à leur fin et sauvegardés
 async function sauverDeux(o) {
   const essais = o === PES ? [{ alpha: 45 }, { alpha: 60 }] : [{ E: 1e4 }, { E: 2e4 }];
   for (const r of essais) {
     tirer(o, r);
-    for (let i = 0; i < 60 && !fini(o); i++) await attendre(100);
+    await attendreFin(o);
     cmd(o, 'btn-save').click();
   }
   (o === PES ? savedRuns : savedRunsE).forEach(s => { s.hidden = false; });
-  if (o === PES) renderSavedRuns(); else renderSavedRunsE();
+  majLegende();
 }
-// Morceau de la scène en haut à gauche, sous la barre d'outils comprise
-function coin(x, w, h) { return { x, y: 0, w, h }; }
+// Point du canvas des graphes ou de la scène, en px de la fenêtre
+function surCanvas(id, x, y) {
+  const b = document.getElementById(id).getBoundingClientRect();
+  return { x: b.left + x, y: b.top + y };
+}
+// Point de la course en cours à la fraction f de sa durée
+function pointCourse(f) {
+  const s = _simActive(), q = s.graphData[Math.round(f * (s.graphData.length - 1))];
+  const p = _avecSim(s, () => toCanvas(q.x, q.y));
+  return surCanvas('anim-canvas', p.cx, p.cy);
+}
+// Prise de la scène, à la distance k de l'origine de la flèche v₀
+function prise(k) { return () => surCanvas('anim-canvas', _prises.x + _prises.ux * _prises[k], _prises.y + _prises.uy * _prises[k]); }
+// Point de la première courbe du graphe n à la fraction f
+function pointGraphe(n, f) {
+  const g = _gPanneaux[n], s = g.series[0], q = s.courbe[Math.round(f * (s.courbe.length - 1))];
+  return surCanvas('graph-canvas', g.ox + g.toGX(s.x(q)), g.toGY(s.y(q)));
+}
+// Rectangle de la scène en fractions de sa taille
+function partScene(x, y, w, h) {
+  const b = document.getElementById('anim-area').getBoundingClientRect();
+  return { x: b.left + x * b.width, y: b.top + y * b.height, w: w * b.width, h: h * b.height };
+}
+// Graphes sur la moitié basse, mouvement terminé
+async function graphes(o, r) { tirer(o, r); await attendreFin(o); }
 
 // Rubriques communes : une image par onglet
 const communes = [PES, ELE].flatMap(o => [
   { id: 'controles-' + o, panneau: ['Contrôles'], preparer() { onglet(o); },
     fleches: [[1, () => cmd(o, 'btn-playpause'), 'gauche'],
               [2, () => document.querySelector('#' + cmd(o, 'btn-playpause').id + ' ~ .btn-raz'), 'droite'],
-              [3, () => cmd(o, 'btn-save'), 'gauche'], [4, () => cmd(o, 'btn-rewind'), 'gauche'],
-              [5, () => cmd(o, 'sl-speed'), 'droite']] },
+              [3, () => cmd(o, 'btn-rewind'), 'gauche'], [4, () => cmd(o, 'sl-speed'), 'droite'],
+              [5, () => cmd(o, 'btn-save'), 'gauche']] },
   { id: 'trajectoire-' + o, panneau: ['Trajectoire'], preparer() { onglet(o); },
     fleches: [[1, () => cmd(o, 'btn-disp-chrono'), 'gauche'], [2, () => cmd(o, 'sl-deltat'), 'gauche']] },
   { id: 'vecteurs-' + o, panneau: ['Vecteurs'], preparer() { onglet(o); },
-    fleches: [[1, () => cmd(o, 'btn-vec-pos'), 'gauche'], [2, () => cmd(o, 'chk-hover-coords'), 'gauche']] },
-  { id: 'sauvegardes-' + o, largeur: 620, preparer() { return sauverDeux(o); },
-    cadre: () => coin(document.getElementById('saved-runs-label').getBoundingClientRect().left - 8,
-                      998 - document.getElementById('saved-runs-label').getBoundingClientRect().left + 8, 130),
-    fleches: [[1, `.run-tab:first-child .run-tab-btn[title="${trad('Masquer')}"]`, 'haut'],
-              [2, `.run-tab:first-child .run-tab-btn[title="${trad('Détails')}"]`, 'bas', 40],
-              [3, '#btn-tout-rejouer', 'haut']] }
+    fleches: [[1, () => cmd(o, 'btn-vec-pos'), 'gauche'],
+              [2, () => cmd(o, 'btn-vec-pos').closest('.panel-section').querySelector('.sel-vec-mode'), 'droite'],
+              [3, () => cmd(o, 'chk-hover-coords'), 'gauche'], [4, () => cmd(o, 'btn-vec-pos').closest('.panel-section').querySelector('.field-arrow'), 'droite']] },
+  { id: 'equations-' + o, panneau: ['Équations', 'Valeurs'], preparer() { onglet(o); },
+    fleches: [[1, o === PES ? '#equations' : '#equations-e', 'gauche'], [2, o === PES ? '#valeurs' : '#valeurs-e', 'gauche']] },
+  { id: 'vue-' + o, attente: 900,
+    // Zoomée vers le bas : la trajectoire monte dans l'image, et Recadrer est actif
+    async preparer() { tirer(o, { vit: true }); await attendreFin(o); zoomer(o === PES ? 2.1 : 1.5, _animW * 0.5, _animH * (o === PES ? 0.95 : 0.8)); },
+    cadre: () => partScene(0.3, 0, 0.7, 0.55),
+    fleches: [[1, '#btn-axis-ortho', 'haut'], [2, '#btn-zoom-in', 'haut'], [3, '#btn-zoom-default', 'haut'],
+              ...(o === ELE ? [[4, '#btn-zoom-armatures', 'haut']] : [])] },
+  { id: 'epingler-' + o, attente: 3500,
+    async preparer() {
+      tirer(o, o === PES ? { h: 5, coordonnees: true } : { L: 0.15 });
+      await attendreFin(o);
+      const p = pointCourse(o === PES ? 0.45 : 0.3), b = document.getElementById('anim-canvas').getBoundingClientRect();
+      togglePinMode();
+      _updateAnimHover(p.x - b.left, p.y - b.top);
+      _coordsEpingle = true;
+      clicScene(p.x - b.left, p.y - b.top);
+      _simActive().analysisPoints[0].fiche = { dx: 25, dy: -140, libre: true };   // au-dessus, à l'écart des flèches
+    },
+    cadre: () => partScene(0.22, 0, 0.78, o === PES ? 0.62 : 0.66),
+    fleches: [[1, '#btn-pin-mode', 'haut'], [2, () => pointCourse(o === PES ? 0.45 : 0.3), 'bas', 50],
+              [3, '.fiche .fiche-coin', 'droite', 50], [4, '.fiche .btn-icone:last-child', 'droite', 50]] },
+  { id: 'comparer-' + o, preparer() { return sauverDeux(o); },
+    cadre: () => { const b = document.getElementById('legende').getBoundingClientRect();
+                   return { x: b.left - 260, y: b.top - 10, w: b.width + 270, h: b.height + 60 }; },
+    fleches: [[1, '.legende-ligne .legende-num', 'gauche', 50], [2, '.legende-plus', 'haut'],
+              [3, '.legende-ligne .btn-icone:last-child', 'droite'], [4, '#btn-tout-rejouer', 'bas']] }
 ]);
 
 var CAPTURES_AIDE = [
   ...communes,
   { id: 'conditions', panneau: ['Conditions initiales'],
-    fleches: ['#sl-mass', '#sl-h', '#sl-v0', '#sl-alpha'].map(c => [1, c, 'gauche']) },
-  { id: 'forces', panneau: ['Forces extérieures'],
-    fleches: [[1, '#sl-g', 'gauche'], [2, '#chk-field-g', 'gauche'], [3, '#btn-friction', 'gauche'], [4, '#sl-wind', 'gauche']] },
-  { id: 'conditions-e', panneau: ['Conditions initiales'], preparer() { onglet(ELE); },
-    fleches: [[1, '#btn-e-arm-parallel', 'gauche'], [2, '#sel-e-particle', 'gauche'], [3, '#e-field-mantisse', 'gauche'],
-              [4, '#sl-e-L', 'gauche'], [5, '#chk-e-field', 'gauche']] },
-  { id: 'graphes', largeur: 660, preparer() { tirer(PES, { vit: true, graphes: ['x(t)', 'y(t)'] }); }, attente: 2500,
+    fleches: [[1, '#sl-v0', 'gauche'], [2, '#num-v0', 'gauche', 42]] },
+  { id: 'forces', panneau: ['Forces'],
+    fleches: [[1, '#sl-mass', 'gauche'], [2, '#sl-g', 'gauche'], [3, '#btn-friction', 'gauche'], [4, '#sl-wind', 'gauche']] },
+  { id: 'condensateur', panneau: ['Condensateur'], preparer() { onglet(ELE); },
+    fleches: [[1, '#btn-e-arm-parallel', 'gauche'], [2, '#sl-e-E', 'gauche'], [3, '#sl-e-L', 'gauche']] },
+  { id: 'particule', panneau: ['Particule'], preparer() { onglet(ELE); },
+    fleches: [[1, '#sel-e-particle', 'gauche'], [2, '#sl-e-v0', 'gauche'], [3, '#sl-e-alpha', 'gauche']] },
+  { id: 'scene', preparer() { onglet(PES); reglerPesanteurAide({ h: 5, alpha: 50, vit: true }); }, attente: 1200,
+    cadre: () => partScene(0, 0.28, 0.6, 0.72),
+    fleches: [[1, () => surCanvas('anim-canvas', _prises.x, _prises.y + 14), 'bas', 60],
+              [2, prise('tete'), 'droite', 70], [3, prise('poignee'), 'gauche', 60]] },
+  { id: 'scene-e', preparer() { onglet(ELE); reglerElectriqueAide({ L: 0.15 }); onSliderEAlpha(25); recadrer(simE, true); }, attente: 1200,
+    cadre: () => partScene(0, 0.2, 0.6, 0.6),
+    fleches: [[1, prise('tete'), 'haut', 60], [2, prise('poignee'), 'haut', 60]] },
+  { id: 'projection', attente: 1800, haut: 600,
+    async preparer() { tirer(PES, { vit: true }); await attendreFin(PES); setViewMode('proj-y'); await attendre(1500); toggleSplitPhase(); },
+    cadre: () => partScene(0, 0, 1, 1),
+    fleches: [[1, '#sel-vue', 'haut'], [2, '#btn-split-phase', 'bas', 50]] },
+  { id: 'graphes', preparer() { return graphes(PES, { vit: true, graphes: ['y(t)', 'energies'] }); },
+    cadre: '#graph-area', marge: 0, souris: () => pointGraphe(0, 0.3),
+    fleches: [[1, '#btn-graph-dual', 'haut'], [2, '#graph-ctrl .graph-communs button:nth-child(2)', 'haut'],
+              [3, '#sel-tab1', 'haut'], [3, '#sel-tab2', 'haut'], [4, '.graph-energies label', 'haut'],
+              [5, () => pointGraphe(0, 0.3), 'gauche', 60]] },
+  { id: 'graphes-e', preparer() { return graphes(ELE, { vit: true, graphes: ['x(t)', 'vy(t)'] }); },
+    cadre: '#graph-area', marge: 0, souris: () => pointGraphe(0, 0.5),
+    fleches: [[1, '#btn-graph-dual', 'haut'], [2, '#graph-ctrl .graph-communs button:nth-child(2)', 'haut'],
+              [3, '#sel-tab1', 'haut'], [3, '#sel-tab2', 'haut'], [4, () => pointGraphe(0, 0.5), 'droite', 60]] },
+  { id: 'outils-graphe',
+    async preparer() {
+      await graphes(PES, { vit: true, graphes: ['y(t)'] });
+      const g = _gPanneaux[0];
+      sim.tangentes.push({ cle: g.cle, nom: g.series[0].nom, run: null, p: sim.graphData[Math.round(sim.graphData.length * 0.75)] });
+      _memoriserVue(g);      // « Vue précédente » actif
+      document.getElementById('btn-graphe-outils').click();
+    },
     cadre: '#graph-area', marge: 0,
-    fleches: [[1, '#btn-graph-dual', 'haut'], [2, '#sel-tab1', 'haut'], [2, '#sel-tab2', 'haut']] },
-  { id: 'graphes-e', largeur: 660, preparer() { tirer(ELE, { vit: true, graphes: ['x(t)', 'y(t)'] }); }, attente: 3000,
-    cadre: '#graph-area', marge: 0,
-    fleches: [[1, '#btn-graph-dual', 'haut'], [2, '#sel-tab1', 'haut'], [2, '#sel-tab2', 'haut']] },
-  { id: 'barre', largeur: 560, preparer() { tirer(PES, { vit: true }); }, attente: 2500, cadre: () => coin(0, 560, 130),
-    fleches: [[1, '#btn-axis-mode', 'haut'], [2, '#btn-vue-dropdown', 'haut'],
-              [3, '#btn-vecteurs-dropdown', 'haut'], [4, '#btn-pin-mode', 'haut']] },
-  { id: 'barre-e', largeur: 580, preparer() { tirer(ELE, { vit: true }); }, attente: 2500, cadre: () => coin(0, 580, 130),
-    fleches: [[1, '#btn-vecteurs-dropdown', 'haut'], [2, '#btn-pin-mode', 'haut'], [3, '#btn-zoom-in', 'haut']] }
+    fleches: [[1, '#btn-graphe-tangente', 'droite', 45], [2, '#btn-graphe-reticule', 'droite', 45],
+              [3, '#btn-graphe-zoom', 'droite', 45], [4, '#btn-graphe-prec', 'droite', 45]] }
 ];

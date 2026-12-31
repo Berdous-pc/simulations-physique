@@ -555,7 +555,7 @@ label:focus-visible {
 
 /* Graphe des énergies : simulation et énergies tracées */
 .graph-energies { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
-.graph-energies .graph-select { flex: 0 0 130px; max-width: none; }
+.graph-energies .graph-select { flex: 0 0 150px; max-width: none; }
 
 /* Bouton « Outils » et son menu : tangente, réticule, zoom, vue précédente */
 #graph-outils { display: flex; flex-shrink: 0; }
