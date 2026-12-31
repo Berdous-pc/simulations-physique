@@ -244,6 +244,7 @@ function toggleGraphVisible() {
     btn.classList.toggle('active', graphVisible);
     btn.setAttribute('aria-pressed', String(graphVisible));
     fermerMenuScene();
+    oublierSurvol();      /* un point survolé sur le graphe masqué resterait affiché */
     _onResize();
 }
 

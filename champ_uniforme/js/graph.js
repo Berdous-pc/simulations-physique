@@ -15,9 +15,9 @@ var _graphTimeNs = false;
 
 /* Marge intérieure des graphes — calculée dynamiquement dans _cadreGraphe */
 
-/* Informations par onglet : clé → {label, unit, accessor} */
+/* Grandeurs proposées : noms des axes, col et xFn lisent l'ordonnée et l'abscisse d'un point */
 var GRAPH_TABS = [
-    {key: 'x(t)',   xlabel: 't (s)', ylabel: 'x (m)',    yFn: function(d){return d.y_key==='x(t)';},  col: function(d){return d.x;},  xFn: function(d){return d.t;}},
+    {key: 'x(t)',   xlabel: 't (s)', ylabel: 'x (m)',    col: function(d){return d.x;},  xFn: function(d){return d.t;}},
     {key: 'y(t)',   xlabel: 't (s)', ylabel: 'y (m)',    col: function(d){return d.y;},  xFn: function(d){return d.t;}},
     {key: 'vx(t)',  xlabel: 't (s)', ylabel: 'v_x (m/s)', col: function(d){return d.vx;}, xFn: function(d){return d.t;}},
     {key: 'vy(t)',  xlabel: 't (s)', ylabel: 'v_y (m/s)', col: function(d){return d.vy;}, xFn: function(d){return d.t;}},

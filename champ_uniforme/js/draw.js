@@ -19,7 +19,6 @@ _ballonImg.src = new URL('../ballon.png', document.currentScript.src).href;
    98 px à g = 9,81 et 200 px à g = 20 quelle que soit la taille de la
    fenêtre, ce qui la rendait démesurée sur petite fenêtre — de même que les
    flèches de champ g⃗, calées sur la même échelle. */
-var VEC_SCALE_POS = 0.22;   // fraction de l'échelle physique
 var VEC_SCALE_VIT_REF = 7.5;    // px par m/s   (canvas de référence)
 var VEC_SCALE_ACC_REF = 10;     // px par m/s²  (canvas de référence)
 var VEC_SCALE_REF_H   = 520;    // hauteur de canvas de référence (px)
@@ -36,9 +35,7 @@ var VEC_SCALE_ACC = VEC_SCALE_ACC_REF;
    de référence en px pendant que la scène, elle, continuait de grandir avec
    le canvas. En relatif elles rétrécissaient — le même défaut que les
    étiquettes plafonnées. Les longueurs restent des grandeurs physiques (px
-   par m/s), mais l'échelle qui les convertit suit la taille de la scène,
-   comme le fait déjà l'échelle du vecteur position (VEC_SCALE_POS, une
-   fraction de l'échelle physique). */
+   par m/s), mais l'échelle qui les convertit suit la taille de la scène. */
 function _vecScaleFactor() {
     if (!_animH) return 1;
     return Math.max(VEC_SCALE_MIN_F,
@@ -1816,8 +1813,7 @@ function _updateAnimHover(mouseX, mouseY) {
                              vx: pts[k].vx, vy: pts[k].vy,
                              ax: pts[k].ax, ay: pts[k].ay,
                              t: pts[k].t, color: datasets[di].color,
-                             runId: datasets[di].runId,
-                             _cx: p.cx, _cy: p.cy };
+                             runId: datasets[di].runId };
             }
         }
     }
@@ -3247,8 +3243,8 @@ function _drawSnapVectors(ctx, p, snap, sh) {
         if (_vecScaleVitOverride !== null) {
             /* Mode électrique : force électrique FE, pas le poids */
             var phE = snap.phys || _getEPhys(snap.x, snap.y);
-            if (sh.forces) _drawForcesAtE(ctx, p.cx, p.cy, snap.vx, snap.vy, 1.0, phE, sh.names);
-            if (sh.sumF)   _drawSumFAtE(ctx,   p.cx, p.cy, snap.vx, snap.vy, 1.0, phE, sh.names);
+            if (sh.forces) _drawForcesAtE(ctx, p.cx, p.cy, 1.0, phE, sh.names);
+            if (sh.sumF)   _drawSumFAtE(ctx,   p.cx, p.cy, 1.0, phE, sh.names);
         } else {
             var ph = snap.phys || { mass: sim.mass, g: sim.g, windForce: sim.windForce, useFriction: sim.useFriction, k: sim.k };
             if (sh.forces) _drawForcesAt(ctx, p.cx, p.cy, snap.vx, snap.vy, 1.0, ph, sh.names);
@@ -3646,7 +3642,6 @@ function _drawArmatures(ctx) {
         var topL  = toCanvas(0,      halfE2);
         var botL  = toCanvas(0,     -halfE2);
         var topR  = toCanvas(sim.e,  halfE2);
-        var botR  = toCanvas(sim.e, -halfE2);
         var platW2  = Math.max(6, Math.min(14, sim.scaleX * sim.e * 0.06));
         var platH2  = botL.cy - topL.cy;
         var holeSz  = HOLE_HALF_HEIGHT_PERP * sim.scaleY;   /* à l'échelle : c'est là que la particule passe */
@@ -3813,7 +3808,7 @@ function _getEPhys(x, y) {
 }
 
 /* showNames : même règle qu'en pesanteur, cf. _drawForcesAt. */
-function _drawForcesAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
+function _drawForcesAtE(ctx, cx, cy, opacity, phys, showNames) {
     if (phys.FEx === 0 && phys.FEy === 0) return; /* hors du condensateur : rien à afficher */
     var _perp = sim.armatureMode === 'perp-x';
     var _col  = COL_VEC_FORCES;
@@ -3829,7 +3824,7 @@ function _drawForcesAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
                     ['right','upper-right','lower-right','left','above','below']);
 }
 
-function _drawSumFAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
+function _drawSumFAtE(ctx, cx, cy, opacity, phys, showNames) {
     if (phys.FEx === 0 && phys.FEy === 0) return; /* hors du condensateur : rien à afficher */
     var _perp = sim.armatureMode === 'perp-x';
     var _col  = COL_VEC_SUMF;
@@ -3848,7 +3843,6 @@ function _drawSumFAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
 function _drawChronoSnapsE(ctx) {
     var snaps = sim.chronoSnaps;
     if (!snaps.length) return;
-    var _vp = _viewProjFactors();
     for (var i = 0; i < snaps.length; i++) {
         var s = snaps[i];
         var ep = _getEPhys(s.x, s.y);
@@ -3876,8 +3870,8 @@ function _drawChronoSnapsE(ctx) {
                 _accPerpS ? VEC_LW_PERP : undefined);
         }
         if (sim.showVecForces || sim.showVecSumF) {
-            if (sim.showVecForces) _drawForcesAtE(ctx, p.cx, p.cy, s.vx, s.vy, 0.6, ep);
-            if (sim.showVecSumF)   _drawSumFAtE  (ctx, p.cx, p.cy, s.vx, s.vy, 0.6, ep);
+            if (sim.showVecForces) _drawForcesAtE(ctx, p.cx, p.cy, 0.6, ep);
+            if (sim.showVecSumF)   _drawSumFAtE  (ctx, p.cx, p.cy, 0.6, ep);
         }
     }
 }
@@ -3885,7 +3879,6 @@ function _drawChronoSnapsE(ctx) {
 function _drawSavedChronoSnapsE(ctx, run) {
     var snaps = run.chronoSnaps;
     if (!snaps.length) return;
-    var _vp = _viewProjFactors();
     var vsv = _vsE.vit, vsa = _vsE.acc;
     for (var i = 0; i < snaps.length; i++) {
         var s = snaps[i];
@@ -3915,8 +3908,8 @@ function _drawSavedChronoSnapsE(ctx, run) {
                 _accPerpR ? VEC_LW_PERP : undefined);
         }
         if (run.showVecForces || run.showVecSumF) {
-            if (run.showVecForces) _drawForcesAtE(ctx, p.cx, p.cy, s.vx, s.vy, 0.42, ep);
-            if (run.showVecSumF)   _drawSumFAtE  (ctx, p.cx, p.cy, s.vx, s.vy, 0.42, ep);
+            if (run.showVecForces) _drawForcesAtE(ctx, p.cx, p.cy, 0.42, ep);
+            if (run.showVecSumF)   _drawSumFAtE  (ctx, p.cx, p.cy, 0.42, ep);
         }
     }
 }
@@ -3987,7 +3980,7 @@ function _updateAnimHoverE(mouseX, mouseY) {
                                 vx: pts[k].vx, vy: pts[k].vy,
                                 ax: pts[k].ax, ay: pts[k].ay,
                                 t: pts[k].t, color: datasets[di].color,
-                                runId: datasets[di].runId, _cx: p.cx, _cy: p.cy};
+                                runId: datasets[di].runId};
                 }
             }
         }
