@@ -27,9 +27,57 @@ function _simActive() {
 
 function _borner(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
+/* ── Éléments posés sur la scène (chronomètre, commandes, légende) ──
+   Leur place, en px du canvas : le cadrage laisse libre la bande du haut, les
+   axes s'arrêtent en dessous et les étiquettes les évitent. Relevée seulement
+   quand l'un d'eux change de taille. */
+var _zones       = [];
+var _zonesSales  = true;
+var _outilsPoses = false;   // faux sur téléphone : les commandes sont au-dessus de la scène
+
+function _releverZones() {
+    if (!_zonesSales || !_animCanvas) return;
+    _zonesSales = false;
+    var outils  = document.getElementById('scene-outils');
+    var legende = document.getElementById('legende');
+    var c = _animCanvas.getBoundingClientRect();
+    var poses = getComputedStyle(outils).position === 'absolute';
+    legende.style.top = (poses ? outils.getBoundingClientRect().bottom - c.top + 8 : 8) + 'px';
+
+    var els = [document.getElementById('anim-chrono'), document.getElementById('vue-nom'),
+               document.getElementById('btn-split-phase'), legende];
+    if (poses) els = els.concat(Array.prototype.slice.call(outils.children));
+    _zones = [];
+    els.forEach(function(el) {
+        var r = el.getBoundingClientRect();
+        if (r.width) _zones.push({ x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height,
+                                   legende: el === legende });
+    });
+    if (poses !== _outilsPoses) {
+        _outilsPoses = poses;
+        [sim, simE].forEach(function(s) { if (s.cadre && s.vueAuto) _viserVue(s, _vueEntiere(s), true); });
+    }
+}
+
+function _surveillerZones() {
+    if (!window.ResizeObserver) return;
+    var ro = new ResizeObserver(function() { _zonesSales = true; });
+    ['scene-outils', 'anim-chrono', 'vue-nom', 'btn-split-phase', 'legende'].forEach(function(id) {
+        ro.observe(document.getElementById(id));
+    });
+}
+
+/* Ordonnée la plus haute où un axe vertical d'abscisse cx, et son nom écrit à
+   sa gauche, ne passent sous aucun élément */
+function _hautLibre(cx) {
+    return _zones.reduce(function(y, z) {
+        return (!z.legende && z.x < cx + 12 && z.x + z.w > cx - 48) ? Math.max(y, z.y + z.h + 6) : y;
+    }, 0);
+}
+
 /* ── Vue qui fait tenir les bornes b dans le canvas ── */
 function _ajusterVue(s, b, ortho) {
-    var mg = s.margeX, md = 20, mh = 30, mb = (s === simE) ? 30 : s.margeY;
+    var mg = s.margeX, md = 20, mh = _outilsPoses ? Math.max(30, Math.min(54, _animH * 0.16)) : 30, mb = (s === simE) ? 30 : s.margeY;
     var w  = Math.max(40, _animW - mg - md), h = Math.max(40, _animH - mh - mb);
     var kx = w / (b.x1 - b.x0), ky = h / (b.y1 - b.y0);
     if (ortho) {
@@ -79,25 +127,37 @@ function avancerVue(s, dt) {
     if (fini) s.vueCible = null;
 }
 
-/* ── Bornes de la scène entière, d'après celles des simulations affichées ──
-   Appelée dès qu'elles changent : la vue ne suit que si elle est automatique. */
+/* ── Bornes à montrer, en m, d'après celles d'une ou plusieurs trajectoires ── */
+function cadreP(xMin, xMax, yMax) {
+    return { x0: xMin, x1: xMin + (xMax - xMin) * 1.05, y0: 0, y1: yMax * 1.05 };
+}
+
+function cadreE(xMax, yMax, yTraj) {
+    /* En orthonormé, l'échelle verticale commande tout : on serre l'axe y au
+       plus près. */
+    var perp = simE.armatureMode === 'perp-x';
+    var y = simE.axisMode === 'ortho'
+        ? Math.max((perp ? PLATE_HALF_HEIGHT_PERP : simE.e / 2) + 0.03, yTraj + 0.01)
+        : yMax * 1.15;
+    return { x0: 0, x1: xMax * 1.05, y0: -y, y1: y };
+}
+
+/* ── Scène entière : toutes les simulations affichées ──
+   Appelée dès que les bornes changent : la vue ne suit que si elle est
+   automatique. */
 function cadrerVue(s) {
-    if (s === simE) {
-        var perp = s.armatureMode === 'perp-x', y;
-        if (s.axisMode === 'ortho') {
-            /* L'échelle verticale commande tout : on serre l'axe y au plus près */
-            y = Math.max((perp ? PLATE_HALF_HEIGHT_PERP : s.e / 2) + 0.03, s.yTraj + 0.01);
-        } else {
-            y = s.yMax * 1.15;
-        }
-        s.cadre = { x0: 0, x1: s.xMax * 1.05, y0: -y, y1: y };
-    } else {
-        s.cadre = { x0: s.xMin, x1: s.xMin + (s.xMax - s.xMin) * 1.05, y0: 0, y1: s.yMax * 1.05 };
-    }
+    s.cadre = (s === simE) ? cadreE(s.xMax, s.yMax, s.yTraj) : cadreP(s.xMin, s.xMax, s.yMax);
     if (_animW && s.vueAuto) {
         _viserVue(s, _vueEntiere(s), !s.vuePosee);
         s.vuePosee = true;
     }
+    _majBoutonsVue();
+}
+
+/* Montre les bornes b, puis garde cette vue jusqu'à « Recadrer » */
+function voirCadre(s, b) {
+    s.vueAuto = false;
+    _viserVue(s, _ajusterVue(s, b, s.axisMode === 'ortho'));
     _majBoutonsVue();
 }
 
@@ -114,10 +174,7 @@ function voirArmatures() {
     var perp = simE.armatureMode === 'perp-x';
     var l = perp ? simE.e : simE.L;
     var y = (perp ? PLATE_HALF_HEIGHT_PERP : simE.e / 2) + 0.015;
-    simE.vueAuto = false;
-    _viserVue(simE, _ajusterVue(simE, { x0: -0.06 * l, x1: 1.1 * l, y0: -y, y1: y },
-                                simE.axisMode === 'ortho'));
-    _majBoutonsVue();
+    voirCadre(simE, { x0: -0.06 * l, x1: 1.1 * l, y0: -y, y1: y });
 }
 
 /* ── Limites ──
@@ -287,6 +344,6 @@ function _initGestesVue() {
         if (_gesteActif) { _gesteActif = false; return; }
         var p = _posCanvas(e);
         _updateAnimHover(p.x, p.y);
-        epinglerAnim();
+        clicScene(p.x, p.y, e.pointerType === 'touch');
     });
 }

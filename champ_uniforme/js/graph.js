@@ -93,6 +93,7 @@ function _buildGraphCtrl() {
         if (sep) sep.style.display = 'none';
 
         ctrl.appendChild(_makeDualBtn(_s));
+        ctrl.appendChild(_makeAdaptBtn());
         ctrl.appendChild(_makeSelect('sel-tab1', _s.graphTab1, function(key) {
             _s.graphTab1 = key;
             _buildGraphCtrl();
@@ -109,6 +110,7 @@ function _buildGraphCtrl() {
         leftHalf.style.cssText = 'flex:1;display:flex;align-items:center;gap:6px;' +
             'padding:3px 8px;min-width:0;overflow-x:auto';
         leftHalf.appendChild(_makeDualBtn(_s));
+        leftHalf.appendChild(_makeAdaptBtn());
         leftHalf.appendChild(_makeSelect('sel-tab1', _s.graphTab1, function(key) {
             _s.graphTab1 = key;
             _buildGraphCtrl();
@@ -142,10 +144,10 @@ function _makeEnergyControls(slot) {
     optCur.textContent = trad('Simulation actuelle');
     if (cfg.runId === null) optCur.selected = true;
     runSel.appendChild(optCur);
-    savedRuns.forEach(function(r, idx) {
+    savedRuns.slice().sort(_parNumero).forEach(function(r) {
         var opt = document.createElement('option');
         opt.value = String(r.id);
-        opt.textContent = trad('Simulation n°{a}', { a: idx + 1 });
+        opt.textContent = trad('Simulation n°{a}', { a: numeroCourse(r) });
         if (cfg.runId === r.id) opt.selected = true;
         runSel.appendChild(opt);
     });
@@ -187,6 +189,16 @@ function _makeDualBtn(_s) {
     btn.textContent = _s.graphMode === 'dual' ? trad('2 graphes') : trad('1 graphe');
     btn.style.cssText = 'flex-shrink:0';
     btn.onclick = function () { toggleDualGraph(); };
+    return btn;
+}
+
+function _makeAdaptBtn() {
+    var btn = document.createElement('button');
+    btn.className = 'graph-mode-btn';
+    btn.textContent = trad('Adapter');
+    btn.title = trad('Adapter les axes à toutes les simulations affichées');
+    btn.style.cssText = 'flex-shrink:0';
+    btn.onclick = adapterGraphes;
     return btn;
 }
 
@@ -348,9 +360,10 @@ function _parseAxisLabel(label) {
     return { name: label, unit: '' };
 }
 
-var COL_ENERGY_EC  = '#c0392b';
-var COL_ENERGY_EPP = '#2a6aaa';
-var COL_ENERGY_EM  = '#27ae60';
+/* Ni le rouge, ni le bleu, ni le vert des vecteurs */
+var COL_ENERGY_EC  = '#b86e00';
+var COL_ENERGY_EPP = '#00808a';
+var COL_ENERGY_EM  = '#39434e';
 
 /* ─────────────────────────────────────────────────
    _drawEnergiesGraph — graphe "Energies" (champ de pesanteur uniquement)
@@ -375,6 +388,8 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
     var isChrono = (displayMode === 'chrono');
     var isBoth   = (displayMode === 'both');
 
+    if (run) data = _jusquAuRejeu(data);
+
     var tArr = [], ecArr = [], eppArr = [], emArr = [];
     if (data) {
         for (var i = 0; i < data.length; i++) {
@@ -388,7 +403,7 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
     /* Chronophotographie : mêmes grandeurs calculées sur les instants figés */
     var tArrC = [], ecArrC = [], eppArrC = [], emArrC = [];
     if (isChrono || isBoth) {
-        var snaps = run ? run.chronoSnaps : sim.chronoSnaps;
+        var snaps = run ? _jusquAuRejeu(run.chronoSnaps) : sim.chronoSnaps;
         if (snaps) {
             for (var si = 0; si < snaps.length; si++) {
                 var s = snaps[si];
@@ -567,6 +582,11 @@ function _drawEnergiesGraph(ctx, x0, y0, W, H, hoverPos, slot) {
     ctx.restore();
 }
 
+/* Pendant un rejeu, les courbes des simulations s'arrêtent à son horloge */
+function _jusquAuRejeu(pts) {
+    return _replaySessionActive ? pts.filter(function(d) { return d.t <= _replayT; }) : pts;
+}
+
 /* ─────────────────────────────────────────────────
    _drawOneGraph — dessine un graphe dans (x0,y0,W,H)
 ───────────────────────────────────────────────── */
@@ -728,9 +748,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         if (_sr.hidden) continue;
 
         if (_sr.graphData.length >= 2 && !_isChrono) {
-            var _srData = _replayPlaying
-                ? _sr.graphData.filter(function(d) { return d.t <= _replayT; })
-                : _sr.graphData;
+            var _srData = _jusquAuRejeu(_sr.graphData);
             if (_srData.length >= 2) {
                 var _srX = _srData.map(_xFn);
                 var _srY = _srData.map(info.col);
@@ -756,9 +774,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
             }
         }
         if (_isChrono || _isBoth) {
-            var _srSnaps = _replayPlaying
-                ? _sr.chronoSnaps.filter(function(d) { return d.t <= _replayT; })
-                : _sr.chronoSnaps;
+            var _srSnaps = _jusquAuRejeu(_sr.chronoSnaps);
             _drawCrosses(_srSnaps, _sr.color, 0.85);
         }
     }
@@ -771,7 +787,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         ctx.beginPath();
         ctx.rect(x0 + ml, y0 + mt, plotW, plotH);
         ctx.clip();
-        ctx.strokeStyle = _currentRunColor || '#2a5080';
+        ctx.strokeStyle = _currentRunColor;
         ctx.lineWidth   = 2;
         ctx.lineJoin    = 'round';
         ctx.beginPath();
@@ -787,7 +803,7 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
         ctx.restore();
     }
     if (_isChrono || _isBoth) {
-        _drawCrosses(sim.chronoSnaps, _currentRunColor || '#2a5080', 1.0);
+        if (!_replaySessionActive) _drawCrosses(sim.chronoSnaps, _currentRunColor, 1.0);
     }
 
     /* ── Hover point le plus proche (toutes courbes visibles) ── */
@@ -800,23 +816,23 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
             /* Construire la liste de tous les datasets visibles */
             var _candidates = [];
             if (_isChrono) {
-                if (sim.chronoSnaps.length > 0) {
-                    _candidates.push({ pts: sim.chronoSnaps, color: _currentRunColor || '#2a5080' });
+                if (sim.chronoSnaps.length > 0 && !_replaySessionActive) {
+                    _candidates.push({ pts: sim.chronoSnaps, color: _currentRunColor });
                 }
                 for (var _hi = 0; _hi < savedRuns.length; _hi++) {
                     var _hsr = savedRuns[_hi];
                     if (!_hsr.hidden && _hsr.chronoSnaps.length > 0) {
-                        _candidates.push({ pts: _hsr.chronoSnaps, color: _hsr.color });
+                        _candidates.push({ pts: _jusquAuRejeu(_hsr.chronoSnaps), color: _hsr.color });
                     }
                 }
             } else {
                 if (data.length >= 2) {
-                    _candidates.push({ pts: data, color: _currentRunColor || '#2a5080' });
+                    _candidates.push({ pts: data, color: _currentRunColor });
                 }
                 for (var _hi = 0; _hi < savedRuns.length; _hi++) {
                     var _hsr = savedRuns[_hi];
                     if (!_hsr.hidden && _hsr.graphData.length >= 2) {
-                        _candidates.push({ pts: _hsr.graphData, color: _hsr.color });
+                        _candidates.push({ pts: _jusquAuRejeu(_hsr.graphData), color: _hsr.color });
                     }
                 }
             }
@@ -912,8 +928,8 @@ function _drawOneGraph(ctx, x0, y0, W, H, tabKey, hoverPos, slot) {
     }
 
     /* ── Curseur temporel ── */
-    if (tabKey !== 'y(x)' && !sim.ended && !sim.paused) {
-        var cx = toGX(sim.t * _xScale);
+    if (tabKey !== 'y(x)' && (_replaySessionActive || (!sim.ended && !sim.paused))) {
+        var cx = toGX((_replaySessionActive ? _replayT : sim.t) * _xScale);
         if (cx >= x0 + ml && cx <= x0 + ml + plotW) {
             ctx.save();
             ctx.strokeStyle = 'rgba(180,80,20,0.6)';
@@ -959,10 +975,14 @@ function drawGraphE() {
     var _runsOrig  = savedRuns;
     var _colOrig   = _currentRunColor;
     var _hOrig     = _animHoverSnap;
+    var _repOrig   = _replaySessionActive;
+    var _repTOrig  = _replayT;
     sim              = simE;
     savedRuns        = _visibleSavedRunsE();
     _currentRunColor = _currentRunColorE;
     _animHoverSnap   = _animHoverSnapE;
+    _replaySessionActive = _replaySessionActiveE;
+    _replayT         = _replayTE;
     _graphTimeNs     = true;
 
     /* try/finally : une exception pendant le tracé laisserait sinon "sim"
@@ -976,5 +996,7 @@ function drawGraphE() {
         savedRuns        = _runsOrig;
         _currentRunColor = _colOrig;
         _animHoverSnap   = _hOrig;
+        _replaySessionActive = _repOrig;
+        _replayT         = _repTOrig;
     }
 }

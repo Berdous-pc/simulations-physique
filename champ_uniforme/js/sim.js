@@ -405,7 +405,11 @@ function fmtSci(v, sig) {
 var savedRuns     = [];
 var _nextSaveId   = 1;
 var MAX_SAVED_RUNS = 5;
-var SAVE_COLORS   = ['#e67e22', '#c0392b', '#27ae60', '#8e44ad', '#16a085'];
+/* Teintes des simulations, une par numéro : jamais celles des vecteurs ni celle
+   du champ (cf. COL_VEC_* et COL_CHAMP, draw.js) */
+var SAVE_COLORS     = ['#007c91', '#c2378f', '#6b7a00', '#5b5fd6', '#454b52'];
+var COL_SANS_NUMERO = '#1f3a5f';   // simulation en cours quand les cinq sont prises
+
 
 /* ══════════════════════════════════════════════════
    CHAMP ÉLECTRIQUE — particules + état + physique
@@ -535,12 +539,7 @@ function _visibleSavedRunsE() {
 }
 
 function _updateCurrentRunColorE() {
-    var used = _visibleSavedRunsE().map(function(r) { return r.color; });
-    /* Ne change la couleur de la run en cours que si elle n'est plus disponible
-       (ex: vient d'être sauvegardée) — supprimer une autre run sauvegardée ne
-       doit jamais réattribuer une couleur déjà en cours d'utilisation. */
-    if (_currentRunColorE && used.indexOf(_currentRunColorE) === -1) return;
-    _currentRunColorE = SAVE_COLORS.find(function(c) { return used.indexOf(c) === -1; }) || null;
+    _currentRunColorE = _couleurLibre(_visibleSavedRunsE(), _currentRunColorE);
 }
 
 /* ── Longueur des flèches ──

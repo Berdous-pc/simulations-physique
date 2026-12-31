@@ -40,14 +40,13 @@ function loop(ts) {
             if (!_wasEnded && sim.ended) _updatePlayBtn();
         }
 
+        /* À la fin, le rejeu reste affiché sur son dernier instant : on peut le
+           rembobiner. Lancer ou RAZ le quitte. */
         if (!_rewindHeld && _replayPlaying) {
             _replayT += dtReal * sim.speedFactor;
             if (_replayT >= _replayMaxT) {
                 _replayT = _replayMaxT;
                 _replayPlaying = false;
-                _replaySessionActive = false;
-                var btnR = document.getElementById('btn-tout-rejouer');
-                if (btnR) btnR.classList.remove('active');
                 _updatePlayBtn();
             }
         }
@@ -55,7 +54,7 @@ function loop(ts) {
         avancerVue(sim, dtReal);
         drawAnim();
         drawGraph();
-        _updateChrono(sim.t, false);
+        _updateChrono(_replaySessionActive ? _replayT : sim.t, false);
 
     } else if (activeTab === 'champ-electrique') {
         var _wasEndedE = simE.ended;
@@ -75,9 +74,6 @@ function loop(ts) {
             if (_replayTE >= _replayMaxTE) {
                 _replayTE = _replayMaxTE;
                 _replayPlayingE = false;
-                _replaySessionActiveE = false;
-                var btnRE = document.getElementById('btn-tout-rejouer');
-                if (btnRE) btnRE.classList.remove('active');
                 _updatePlayBtnE();
             }
         }
@@ -85,8 +81,9 @@ function loop(ts) {
         avancerVue(simE, dtReal);
         drawAnimE();
         drawGraphE();
-        _updateChrono(simE.t, true);
+        _updateChrono(_replaySessionActiveE ? _replayTE : simE.t, true);
     }
+    placerBulle();
 }
 
 /* ─────────────────────────────────────────────────
@@ -123,6 +120,7 @@ function init() {
     if (validTabs.indexOf(hash) !== -1) activeTab = hash;
 
     setMainTab(activeTab);
+    _lierSaisies();
     initAnimCanvas();
     initGraphCanvas();
     resetSim();
@@ -137,49 +135,23 @@ function init() {
     _syncAllUIE();
     requestAnimationFrame(loop);
 
-    var tabsEl = document.getElementById('saved-runs-tabs');
-    if (tabsEl) tabsEl.addEventListener('scroll', _updateTabsScrollBtns);
     _initRewindBtn('btn-rewind',   false);
     _initRewindBtn('btn-e-rewind', true);
-    _updateToolbarDensity();   /* pose les libellés + fige la largeur du bouton Repère */
 }
 
 window.addEventListener('DOMContentLoaded', init);
 
-/* ─────────────────────────────────────────────────
-   Dropdowns toolbar (Vue, Vecteurs…)
-───────────────────────────────────────────────── */
-var _openToolbarDropdown = null;
-
-function toggleToolbarDropdown(name) {
-    var opening = _openToolbarDropdown !== name;
-    _closeAllToolbarDropdowns();
-    if (opening) {
-        var dd = document.getElementById('toolbar-drop-' + name);
-        var btn = dd && dd.previousElementSibling;
-        if (dd) dd.classList.add('open');
-        if (btn) btn.classList.add('active');
-        _openToolbarDropdown = name;
-    }
-}
-
-function _closeAllToolbarDropdowns() {
-    document.querySelectorAll('.toolbar-dropdown.open').forEach(function(d) { d.classList.remove('open'); });
-    document.querySelectorAll('.toolbar-dropdown-btn.active').forEach(function(b) { b.classList.remove('active'); });
-    _openToolbarDropdown = null;
-}
-
+/* ── Représentation des vecteurs : liste présente dans les deux onglets ── */
 function setVecDisplayMode(mode) {
     vecDisplayMode = mode;
-    document.querySelectorAll('#toolbar-drop-vecteurs .toolbar-drop-item').forEach(function(btn) {
-        btn.classList.toggle('selected', btn.dataset.mode === mode);
-    });
-    _closeAllToolbarDropdowns();
+    document.querySelectorAll('.sel-vec-mode').forEach(function(sel) { sel.value = mode; });
 }
+
 function toggleSplitPhase() {
     sim.splitPhase = !sim.splitPhase;
     var btn = document.getElementById('btn-split-phase');
-    if (btn) btn.classList.toggle('active', sim.splitPhase);
+    btn.classList.toggle('active', sim.splitPhase);
+    btn.setAttribute('aria-pressed', String(sim.splitPhase));
 }
 
 function setViewMode(mode) {
@@ -187,52 +159,55 @@ function setViewMode(mode) {
     if (mode !== fromMode) {
         sim.viewTrans = { startT: Date.now() / 1000, fromMode: fromMode, toMode: mode };
     }
-    document.querySelectorAll('#toolbar-drop-vue .toolbar-drop-item').forEach(function(btn) {
-        btn.classList.toggle('selected', btn.dataset.mode === mode);
-    });
-    _closeAllToolbarDropdowns();
+    _setSl('sel-vue', mode);
 }
-
-/* Ferme les dropdowns toolbar si on clique en dehors */
-document.addEventListener('click', function(e) {
-    if (_openToolbarDropdown && !e.target.closest('.toolbar-dropdown-wrap')) {
-        _closeAllToolbarDropdowns();
-    }
-    /* Ferme le dropdown de détails d'une run si on clique en dehors — dans les
-       deux onglets (l'onglet électrique a son propre identifiant d'ouverture). */
-    if (_openDropdownId === null && _openDropdownIdE === null) return;
-    if (!e.target.closest('#run-tab-dropdown') && !e.target.closest('#saved-runs-tabs')) {
-        if (_openDropdownId  !== null) closeRunDropdown();
-        if (_openDropdownIdE !== null) closeRunDropdownE();
-    }
-});
 
 /* ─────────────────────────────────────────────────
    Raccourcis clavier
-   Échap ferme les menus ; Espace lance/met en pause et R remet à zéro
-   l'onglet courant — utile en projection, où viser un bouton de 30 px depuis
-   le tableau n'est pas praticable.
+   Espace lance ou met en pause, R remet à zéro, Échap referme ce qui est
+   ouvert. Espace agit même si un bouton ou un curseur vient d'être cliqué ; il
+   ne garde son rôle habituel que dans un champ de saisie, une liste, ou sur
+   une commande atteinte au clavier avec Tab.
 ───────────────────────────────────────────────── */
+var _focusParTab = false;
+document.addEventListener('pointerdown', function() { _focusParTab = false; }, true);
+
+function _espacePris(el) {
+    if (!el || !el.tagName) return false;
+    if (_enSaisie(el) || el.tagName === 'SELECT') return true;
+    return _focusParTab && (el.tagName === 'BUTTON' || el.tagName === 'A' || el.type === 'checkbox');
+}
+
+function _enSaisie(el) {
+    return el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type !== 'range' && el.type !== 'checkbox');
+}
+
 document.addEventListener('keydown', function(e) {
+    if (e.key === 'Tab') { _focusParTab = true; return; }
     if (e.key === 'Escape') {
-        if (_openToolbarDropdown) _closeAllToolbarDropdowns();
-        if (_openDropdownId  !== null) closeRunDropdown();
-        if (_openDropdownIdE !== null) closeRunDropdownE();
+        if (e.target && e.target.tagName && _enSaisie(e.target)) return;   /* annule la saisie, rien d'autre */
+        if (!fermerMenuCourse() && !fermerEpingle() && _pinModeActive) togglePinMode();
         return;
     }
     if (e.ctrlKey || e.altKey || e.metaKey) return;
-    /* Ne pas détourner la frappe d'un champ de saisie, ni doubler l'activation
-       d'un bouton ou d'un curseur qui a le focus : Espace et Entrée les
-       actionnent déjà, et les flèches déplacent les sliders. */
-    var tag = e.target && e.target.tagName;
-    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
 
     if (e.key === ' ' || e.key === 'Spacebar') {
-        e.preventDefault();   /* sinon le navigateur tente de faire défiler */
+        if (_espacePris(e.target)) return;
+        e.preventDefault();   /* sinon le navigateur fait défiler, ou reclique le bouton */
+        if (e.repeat) return;
         if (activeTab === 'champ-electrique') togglePauseE(); else togglePause();
     } else if (e.key === 'r' || e.key === 'R') {
+        if (e.target && e.target.tagName && (_enSaisie(e.target) || e.target.tagName === 'SELECT')) return;
         if (activeTab === 'champ-electrique') resetSimAnimE(); else resetSimAnim();
     }
+});
+/* Un bouton s'active au relâchement de la barre d'espace */
+document.addEventListener('keyup', function(e) {
+    if (e.key === ' ' && !_espacePris(e.target)) e.preventDefault();
+});
+/* Une liste garde le focus après le choix : Espace la rouvrirait */
+document.addEventListener('change', function(e) {
+    if (e.target.tagName === 'SELECT' && !_focusParTab) e.target.blur();
 });
 
 /* Anti-rebond requestAnimationFrame : le recalcul de densité de la barre
@@ -247,8 +222,6 @@ function _onResize() {
        redimensionnement ; on ne fait que recalculer les canvas. */
     resizeAnimCanvas();
     resizeGraphCanvas();
-    _updateToolbarDensity();
-    _updateTabsScrollBtns();
 }
 
 window.addEventListener('resize', function () {
@@ -279,11 +252,10 @@ function setMainTab(tab) {
     /* Un rejeu en cours sur l'onglet quitté garderait le bouton partagé
        "Tout rejouer" surligné sur le nouvel onglet. */
     _stopReplay();
-    /* Idem pour les menus ouverts : la barre d'onglets de runs est partagée,
-       un dropdown resté ouvert y ferait re-rendre la liste de l'autre onglet. */
-    _closeAllToolbarDropdowns();
-    if (_openDropdownId  !== null) closeRunDropdown();
-    if (_openDropdownIdE !== null) closeRunDropdownE();
+    fermerMenuCourse();
+    fermerEpingle();
+    if (_pinModeActive) togglePinMode();
+    oublierSurvol();
     activeTab = tab;
     validTabs.forEach(function (t) {
         var sec = document.getElementById('section-' + t);
@@ -291,32 +263,20 @@ function setMainTab(tab) {
         if (sec) sec.style.display = (t === tab) ? '' : 'none';
         if (btn) btn.classList.toggle('active', t === tab);
     });
-    /* Runs sauvegardées */
-    if (tab === 'champ-electrique') {
-        renderSavedRunsE();
-        _buildGraphCtrl();
-    } else {
-        renderSavedRuns();
-        _buildGraphCtrl();
-    }
-    /* Repère et zoom : réglages propres à chaque onglet. Les projections n'ont
-       pas d'objet entre des armatures, ni « Armatures » en pesanteur. */
+    majLegende();
+    _buildGraphCtrl();
+    /* Une commande sans objet dans un onglet est absente : pas de projection
+       entre des armatures, ni d'armatures en pesanteur. */
     var elec = (tab === 'champ-electrique');
-    _updateAxisModeBtn();
+    _majRepere();
     _majBoutonsVue();
-    document.getElementById('btn-vue-dropdown').disabled = elec;
-    document.getElementById('btn-adapter').style.display = elec ? 'none' : '';
-    var btnArm = document.getElementById('btn-zoom-armatures');
-    if (btnArm) btnArm.style.display = elec ? '' : 'none';
+    document.getElementById('sel-vue').style.display = elec ? 'none' : '';
+    document.getElementById('btn-zoom-armatures').style.display = elec ? '' : 'none';
 
     /* Le rejeu vient d'être interrompu : les deux boutons Lancer/Pause doivent
        repasser sur le libellé correspondant à leur simulation. */
     _updatePlayBtn();
     _updatePlayBtnE();
-
-    /* Le groupe de gauche vient de changer de contenu (Zoom ↔ rien) : sa largeur
-       n'est plus la même, la densité doit être réévaluée. */
-    _updateToolbarDensity();
 
     history.replaceState(null, '', location.pathname + '#' + tab);
 }
@@ -334,17 +294,18 @@ function _departImpossible() {
 
 function togglePause() {
     if (_replaySessionActive) {
-        /* L'animation "tout rejouer" est en cours : le bouton pilote sa pause/reprise */
-        _replayPlaying = !_replayPlaying;
-        var btnR = document.getElementById('btn-tout-rejouer');
-        if (btnR) btnR.classList.toggle('active', _replayPlaying);
-        _updatePlayBtn();
-        return;
+        /* Le bouton pilote le rejeu ; une fois fini, il lance la simulation */
+        if (_replayT < _replayMaxT) {
+            _replayPlaying = !_replayPlaying;
+            _updatePlayBtn();
+            return;
+        }
+        _stopReplay();
     }
     if (sim.t === 0 && sim.paused && _departImpossible()) return;
     if (sim.ended) {
-        /* Remettre à zéro automatiquement si la simulation est terminée */
-        resetSimAnim();
+        /* Remise à zéro automatique : rien n'a changé, les épingles restent */
+        resetSimAnim(true);
         commitGraphBounds();
         sim.paused = false;
     } else {
@@ -401,50 +362,48 @@ function commitGraphBounds() {
     sim.graphBounds = gb;
 }
 
-/* Bouton "Adapter" (champ de pesanteur uniquement) : recadre la vue et le graphe
-   sur la run la plus grande (courante + runs sauvegardées visibles) — utile après
-   avoir adapté le graphe à une seule run sauvegardée (bouton "Adapter" d'un onglet
-   de run), pour revenir au cadrage combiné par défaut. */
+/* Vue d'ensemble de la scène et des graphes, toutes simulations visibles */
 function adapterVue() {
     expandBoundsGlobal();
     recadrer(sim);
     commitGraphBounds();
 }
 
-function resetSimAnim() {
+/* « Adapter », au-dessus des graphes */
+function adapterGraphes() {
+    if (activeTab === 'champ-electrique') commitGraphBoundsE(); else commitGraphBounds();
+}
+
+/* Appelée à chaque changement de réglage : les épingles de la simulation en
+   cours disparaissent avec elle, sauf si l'on relance sans rien changer. */
+function resetSimAnim(garderEpingles) {
+    var epingles = sim.analysisPoints;
     _stopReplay();
     sim.paused = true;
     resetSim();
+    if (garderEpingles === true) sim.analysisPoints = epingles;
     expandBoundsGlobal();
     _updateCurrentRunColor();
     _updatePlayBtn();
+    Saisie.maj();
+}
+
+/* État et libellé d'un bouton Lancer / Pause */
+function _majLecture(id, idSave, enCours, reprise, nbSaved, fini) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.textContent = enCours ? trad('⏸ Pause') : reprise ? trad('▶ Reprendre') : trad('▶ Lancer');
+    btn.className   = 'btn ' + (enCours ? 'btn-pause' : 'btn-play');
+    _updateSaveBtn(document.getElementById(idSave), nbSaved, fini);
+    _majToutRejouer();
 }
 
 function _updatePlayBtn() {
-    var btn = document.getElementById('btn-playpause');
-    if (!btn) return;
-    if (_replaySessionActive) {
-        if (_replayPlaying) {
-            btn.textContent = trad('⏸ Pause');
-            btn.className = 'btn btn-pause';
-        } else {
-            btn.textContent = trad('▶ Reprendre');
-            btn.className = 'btn btn-play';
-        }
-        return;
-    }
-    if (sim.paused || sim.ended) {
-        btn.textContent = trad('▶ Lancer');
-        btn.className = 'btn btn-play';
-    } else {
-        btn.textContent = trad('⏸ Pause');
-        btn.className = 'btn btn-pause';
-    }
-    var btnSave = document.getElementById('btn-save');
-    if (btnSave) {
-        _updateSaveBtn(btnSave, savedRuns.length, sim.ended);
-    }
-    _updateToutRejouerBtn();
+    var rejeu = _replaySessionActive;
+    _majLecture('btn-playpause', 'btn-save',
+        rejeu ? _replayPlaying : !(sim.paused || sim.ended),
+        rejeu ? _replayT < _replayMaxT : sim.t > 0 && !sim.ended,
+        savedRuns.length, sim.ended);
 }
 
 /* ─────────────────────────────────────────────────
@@ -457,30 +416,12 @@ function _updateSaveBtn(btn, nbSaved, ended) {
     btn.textContent = trad('✦ Sauvegarder ({a}/{b})', { a: nbSaved, b: MAX_SAVED_RUNS });
     btn.disabled = (nbSaved >= MAX_SAVED_RUNS) || !ended;
     if (nbSaved >= MAX_SAVED_RUNS) {
-        btn.title = trad('Maximum de {a} simulations sauvegardées atteint — supprimez-en une (✕ sur son onglet) pour en enregistrer une nouvelle.', { a: MAX_SAVED_RUNS });
+        btn.title = trad('Maximum de {a} simulations sauvegardées atteint — supprimez-en une (✕ dans la légende) pour en enregistrer une nouvelle.', { a: MAX_SAVED_RUNS });
     } else if (!ended) {
         btn.title = trad('Disponible une fois la simulation terminée.');
     } else {
         btn.title = trad('Conserver cette simulation pour la comparer aux suivantes.');
     }
-}
-
-/* ─────────────────────────────────────────────────
-   Bouton "Tout rejouer" — grisé quand il n'a rien à rejouer
-   Il retournait silencieusement sans rien faire s'il n'y avait aucune
-   simulation sauvegardée sur l'onglet courant.
-───────────────────────────────────────────────── */
-function _updateToutRejouerBtn() {
-    var btn = document.getElementById('btn-tout-rejouer');
-    if (!btn) return;
-    /* Même décompte que la garde de toutRejouer / toutRejouerE */
-    var n = (activeTab === 'champ-electrique')
-        ? _visibleSavedRunsE().length
-        : savedRuns.length;
-    btn.disabled = (n === 0);
-    btn.title = (n === 0)
-        ? trad('Sauvegardez au moins une simulation (✦) pour pouvoir les rejouer ensemble.')
-        : trad('Rejouer simultanément les simulations sauvegardées.');
 }
 
 /* ─────────────────────────────────────────────────
@@ -594,44 +535,22 @@ function toggleVecSumF() {
 /* ─────────────────────────────────────────────────
    Conditions initiales
 ───────────────────────────────────────────────── */
-function onSliderMass(v) {
-    sim.mass = parseFloat(v);
-    document.getElementById('lbl-mass').textContent = fmt(sim.mass, 2);
+/* Appelées par le curseur et par le champ de saisie, avec la valeur exacte */
+function _regler(cle, curseur, v) {
+    sim[cle] = parseFloat(v);
+    _setSl(curseur, sim[cle]);
     resetSimAnim();
 }
-function onSliderX0(v) {
-    sim.x0 = parseFloat(v);
-    _setTxt('lbl-x0', fmt(sim.x0, 0));
-    resetSimAnim();
-}
-function onSliderH(v) {
-    sim.h = parseFloat(v);
-    document.getElementById('lbl-h').textContent = fmt(sim.h, 0);
-    resetSimAnim();
-}
-function onSliderV0(v) {
-    sim.v0 = parseFloat(v);
-    document.getElementById('lbl-v0').textContent = fmt(sim.v0, 0);
-    resetSimAnim();
-}
-function onSliderAlpha(v) {
-    sim.alpha = parseFloat(v);
-    document.getElementById('lbl-alpha').textContent = fmt(sim.alpha, 0);
-    resetSimAnim();
-}
+function onSliderMass(v)  { _regler('mass',  'sl-mass',  v); }
+function onSliderX0(v)    { _regler('x0',    'sl-x0',    v); }
+function onSliderH(v)     { _regler('h',     'sl-h',     v); }
+function onSliderV0(v)    { _regler('v0',    'sl-v0',    v); }
+function onSliderAlpha(v) { _regler('alpha', 'sl-alpha', v); }
 
-/* ─────────────────────────────────────────────────
-   Pesanteur
-───────────────────────────────────────────────── */
+/* 9,81 est la seule valeur usuelle à ne pas tomber sur un cran du curseur : le
+   cran 9,8 la vaut donc. Au clavier, 9,8 reste 9,8. */
 function onSliderG(v) {
-    var val = parseFloat(v);
-    /* 9,81 est la seule valeur à ne pas tomber sur un cran (min 1, pas 0,1) :
-       le cran 9,8 la vaut donc exactement. Aimant volontairement étroit — à
-       ±0,2 il avalait aussi 9,7, 9,9 et 10,0. */
-    if (Math.abs(val - 9.8) < 0.05) val = 9.81;
-    sim.g = val;
-    document.getElementById('lbl-g').textContent = fmt(sim.g, 2);
-    resetSimAnim();
+    _regler('g', 'sl-g', Math.abs(parseFloat(v) - 9.8) < 0.05 ? 9.81 : v);
 }
 
 /* ─────────────────────────────────────────────────
@@ -648,17 +567,8 @@ function toggleFriction() {
    Vent
 ───────────────────────────────────────────────── */
 function onSliderWind(v) {
-    var val = parseFloat(v);
-    /* Pas d'aimantation : 0 tombe exactement sur un cran (min -5, pas 0,1).
-       L'ancien aimant à ±0,15 rendait ±0,1 N inaccessible pour rien. */
-    sim.windForce = val;
-    var lbl = document.getElementById('lbl-wind');
-    if (lbl) {
-        var sign = val > 0 ? '+' : '';
-        lbl.textContent = sign + fmt(val, 1);
-    }
-    _updateWindTrack(val);
-    resetSimAnim();
+    _updateWindTrack(parseFloat(v));
+    _regler('windForce', 'sl-wind', v);
 }
 
 function _updateWindTrack(v) {
@@ -701,14 +611,13 @@ function _syncAllUI() {
         '×' + sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 
     /* Conditions initiales */
-    _setSl('sl-mass',  sim.mass);    _setTxt('lbl-mass',  fmt(sim.mass, 2));
-    _setSl('sl-x0',    sim.x0);      _setTxt('lbl-x0',    fmt(sim.x0, 0));
-    _setSl('sl-h',     sim.h);       _setTxt('lbl-h',     fmt(sim.h, 0));
-    _setSl('sl-v0',    sim.v0);      _setTxt('lbl-v0',    fmt(sim.v0, 0));
-    _setSl('sl-alpha', sim.alpha);   _setTxt('lbl-alpha', fmt(sim.alpha, 0));
-    _setSl('sl-g',     sim.g);       _setTxt('lbl-g',     fmt(sim.g, 2));
-    _setSl('sl-wind',  sim.windForce);
-    onSliderWind(sim.windForce);     /* met à jour label + track */
+    _setSl('sl-mass',  sim.mass);
+    _setSl('sl-x0',    sim.x0);
+    _setSl('sl-h',     sim.h);
+    _setSl('sl-v0',    sim.v0);
+    _setSl('sl-alpha', sim.alpha);
+    _setSl('sl-g',     sim.g);
+    onSliderWind(sim.windForce);     /* remet aussi la simulation au départ */
     _setSl('sl-deltat', sim.deltaT); _setTxt('lbl-deltat', fmt(sim.deltaT, 2));
 
     /* Modes */
@@ -722,7 +631,6 @@ function _syncAllUI() {
     /* Cases à cocher */
     _setChk('chk-field-g',      sim.showFieldG);
     _setChk('chk-hover-coords', sim.hoverShowCoords);
-    _setChk('chk-pin-coords',   pinShowCoords);
 
     _updatePlayBtn();
 }
@@ -743,98 +651,62 @@ function _setChk(id, val) {
 }
 
 /* ═════════════════════════════════════════════════
-   Densité de la barre d'outils
+   Saisie au clavier (js/saisie.js)
    ─────────────────────────────────────────────────
-   Le groupe de gauche (Repère, Vue, Vecteurs, Épingler, Zoom) ne se
-   comprime pas : sur fenêtre étroite il écrasait donc entièrement le
-   groupe de droite (onglets de simulations sauvegardées, Adapter, Tout
-   rejouer), qui disparaissait sous son overflow:hidden sans aucun signe.
-
-   Plutôt qu'un point de rupture en px — les largeurs dépendent des polices
-   en clamp(), donc du viewport — on mesure la place réellement occupée et
-   on resserre les libellés d'un cran tant que le groupe de droite n'a pas
-   son minimum vital. Chaque bouton raccourci conserve son intitulé complet
-   en title, donc rien n'est perdu.
+   Le champ appelle la même fonction que le curseur, avec la valeur exacte, qui
+   peut tomber entre deux crans.
 ═════════════════════════════════════════════════ */
-
-/* Libellés par niveau de densité ('' = complet, puis de plus en plus court) */
-var _TOOLBAR_DENSITY_LEVELS = ['', 'tb-compact', 'tb-mini', 'tb-micro'];
-var _TOOLBAR_LABELS = {
-    '': {
-        axisOrtho: trad('Repère : Orthonormé'), axisAdapt: trad('Repère : Adapté'),
-        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Recadrer')
-    },
-    'tb-compact': {
-        axisOrtho: trad('Orthonormé'), axisAdapt: trad('Adapté'),
-        vecteurs: trad('Vecteurs ▾'), pin: trad('Épingler 📍'), zoomDefault: trad('Recadrer')
-    },
-    'tb-mini': {
-        axisOrtho: trad('Ortho'), axisAdapt: trad('Adapté'),
-        vecteurs: trad('Vect. ▾'), pin: '📍', zoomDefault: '⟲'
-    }
-};
-/* Dernier cran : sans + ni −, la molette et le pincement suffisent */
-_TOOLBAR_LABELS['tb-micro'] = _TOOLBAR_LABELS['tb-mini'];
-
-/* Place minimale à laisser au groupe de droite avant de resserrer le groupe
-   de gauche d'un cran. Elle dépend du niveau : au niveau complet, la droite
-   comprend encore le libellé "SIMULATIONS SAUVEGARDÉES :" (~130 px) en plus
-   des deux boutons d'action et d'au moins un onglet de run. */
-var _TOOLBAR_RIGHT_MIN = { '': 330, 'tb-compact': 210, 'tb-mini': 190, 'tb-micro': 0 };
-
-var _toolbarDensity = '';
-
-/* Applique les libellés d'un niveau (sans mesurer) */
-function _applyToolbarDensity(level) {
-    _toolbarDensity = level;
-    var tb = document.getElementById('anim-toolbar');
-    if (tb) {
-        tb.classList.toggle('tb-compact', level === 'tb-compact');
-        tb.classList.toggle('tb-mini',    level === 'tb-mini' || level === 'tb-micro');
-        tb.classList.toggle('tb-micro',   level === 'tb-micro');
-    }
-    var L = _TOOLBAR_LABELS[level];
-    _setBtnLabel('btn-vecteurs-dropdown', L.vecteurs,    trad('Affichage des vecteurs'));
-    _setBtnLabel('btn-pin-mode',          L.pin,         trad('Épingler un point de la trajectoire'));
-    _setBtnLabel('btn-zoom-default',      L.zoomDefault, trad('Revenir à la vue d\'ensemble'));
-    _updateAxisModeBtn();   /* pioche les libellés dans le niveau courant */
-    _lockAxisBtnWidth();
+/* min décimales au moins, max au plus si la valeur en demande davantage */
+function fmtSaisie(v, min, max) {
+    var d = min;
+    while (d < max && Math.abs(v - parseFloat(v.toFixed(d))) > 1e-9 * Math.max(1, Math.abs(v))) d++;
+    if (parseFloat(v.toFixed(d)) === 0) v = 0;
+    return fmt(v, d).replace('-', '−');
 }
 
-function _setBtnLabel(id, txt, title) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.textContent = txt;
-    el.title = title;
-}
-
-/* Choisit le niveau le plus généreux qui laisse sa place au groupe de droite */
-function _updateToolbarDensity() {
-    var tb   = document.getElementById('anim-toolbar');
-    var left = document.querySelector('.toolbar-left');
-    if (!tb || !left) return;
-    for (var i = 0; i < _TOOLBAR_DENSITY_LEVELS.length; i++) {
-        var level = _TOOLBAR_DENSITY_LEVELS[i];
-        _applyToolbarDensity(level);
-        /* scrollWidth : largeur réellement occupée par le groupe de gauche,
-           qui ne peut pas se comprimer (flex-shrink: 0). */
-        if (tb.clientWidth - left.scrollWidth >= _TOOLBAR_RIGHT_MIN[level]) break;
-        /* Dernier niveau atteint : on s'y tient, c'est le plancher. */
+function _lierSaisies() {
+    function lier(cle, min, max, dMin, dMax, lire, regler) {
+        Saisie.lier({
+            champ: 'num-' + cle, curseur: 'sl-' + cle, min: min, max: max, decimales: dMax,
+            lire: function() { return fmtSaisie(lire(), dMin, dMax); },
+            /* Une valeur retapée à l'identique n'efface pas la simulation */
+            regler: function(v) { if (Math.abs(v - lire()) > 1e-9) regler(v); }
+        });
     }
+    /* Le curseur porte la valeur, puis la fonction la lit avec son exposant */
+    function parCurseur(id, f) { return function(v) { _setSl(id, v); f(); }; }
+
+    lier('v0',    0,   40, 0, 2, function() { return sim.v0; },        onSliderV0);
+    lier('alpha', 0,   90, 0, 1, function() { return sim.alpha; },     onSliderAlpha);
+    lier('x0',    -20, 20, 0, 2, function() { return sim.x0; },        onSliderX0);
+    lier('h',     0,   20, 0, 2, function() { return sim.h; },         onSliderH);
+    lier('g',     1,   20, 2, 2, function() { return sim.g; },         function(v) { _regler('g', 'sl-g', v); });
+    lier('mass',  0.1, 2,  2, 2, function() { return sim.mass; },      onSliderMass);
+    lier('wind',  -5,  5,  1, 1, function() { return sim.windForce; }, onSliderWind);
+
+    lier('e-v0',    0,    9.99, 2, 2, function() { return simE.v0 / Math.pow(10, simE.expV0); },
+         parCurseur('sl-e-v0', onChangeEV0));
+    lier('e-alpha', -45,  45,   0, 1, function() { return simE.alpha; },   onSliderEAlpha);
+    lier('e-E',     -9.9, 9.9,  1, 1, function() { return simE.E / Math.pow(10, simE.expE); },
+         parCurseur('sl-e-E', onChangeEE));
+    lier('e-L',     5,    50,   1, 1, function() { return simE.L * 100; }, onSliderEL);
+    lier('e-gap',   0.02, 0.20, 2, 2, function() { return simE.e; },       onSliderEGap);
 }
 
 /* ─────────────────────────────────────────────────
-   Mode repère (orthonormé / adapté)
+   Repère (orthonormé / adapté), propre à chaque onglet
 ───────────────────────────────────────────────── */
-function _updateAxisModeBtn() {
-    var btn = document.getElementById('btn-axis-mode');
-    if (!btn) return;
-    var L      = _TOOLBAR_LABELS[_toolbarDensity];
-    var isOrtho = (_simActive().axisMode === 'ortho');
-    btn.textContent = isOrtho ? L.axisOrtho : L.axisAdapt;
-    btn.title = isOrtho ? trad('Repère : Orthonormé — cliquer pour changer')
-                        : trad('Repère : Adapté — cliquer pour changer');
-    btn.classList.toggle('active', !isOrtho);
+function _majRepere() {
+    var ortho = (_simActive().axisMode === 'ortho');
+    [['btn-axis-ortho', ortho], ['btn-axis-adapt', !ortho]].forEach(function(b) {
+        var el = document.getElementById(b[0]);
+        el.classList.toggle('active', b[1]);
+        el.setAttribute('aria-pressed', String(b[1]));
+    });
+}
+
+function choisirRepere(mode) {
+    if (_simActive().axisMode !== mode) toggleAxisMode();
 }
 
 /* s : simulation dont on change le repère, celle de l'onglet ouvert par défaut */
@@ -844,33 +716,7 @@ function toggleAxisMode(s) {
     s.axisMode = (s.axisMode === 'ortho') ? 'adapted' : 'ortho';
     cadrerVue(s);
     if (!s.vueAuto) _redimVue(s, avant, false);
-    _updateAxisModeBtn();
-}
-
-/* Fige la largeur du bouton Repère sur le plus long de ses deux états, pour
-   qu'il ne saute pas d'une largeur à l'autre au clic. Remesuré à chaque
-   changement de densité ET à chaque resize : la police du bouton étant en
-   clamp(), une largeur figée une fois pour toutes au chargement finissait
-   par tronquer le libellé ou laisser un blanc. */
-function _lockAxisBtnWidth() {
-    var btn = document.getElementById('btn-axis-mode');
-    if (!btn) return;
-    var L = _TOOLBAR_LABELS[_toolbarDensity];
-    var current = btn.textContent;
-    btn.style.width = '';
-    btn.textContent = L.axisOrtho;
-    var w = btn.offsetWidth;
-    btn.textContent = L.axisAdapt;
-    if (btn.offsetWidth > w) w = btn.offsetWidth;
-    btn.textContent = current;
-    btn.style.width = w + 'px';
-}
-
-function togglePinMode() {
-    _pinModeActive = !_pinModeActive;
-    var btn = document.getElementById('btn-pin-mode');
-    if (btn) btn.classList.toggle('active', _pinModeActive);
-    if (_animCanvas) _animCanvas.classList.toggle('epingler', _pinModeActive);
+    _majRepere();
 }
 
 /* ─────────────────────────────────────────────────
@@ -881,10 +727,7 @@ var _replaySessionActive = false;
 var _replayT       = 0;
 var _replayMaxT    = 0;
 
-/* Interrompt le rejeu "Tout rejouer" dans les DEUX onglets et éteint le bouton.
-   Le bouton #btn-tout-rejouer étant partagé, une session de rejeu laissée active
-   sur un onglet le gardait surligné (et continuait d'avancer) après un
-   "Remettre à zéro", un déplacement de slider ou un changement d'onglet. */
+/* Quitte le rejeu, dans les deux onglets */
 function _stopReplay() {
     _replayPlaying        = false;
     _replaySessionActive  = false;
@@ -892,161 +735,103 @@ function _stopReplay() {
     _replayPlayingE       = false;
     _replaySessionActiveE = false;
     _replayTE             = 0;
-    var btn = document.getElementById('btn-tout-rejouer');
-    if (btn) btn.classList.remove('active');
+    _majToutRejouer();
     _majTempsE();   /* l'échelle de temps redevient celle de la course en cours */
 }
 
+/* Durée du plus long des mouvements affichés, 0 s'il n'y en a aucun */
+function _dureeRejeu(runs) {
+    return runs.reduce(function(m, r) {
+        return r.hidden ? m : Math.max(m, r.graphData[r.graphData.length - 1].t);
+    }, 0);
+}
+
+/* Rejoue ensemble les simulations visibles. Chronomètre, pause, rembobinage et
+   graphes suivent alors l'horloge du rejeu. */
 function toutRejouer() {
     if (activeTab === 'champ-electrique') { toutRejouerE(); return; }
-    if (savedRuns.length === 0) return;
-    _replayMaxT = 0;
-    for (var i = 0; i < savedRuns.length; i++) {
-        var data = savedRuns[i].graphData;
-        if (data.length > 0) {
-            var last = data[data.length - 1].t;
-            if (last > _replayMaxT) _replayMaxT = last;
-        }
-    }
+    var T = _dureeRejeu(savedRuns), epingles = sim.analysisPoints;
+    if (!T) return;
+    _replayMaxT = T;
     _replayT = 0;
     _replayPlaying = true;
     _replaySessionActive = true;
     sim.paused = true;
     resetSim();
+    sim.analysisPoints = epingles;
+    commitGraphBounds();
     _updatePlayBtn();
-    var btn = document.getElementById('btn-tout-rejouer');
-    if (btn) btn.classList.add('active');
 }
 
 function toutRejouerE() {
-    var visible = _visibleSavedRunsE();
-    if (visible.length === 0) return;
-    _replayMaxTE = 0;
-    for (var i = 0; i < visible.length; i++) {
-        var data = visible[i].graphData;
-        if (data.length > 0) {
-            var last = data[data.length - 1].t;
-            if (last > _replayMaxTE) _replayMaxTE = last;
-        }
-    }
+    var T = _dureeRejeu(_visibleSavedRunsE()), epingles = simE.analysisPoints;
+    if (!T) return;
+    _replayMaxTE = T;
     _replayTE = 0;
     _replayPlayingE = true;
     _replaySessionActiveE = true;
     simE.paused = true;
     resetSimE();
+    simE.analysisPoints = epingles;
+    commitGraphBoundsE();
     _majTempsE();
     _updatePlayBtnE();
-    var btn = document.getElementById('btn-tout-rejouer');
-    if (btn) btn.classList.add('active');
 }
 
+/* Une simulation vient d'être masquée, affichée ou supprimée pendant le rejeu */
+function _majDureeRejeu() {
+    if (_replaySessionActive) {
+        _replayMaxT = _dureeRejeu(savedRuns);
+        _replayT = Math.min(_replayT, _replayMaxT);
+        if (!_replayMaxT) _stopReplay();
+        _updatePlayBtn();
+    }
+    if (_replaySessionActiveE) {
+        _replayMaxTE = _dureeRejeu(_visibleSavedRunsE());
+        _replayTE = Math.min(_replayTE, _replayMaxTE);
+        if (!_replayMaxTE) _stopReplay(); else _majTempsE();
+        _updatePlayBtnE();
+    }
+}
+
+/* Adapte la scène et les graphes à une seule simulation. Comme après un zoom,
+   la vue reste ainsi jusqu'à « Recadrer » (« Adapter » pour les graphes). */
 function adapterVueRun(id) {
-    var run = savedRuns.find(function(r) { return r.id === id; });
+    var s   = _simActive();
+    var run = _courses().find(function(r) { return r.id === id; });
     if (!run) return;
-
-    /* ── Animation ── */
-    var xMin = 0, xMax = 1, yMax = 1;
-    for (var j = 0; j < run.trajPoints.length; j++) {
-        if (run.trajPoints[j].x < xMin) xMin = run.trajPoints[j].x;
-        if (run.trajPoints[j].x > xMax) xMax = run.trajPoints[j].x;
-        if (run.trajPoints[j].y > yMax) yMax = run.trajPoints[j].y;
-    }
-    sim.xMin = xMin;
-    sim.xMax = xMin < 0 ? Math.max(xMax, -0.15 * xMin) : Math.max(xMax, 2);
-    sim.yMax = Math.max(yMax, run.h + 1, 1);
-    cadrerVue(sim);
-    recadrer(sim);
-
-    /* ── Graphes : recalcul des bornes depuis les données de cette run ── */
-    var data = run.graphData;
-    if (data.length === 0) return;
-    var d0 = data[0];
-    var gb = {
-        t:  { min: 0, max: 0 },
-        x:  { min: Math.min(d0.x, 0), max: Math.max(d0.x, 0.01) },
-        y:  { min: 0, max: Math.max(d0.y, 0.01) },
-        vx: { min: d0.vx, max: d0.vx },
-        vy: { min: d0.vy, max: d0.vy },
-        ax: { min: d0.ax, max: d0.ax },
-        ay: { min: d0.ay, max: d0.ay }
-    };
-    for (var j = 1; j < data.length; j++) {
-        var d = data[j];
-        if (d.t  > gb.t.max)  gb.t.max  = d.t;
-        if (d.x  < gb.x.min)  gb.x.min  = d.x;
-        if (d.x  > gb.x.max)  gb.x.max  = d.x;
-        if (d.vx > gb.vx.max) gb.vx.max = d.vx;
-        if (d.vx < gb.vx.min) gb.vx.min = d.vx;
-        if (d.vy > gb.vy.max) gb.vy.max = d.vy;
-        if (d.vy < gb.vy.min) gb.vy.min = d.vy;
-        if (d.ax > gb.ax.max) gb.ax.max = d.ax;
-        if (d.ax < gb.ax.min) gb.ax.min = d.ax;
-        if (d.ay > gb.ay.max) gb.ay.max = d.ay;
-        if (d.ay < gb.ay.min) gb.ay.min = d.ay;
-        if (d.y  > gb.y.max)  gb.y.max  = d.y;
-    }
-    if (gb.x.min === 0) gb.x.max = Math.max(gb.x.max, 1);
-    gb.y.max = Math.max(gb.y.max, run.h + 1, 1);
-    gb.y.min = 0;
-    sim.graphBounds = gb;
+    if (run.hidden) masquerCourse(id);
+    voirCadre(s, (s === simE) ? cadreE(run.xMax, run.yMax, run.yTraj) : cadreP(run.xMin, run.xMax, run.yMax));
+    s.graphBounds = JSON.parse(JSON.stringify(run.graphBounds));
 }
 
 /* ─────────────────────────────────────────────────
    Sauvegarde de runs
 ───────────────────────────────────────────────── */
 var _currentRunColor = SAVE_COLORS[0];
-var _pinModeActive   = false;
-var _openDropdownId  = null;
-
-/* ── Options d'affichage des points épinglés ── */
-var pinShowVecPos    = false;
-var pinShowVecVit    = true;
-var pinShowVecAcc    = false;
-var pinShowVecForces = false;
-var pinShowVecSumF   = false;
-var pinShowCoords    = true;
-
-function togglePinVec(key) {
-    switch(key) {
-        case 'pos':    pinShowVecPos    = !pinShowVecPos;    break;
-        case 'vit':    pinShowVecVit    = !pinShowVecVit;    break;
-        case 'acc':    pinShowVecAcc    = !pinShowVecAcc;    break;
-        case 'forces': pinShowVecForces = !pinShowVecForces; break;
-        case 'sumf':   pinShowVecSumF   = !pinShowVecSumF;  break;
-    }
-    document.getElementById('pin-vec-btn-' + key).classList.toggle('active',
-        key === 'pos'    ? pinShowVecPos    :
-        key === 'vit'    ? pinShowVecVit    :
-        key === 'acc'    ? pinShowVecAcc    :
-        key === 'forces' ? pinShowVecForces : pinShowVecSumF);
+/* Le numéro d'une simulation est le rang de sa couleur : il ne change pas quand
+   on en supprime une autre. La simulation en cours garde sa couleur tant
+   qu'elle est libre. */
+function _couleurLibre(runs, actuelle) {
+    var used = runs.map(function(r) { return r.color; });
+    if (SAVE_COLORS.indexOf(actuelle) !== -1 && used.indexOf(actuelle) === -1) return actuelle;
+    return SAVE_COLORS.find(function(c) { return used.indexOf(c) === -1; }) || COL_SANS_NUMERO;
 }
-
-function setPinShowCoords(val) {
-    pinShowCoords = val;
-}
-
-/* Les deux onglets ont chacun leur case "Afficher les coordonnées" : l'état est
-   donc porté par sim / simE (et non par un global unique, qui rendait les deux
-   cases désynchronisées et obligeait à cliquer deux fois après un changement
-   d'onglet). draw.js le lit via sim.hoverShowCoords, sim étant permuté sur simE
-   pendant le rendu du champ électrique. */
-function setHoverShowCoords(val) {
-    var s = (activeTab === 'champ-electrique') ? simE : sim;
-    s.hoverShowCoords = val;
-}
+function numeroCourse(run) { return SAVE_COLORS.indexOf(run.color) + 1; }
 
 function _updateCurrentRunColor() {
-    var used = savedRuns.map(function(r) { return r.color; });
-    /* Ne change la couleur de la run en cours que si elle n'est plus disponible
-       (ex: vient d'être sauvegardée) — supprimer une autre run sauvegardée ne
-       doit jamais réattribuer une couleur déjà en cours d'utilisation. */
-    if (_currentRunColor && used.indexOf(_currentRunColor) === -1) return;
-    _currentRunColor = SAVE_COLORS.find(function(c) { return used.indexOf(c) === -1; }) || null;
+    _currentRunColor = _couleurLibre(savedRuns, _currentRunColor);
+}
+
+/* Les panneaux des deux onglets ont chacun leur case : l'état est porté par la
+   simulation, sim ou simE. */
+function setHoverShowCoords(val) {
+    _simActive().hoverShowCoords = val;
 }
 
 function sauvegarderRun() {
     if (!sim.ended || savedRuns.length >= MAX_SAVED_RUNS) return;
-    var color = _currentRunColor || SAVE_COLORS[0];
+    var color = _currentRunColor;
     savedRuns.push({
         id: _nextSaveId++,
         color: color,
@@ -1068,11 +853,9 @@ function sauvegarderRun() {
         yMax:         sim._ownYMax,
         maxT:         sim._ownMaxT,
         graphBounds:  JSON.parse(JSON.stringify(sim._ownGraphBounds || sim.graphBounds)),
-        showVecPos:    sim.showVecPos,
-        showVecVit:    sim.showVecVit,
-        showVecAcc:    sim.showVecAcc,
-        showVecForces: sim.showVecForces,
-        showVecSumF:   sim.showVecSumF,
+        /* Sans vecteurs au départ, pour ne pas charger la scène (⋯ les active) */
+        showVecPos: false, showVecVit: false, showVecAcc: false,
+        showVecForces: false, showVecSumF: false,
         hidden: false
     });
     renderSavedRuns();
@@ -1081,7 +864,6 @@ function sauvegarderRun() {
 }
 
 function supprimerSauvegardeRun(id) {
-    if (_openDropdownId === id) closeRunDropdown();
     savedRuns = savedRuns.filter(function(r) { return r.id !== id; });
     _updateCurrentRunColor();
     if (sim.energyCfg1.runId === id) sim.energyCfg1.runId = null;
@@ -1089,6 +871,7 @@ function supprimerSauvegardeRun(id) {
     expandBoundsGlobal();
     renderSavedRuns();
     _buildGraphCtrl();
+    _majDureeRejeu();
     _updatePlayBtn();
 }
 
@@ -1096,197 +879,8 @@ function masquerSauvegardeRun(id) {
     var run = savedRuns.find(function(r) { return r.id === id; });
     if (run) run.hidden = !run.hidden;
     expandBoundsGlobal();
+    _majDureeRejeu();
     renderSavedRuns();
-}
-
-/* ─────────────────────────────────────────────────
-   Onglets runs sauvegardées dans la toolbar
-───────────────────────────────────────────────── */
-function renderSavedRuns() {
-    var tabs = document.getElementById('saved-runs-tabs');
-    if (!tabs) return;
-    tabs.innerHTML = '';
-
-    if (savedRuns.length === 0) {
-        var empty = document.createElement('span');
-        empty.className = 'toolbar-empty';
-        empty.textContent = trad('Appuyer sur Sauvegarder à la fin d\'une simulation pour la conserver.');
-        empty.title = empty.textContent;   /* abrégé en … sur barre étroite */
-        tabs.appendChild(empty);
-        return;
-    }
-
-    for (var i = 0; i < savedRuns.length; i++) {
-        (function(run, idx) {
-            var tab = document.createElement('div');
-            tab.className = 'run-tab' + (run.hidden ? ' masque' : '') + (_openDropdownId === run.id ? ' expanded' : '');
-            tab.dataset.id = run.id;
-
-            var swatch = document.createElement('span');
-            swatch.className = 'run-tab-swatch';
-            swatch.style.background = run.color;
-            tab.appendChild(swatch);
-
-            var num = document.createElement('span');
-            num.className = 'run-tab-num';
-            num.textContent = trad('n°{n}', { n: idx + 1 });
-            tab.appendChild(num);
-
-            var btnHide = document.createElement('button');
-            btnHide.className = 'run-tab-btn';
-            btnHide.title = run.hidden ? trad('Afficher') : trad('Masquer');
-            btnHide.textContent = '👁';
-            btnHide.onclick = function(e) { e.stopPropagation(); masquerSauvegardeRun(run.id); };
-            tab.appendChild(btnHide);
-
-            var btnAdapt = document.createElement('button');
-            btnAdapt.className = 'run-tab-btn';
-            btnAdapt.title = trad('Adapter la vue à cette simulation');
-            btnAdapt.textContent = '🔍';
-            btnAdapt.onclick = function(e) { e.stopPropagation(); adapterVueRun(run.id); };
-            tab.appendChild(btnAdapt);
-
-            var btnExp = document.createElement('button');
-            btnExp.className = 'run-tab-btn';
-            btnExp.title = trad('Détails');
-            btnExp.textContent = _openDropdownId === run.id ? '▴' : '▾';
-            btnExp.onclick = function(e) { e.stopPropagation(); toggleRunDropdown(run.id); };
-            tab.appendChild(btnExp);
-
-            var btnDel = document.createElement('button');
-            btnDel.className = 'run-tab-btn run-tab-del';
-            btnDel.title = trad('Supprimer');
-            btnDel.textContent = '✕';
-            btnDel.onclick = function(e) { e.stopPropagation(); supprimerSauvegardeRun(run.id); };
-            tab.appendChild(btnDel);
-
-            tabs.appendChild(tab);
-        })(savedRuns[i], i);
-    }
-
-    if (_openDropdownId !== null) {
-        var openRun = savedRuns.find(function(r) { return r.id === _openDropdownId; });
-        if (openRun) _renderDropdown(openRun);
-        else closeRunDropdown();
-    }
-
-    /* Flèches de défilement — après que le DOM soit rendu */
-    setTimeout(_updateTabsScrollBtns, 0);
-}
-
-function _updateTabsScrollBtns() {
-    var el   = document.getElementById('saved-runs-tabs');
-    var btnL = document.getElementById('tabs-scroll-left');
-    var btnR = document.getElementById('tabs-scroll-right');
-    if (!el || !btnL || !btnR) return;
-    var overflows = el.scrollWidth > el.clientWidth + 2;
-    var atLeft    = el.scrollLeft <= 2;
-    var atRight   = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
-    btnL.classList.toggle('visible', overflows && !atLeft);
-    btnR.classList.toggle('visible', overflows && !atRight);
-}
-
-function scrollRunTabs(dir) {
-    var el = document.getElementById('saved-runs-tabs');
-    if (!el) return;
-    el.scrollLeft += dir * 120;
-    setTimeout(_updateTabsScrollBtns, 200);
-}
-
-function toggleRunDropdown(id) {
-    if (_openDropdownId === id) {
-        closeRunDropdown();
-    } else {
-        _openDropdownId = id;
-        var run = savedRuns.find(function(r) { return r.id === id; });
-        if (!run) return;
-        _renderDropdown(run);
-        renderSavedRuns();
-    }
-}
-
-function closeRunDropdown() {
-    _openDropdownId = null;
-    var dd = document.getElementById('run-tab-dropdown');
-    if (dd) dd.style.display = 'none';
-    renderSavedRuns();
-}
-
-function _renderDropdown(run) {
-    var dd = document.getElementById('run-tab-dropdown');
-    if (!dd) return;
-
-    dd.style.display = 'block';
-    dd.innerHTML = '';
-
-    var paramsDiv = document.createElement('div');
-    paramsDiv.className = 'run-drop-params';
-    var l1 = document.createElement('div'); l1.className = 'run-drop-line';
-    var l2 = document.createElement('div'); l2.className = 'run-drop-line';
-    ['m = ' + fmt(run.mass, 2) + ' kg',
-     'x₀ = ' + fmt(run.x0, 0) + ' m',
-     'h = ' + fmt(run.h, 0) + ' m',
-     'v₀ = ' + fmt(run.v0, 0) + ' m/s',
-     'α = ' + fmt(run.alpha, 0) + '°'
-    ].forEach(function(txt) {
-        var s = document.createElement('span'); s.className = 'run-drop-item';
-        s.textContent = txt; l1.appendChild(s);
-    });
-    ['g = ' + fmt(run.g, 2) + ' m/s²',
-     run.useFriction ? trad('Frottements') : trad('Sans frott.'),
-     trad('Vent : {a} N', { a: fmt(run.windForce, 1) })
-    ].forEach(function(txt) {
-        var s = document.createElement('span'); s.className = 'run-drop-item';
-        s.textContent = txt; l2.appendChild(s);
-    });
-    paramsDiv.appendChild(l1);
-    paramsDiv.appendChild(l2);
-    dd.appendChild(paramsDiv);
-
-    var vecsDiv = document.createElement('div');
-    vecsDiv.className = 'run-drop-vecs';
-
-    [
-        { key: 'showVecPos',    html: '<math><mover><mi>OM</mi><mo>&#x2192;</mo></mover></math>',                                                        color: '#2a6aaa' },
-        { key: 'showVecVit',    html: '<math><mover><mi>v</mi><mo>&#x2192;</mo></mover></math>',                                                          color: '#c03030' },
-        { key: 'showVecAcc',    html: '<math><mover><mi>a</mi><mo>&#x2192;</mo></mover></math>',                                                          color: '#2a8a50' },
-        { key: 'showVecForces', html: '<math><mover><mi>F</mi><mo>&#x2192;</mo></mover></math>',                                                          color: '#8e44ad' },
-        { key: 'showVecSumF',   html: '<math><mover><mrow><mi mathvariant="normal">&#x3A3;</mi><mi>F</mi></mrow><mo>&#x2192;</mo></mover></math>',        color: '#8d4e20' }
-    ].forEach(function(def) {
-        var b = document.createElement('button');
-        b.className = 'run-drop-vec-btn' + (run[def.key] ? ' active' : '');
-        b.style.color = def.color;
-        b.innerHTML = def.html;
-        b.onclick = function(e) { e.stopPropagation(); toggleSavedVec(run.id, def.key); };
-        vecsDiv.appendChild(b);
-    });
-    dd.appendChild(vecsDiv);
-    _positionRunDropdown(run.id);
-}
-
-/* Positionne le dropdown de détails sous son onglet, sans déborder de la barre.
-   Appelé APRÈS le remplissage : la largeur réelle du panneau dépend de son
-   contenu (min-width 200px, max-width 320px en CSS). L'ancien calcul, fait
-   avant remplissage, supposait 220px en dur et laissait donc déborder d'une
-   centaine de pixels sur le bord droit. */
-function _positionRunDropdown(runId) {
-    var dd = document.getElementById('run-tab-dropdown');
-    var tab = document.querySelector('.run-tab[data-id="' + runId + '"]');
-    var toolbar = document.getElementById('anim-toolbar');
-    if (!dd || !tab || !toolbar) return;
-    var tabRect = tab.getBoundingClientRect();
-    var tbRect  = toolbar.getBoundingClientRect();
-    var ddW     = dd.offsetWidth || 220;
-    var left    = tabRect.left - tbRect.left;
-    left = Math.max(0, Math.min(left, tbRect.width - ddW));
-    dd.style.left = left + 'px';
-}
-
-function toggleSavedVec(id, key) {
-    var run = savedRuns.find(function(r) { return r.id === id; });
-    if (!run) return;
-    run[key] = !run[key];
-    _renderDropdown(run);
 }
 
 /* ══════════════════════════════════════════════════
@@ -1303,16 +897,16 @@ function _departImpossibleE() {
 
 function togglePauseE() {
     if (_replaySessionActiveE) {
-        /* L'animation "tout rejouer" est en cours : le bouton pilote sa pause/reprise */
-        _replayPlayingE = !_replayPlayingE;
-        var btnRE = document.getElementById('btn-tout-rejouer');
-        if (btnRE) btnRE.classList.toggle('active', _replayPlayingE);
-        _updatePlayBtnE();
-        return;
+        if (_replayTE < _replayMaxTE) {
+            _replayPlayingE = !_replayPlayingE;
+            _updatePlayBtnE();
+            return;
+        }
+        _stopReplay();
     }
     if (simE.t === 0 && simE.paused && _departImpossibleE()) return;
     if (simE.ended) {
-        resetSimAnimE();
+        resetSimAnimE(true);
         commitGraphBoundsE();
         simE.paused = false;
     } else {
@@ -1325,40 +919,24 @@ function togglePauseE() {
 }
 
 function _updatePlayBtnE() {
-    var btn = document.getElementById('btn-e-playpause');
-    if (!btn) return;
-    if (_replaySessionActiveE) {
-        if (_replayPlayingE) {
-            btn.textContent = trad('⏸ Pause');
-            btn.className   = 'btn btn-pause';
-        } else {
-            btn.textContent = trad('▶ Reprendre');
-            btn.className   = 'btn btn-play';
-        }
-        return;
-    }
-    if (simE.paused || simE.ended) {
-        btn.textContent = trad('▶ Lancer');
-        btn.className   = 'btn btn-play';
-    } else {
-        btn.textContent = trad('⏸ Pause');
-        btn.className   = 'btn btn-pause';
-    }
-    var btnSave = document.getElementById('btn-e-save');
-    if (btnSave) {
-        _updateSaveBtn(btnSave, _visibleSavedRunsE().length, simE.ended);
-    }
-    _updateToutRejouerBtn();
+    var rejeu = _replaySessionActiveE;
+    _majLecture('btn-e-playpause', 'btn-e-save',
+        rejeu ? _replayPlayingE : !(simE.paused || simE.ended),
+        rejeu ? _replayTE < _replayMaxTE : simE.t > 0 && !simE.ended,
+        _visibleSavedRunsE().length, simE.ended);
 }
 
-function resetSimAnimE() {
+function resetSimAnimE(garderEpingles) {
+    var epingles = simE.analysisPoints;
     _stopReplay();
     simE.paused = true;
     resetSimE();
+    if (garderEpingles === true) simE.analysisPoints = epingles;
     expandBoundsGlobalE();
     _majTempsE();
     _updateCurrentRunColorE();
     _updatePlayBtnE();
+    Saisie.maj();
 }
 
 function setDisplayModeE(mode) {
@@ -1413,10 +991,14 @@ function _exposantV0(v0) {
     return Math.max(5, Math.min(7, Math.floor(Math.log(v0) / Math.LN10 + 1e-9)));
 }
 
+/* Même écriture pour E, de 10³ à 10⁵ V/m */
+function _exposantE(E) {
+    if (E === 0) return 4;
+    return Math.max(3, Math.min(5, Math.floor(Math.log(Math.abs(E)) / Math.LN10 + 1e-9)));
+}
+
 function _majV0E() {
-    var mant = simE.v0 / Math.pow(10, simE.expV0);
-    _setSl('sl-e-v0', mant);
-    _setTxt('lbl-e-v0', fmt(mant, 2));
+    _setSl('sl-e-v0', simE.v0 / Math.pow(10, simE.expV0));
     _setSl('e-v0-exp', simE.expV0);
     /* Le repère du curseur marque la vitesse par défaut, 2,27 × 10⁷ m/s */
     var tick = document.querySelector('.tick-e-v0');
@@ -1463,7 +1045,8 @@ function onSelectParticleE(v) {
     simE._modeParams[simE.armatureMode].particleIdx = simE.particleIdx;
     simE.q    = PARTICLES[simE.particleIdx].q;
     simE.mass = PARTICLES[simE.particleIdx].m;
-    if (!_reglerLimiteE('E', simE.E)) _restoreEFieldWidget(simE.E);
+    if (!_reglerLimiteE('E', simE.E)) simE.expE = _exposantE(simE.E);
+    _majEE();
     resetSimAnimE();
 }
 
@@ -1480,64 +1063,34 @@ function onChangeEV0() {
 function onSliderEAlpha(v) {
     _reglerLimiteE('alpha', parseFloat(v), 1);
     _setSl('sl-e-alpha', simE.alpha);
-    _setTxt('lbl-e-alpha', simE.alpha);
     resetSimAnimE();
 }
 
-/* Bornes de la mantisse, identiques aux min/max de l'input — que le navigateur
-   n'applique PAS à la frappe : sans ce garde-fou, taper 50 donnait E = 5×10⁵
-   affiché « 50 × 10⁴ », une écriture scientifique fausse sous les yeux de la
-   classe. */
-var E_MANT_MIN = -9.9;
-var E_MANT_MAX =  9.9;
+/* ── E : une valeur, positive ou négative, et un exposant ── */
+function _majEE() {
+    _setSl('sl-e-E', simE.E / Math.pow(10, simE.expE));
+    _setSl('e-field-exp', simE.expE);
+}
 
-function onEFieldChange() {
-    var mant = parseFloat(document.getElementById('e-field-mantisse').value);
-    var exp  = parseInt(document.getElementById('e-field-exp').value);
-    /* Champ vide ou saisie en cours ("-", "1."). On garde la dernière valeur
-       valide sans réécrire le widget : le réécrire déplacerait le curseur de
-       saisie à chaque frappe. La remise en forme a lieu à la validation
-       (onEFieldCommit, sur change/blur). */
-    if (isNaN(mant)) return;
-    mant = Math.round(mant * 10) / 10;
-    if (mant < E_MANT_MIN) mant = E_MANT_MIN;
-    if (mant > E_MANT_MAX) mant = E_MANT_MAX;
+function onChangeEE() {
+    var exp   = parseInt(document.getElementById('e-field-exp').value);
+    var mant  = Math.round(parseFloat(document.getElementById('sl-e-E').value) * 10);
     simE.expE = exp;
-    if (!_reglerLimiteE('E', mant * Math.pow(10, exp))) _restoreEFieldWidget(simE.E);
+    /* Valeur limitée : on l'écrit avec l'exposant qui lui convient */
+    if (!_reglerLimiteE('E', mant * Math.pow(10, exp - 1))) simE.expE = _exposantE(simE.E);
+    _majEE();
     resetSimAnimE();
-}
-
-/* Fin de saisie : le widget est remis en cohérence avec la valeur réellement
-   utilisée (bornée et arrondie au dixième). */
-function onEFieldCommit() {
-    _restoreEFieldWidget(simE.E);
-    _echellesVecteursE();   /* l'exposant affiché a pu changer */
-}
-
-function _restoreEFieldWidget(E) {
-    var absE = Math.abs(E);
-    var exp  = absE > 0 ? Math.floor(Math.log10(absE)) : 4;
-    exp = Math.max(3, Math.min(5, exp));
-    var mant = E / Math.pow(10, exp);   // conserve le signe
-    mant = Math.round(mant * 10) / 10;
-    var mantEl = document.getElementById('e-field-mantisse');
-    var expEl  = document.getElementById('e-field-exp');
-    if (mantEl) mantEl.value = mant.toFixed(1);
-    if (expEl)  expEl.value  = exp;
-    simE.expE = exp;
 }
 
 function onSliderEL(v) {
     _reglerLimiteE('L', parseFloat(v) / 100, 0.005);
     _setSl('sl-e-L', simE.L * 100);
-    _setTxt('lbl-e-L', fmt(simE.L * 100, 1));
     resetSimAnimE();
 }
 
 function onSliderEGap(v) {
     _reglerLimiteE('e', parseFloat(v), 0.01);
     _setSl('sl-e-gap', simE.e);
-    _setTxt('lbl-e-gap', fmt(simE.e, 2));
     resetSimAnimE();
 }
 
@@ -1552,7 +1105,7 @@ function toggleVecForcesE() { simE.showVecForces = !simE.showVecForces; document
 function toggleVecSumFE()   { simE.showVecSumF   = !simE.showVecSumF;   document.getElementById('btn-e-vec-sumf').classList.toggle('active',   simE.showVecSumF); }
 
 function sauvegarderRunE() {
-    if (!simE.ended || _visibleSavedRunsE().length >= MAX_SAVED_RUNS || !_currentRunColorE) return;
+    if (!simE.ended || _visibleSavedRunsE().length >= MAX_SAVED_RUNS) return;
     var color = _currentRunColorE;
     savedRunsE.push({
         id: _nextSaveIdE++,
@@ -1576,11 +1129,8 @@ function sauvegarderRunE() {
         vecScaleVit:   simE.vecScaleVit,
         vecScaleAcc:   simE.vecScaleAcc,
         vecScaleForce: simE.vecScaleForce,
-        showVecPos:    simE.showVecPos,
-        showVecVit:    simE.showVecVit,
-        showVecAcc:    simE.showVecAcc,
-        showVecForces: simE.showVecForces,
-        showVecSumF:   simE.showVecSumF,
+        showVecPos: false, showVecVit: false, showVecAcc: false,
+        showVecForces: false, showVecSumF: false,
         /* Compatibilité draw.js chrono snaps */
         g: 0, windForce: 0, useFriction: false, k: 0,
         hidden: false
@@ -1590,14 +1140,12 @@ function sauvegarderRunE() {
     resetSimAnimE();
 }
 
-var _openDropdownIdE = null;
-
 function supprimerSauvegardeRunE(id) {
-    if (_openDropdownIdE === id) closeRunDropdownE();
     savedRunsE = savedRunsE.filter(function(r) { return r.id !== id; });
     _updateCurrentRunColorE();
     expandBoundsGlobalE();
     renderSavedRunsE();
+    _majDureeRejeu();
     _updatePlayBtnE();
 }
 
@@ -1605,6 +1153,7 @@ function masquerSauvegardeRunE(id) {
     var run = savedRunsE.find(function(r) { return r.id === id; });
     if (run) run.hidden = !run.hidden;
     expandBoundsGlobalE();
+    _majDureeRejeu();
     renderSavedRunsE();
 }
 
@@ -1648,145 +1197,6 @@ function commitGraphBoundsE() {
     simE.graphBounds = gb;
 }
 
-function renderSavedRunsE() {
-    var tabs = document.getElementById('saved-runs-tabs');
-    if (!tabs) return;
-    tabs.innerHTML = '';
-
-    var visible = _visibleSavedRunsE();
-    if (visible.length === 0) {
-        var empty = document.createElement('span');
-        empty.className = 'toolbar-empty';
-        empty.textContent = trad('Appuyer sur Sauvegarder à la fin d\'une simulation pour la conserver.');
-        empty.title = empty.textContent;   /* abrégé en … sur barre étroite */
-        tabs.appendChild(empty);
-        return;
-    }
-
-    for (var i = 0; i < visible.length; i++) {
-        (function(run, idx) {
-            var tab = document.createElement('div');
-            tab.className = 'run-tab' + (run.hidden ? ' masque' : '') + (_openDropdownIdE === run.id ? ' expanded' : '');
-            tab.dataset.id = run.id;
-
-            var swatch = document.createElement('span');
-            swatch.className = 'run-tab-swatch';
-            swatch.style.background = run.color;
-            tab.appendChild(swatch);
-
-            var num = document.createElement('span');
-            num.className = 'run-tab-num';
-            num.textContent = trad('n°{n}', { n: idx + 1 });
-            tab.appendChild(num);
-
-            var btnHide = document.createElement('button');
-            btnHide.className = 'run-tab-btn';
-            btnHide.title = run.hidden ? trad('Afficher') : trad('Masquer');
-            btnHide.textContent = '👁';
-            btnHide.onclick = function(e) { e.stopPropagation(); masquerSauvegardeRunE(run.id); };
-            tab.appendChild(btnHide);
-
-            var btnExp = document.createElement('button');
-            btnExp.className = 'run-tab-btn';
-            btnExp.title = trad('Détails');
-            btnExp.textContent = _openDropdownIdE === run.id ? '▴' : '▾';
-            btnExp.onclick = function(e) { e.stopPropagation(); toggleRunDropdownE(run.id); };
-            tab.appendChild(btnExp);
-
-            var btnDel = document.createElement('button');
-            btnDel.className = 'run-tab-btn run-tab-del';
-            btnDel.title = trad('Supprimer');
-            btnDel.textContent = '✕';
-            btnDel.onclick = function(e) { e.stopPropagation(); supprimerSauvegardeRunE(run.id); };
-            tab.appendChild(btnDel);
-
-            tabs.appendChild(tab);
-        })(visible[i], i);
-    }
-
-    if (_openDropdownIdE !== null) {
-        var openRun = visible.find(function(r) { return r.id === _openDropdownIdE; });
-        if (openRun) _renderDropdownE(openRun);
-        else closeRunDropdownE();
-    }
-    setTimeout(_updateTabsScrollBtns, 0);
-}
-
-function toggleRunDropdownE(id) {
-    if (_openDropdownIdE === id) {
-        closeRunDropdownE();
-    } else {
-        _openDropdownIdE = id;
-        var run = savedRunsE.find(function(r) { return r.id === id; });
-        if (!run) return;
-        _renderDropdownE(run);
-        renderSavedRunsE();
-    }
-}
-
-function closeRunDropdownE() {
-    _openDropdownIdE = null;
-    var dd = document.getElementById('run-tab-dropdown');
-    if (dd) dd.style.display = 'none';
-    renderSavedRunsE();
-}
-
-function _renderDropdownE(run) {
-    var dd = document.getElementById('run-tab-dropdown');
-    if (!dd) return;
-    dd.style.display = 'block';
-    dd.innerHTML = '';
-
-    var pName = PARTICLES[run.particleIdx] ? PARTICLES[run.particleIdx].name : trad('Particule');
-    var paramsDiv = document.createElement('div');
-    paramsDiv.className = 'run-drop-params';
-    var l1 = document.createElement('div'); l1.className = 'run-drop-line';
-    var l2 = document.createElement('div'); l2.className = 'run-drop-line';
-    [pName,
-     'v₀ = ' + (run.v0 > 0 ? fmt(run.v0 / Math.pow(10, _exposantV0(run.v0)), 2) + '×10' + _EXPOSANTS_E[_exposantV0(run.v0)] : '0') + ' m/s',
-     'α = ' + run.alpha + '°',
-     'E = ' + run.E + ' V/m'
-    ].forEach(function(txt) {
-        var s = document.createElement('span'); s.className = 'run-drop-item';
-        s.textContent = txt; l1.appendChild(s);
-    });
-    var modeLabel = run.armatureMode === 'parallel-x' ? trad('Parallèles x') : trad('Perp. x');
-    var dimLabel  = run.armatureMode === 'parallel-x' ? 'L = ' + fmt(run.L, 2) + ' m' : 'e = ' + fmt(run.e, 2) + ' m';
-    [modeLabel, dimLabel].forEach(function(txt) {
-        var s = document.createElement('span'); s.className = 'run-drop-item';
-        s.textContent = txt; l2.appendChild(s);
-    });
-    paramsDiv.appendChild(l1);
-    paramsDiv.appendChild(l2);
-    dd.appendChild(paramsDiv);
-
-    var vecsDiv = document.createElement('div');
-    vecsDiv.className = 'run-drop-vecs';
-    [
-        { key: 'showVecPos',    html: '<math><mover><mi>OM</mi><mo>&#x2192;</mo></mover></math>',                                                       color: '#2a6aaa' },
-        { key: 'showVecVit',    html: '<math><mover><mi>v</mi><mo>&#x2192;</mo></mover></math>',                                                         color: '#c03030' },
-        { key: 'showVecAcc',    html: '<math><mover><mi>a</mi><mo>&#x2192;</mo></mover></math>',                                                         color: '#2a8a50' },
-        { key: 'showVecForces', html: '<math><mover><msub><mi>F</mi><mi>E</mi></msub><mo>&#x2192;</mo></mover></math>',                                  color: '#8e44ad' },
-        { key: 'showVecSumF',   html: '<math><mover><mrow><mi mathvariant="normal">&#x3A3;</mi><mi>F</mi></mrow><mo>&#x2192;</mo></mover></math>',       color: '#8d4e20' }
-    ].forEach(function(def) {
-        var b = document.createElement('button');
-        b.className = 'run-drop-vec-btn' + (run[def.key] ? ' active' : '');
-        b.style.color = def.color;
-        b.innerHTML = def.html;
-        b.onclick = function(e) { e.stopPropagation(); toggleSavedVecE(run.id, def.key); };
-        vecsDiv.appendChild(b);
-    });
-    dd.appendChild(vecsDiv);
-    _positionRunDropdown(run.id);
-}
-
-function toggleSavedVecE(id, key) {
-    var run = savedRunsE.find(function(r) { return r.id === id; });
-    if (!run) return;
-    run[key] = !run[key];
-    _renderDropdownE(run);
-}
-
 /* Synchronise les widgets des paramètres communs aux deux modes d'armatures
    (particule, v0, alpha, E, écartement, deltaT) sur l'état courant de simE. */
 function _syncModeParamWidgetsE() {
@@ -1794,10 +1204,9 @@ function _syncModeParamWidgetsE() {
     simE.expV0 = _exposantV0(simE.v0);
     _majV0E();
     _setSl('sl-e-alpha', simE.alpha);
-    _setTxt('lbl-e-alpha', simE.alpha);
-    _restoreEFieldWidget(simE.E);
+    simE.expE = _exposantE(simE.E);
+    _majEE();
     _setSl('sl-e-gap', simE.e);
-    _setTxt('lbl-e-gap', simE.e.toFixed(2).replace('.', I18n.virgule));
 }
 
 function _syncAllUIE() {
@@ -1809,7 +1218,6 @@ function _syncAllUIE() {
     /* Conditions initiales */
     _syncModeParamWidgetsE();
     _setSl('sl-e-L', simE.L * 100);
-    _setTxt('lbl-e-L', (simE.L * 100).toFixed(1).replace('.', I18n.virgule));
 
     /* Armatures */
     setArmatureModeE(simE.armatureMode);

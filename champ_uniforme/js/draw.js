@@ -92,14 +92,11 @@ var COL_VEC_ACC    = '#2a8a50';
 var COL_VEC_FORCES = '#8e44ad';
 var COL_VEC_SUMF   = '#8d4e20';
 
-/* Vecteurs plus visibles en mode armatures perpendiculaires à l'axe x
-   (trait plus épais, opacité 1 — couleur et longueur inchangées).
-   Seule la vitesse change aussi de couleur (rouge plus vif). */
-var COL_VEC_POS_PERP    = COL_VEC_POS;
-var COL_VEC_VIT_PERP    = '#ff1a1a';
-var COL_VEC_ACC_PERP    = COL_VEC_ACC;
-var COL_VEC_FORCES_PERP = COL_VEC_FORCES;
-var COL_VEC_SUMF_PERP   = COL_VEC_SUMF;
+/* Le champ, g ou E */
+var COL_CHAMP = '#c96a00';
+
+/* Traits plus épais entre des armatures perpendiculaires à l'axe x ; les
+   couleurs, elles, sont les mêmes partout. */
 var VEC_LW_PERP         = 3.5;
 var VEC_VIT_LW_PERP     = VEC_LW_PERP;
 
@@ -127,7 +124,7 @@ var _animHoverSnap = null;
    pouvait pas distinguer « limite atteinte » de « clic mal visé ».
 ─────────────────────────────────────────────────────────────── */
 var MAX_ANALYSIS_POINTS = 10;
-var MSG_MAX_PINS = trad('Maximum de {a} points épinglés — cliquez un point existant pour le retirer', { a: MAX_ANALYSIS_POINTS });
+var MSG_MAX_PINS = trad('Maximum de {a} points épinglés — cliquer sur une épingle pour la retirer', { a: MAX_ANALYSIS_POINTS });
 
 /* ── Message temporaire dessiné sur le canvas d'animation ───────
    Pas d'élément HTML : la zone d'animation est un canvas plein cadre, et un
@@ -163,7 +160,7 @@ function _drawAnimToast(ctx) {
     lignes.forEach(function(l) { tw = Math.max(tw, ctx.measureText(l).width); });
     var interligne = fontSize * 1.3;
     var bw = tw + padX * 2, bh = fontSize + (lignes.length - 1) * interligne + padY * 2;
-    var bx = _animW / 2 - bw / 2, by = _animH * 0.08;
+    var bx = _animW / 2 - bw / 2, by = _animH - bh - 14;
 
     ctx.fillStyle   = 'rgba(60,50,40,0.86)';
     ctx.strokeStyle = 'rgba(255,255,255,0.35)';
@@ -352,9 +349,14 @@ function _axisGeom() {
     var f     = _txtScale();
     var aLen  = Math.max(8,  Math.min(14 * f, _animH * 0.030));
     var aHalf = 4 * f;
-    var yEnd  = Math.max(16, Math.min(28 * f, _animH * 0.050));
+    /* Haut et bas de l'axe y ; le haut descend sous ce qui est posé sur la scène */
+    var yBas  = Math.max(16, Math.min(28 * f, _animH * 0.050)), yEnd = yBas;
+    (_splitActive() ? [_phaseOx(1), _phaseOx(-1)] : [_posAxes().cx]).forEach(function(cx) {
+        yEnd = Math.max(yEnd, _hautLibre(cx));
+    });
+    yEnd = Math.min(yEnd, _animH * 0.45);
     var xEnd  = _animW - Math.max(18, _animW * 0.030);
-    return { aLen: aLen, aHalf: aHalf, aBase: aLen * 0.85, yEnd: yEnd, xEnd: xEnd };
+    return { aLen: aLen, aHalf: aHalf, aBase: aLen * 0.85, yEnd: yEnd, yBas: yBas, xEnd: xEnd };
 }
 
 /* ─────────────────────────────────────────────────
@@ -363,6 +365,7 @@ function _axisGeom() {
 function initAnimCanvas() {
     _animCanvas = document.getElementById('anim-canvas');
     _animCtx    = _animCanvas.getContext('2d');
+    _surveillerZones();
     resizeAnimCanvas();
 
     _initGestesVue();
@@ -371,37 +374,6 @@ function initAnimCanvas() {
 function oublierSurvol() {
     _animHoverSnap  = null;
     _animHoverSnapE = null;
-}
-
-/* Clic sur la scène : épingle le point désigné, ou retire son épingle */
-function epinglerAnim() {
-    if (activeTab === 'champ-electrique') { _handleClickE(); return; }
-    if (!_pinModeActive || !_animHoverSnap) return;
-    var snap = _animHoverSnap;
-    var targetList = (snap.runId === null) ? sim.analysisPoints
-                     : savedRuns[snap.runId].analysisPoints;
-
-    /* Supprime si clic sur un pin existant (tolérance 12 px) */
-    for (var i = 0; i < targetList.length; i++) {
-        var pp = _toCanvasSplit(targetList[i].x, targetList[i].y, targetList[i].vy);
-        if (Math.hypot(pp.cx - snap._cx, pp.cy - snap._cy) < 12) {
-            targetList.splice(i, 1);
-            return;
-        }
-    }
-    if (targetList.length >= MAX_ANALYSIS_POINTS) { showAnimToast(MSG_MAX_PINS); return; }
-
-    var physCtx = (snap.runId === null)
-        ? { mass: sim.mass, g: sim.g, windForce: sim.windForce, useFriction: sim.useFriction, k: sim.k }
-        : (function(r){ return { mass: r.mass, g: r.g, windForce: r.windForce, useFriction: r.useFriction, k: 0.15 }; })(savedRuns[snap.runId]);
-    targetList.push({
-        x: snap.x, y: snap.y,
-        vx: snap.vx, vy: snap.vy,
-        ax: snap.ax, ay: snap.ay,
-        t: snap.t,
-        color: snap.color,
-        phys: physCtx
-    });
 }
 
 function resizeAnimCanvas() {
@@ -416,6 +388,9 @@ function resizeAnimCanvas() {
     _animCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     _updateAnimMargins(); /* les marges du repère suivent la taille du texte    */
     _updateVecScales();   /* les longueurs de flèches suivent la taille du canvas */
+    document.getElementById('scene-infos').style.left = (sim.margeX + 14) + 'px';
+    _zonesSales = true;
+    _releverZones();
     _redimVue(sim,  avant, true);
     _redimVue(simE, avant, true);
 }
@@ -657,6 +632,7 @@ function drawAnim() {
     _updateViewAngles();
     _updateLabelHalo(false);
     _updateLabelCrowd();
+    _releverZones();
     ctx.clearRect(0, 0, _animW, _animH);
     _resetLabelRects();
     _namedMobilePts.length = 0;
@@ -715,14 +691,16 @@ function drawAnim() {
     if (sim.displayMode === 'trajectory' || sim.displayMode === 'both') {
         _drawTrajectory(ctx);
     }
-    if (sim.displayMode === 'chrono' || sim.displayMode === 'both') {
+    if (!_replaySessionActive && (sim.displayMode === 'chrono' || sim.displayMode === 'both')) {
         _labelPrio = PRIO_CHRONO;
         _drawChronoSnaps(ctx);
     }
 
+    _drawNumeros(ctx);
+
     _labelPrio = PRIO_MOBILE;
     _labelSrc  = 'mobile';
-    _drawBall(ctx);
+    if (!_replaySessionActive) _drawBall(ctx);
     _drawViewLabel(ctx);
     _labelPrio = PRIO_PIN;
     _drawAnalysisPoints(ctx);
@@ -781,7 +759,7 @@ function _drawFieldG(ctx) {
     var cols   = Math.max(3, Math.round((xRight - xLeft) / (75 * _vecScaleFactor())));
     var xStep  = (xRight - xLeft) / (cols - 1);
 
-    var COL = '#e67e22';
+    var COL = COL_CHAMP;
     var OPACITY = 0.55;
 
     /* Même tracé que les vecteurs cinématiques (_drawVecArrow) : corps arrêté à
@@ -1219,7 +1197,49 @@ function _drawSavedTrajectory(ctx, run) {
     ctx.restore();
 }
 
+/* Pastille numérotée posée sur chaque trajectoire sauvegardée, la même que dans
+   la légende. Décalée d'une simulation à l'autre, et toujours sur la partie
+   visible de la trajectoire. */
+function _drawNumeros(ctx) {
+    var r = 9 * _txtScale();
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold ' + (r * 1.35).toFixed(1) + 'px "Segoe UI", Arial, sans-serif';
+    savedRuns.forEach(function(run) {
+        if (run.hidden) return;
+        var pts = run.graphData, n = numeroCourse(run);
+        if (!n) return;
+        /* Entre deux points de la chronophotographie, pour n'en cacher aucun */
+        var but = (0.3 + 0.07 * n) * pts[pts.length - 1].t, s = run.chronoSnaps;
+        for (var j = 1; j < s.length; j++) {
+            if (s[j].t >= but) { but = (s[j - 1].t + s[j].t) / 2; break; }
+        }
+        var p = null, ecart = Infinity;
+        for (var i = 0; i < pts.length; i++) {
+            if (_replaySessionActive && pts[i].t > _replayT) break;
+            if (Math.abs(pts[i].t - but) >= ecart) continue;
+            var q = _toCanvasSplit(pts[i].x, pts[i].y, pts[i].vy);
+            if (q.cx < r || q.cx > _animW - r || q.cy < r || q.cy > _animH - r) continue;
+            p = q; ecart = Math.abs(pts[i].t - but);
+        }
+        if (!p) return;
+        ctx.beginPath();
+        ctx.arc(p.cx, p.cy, r, 0, 2 * Math.PI);
+        ctx.fillStyle = run.color;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = _axisLW(1.8);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(n), p.cx, p.cy + r * 0.06);
+        _reserveScenery(p.cx - r, p.cy - r, 2 * r, 2 * r, INK_ARROW);
+    });
+    ctx.restore();
+}
+
 function _drawSavedChronoSnaps(ctx, run) {
+
     var snaps = run.chronoSnaps;
     if (snaps.length === 0) return;
     for (var i = 0; i < snaps.length; i++) {
@@ -1566,7 +1586,7 @@ function _drawVectorPos(ctx, px, py, alpha) {
     var showComp = (vecDisplayMode === 'composantes' || vecDisplayMode === 'vecteur-composantes');
     var showBoth = (vecDisplayMode === 'vecteur-composantes');
     var _posPerp = sim.armatureMode === 'perp-x';
-    var _col     = _posPerp ? COL_VEC_POS_PERP : COL_VEC_POS;
+    var _col     = COL_VEC_POS;
     var _a       = _posPerp ? 1.0 : alpha;
     var _lw      = _posPerp ? VEC_LW_PERP : 3.5;
     /* Ordre : composantes → pointillés → vecteur (le vecteur est toujours au premier plan) */
@@ -1714,7 +1734,8 @@ function _drawVecArrow(ctx, cx, cy, dx, dy, color, label, opacity, lw) {
    auraient partagé un rang, donc une clé, donc leur position. */
 function _drawAnalysisPoints(ctx) {
     var allPins = [], srcs = [], courses = [], k;
-    for (k = 0; k < sim.analysisPoints.length; k++) {
+    /* Pendant un rejeu, la simulation en cours n'est pas affichée */
+    for (k = 0; !_replaySessionActive && k < sim.analysisPoints.length; k++) {
         allPins.push(sim.analysisPoints[k]);
         srcs.push('pin:c:' + k);
         courses.push(sim);
@@ -1748,7 +1769,7 @@ function _updateAnimHover(mouseX, mouseY) {
         }
         for (var i = 0; i < savedRuns.length; i++) {
             if (!savedRuns[i].hidden && savedRuns[i].chronoSnaps.length > 0) {
-                datasets.push({ data: savedRuns[i].chronoSnaps, color: savedRuns[i].color, runId: i });
+                datasets.push({ data: savedRuns[i].chronoSnaps, color: savedRuns[i].color, runId: savedRuns[i].id });
             }
         }
     } else {
@@ -1756,7 +1777,7 @@ function _updateAnimHover(mouseX, mouseY) {
             datasets.push({ data: sim.graphData, color: _currentRunColor || '#2a5080', runId: null });
         }
         for (var i = 0; i < savedRuns.length; i++) {
-            if (!savedRuns[i].hidden) datasets.push({ data: savedRuns[i].graphData, color: savedRuns[i].color, runId: i });
+            if (!savedRuns[i].hidden) datasets.push({ data: savedRuns[i].graphData, color: savedRuns[i].color, runId: savedRuns[i].id });
         }
     }
 
@@ -1771,6 +1792,7 @@ function _updateAnimHover(mouseX, mouseY) {
     for (var di = 0; di < datasets.length; di++) {
         var pts = datasets[di].data;
         for (var k = 0; k < pts.length; k++) {
+            if (_replaySessionActive && pts[k].t > _replayT) break;
             var p = _toCanvasSplit(pts[k].x, pts[k].y, pts[k].vy || 0);
             /* ignorer les points sous le sol (hors zone visible) */
             if (p.cy > groundLimit) continue;
@@ -2225,6 +2247,7 @@ function _resetLabelRects() {
     _inkSrcSeq = 0;
     _inkGrid   = null;
     _inkGridN  = -1;
+    _zones.concat(_zoneBulle || []).forEach(function(z) { _reserveScenery(z.x, z.y, z.w, z.h, INK_ARROW); });
 }
 
 /* Halo (liseré blanc) des étiquettes de vecteur et de coordonnées : utile sur
@@ -3280,12 +3303,12 @@ function _drawAnimHover(ctx, snap, isPinned) {
     if (_horsCadre(p)) return;
 
     var sh = {
-        pos:    isPinned ? pinShowVecPos    : sim.showVecPos,
-        vit:    isPinned ? pinShowVecVit    : sim.showVecVit,
-        acc:    isPinned ? pinShowVecAcc    : sim.showVecAcc,
-        forces: isPinned ? pinShowVecForces : sim.showVecForces,
-        sumF:   isPinned ? pinShowVecSumF   : sim.showVecSumF,
-        coords: isPinned ? pinShowCoords    : sim.hoverShowCoords,
+        pos:    isPinned ? snap.vec.pos    : sim.showVecPos,
+        vit:    isPinned ? snap.vec.vit    : sim.showVecVit,
+        acc:    isPinned ? snap.vec.acc    : sim.showVecAcc,
+        forces: isPinned ? snap.vec.forces : sim.showVecForces,
+        sumF:   isPinned ? snap.vec.sumF   : sim.showVecSumF,
+        coords: isPinned ? snap.coords     : sim.hoverShowCoords,
         names:  true
     };
 
@@ -3301,6 +3324,13 @@ function _drawAnimHover(ctx, snap, isPinned) {
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.stroke();
+    /* Point visé en mode Épingler, ou épingle dont la bulle est ouverte */
+    if (isPinned ? snap === _epingleOuverte : _pinModeActive) {
+        ctx.beginPath();
+        ctx.arc(p.cx, p.cy, _hoverRadius() + _axisLW(6), 0, 2 * Math.PI);
+        ctx.strokeStyle = _ink(0.85);
+        ctx.stroke();
+    }
     ctx.restore();
 
     _drawSnapVectors(ctx, p, snap, sh);
@@ -3354,7 +3384,7 @@ function _drawSnapVectors(ctx, p, snap, sh) {
             valY: fmt(snap.y, dOM) + ' m',
             line1: 'x = ' + fmt(snap.x, dOM) + ' m',
             line2: 'y = ' + fmt(snap.y, dOM) + ' m',
-            color:  sim.armatureMode === 'perp-x' ? COL_VEC_POS_PERP : COL_VEC_POS,
+            color:  COL_VEC_POS,
             prefer: ['lower-right', 'right', 'upper-right', 'lower-left', 'left', 'upper-left', 'above', 'below'],
             showCoords: showCoords
         });
@@ -3373,7 +3403,7 @@ function _drawSnapVectors(ctx, p, snap, sh) {
             dvx = _dV.dx; dvy = _dV.dy;
         }
         var _vitPerp = _vecScaleVitOverride !== null && sim.armatureMode === 'perp-x';
-        var _colVit  = _vitPerp ? COL_VEC_VIT_PERP : COL_VEC_VIT;
+        var _colVit  = COL_VEC_VIT;
         _drawVecDispVA(ctx, p.cx, p.cy, dvx, dvy, _colVit, '', 1.0, _vitPerp ? VEC_VIT_LW_PERP : undefined);
         var vPrefer = dvy <= 0
             ? ['above', 'upper-right', 'upper-left', 'right', 'left', 'lower-right', 'lower-left', 'below']
@@ -3405,7 +3435,7 @@ function _drawSnapVectors(ctx, p, snap, sh) {
             dax = _dA.dx; day = _dA.dy;
         }
         var _accPerp = _vecScaleAccOverride !== null && sim.armatureMode === 'perp-x';
-        var _colAcc  = _accPerp ? COL_VEC_ACC_PERP : COL_VEC_ACC;
+        var _colAcc  = COL_VEC_ACC;
         if (snap.ax !== 0 || snap.ay !== 0) {
             _drawVecDispVA(ctx, p.cx, p.cy, dax, day, _colAcc, '', 1.0, _accPerp ? VEC_LW_PERP : undefined);
             toPlace.push({
@@ -3634,51 +3664,15 @@ function _toCanvasSplit(px, py, vy) {
     return p;
 }
 
-/* ── Label de vue projection (haut-gauche du canvas) ── */
-function _drawViewLabel(ctx) {
-    var tx = _viewAngles.tx, ty = _viewAngles.ty;
-    var maxAngle = Math.max(tx, ty);
-    if (maxAngle < 0.01) {
-        var btn0 = document.getElementById('btn-split-phase');
-        if (btn0) btn0.style.display = 'none';
-        return;
-    }
-    var opacity   = maxAngle / (Math.PI / 2);
-    var isProj_y  = ty > tx;
-    var label     = isProj_y ? trad('Vue de face') : trad('Vue du dessus');
-    var fontSize  = _animFontSize(12, 16, 0.033);
-    var labelX    = (isProj_y ? _viewAngles.ox : sim.margeX) + 4;
-
-    ctx.save();
-    ctx.globalAlpha   = opacity * 0.9;
-    ctx.font          = 'bold ' + fontSize + 'px Segoe UI, Arial';
-    ctx.textAlign     = 'left';
-    ctx.textBaseline  = 'top';
-    ctx.shadowColor   = 'rgba(0,0,0,0.6)';
-    ctx.shadowBlur    = 4;
-    ctx.shadowOffsetX = 1;
-    ctx.shadowOffsetY = 1;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, labelX, 6);
-
-    /* Mesure la largeur du label ICI (avant restore) pour positionner le bouton */
-    var labelW = ctx.measureText(label).width;
-    ctx.restore();
-
-    /* Bouton "Séparer la phase de descente" — uniquement en proj-y */
-    var btn = document.getElementById('btn-split-phase');
-    if (btn) {
-        if (isProj_y && ty > Math.PI / 4) {
-            var canvas = document.getElementById('anim-canvas');
-            var scaleX = canvas ? (canvas.offsetWidth / _animW) : 1;
-            var leftPx = (labelX + labelW + 10) * scaleX;
-            btn.style.display = 'block';
-            btn.style.opacity = Math.min(1, (ty - Math.PI / 4) / (Math.PI / 4)).toFixed(2);
-            btn.style.left    = Math.round(leftPx) + 'px';
-        } else {
-            btn.style.display = 'none';
-        }
-    }
+/* ── Nom de la vue projetée et bouton « Séparer la phase de descente » ──
+   Éléments HTML, sous le chronomètre. */
+function _drawViewLabel() {
+    var tx = _viewAngles.tx, ty = _viewAngles.ty, enY = ty > tx;
+    var nom = document.getElementById('vue-nom'), btn = document.getElementById('btn-split-phase');
+    nom.hidden = Math.max(tx, ty) < Math.PI / 4;
+    btn.hidden = !(enY && ty > Math.PI / 4);
+    var txt = enY ? trad('Vue de face') : trad('Vue du dessus');
+    if (!nom.hidden && nom.textContent !== txt) nom.textContent = txt;
 }
 
 /* Proportion anim / (anim + graphes) choisie au splitter ; null = défaut CSS */
@@ -3872,7 +3866,7 @@ function _drawAxesE(ctx) {
     ctx.closePath(); ctx.fill();
 
     /* Axe Y symétrique */
-    ctx.beginPath(); ctx.moveTo(orig.cx, _animH - ag.yEnd); ctx.lineTo(orig.cx, ag.yEnd + ag.aBase); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(orig.cx, _animH - ag.yBas); ctx.lineTo(orig.cx, ag.yEnd + ag.aBase); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(orig.cx, ag.yEnd);
     ctx.lineTo(orig.cx - ag.aHalf, ag.yEnd + ag.aLen); ctx.lineTo(orig.cx + ag.aHalf, ag.yEnd + ag.aLen);
     ctx.closePath(); ctx.fill();
@@ -4031,7 +4025,7 @@ function _drawImpactE(ctx, c, couleur) {
 }
 
 function _drawFieldE(ctx) {
-    var COL = '#e67e22';
+    var COL = COL_CHAMP;
     var OPACITY = 0.50;
     var E   = sim.E;
     var dir = E >= 0 ? -1 : 1;   /* -1 = flèche vers le haut (cy décroît) */
@@ -4110,7 +4104,7 @@ function _getEPhys(x, y) {
 function _drawForcesAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
     if (phys.FEx === 0 && phys.FEy === 0) return; /* hors du condensateur : rien à afficher */
     var _perp = sim.armatureMode === 'perp-x';
-    var _col  = _perp ? COL_VEC_FORCES_PERP : COL_VEC_FORCES;
+    var _col  = COL_VEC_FORCES;
     var _op   = _perp ? 1.0 : opacity;
     var d = _forceCanvasDelta(phys.FEx, phys.FEy, _vsE.force);
     var dxPx = d.dx, dyPx = d.dy;
@@ -4126,7 +4120,7 @@ function _drawForcesAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
 function _drawSumFAtE(ctx, cx, cy, vx, vy, opacity, phys, showNames) {
     if (phys.FEx === 0 && phys.FEy === 0) return; /* hors du condensateur : rien à afficher */
     var _perp = sim.armatureMode === 'perp-x';
-    var _col  = _perp ? COL_VEC_SUMF_PERP : COL_VEC_SUMF;
+    var _col  = COL_VEC_SUMF;
     var _op   = _perp ? 1.0 : opacity;
     var d = _forceCanvasDelta(phys.FEx, phys.FEy, _vsE.force);
     var dxPx = d.dx, dyPx = d.dy;
@@ -4158,7 +4152,7 @@ function _drawChronoSnapsE(ctx) {
             var _cmS = Math.hypot(_cvxS, _cvyS) || 1, _lS = Math.hypot(s.vx, s.vy) * _vsE.vit;
             var _vitPerpS = sim.armatureMode === 'perp-x';
             _drawVecDispVA(ctx, p.cx, p.cy, _cvxS * _lS / _cmS, _cvyS * _lS / _cmS,
-                _vitPerpS ? COL_VEC_VIT_PERP : COL_VEC_VIT, null, _vitPerpS ? 1.0 : 0.6,
+                COL_VEC_VIT, null, _vitPerpS ? 1.0 : 0.6,
                 _vitPerpS ? VEC_VIT_LW_PERP : undefined);
         }
         if (sim.showVecAcc) {
@@ -4166,7 +4160,7 @@ function _drawChronoSnapsE(ctx) {
             var _caS = Math.hypot(_caxS, _cayS) || 1, _laS = Math.hypot(s.ax, s.ay) * _vsE.acc;
             var _accPerpS = sim.armatureMode === 'perp-x';
             _drawVecDispVA(ctx, p.cx, p.cy, _caxS * _laS / _caS, _cayS * _laS / _caS,
-                _accPerpS ? COL_VEC_ACC_PERP : COL_VEC_ACC, null, _accPerpS ? 1.0 : 0.6,
+                COL_VEC_ACC, null, _accPerpS ? 1.0 : 0.6,
                 _accPerpS ? VEC_LW_PERP : undefined);
         }
         if (sim.showVecForces || sim.showVecSumF) {
@@ -4197,7 +4191,7 @@ function _drawSavedChronoSnapsE(ctx, run) {
             var _cmR = Math.hypot(_cvxR, _cvyR) || 1, _lR = Math.hypot(s.vx, s.vy) * vsv;
             var _vitPerpR = run.armatureMode === 'perp-x';
             _drawVecDispVA(ctx, p.cx, p.cy, _cvxR * _lR / _cmR, _cvyR * _lR / _cmR,
-                _vitPerpR ? COL_VEC_VIT_PERP : COL_VEC_VIT, null, _vitPerpR ? 1.0 : 0.42,
+                COL_VEC_VIT, null, _vitPerpR ? 1.0 : 0.42,
                 _vitPerpR ? VEC_VIT_LW_PERP : undefined);
         }
         if (run.showVecAcc) {
@@ -4205,7 +4199,7 @@ function _drawSavedChronoSnapsE(ctx, run) {
             var _caR = Math.hypot(_caxR, _cayR) || 1, _laR = Math.hypot(s.ax, s.ay) * vsa;
             var _accPerpR = run.armatureMode === 'perp-x';
             _drawVecDispVA(ctx, p.cx, p.cy, _caxR * _laR / _caR, _cayR * _laR / _caR,
-                _accPerpR ? COL_VEC_ACC_PERP : COL_VEC_ACC, null, _accPerpR ? 1.0 : 0.42,
+                COL_VEC_ACC, null, _accPerpR ? 1.0 : 0.42,
                 _accPerpR ? VEC_LW_PERP : undefined);
         }
         if (run.showVecForces || run.showVecSumF) {
@@ -4268,6 +4262,7 @@ function _updateAnimHoverE(mouseX, mouseY) {
         for (var di = 0; di < datasets.length; di++) {
             var pts = datasets[di].data;
             for (var k = 0; k < pts.length; k++) {
+                if (_replaySessionActiveE && pts[k].t > _replayTE) break;
                 var p = toCanvas(pts[k].x, pts[k].y);
                 var dx = p.cx - mouseX;
                 if (dx > R || dx < -R) continue;
@@ -4288,32 +4283,6 @@ function _updateAnimHoverE(mouseX, mouseY) {
         sim = _simBak;
     }
     _animHoverSnapE = bestSnap;
-}
-
-function _handleClickE() {
-    if (!_pinModeActive || !_animHoverSnapE) return;
-    var snap = _animHoverSnapE;
-    var runRef = snap.runId === null ? null : savedRunsE.find(function(r) { return r.id === snap.runId; });
-    if (snap.runId !== null && !runRef) return; /* run supprimée entre-temps */
-    var targetList = runRef ? runRef.analysisPoints : simE.analysisPoints;
-    var _simBak = sim; sim = simE;
-    var hitIdx = -1;
-    try {
-        for (var i = 0; i < targetList.length; i++) {
-            var pp = toCanvas(targetList[i].x, targetList[i].y);
-            if (Math.hypot(pp.cx - snap._cx, pp.cy - snap._cy) < 12) { hitIdx = i; break; }
-        }
-    } finally {
-        sim = _simBak;
-    }
-    if (hitIdx !== -1) { targetList.splice(hitIdx, 1); return; }
-    if (targetList.length >= MAX_ANALYSIS_POINTS) { showAnimToast(MSG_MAX_PINS); return; }
-    var ep = runRef
-        ? _fieldForceAt(runRef, snap.x, snap.y)
-        : _fieldForceAt(simE, snap.x, snap.y);
-    targetList.push({x: snap.x, y: snap.y, vx: snap.vx, vy: snap.vy,
-                     ax: snap.ax, ay: snap.ay, t: snap.t,
-                     color: snap.color, phys: ep});
 }
 
 function drawAnimE() {
@@ -4349,6 +4318,7 @@ function drawAnimE() {
         _updateViewAngles();
         _updateLabelHalo(true);
         _updateLabelCrowd();
+        _releverZones();
         ctx.clearRect(0, 0, _animW, _animH);
         _resetLabelRects();
         _namedMobilePts.length = 0;
@@ -4383,11 +4353,13 @@ function drawAnimE() {
         _poserEchellesE(simE);
         if (simE.displayMode === 'trajectory' || simE.displayMode === 'both') _drawTrajectory(ctx);
         _labelPrio = PRIO_CHRONO;
-        if (simE.displayMode === 'chrono'     || simE.displayMode === 'both') _drawChronoSnapsE(ctx);
+        if (!_replaySessionActive && (simE.displayMode === 'chrono' || simE.displayMode === 'both')) _drawChronoSnapsE(ctx);
+
+        _drawNumeros(ctx);
 
         _labelPrio = PRIO_MOBILE;
         _labelSrc  = 'mobile';
-        _drawParticleE(ctx);
+        if (!_replaySessionActive) _drawParticleE(ctx);
         _labelPrio = PRIO_PIN;
         _drawAnalysisPoints(ctx);
         _drawViewLabel(ctx);

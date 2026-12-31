@@ -48,6 +48,8 @@ main {
 ══════════════════════════════════════════════════ */
 
 #left-col {
+  position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -73,358 +75,221 @@ main {
 #anim-canvas.epingler    { cursor: crosshair; }
 #anim-canvas.deplacement { cursor: grabbing; }
 
-/* ── Bouton overlay "Séparer la phase de descente" ── */
-.anim-phase-btn {
+/* ══════════════════════════════════════════════════
+   POSÉ SUR LA SCÈNE
+   Chronomètre à gauche ; commandes puis légende à droite. js/vue.js relève
+   leur place pour que les axes et les étiquettes les évitent.
+══════════════════════════════════════════════════ */
+#scene-infos {
   position: absolute;
-  display: none;
-  pointer-events: auto;
-  top: 4px;
-  left: 8px;
-  padding: 2px 8px;
-  font: bold clamp(10px, 1.2vw, 13px) 'Segoe UI', Arial, sans-serif;
-  color: #fff;
-  background: rgba(60,80,60,0.55);
-  border: 1px solid rgba(255,255,255,0.35);
-  border-radius: 4px;
-  cursor: pointer;
-  backdrop-filter: blur(2px);
-  transition: background 0.15s;
-  white-space: nowrap;
-}
-.anim-phase-btn:hover  { background: rgba(80,110,80,0.75); }
-.anim-phase-btn.active { background: rgba(40,100,60,0.85); border-color: rgba(100,220,120,0.6); }
-
-/* ── Chronomètre overlay (haut-droite de la zone anim) ── */
-#anim-chrono {
-  position: absolute;
-  top: 4px;
-  right: 8px;
+  top: 8px;
+  left: 79px;            /* suivi par resizeAnimCanvas : à droite de l'axe y */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   pointer-events: none;
-  padding: 0.15em 0.5em;
+}
+#anim-chrono {
+  padding: 0.15em 0.6em;
   /* La taille est posée en JS par _animFontSize() : le chrono suit la même
      règle que les étiquettes dessinées dans le canvas, pas une règle à part. */
   font: bold 16px 'Segoe UI', Arial, sans-serif;
   font-variant-numeric: tabular-nums;
   color: #fff;
-  background: rgba(50,60,80,0.55);
-  border: 1px solid rgba(255,255,255,0.35);
-  border-radius: 4px;
-  backdrop-filter: blur(2px);
+  background: rgba(44,62,80,0.85);
+  border-radius: 6px;
   white-space: nowrap;
 }
-
-/* ── Barre d'outils animation ──────────────────── */
-#anim-toolbar {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  height: clamp(32px, 4vh, 40px);
-  background: #e8e4de;
-  border-bottom: 2px solid #2a6aaa;
-  padding: 0 8px;
-  gap: 6px;
-  position: relative;
-  z-index: 15;
-  overflow: visible;
-}
-
-.toolbar-left {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.toolbar-spacer { flex: 1; }
-
-.toolbar-right {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.toolbar-btn {
-  height: clamp(22px, 2.8vh, 26px);
-  padding: 0 clamp(6px, 0.7vw, 10px);
-  font-family: inherit;
-  font-size: clamp(10px, 1.05vw, 12px);
+#vue-nom {
+  padding: 1px 8px;
+  font-size: 13px;
   font-weight: 700;
-  color: #4a5a68;
-  background: #d8d4cc;
-  border: 1px solid #b8b0a8;
+  color: #2c3e50;
+  background: rgba(255,255,255,0.85);
   border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.12s, color 0.12s;
 }
-.toolbar-btn:hover  { background: #ccc8c0; color: #2c3e50; }
-.toolbar-btn.active { background: #fde8c8; color: #7a3a10; border-color: #e8a060; }
-.toolbar-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.anim-phase-btn {
+  pointer-events: auto;
+  padding: 4px 9px;
+  font: 600 13px 'Segoe UI', Arial, sans-serif;
+  color: #3d4f5e;
+  background: rgba(255,255,255,0.93);
+  border: 1px solid #b9c1c9;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.anim-phase-btn:hover  { background: #eaf1f7; }
+.anim-phase-btn.active { background: #2a6aaa; color: #fff; }
+
+/* ── Commandes : vue, repère, épingler, zoom ── */
+#scene-outils {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  right: 9px;
+  max-width: calc(100% - 215px);   /* place du chronomètre */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
   pointer-events: none;
 }
-
-.toolbar-action-btn {
-  flex-shrink: 0;
-  height: clamp(22px, 2.8vh, 26px);
-  padding: 0 clamp(5px, 0.55vw, 8px);
+#scene-outils > * { pointer-events: auto; }
+.scene-grp {
+  display: flex;
+  background: rgba(255,255,255,0.93);
+  border: 1px solid #b9c1c9;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.scene-grp button, .scene-sel {
+  height: 32px;
   font-family: inherit;
-  font-size: clamp(10px, 1vw, 12px);
+  font-size: clamp(12px, 1vw, 14px);
   font-weight: 600;
-  color: #4a5a68;
-  background: #d8d4cc;
-  border: 1px solid #b8b0a8;
-  border-radius: 4px;
+  color: #3d4f5e;
   cursor: pointer;
+}
+.scene-grp button {
+  min-width: 34px;
+  padding: 0 clamp(7px, 0.75vw, 11px);
+  border: none;
+  border-right: 1px solid #d8dde2;
+  background: transparent;
   white-space: nowrap;
-  transition: background 0.12s, color 0.12s;
 }
-.toolbar-action-btn:hover { background: #ccc8c0; color: #2c3e50; }
-/* Grisé quand l'action n'a rien à faire (ex. Tout rejouer sans sauvegarde).
-   pointer-events reste actif, contrairement à .toolbar-btn:disabled, pour que
-   le title expliquant l'inactivité s'affiche au survol. */
-.toolbar-action-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.toolbar-action-btn:disabled:hover { background: #d8d4cc; color: #4a5a68; }
-
-/* ── Séparateur vertical droit ── */
-.toolbar-sep {
-  width: 1px;
-  align-self: stretch;
-  background: #c8c0b4;
-  margin: 5px 2px;
-  flex-shrink: 0;
+.scene-grp button:last-child { border-right: none; }
+.scene-grp button:hover { background: #eaf1f7; }
+.scene-grp button.active { background: #2a6aaa; color: #fff; }
+.scene-grp button:disabled { color: #a9b3bc; background: transparent; cursor: default; }
+.scene-grp button:focus-visible { outline-offset: -3px; }
+.scene-grp button.active:focus-visible { outline-color: #fff; }
+.scene-sel {
+  height: 34px;
+  min-width: 0;
+  padding: 0 6px;
+  background: rgba(255,255,255,0.93);
+  border: 1px solid #b9c1c9;
+  border-radius: 7px;
 }
 
-#saved-runs-label {
-  font-size: clamp(10px, 0.9vw, 11px);
-  font-weight: 700;
-  color: #9aabba;
-  white-space: nowrap;
-  flex-shrink: 0;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+/* ── Légende des simulations sauvegardées ── */
+#legende {
+  position: absolute;
+  z-index: 4;
+  top: 50px;             /* sous les commandes : posé par _releverZones */
+  right: 9px;
+  max-width: min(330px, calc(100% - 18px));
+  padding: 4px 7px 7px;
+  background: rgba(255,255,255,0.93);
+  border: 1px solid #b9c1c9;
+  border-radius: 7px;
+  font-size: clamp(12px, 1vw, 14px);
+  color: #2c3e50;
 }
-@media (max-width: 900px) { #saved-runs-label { display: none; } }
-
-.toolbar-empty {
-  font-size: clamp(10px, 0.9vw, 11px);
-  color: #9aabba;
-  font-style: italic;
-  white-space: nowrap;
-  /* Phrase longue dans un conteneur qui rétrécit : plutôt que d'être coupée
-     net par l'overflow:hidden de .toolbar-right, elle s'abrège proprement
-     (le texte complet reste accessible en title). */
+#legende[hidden], #bulle-epingle[hidden] { display: none; }
+#legende.repliee { padding-bottom: 4px; }
+.legende-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 3px 2px;
+  border: none;
+  background: none;
+  font: 700 12px 'Segoe UI', Arial, sans-serif;
+  color: #5a6a78;
+  cursor: pointer;
+}
+.legende-tete:hover { color: #2a6aaa; }
+.legende-tete::after {   /* chevron, comme les sections du panneau */
+  content: '';
+  width: 5px; height: 5px;
+  margin-right: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(2px) rotate(-135deg);
+}
+#legende.repliee .legende-tete::after { transform: translateY(-1px) rotate(45deg); }
+.legende-ligne { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+.legende-num {
+  flex: none;
+  width: 21px; height: 21px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  font: 700 13px/21px 'Segoe UI', Arial, sans-serif;
+  color: #fff;
+  cursor: pointer;
+}
+.legende-txt {
+  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* ══════════════════════════════════════════════════
-   DENSITÉ DE LA BARRE D'OUTILS
-   Trois niveaux posés par _updateToolbarDensity() (ui.js) selon la place
-   réellement disponible, et non selon un point de rupture en px : les
-   libellés du groupe de gauche se raccourcissent par paliers pour que le
-   groupe de droite (onglets de simulations sauvegardées, Adapter, Tout
-   rejouer) garde toujours sa place.
-══════════════════════════════════════════════════ */
-#anim-toolbar.tb-compact { gap: 4px; padding: 0 5px; }
-#anim-toolbar.tb-compact .toolbar-left { gap: 3px; }
-#anim-toolbar.tb-compact .toolbar-zoom-label,
-#anim-toolbar.tb-compact #saved-runs-label { display: none; }
-
-#anim-toolbar.tb-mini { gap: 3px; padding: 0 4px; }
-#anim-toolbar.tb-mini .toolbar-left { gap: 2px; }
-#anim-toolbar.tb-mini .toolbar-zoom-label,
-#anim-toolbar.tb-mini #saved-runs-label { display: none; }
-#anim-toolbar.tb-mini .toolbar-btn        { padding: 0 5px; }
-#anim-toolbar.tb-mini .toolbar-action-btn { padding: 0 4px; }
-#anim-toolbar.tb-mini .toolbar-sep        { margin: 5px 1px; }
-#anim-toolbar.tb-micro .toolbar-zoom-btn  { display: none; }
-/* En tête : le retour à la vue d'ensemble doit rester à l'écran sur téléphone */
-#anim-toolbar.tb-micro .toolbar-zoom-group { order: -1; }
-
-#saved-runs-tabs-wrap {
-  display: flex;
-  align-items: center;
-  flex-shrink: 1;
-  min-width: 0;
-  gap: 3px;
-}
-
-#saved-runs-tabs {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  min-width: 0;
-  scrollbar-width: none;
-}
-#saved-runs-tabs::-webkit-scrollbar { display: none; }
-
-.tabs-scroll-btn {
-  display: none;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: clamp(22px, 2.8vh, 26px);
-  background: #d8d4cc;
-  border: 1px solid #b8b0a8;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
-  font-family: inherit;
-  color: #4a5a68;
-  padding: 0;
-  line-height: 1;
-  text-align: center;
-  transition: background 0.12s, color 0.12s;
-}
-.tabs-scroll-btn:hover { background: #ccc8c0; color: #2c3e50; }
-.tabs-scroll-btn.visible { display: flex; }
-
-/* ── Onglet d'une run sauvegardée ── */
-.run-tab {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: clamp(22px, 2.8vh, 26px);
-  padding: 0 6px 0 4px;
-  background: #fff;
-  border: 1px solid #c8c0b4;
-  border-radius: 4px;
-  flex-shrink: 0;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
-  transition: background 0.12s, opacity 0.15s, box-shadow 0.12s;
-}
-.run-tab:hover  { background: #f4f1ec; box-shadow: 0 1px 4px rgba(0,0,0,0.10); }
-.run-tab.masque { opacity: 0.40; }
-.run-tab.expanded { background: #fde8c8; border-color: #e8a060; box-shadow: 0 1px 4px rgba(232,160,96,0.25); }
-
-.run-tab-swatch {
-  width: 8px;
-  align-self: stretch;
-  border-radius: 3px;
-  flex-shrink: 0;
-  border: 1px solid rgba(0,0,0,0.10);
-  margin: 3px 0;
-}
-
-.run-tab-num {
-  font-size: clamp(10px, 0.95vw, 11px);
-  font-weight: 700;
-  color: #4a5a68;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-@media (max-width: 700px) { .run-tab-num { display: none; } }
-
-.run-tab-btn {
-  background: none;
+.legende-ligne.masquee .legende-num { opacity: 0.4; }
+.legende-ligne.masquee .legende-txt { opacity: 0.5; text-decoration: line-through; }
+.btn-icone {
+  flex: none;
+  min-width: 24px; height: 24px;
+  padding: 0 4px;
   border: none;
+  border-radius: 4px;
+  background: none;
+  font: 14px/1 'Segoe UI', Arial, sans-serif;
+  color: #5a6a78;
   cursor: pointer;
-  color: #4a5a68;
-  font-size: 13px;
-  padding: 0 1px;
-  line-height: 1;
-  transition: color 0.12s;
-  flex-shrink: 0;
 }
-.run-tab-btn:hover { color: #2c3e50; }
-.run-tab-btn.run-tab-del:hover { color: #c03030; }
-
-/* ── Dropdowns toolbar (Vue, Vecteurs…) ── */
-.toolbar-dropdown-wrap {
-  position: relative;
-  /* flex, et non le bloc par défaut : un <button> seul dans un bloc est mis en
-     page comme de l'inline-block, donc posé sur la ligne de base d'une ligne de
-     texte dont l'espace de descente s'ajoute sous lui. Ce conteneur était ainsi
-     ~3px plus haut que les boutons voisins et, une fois centré par
-     .toolbar-left, remontait son bouton de ~2px par rapport à Repère et au
-     groupe Zoom. En flex, le bouton est un élément flex : plus de ligne de
-     base, plus d'espace de descente, hauteur strictement égale au bouton. */
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.toolbar-dropdown {
-  display: none;
-  position: absolute;
-  top: calc(100% + 3px);
-  left: 0;
-  z-index: 30;
-  background: #fff;
+.btn-icone:hover, .btn-icone.ouvert { background: #dce8f3; color: #2a6aaa; }
+.btn-scene {
+  padding: 4px 9px;
   border: 1px solid #c8c0b4;
   border-radius: 5px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-  min-width: 190px;
-  padding: 4px 0;
-  flex-direction: column;
-}
-.toolbar-dropdown.open { display: flex; }
-
-/* ── Split button Épingler ── */
-.toolbar-btn-split {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-.toolbar-btn-split .pin-main-btn {
-  border-radius: 4px 0 0 4px;
-  border-right: none;
-}
-.toolbar-btn-split .pin-arrow-btn {
-  border-radius: 0 4px 4px 0;
-  padding: 0 6px;
-  font-size: 10px;
-  min-width: unset;
-}
-
-/* ── Groupe boutons Zoom ── */
-.toolbar-zoom-group {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.toolbar-zoom-label {
-  font-size: clamp(10px, 1.05vw, 12px);
-  font-weight: 700;
+  background: #f4f1ec;
+  font: 600 13px 'Segoe UI', Arial, sans-serif;
   color: #4a5a68;
   white-space: nowrap;
+  cursor: pointer;
 }
-.toolbar-zoom-btn {
-  min-width: 22px;
-  padding: 0 6px;
+.btn-scene:hover { background: #e8e3da; }
+.btn-scene.active { background: #fde8c8; color: #7a3a10; border-color: #d0a060; }
+.btn-scene:disabled { opacity: 0.45; cursor: not-allowed; }
+#btn-tout-rejouer { width: 100%; margin-top: 4px; }
+
+/* ── Menu ⋯ d'une simulation, bulle d'une épingle ── */
+.legende-menu, #bulle-epingle {
+  position: absolute;
+  width: 268px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #b9c1c9;
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  font-size: 13px;
+  color: #4a5a68;
+}
+.legende-menu { top: -1px; right: calc(100% + 6px); }
+.legende-actions { display: flex; gap: 6px; }
+.legende-actions .btn-scene { flex: 1; }
+.legende-reglages { display: flex; flex-wrap: wrap; gap: 1px 11px; margin: 7px 0; }
+.legende-reglages span { white-space: nowrap; }
+#bulle-epingle { z-index: 7; }
+#bulle-epingle .btn-scene { display: block; margin: 8px 0 0 auto; color: #8a3020; }
+.bulle-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+  font-weight: 700;
+  color: #2c3e50;
 }
 
-/* ── Dropdown pin ── */
-.pin-dropdown {
-  min-width: 320px;
-  padding: 8px;
-  gap: 0;
-}
-.pin-drop-title {
-  font-size: clamp(10px, 0.9vw, 12px);
-  font-weight: 600;
-  color: #4a5a68;
-  margin-bottom: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.pin-vec-row {
-  margin-bottom: 8px;
-  flex-wrap: nowrap;
-}
+/* ── Cases à cocher, listes et aides courtes ── */
 .pin-coords-label {
   display: flex;
   align-items: center;
@@ -438,9 +303,9 @@ main {
 .param-row + .pin-coords-label { margin-top: 5px; }
 .vec-btn-row + .pin-coords-label { margin-top: 7px; }
 /* Bouton placé sous une case à cocher (frottements sous « Représenter le champ g ») */
-.pin-coords-label + .btn { margin-top: 8px; }
+.pin-coords-label + .btn, .pin-coords-label + .param-row { margin-top: 8px; }
 /* Flèche du vecteur champ dans le libellé « Représenter le champ » */
-.field-arrow { color: #e67e22; font-style: normal; margin-left: 2px; }
+.field-arrow { color: #c96a00; font-style: normal; margin-left: 2px; }
 /* Aide courte sous un champ de saisie ou un bouton */
 .field-hint {
   font-size: clamp(9px, 0.85vw, 11px);
@@ -448,7 +313,7 @@ main {
   margin-top: 4px;
   line-height: 1.4;
 }
-.field-hint-italic { font-style: italic; }
+.field-hint-bas { margin-bottom: 10px; }
 /* Sélecteur de particule (champ électrique) */
 .select-particle {
   width: 100%;
@@ -464,88 +329,28 @@ main {
   flex-shrink: 0;
   cursor: pointer;
 }
-
-.toolbar-drop-item {
-  padding: 7px 14px;
-  font-family: inherit;
-  font-size: clamp(11px, 1.05vw, 13px);
-  font-weight: 500;
-  color: #2c3e50;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  white-space: nowrap;
-  transition: background 0.10s;
-}
-.toolbar-drop-item:hover { background: #f0ede8; }
-.toolbar-drop-item.active { font-weight: 700; color: #2a6aaa; }
-.toolbar-drop-item.selected { font-weight: 700; color: #2a6aaa; }
-.toolbar-drop-item.selected::after { content: ' •'; }
-
-/* ── Dropdown détails d'une run ── */
-#run-tab-dropdown {
-  position: absolute;
-  top: 100%;
-  z-index: 30;
-  background: #fff;
-  border: 1px solid rgba(100,130,160,0.4);
-  border-top: none;
-  border-radius: 0 0 6px 6px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-  padding: 8px 10px;
-  min-width: 200px;
-  max-width: 320px;
-}
-
-.run-drop-params {
+/* Libellé et liste sur une même ligne (Représentation des vecteurs) */
+.ligne-choix {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid #e8e4de;
-  padding-bottom: 7px;
-}
-
-.run-drop-line {
-  display: flex;
-  gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 8px;
+  font-size: clamp(10px, 0.9vw, 12px);
+  color: #4a5a68;
 }
-
-.run-drop-item {
-  font-size: 11px;
+.ligne-choix select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 5px;
+  border: 1px solid #c8d4dc;
+  border-radius: 6px;
+  background: #f8fbfd;
+  font: inherit;
   color: #2c3e50;
-  white-space: nowrap;
 }
-
-.run-drop-vecs {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-}
-
-.run-drop-vec-btn {
-  padding: 0 8px;
-  height: 32px;
-  font-family: inherit;
-  border-radius: 3px;
-  cursor: pointer;
-  border: 1px solid currentColor;
-  background: transparent;
-  opacity: 0.45;
-  transition: opacity 0.12s, background 0.12s;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.run-drop-vec-btn:hover { opacity: 0.8; }
-.run-drop-vec-btn.active {
-  opacity: 1;
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
-
-
+.ligne-choix + .pin-coords-label { margin-top: 7px; }
 
 /* ── Option « Afficher graphe » désactivée : zone graphes + splitter
    masqués, l'animation occupe alors toute la colonne gauche ── */
@@ -792,12 +597,12 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .btn:active { transform: scale(0.97); }
 
 .btn-pause {
-  background: #c08020;
+  background: #a86c10;
   color: #fff;
   font-size: clamp(13px, 1.3vw, 17px);
   padding: 9px 6px;
 }
-.btn-pause:hover { background: #a06010; }
+.btn-pause:hover { background: #8c5808; }
 
 .btn-play {
   background: #2a8a50;
@@ -872,15 +677,15 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 /* Vecteurs : ligne de boutons compacts */
 .vec-btn-row {
   display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .btn-vec-compact {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 7px;
+  gap: 3px;
+  padding: 4px clamp(3px, 0.5vw, 7px);
   background: #ece8e0;
   border: 1.5px solid #c8c0b4;
   border-radius: 6px;
@@ -946,6 +751,34 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   gap: 6px;
 }
 
+/* Nom du réglage, puis champ de saisie et unité (js/saisie.js) */
+.param-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px 6px;
+}
+.param-field {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: clamp(11px, 1.1vw, 14px);
+  color: #5a6a78;
+}
+.param-num {
+  width: clamp(44px, 4.4vw, 58px);
+  padding: 1px 5px;
+  border: 1px solid #c3d0da;
+  border-radius: 5px;
+  background: #fff;
+  color: #2a5080;
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.param-num:focus { outline: none; border-color: #4a7aaa; box-shadow: 0 0 0 2px rgba(74,122,170,0.18); }
+
 .param-value {
   color: #2a5080;
   font-weight: 600;
@@ -959,39 +792,16 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   cursor: pointer;
 }
 
-/* ── Saisie scientifique (mantisse × 10^n) ─── */
-.sci-input-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: nowrap;
-  margin-top: 4px;
-}
-.sci-prefix, .sci-times, .sci-unit {
-  font-size: clamp(12px, 1.1vw, 14px);
-  color: #2c3e50;
-  white-space: nowrap;
-}
-.sci-mantisse {
-  width: 58px;
-  padding: 5px 4px;
-  font-size: clamp(12px, 1.1vw, 14px);
-  border: 1px solid #c8c0b4;
-  border-radius: 4px;
-  text-align: center;
-  font-family: inherit;
-  color: #2a5080;
-  font-weight: 600;
-}
+/* Exposant d'une valeur en écriture scientifique */
 .sci-exp-sel {
-  padding: 5px 4px;
-  font-size: clamp(12px, 1.1vw, 14px);
-  border: 1px solid #c8c0b4;
-  border-radius: 4px;
-  background: #faf9f6;
-  color: #2a5080;
+  margin-left: 1px;
+  padding: 1px 0;
+  border: 1px solid #c3d0da;
+  border-radius: 5px;
+  background: #fff;
+  font: inherit;
   font-weight: 600;
-  font-family: inherit;
+  color: #2a5080;
   cursor: pointer;
 }
 
@@ -1043,6 +853,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 }
 /* Position des repères = valeur de référence sur la plage du curseur */
 .tick-e-v0 { left: 22.7%; }   /* v₀ = 2,27×10⁷ m/s sur [0 ; 9,99] */
+.tick-e-E  { left: 50%; }     /* E nul sur [−9,9 ; 9,9] */
 .tick-x0   { left: 50%; }     /* x₀ = 0 sur [−20 ; 20] */
 .tick-g    { left: 46.4%; }   /* g = 9,81 m/s² sur [1 ; 20] */
 .tick-wind { left: 50%; }     /* vent nul sur [−5 ; 5] */
@@ -1169,5 +980,62 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   cursor: not-allowed;
 }
 
+/* ══════════════════════════════════════════════════
+   PETITS ÉCRANS
+══════════════════════════════════════════════════ */
 
+/* Scène étroite : boutons raccourcis, leur nom complet reste au survol */
+@container (max-width: 720px) {
+  .scene-grp .mot { display: none; }
+  .scene-sel { max-width: 135px; }
+}
 
+/* Téléphone tenu droit : la scène au-dessus, le panneau en dessous. Les
+   commandes passent au-dessus de la scène ; deux doigts remplacent + et −. */
+@media (max-width: 700px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #left-col { height: 50vh; height: 50dvh; }
+  #left-col:not(.graph-off) { height: 66vh; height: 66dvh; }
+  #anim-area, #graph-area { border-right: none; }
+  #panel { border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
+
+  #scene-outils {
+    position: static;
+    flex: none;
+    max-width: none;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
+    background: #e8e4de;
+    border-bottom: 1px solid #c8c0b4;
+  }
+  #btn-zoom-in, #btn-zoom-out { display: none; }
+  .scene-grp button { height: 34px; padding: 0 7px; }
+  .scene-sel { height: 36px; flex: 0 1 118px; max-width: none; }
+
+  /* Pas la place d'un menu à côté de la légende : il se pose dessus */
+  .legende-menu { right: -1px; }
+  #legende .btn-icone, .legende-num { min-width: 30px; height: 30px; }
+  .legende-num { width: 30px; line-height: 30px; }
+  .legende-ligne { min-height: 34px; }
+
+  .panel-main-tab, .param-label, .param-field, .param-row label, .param-value,
+  .btn-toggle-one, .btn-group .btn-toggle-one, .btn-raz, #btn-save, #btn-e-save { font-size: 14px; }
+  .param-num { width: 66px; padding: 4px 6px; font-size: 16px; }   /* 16 px : iOS ne zoome pas sur le champ */
+  .sci-exp-sel, .select-particle, .ligne-choix select { padding: 4px; font-size: 16px; }
+  .pin-coords-label, .ligne-choix { font-size: 13px; }
+  .param-row input[type="range"] { min-height: 26px; }
+  .btn-vec-compact { min-height: 36px; padding: 4px 7px; }
+  .btn-rewind { padding: 8px 12px; }
+}
+
+/* Téléphone couché */
+@media (max-height: 480px) and (min-width: 701px) {
+  #btn-zoom-in, #btn-zoom-out { display: none; }
+  .scene-grp button { height: 28px; }
+  .scene-sel { height: 30px; }
+}
