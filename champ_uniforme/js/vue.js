@@ -178,11 +178,13 @@ function voirArmatures() {
 }
 
 /* ── Limites ──
-   Zoom borné, et toujours un morceau de scène à l'écran. */
+   Zoom borné, et toujours un morceau de scène à l'écran. En pesanteur, il n'y a
+   rien à voir sous le sol : sa bande ne dépasse pas celle de la vue d'ensemble. */
 function _limiterVue(s, v) {
     var c = s.cadre, reste = Math.min(VUE_RESTE, _animW / 3, _animH / 3);
     v.ox = _borner(v.ox, reste + 20 - c.x1 * v.kx, _animW - reste - c.x0 * v.kx);
-    v.oy = _borner(v.oy, reste - c.y1 * v.ky, _animH - reste - c.y0 * v.ky);
+    var haut = (s === simE) ? _animH - reste - c.y0 * v.ky : s.margeY;
+    v.oy = _borner(v.oy, Math.min(haut, reste - c.y1 * v.ky), haut);
     return v;
 }
 
