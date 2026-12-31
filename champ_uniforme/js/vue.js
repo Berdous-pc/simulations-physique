@@ -33,7 +33,6 @@ function _borner(v, min, max) { return Math.max(min, Math.min(max, v)); }
    quand l'un d'eux change de taille. */
 var _zones       = [];
 var _zonesSales  = true;
-var _outilsPoses = false;   // faux sur téléphone : les commandes sont au-dessus de la scène
 
 function _releverZones() {
     if (!_zonesSales || !_animCanvas) return;
@@ -41,22 +40,20 @@ function _releverZones() {
     var outils  = document.getElementById('scene-outils');
     var legende = document.getElementById('legende');
     var c = _animCanvas.getBoundingClientRect();
-    var poses = getComputedStyle(outils).position === 'absolute';
-    legende.style.top = (poses ? outils.getBoundingClientRect().bottom - c.top + 8 : 8) + 'px';
+    legende.style.top = (outils.getBoundingClientRect().bottom - c.top + 8) + 'px';
 
     var els = [document.getElementById('anim-chrono'), document.getElementById('vue-nom'),
                document.getElementById('btn-split-phase'), legende];
-    if (poses) els = els.concat(Array.prototype.slice.call(outils.children));
+    /* Scène étroite : seul le bouton compte, pas le menu ouvert par-dessus */
+    var bouton = document.getElementById('scene-outils-bouton');
+    els = els.concat(bouton.offsetWidth ? [bouton]
+        : Array.prototype.slice.call(document.getElementById('scene-commandes').children));
     _zones = [];
     els.forEach(function(el) {
         var r = el.getBoundingClientRect();
         if (r.width) _zones.push({ x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height,
                                    legende: el === legende });
     });
-    if (poses !== _outilsPoses) {
-        _outilsPoses = poses;
-        [sim, simE].forEach(function(s) { if (s.cadre && s.vueAuto) _viserVue(s, _vueEntiere(s), true); });
-    }
 }
 
 function _surveillerZones() {
@@ -66,6 +63,27 @@ function _surveillerZones() {
         ro.observe(document.getElementById(id));
     });
 }
+
+/* ── Scène étroite : commandes rangées dans le menu du bouton « Outils » ──
+   Il reste ouvert pour les réglages de vue ; épingler le ferme, puisqu'il faut
+   ensuite viser la trajectoire. Vrai s'il y avait un menu à fermer. */
+function fermerMenuScene() {
+    var m = document.getElementById('scene-commandes');
+    if (!m.classList.contains('ouvert')) return false;
+    m.classList.remove('ouvert');
+    document.getElementById('btn-scene-outils').setAttribute('aria-expanded', 'false');
+    return true;
+}
+
+function basculerMenuScene() {
+    if (fermerMenuScene()) return;
+    document.getElementById('scene-commandes').classList.add('ouvert');
+    document.getElementById('btn-scene-outils').setAttribute('aria-expanded', 'true');
+}
+
+document.addEventListener('pointerdown', function(e) {
+    if (!e.target.closest || !e.target.closest('#scene-outils')) fermerMenuScene();
+}, true);
 
 /* Ordonnée la plus haute où un axe vertical d'abscisse cx, et son nom écrit à
    sa gauche, ne passent sous aucun élément */
@@ -77,7 +95,7 @@ function _hautLibre(cx) {
 
 /* ── Vue qui fait tenir les bornes b dans le canvas ── */
 function _ajusterVue(s, b, ortho) {
-    var mg = s.margeX, md = 20, mh = _outilsPoses ? Math.max(30, Math.min(54, _animH * 0.16)) : 30, mb = (s === simE) ? 30 : s.margeY;
+    var mg = s.margeX, md = 20, mh = Math.max(30, Math.min(54, _animH * 0.16)), mb = (s === simE) ? 30 : s.margeY;
     var w  = Math.max(40, _animW - mg - md), h = Math.max(40, _animH - mh - mb);
     var kx = w / (b.x1 - b.x0), ky = h / (b.y1 - b.y0);
     if (ortho) {

@@ -35,8 +35,14 @@
   <div id="left-col" class="graph-off">
 
     <!-- ── Commandes de la scène ────────────────
-         Posées sur la scène ; au-dessus d'elle sur téléphone. -->
+         Posées sur la scène ; quand elle est étroite, un bouton « Outils »
+         les ouvre en menu (js/vue.js). -->
     <div id="scene-outils">
+      <div class="scene-grp" id="scene-outils-bouton">
+        <button type="button" id="btn-scene-outils" aria-expanded="false" aria-controls="scene-commandes" onclick="basculerMenuScene()">🛠 Outils ▾</button>
+        <button type="button" id="btn-scene-quitter" onclick="togglePinMode()" title="Quitter l'outil (Échap)" aria-label="Quitter l'outil (Échap)" hidden>✕</button>
+      </div>
+      <div id="scene-commandes">
       <select id="sel-vue" class="scene-sel" aria-label="Vue" onchange="setViewMode(this.value)">
         <option value="oxy">Plan Oxy</option>
         <option value="proj-x">Projection sur l'axe x</option>
@@ -54,6 +60,7 @@
         <button type="button" id="btn-zoom-in" onclick="zoomBouton(1)" title="Zoomer" aria-label="Zoomer">+</button>
         <button type="button" id="btn-zoom-default" onclick="recadrer()" title="Revenir à la vue d'ensemble">Recadrer</button>
         <button type="button" id="btn-zoom-armatures" onclick="voirArmatures()" title="Gros plan sur les armatures" style="display:none">Armatures</button>
+      </div>
       </div>
     </div>
 

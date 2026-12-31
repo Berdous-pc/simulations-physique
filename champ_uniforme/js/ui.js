@@ -186,7 +186,7 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Tab') { _focusParTab = true; return; }
     if (e.key === 'Escape') {
         if (e.target && e.target.tagName && _enSaisie(e.target)) return;   /* annule la saisie, rien d'autre */
-        if (fermerMenuCourse() || fermerMenuOutils() || fermerEpingle()) return;
+        if (fermerMenuCourse() || fermerMenuScene() || fermerMenuOutils() || fermerEpingle()) return;
         if (_pinModeActive) togglePinMode(); else quitterOutilGraphe();
         return;
     }
@@ -218,6 +218,7 @@ var _resizeRaf = null;
 function _onResize() {
     _resizeRaf = null;
     fermerMenuOutils();
+    fermerMenuScene();
     /* La proportion choisie au splitter est portée par des flex-grow
        (cf. initSplitter) : le navigateur la conserve tout seul au
        redimensionnement ; on ne fait que recalculer les canvas. */

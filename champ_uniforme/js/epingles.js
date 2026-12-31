@@ -99,6 +99,12 @@ function togglePinMode() {
     var btn = document.getElementById('btn-pin-mode');
     btn.classList.toggle('active', _pinModeActive);
     btn.setAttribute('aria-pressed', String(_pinModeActive));
+    /* Scène étroite : le bouton « Outils » prend le nom de l'outil, avec une croix */
+    fermerMenuScene();
+    var outils = document.getElementById('btn-scene-outils');
+    outils.textContent = (_pinModeActive ? '📍 ' + trad('Épingler') : '🛠 ' + trad('Outils')) + ' ▾';
+    outils.classList.toggle('active', _pinModeActive);
+    document.getElementById('btn-scene-quitter').hidden = !_pinModeActive;
     if (_animCanvas) _animCanvas.classList.toggle('epingler', _pinModeActive);
     if (_pinModeActive) showAnimToast(trad('Cliquer sur un point d\'une trajectoire'));
 }

@@ -136,7 +136,9 @@ main {
   gap: 7px;
   pointer-events: none;
 }
-#scene-outils > * { pointer-events: auto; }
+#scene-outils .scene-grp, #scene-outils .scene-sel { pointer-events: auto; }
+#scene-commandes { display: contents; }
+#scene-outils #scene-outils-bouton, #btn-scene-quitter[hidden] { display: none; }
 .scene-grp {
   display: flex;
   background: rgba(255,255,255,0.93);
@@ -1046,30 +1048,37 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 ══════════════════════════════════════════════════ */
 
 /* Scène étroite : boutons raccourcis, leur nom complet reste au survol */
-@container (max-width: 720px) {
+@container (max-width: 750px) {
   .scene-grp .mot { display: none; }
   .scene-sel { max-width: 135px; }
 }
 
-/* Scène très étroite : les commandes passent au-dessus d'elle, sur une ligne ;
-   la molette ou deux doigts remplacent + et −. */
-@container (max-width: 520px) {
-  #scene-outils {
-    position: static;
-    flex: none;
-    max-width: none;
-    flex-wrap: nowrap;
-    justify-content: center;
-    gap: 4px;
-    padding: 4px;
-    background: #e8e4de;
-    border-bottom: 1px solid #c8c0b4;
+/* Les commandes ne tiennent plus sur une ligne à côté du chronomètre : elles se
+   rangent dans le menu du bouton « Outils » */
+@container (max-width: 680px) {
+  #scene-outils #scene-outils-bouton { display: flex; }
+  #scene-commandes { display: none; }
+  #scene-commandes.ouvert {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 206px;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #b9c1c9;
+    border-radius: 8px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+    pointer-events: auto;
   }
-  .scene-grp { flex: none; }
-  #btn-zoom-in, #btn-zoom-out { display: none; }
-  .scene-grp button { padding: 0 6px; }
-  .scene-sel { flex: 0 1 118px; min-width: 0; max-width: none; }
+  #scene-commandes .scene-grp button { flex: 1 1 auto; }
+  #scene-commandes .scene-sel { width: 100%; max-width: none; }
+  .scene-grp .mot { display: inline; }
+}
 
+@container (max-width: 520px) {
   /* Pas la place d'un menu à côté de la légende : il se pose dessus */
   .legende-menu { right: -1px; }
 }
@@ -1146,7 +1155,6 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 
 /* Téléphone couché */
 @media (max-height: 480px) and (min-width: 501px) {
-  #btn-zoom-in, #btn-zoom-out { display: none; }
   .scene-grp button { height: 28px; }
   .scene-sel { height: 30px; }
 }
