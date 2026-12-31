@@ -367,9 +367,21 @@ const RUBRIQUES_AIDE = [
     image: 'images/aide/epingler-{onglet}.webp',
     html: `
       <p data-fleche="1"><strong>Épingler un point</strong> : cliquer sur Épingler, puis sur un point de la trajectoire. La touche Échap quitte cet outil.</p>
-      <p data-fleche="2"><strong>Choisir ce que l'épingle affiche</strong> : cliquer sur le point épinglé, à tout moment.</p>
-      <p data-fleche="3"><strong>Déplacer la fiche de coordonnées</strong> : la faire glisser. Tirer son coin en bas à droite agrandit le texte.</p>
-      <p data-fleche="4"><strong>Réduire la fiche, ouvrir ses réglages ou retirer l'épingle</strong></p>`
+      <p data-fleche="2"><strong>Réduire la fiche</strong> : il ne reste que la date.</p>
+      <p data-fleche="3"><strong>Ouvrir les réglages de l'épingle</strong> : cliquer sur le point épinglé fait de même.</p>
+      <p data-fleche="4"><strong>Retirer l'épingle</strong></p>
+      <p data-fleche="5"><strong>Agrandir la fiche</strong> : tirer son coin. Les fiches suivantes prennent la même taille.</p>
+      <p><strong>Déplacer la fiche</strong> : la faire glisser.</p>`
+  },
+  {
+    id: 'regler-epingle', titre: 'Régler une épingle',
+    motsCles: 'epingle vecteurs coordonnees fiche bulle reglages retirer',
+    image: 'images/aide/regler-epingle-{onglet}.webp',
+    html: `
+      <p data-fleche="1"><strong>Vecteurs affichés en ce point</strong> : chaque épingle a ses propres vecteurs.</p>
+      <p data-fleche="2"><strong>Afficher ou masquer la fiche de coordonnées</strong></p>
+      <p data-fleche="3"><strong>Retirer l'épingle</strong> : utile quand la fiche est masquée.</p>
+      <p><strong>Épingles suivantes</strong> : elles reprennent les derniers réglages choisis.</p>`
   },
   {
     id: 'graphes', titre: 'Graphes', onglets: ['champ-pesanteur'],

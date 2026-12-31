@@ -47,6 +47,18 @@ function partScene(x, y, w, h) {
 // Graphes sur la moitié basse, mouvement terminé
 async function graphes(o, r) { tirer(o, r); await attendreFin(o); }
 
+// Mouvement terminé, un point épinglé, sa fiche au-dessus de la trajectoire
+async function epingler(o) {
+  tirer(o, o === PES ? { h: 5, coordonnees: true } : { L: 0.15 });
+  await attendreFin(o);
+  const p = pointCourse(o === PES ? 0.45 : 0.3), b = document.getElementById('anim-canvas').getBoundingClientRect();
+  togglePinMode();
+  _updateAnimHover(p.x - b.left, p.y - b.top);
+  _coordsEpingle = true;
+  clicScene(p.x - b.left, p.y - b.top);
+  _simActive().analysisPoints[0].fiche = { dx: 25, dy: -140, libre: true };
+}
+
 // Rubriques communes : une image par onglet
 const communes = [PES, ELE].flatMap(o => [
   { id: 'controles-' + o, panneau: ['Contrôles'], preparer() { onglet(o); },
@@ -68,20 +80,15 @@ const communes = [PES, ELE].flatMap(o => [
     cadre: () => partScene(0.3, 0, 0.7, 0.55),
     fleches: [[1, '#btn-axis-ortho', 'haut'], [2, '#btn-zoom-in', 'haut'], [3, '#btn-zoom-default', 'haut'],
               ...(o === ELE ? [[4, '#btn-zoom-armatures', 'haut']] : [])] },
-  { id: 'epingler-' + o, attente: 3500,
-    async preparer() {
-      tirer(o, o === PES ? { h: 5, coordonnees: true } : { L: 0.15 });
-      await attendreFin(o);
-      const p = pointCourse(o === PES ? 0.45 : 0.3), b = document.getElementById('anim-canvas').getBoundingClientRect();
-      togglePinMode();
-      _updateAnimHover(p.x - b.left, p.y - b.top);
-      _coordsEpingle = true;
-      clicScene(p.x - b.left, p.y - b.top);
-      _simActive().analysisPoints[0].fiche = { dx: 25, dy: -140, libre: true };   // au-dessus, à l'écart des flèches
-    },
+  { id: 'epingler-' + o, attente: 3500, preparer() { return epingler(o); },
     cadre: () => partScene(0.22, 0, 0.78, o === PES ? 0.62 : 0.66),
-    fleches: [[1, '#btn-pin-mode', 'haut'], [2, () => pointCourse(o === PES ? 0.45 : 0.3), 'bas', 50],
-              [3, '.fiche .fiche-coin', 'droite', 50], [4, '.fiche .btn-icone:last-child', 'droite', 50]] },
+    fleches: [[1, '#btn-pin-mode', 'haut'], [2, '.fiche .fiche-plier', 'haut', 45], [3, '.fiche .btn-icone:nth-last-child(2)', 'haut', 45],
+              [4, '.fiche .btn-icone:last-child', 'droite', 50], [5, '.fiche .fiche-coin', 'droite', 50]] },
+  { id: 'regler-epingle-' + o, attente: 1500,
+    async preparer() { await epingler(o); await attendre(2500); ouvrirEpingle(_simActive().analysisPoints[0]); },
+    cadre: ['#bulle-epingle', '.fiche'], marge: 45,
+    fleches: [[1, '#bulle-epingle .vec-btn-row', 'gauche'], [2, '#bulle-epingle .pin-coords-label', 'gauche'],
+              [3, '#bulle-epingle > .btn-scene', 'droite']] },
   { id: 'comparer-' + o, preparer() { return sauverDeux(o); },
     cadre: () => { const b = document.getElementById('legende').getBoundingClientRect();
                    return { x: b.left - 260, y: b.top - 10, w: b.width + 270, h: b.height + 60 }; },
