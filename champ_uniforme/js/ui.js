@@ -37,7 +37,7 @@ function loop(ts) {
             if (_wasEnded && !sim.ended) { sim.paused = true; _updatePlayBtn(); }
         } else {
             advanceSim(dtReal);
-            if (!_wasEnded && sim.ended) { sim.fantome = null; _updatePlayBtn(); }
+            if (!_wasEnded && sim.ended) _updatePlayBtn();
         }
 
         /* À la fin, le rejeu reste affiché sur son dernier instant : on peut le
@@ -66,7 +66,7 @@ function loop(ts) {
             if (_wasEndedE && !simE.ended) { simE.paused = true; _updatePlayBtnE(); }
         } else {
             advanceSimE(dtReal);
-            if (!_wasEndedE && simE.ended) { simE.fantome = null; _updatePlayBtnE(); }
+            if (!_wasEndedE && simE.ended) _updatePlayBtnE();
         }
 
         if (!_rewindHeldE && _replayPlayingE) {

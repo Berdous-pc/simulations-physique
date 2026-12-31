@@ -299,8 +299,8 @@ function lacherPrise() {
    TRAJECTOIRE FANTÔME
    ──────────────────────────────────────────────────
    Changer un réglage, ou RAZ, après un lancement laisse en pâle la trajectoire
-   parcourue, jusqu'à la fin du lancement suivant. s.fantome : { pts, couleur },
-   ou null.
+   parcourue. Elle reste, même pendant et après le lancement suivant, jusqu'à ce
+   qu'une autre prenne sa place. s.fantome : { pts, couleur }, ou null.
 ══════════════════════════════════════════════════ */
 /* À appeler avant la remise à zéro du trajet */
 function garderFantome(s) {
