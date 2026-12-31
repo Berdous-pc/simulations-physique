@@ -215,16 +215,17 @@ function placerBulle() {
     var haut = q.cy - h + 12;
     if (gauche < 6 || gauche + w > _animW - 6)   /* scène étroite : dessous, ou dessus */
         haut = (q.cy + ecart + h < _animH) ? q.cy + ecart : q.cy - ecart - h;
-    /* Contre la fiche du point s'il en a une : dessous, dessus, à droite, à gauche */
+    /* Contre la fiche du point s'il en a une : dessous, dessus, à droite, à gauche,
+       sinon dans le coin de la scène où elle en cache le moins */
     var f = _fiches['e' + p.idFiche];
     if (f && f.w) {
-        [[f.x, f.y + f.h + 6], [f.x, f.y - h - 6], [f.x + f.w + 6, f.y], [f.x - w - 6, f.y]].some(function(c) {
-            var x = _borner(c[0], 6, Math.max(6, _animW - w - 6)), y = _borner(c[1], 6, Math.max(6, _animH - h - 6));
-            if (x < f.x + f.w && x + w > f.x && y < f.y + f.h && y + h > f.y) return false;
-            if (q.cx > x - 10 && q.cx < x + w + 10 && q.cy > y - 10 && q.cy < y + h + 10) return false;
-            gauche = x;
-            haut   = y;
-            return true;
+        var min = Infinity, droite = _animW, bas = _animH;
+        [[f.x, f.y + f.h + 6], [f.x, f.y - h - 6], [f.x + f.w + 6, f.y], [f.x - w - 6, f.y],
+         [0, 0], [droite, 0], [0, bas], [droite, bas]].forEach(function(c, i) {
+            var b = _dansCadre(c[0], c[1], w, h);
+            var cout = 100 * _partCachee(b, f.x, f.y, f.w, f.h) + i * 0.01 +
+                       (q.cx > b.x - 10 && q.cx < b.x + w + 10 && q.cy > b.y - 10 && q.cy < b.y + h + 10 ? 20 : 0);
+            if (cout < min) { min = cout; gauche = b.x; haut = b.y; }
         });
     }
     gauche = _borner(gauche, 6, Math.max(6, _animW - w - 6));

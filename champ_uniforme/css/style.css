@@ -285,7 +285,7 @@ main {
   user-select: none;
 }
 .fiche:active { cursor: grabbing; }
-.fiche-survol { pointer-events: none; }
+.fiche-suivante { pointer-events: none; }   /* en vol, au survol */
 /* L'en-tête reste discret : ce sont les coordonnées qu'on lit de loin */
 .fiche-tete { display: flex; align-items: center; gap: 5px; font-size: max(12px, 0.68em); font-weight: 700; }
 .fiche.reduite .fiche-corps, .fiche.reduite .fiche-coin { display: none; }
@@ -323,7 +323,7 @@ main {
 .fiche-col {                   /* les deux coordonnées, entre parenthèses */
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   padding: 0 6px;
   border: solid currentColor;
   border-width: 0 1.5px;

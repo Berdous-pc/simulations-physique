@@ -3204,20 +3204,22 @@ function _drawSnapVectors(ctx, p, snap, sh) {
         }
         var _accPerp = _vecScaleAccOverride !== null && sim.armatureMode === 'perp-x';
         var _colAcc  = COL_VEC_ACC;
-        if (snap.ax !== 0 || snap.ay !== 0) {
-            _drawVecDispVA(ctx, p.cx, p.cy, dax, day, _colAcc, '', 1.0, _accPerp ? VEC_LW_PERP : undefined);
-            toPlace.push({
-                anchorX: p.cx + dax / 2,
-                anchorY: p.cy + day / 2,
-                vecName: 'a',
-                compX: 'a_x', compY: 'a_y',
-                valX: _vecScaleAccOverride !== null ? fmtSci(snap.ax, 3) : fmt(snap.ax, 2),
-                valY: _vecScaleAccOverride !== null ? fmtSci(snap.ay, 3) : fmt(snap.ay, 2),
-                unite: 'm/s²',
-                color:  _colAcc,
-                prefer: ['right', 'upper-right', 'left', 'upper-left', 'above', 'lower-right', 'lower-left', 'below']
-            });
-        }
+        /* Accélération nulle (hors des armatures) : ni flèche ni nom, mais ses
+           coordonnées restent dans la fiche */
+        var _accNulle = snap.ax === 0 && snap.ay === 0;
+        if (!_accNulle) _drawVecDispVA(ctx, p.cx, p.cy, dax, day, _colAcc, '', 1.0, _accPerp ? VEC_LW_PERP : undefined);
+        toPlace.push({
+            anchorX: p.cx + dax / 2,
+            anchorY: p.cy + day / 2,
+            vecName: 'a',
+            compX: 'a_x', compY: 'a_y',
+            valX: _vecScaleAccOverride !== null ? fmtSci(snap.ax, 3) : fmt(snap.ax, 2),
+            valY: _vecScaleAccOverride !== null ? fmtSci(snap.ay, 3) : fmt(snap.ay, 2),
+            unite: 'm/s²',
+            nul:    _accNulle,
+            color:  _colAcc,
+            prefer: ['right', 'upper-right', 'left', 'upper-left', 'above', 'lower-right', 'lower-left', 'below']
+        });
     }
 
     /* En vue projetée sur un axe (pesanteur uniquement), seule la coordonnée
@@ -3236,7 +3238,7 @@ function _drawSnapVectors(ctx, p, snap, sh) {
 
     if (sh.names) {
         for (var i = 0; i < toPlace.length; i++) {
-            _queueKinLabel(ctx, toPlace[i], projLine);
+            if (!toPlace[i].nul) _queueKinLabel(ctx, toPlace[i], projLine);
         }
     }
 

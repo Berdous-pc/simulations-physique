@@ -11,10 +11,10 @@
        Déplaçable ; sa place se compte depuis le point : p.fiche = { dx, dy, libre }.
        p.ficheReduite : il ne reste que la date.
      • mobile en vol ou en rejeu, et point survolé : la fiche les accompagne avec
-       un écart constant, choisi d'après toute la trajectoire. Celle du mobile se
-       déplace à la main, et l'écart choisi vaut alors pour les deux.
+       un écart constant, choisi d'après toute la trajectoire. Elle ne se saisit
+       pas : les gestes la traversent et vont à la scène.
 
-   Tirer le coin d'une fiche l'agrandit, texte compris (p.ficheEchelle) ; les
+   Tirer le coin d'une fiche d'épingle l'agrandit, texte compris (p.ficheEchelle) ; les
    fiches suivantes prennent la même taille.
 
    _drawSnapVectors (draw.js) demande les fiches pendant l'image ; placerFiches
@@ -24,7 +24,6 @@
 
 var _fichesDemandees = [];
 var _fiches          = {};      // clé → { el, w, h, … }
-var _ecartsChoisis   = {};      // onglet → { dx, dy } choisi à la main, en vol et au survol
 var _ecartsTrajet    = new WeakMap();   // trajectoire → { dx, dy, forme }
 var _ficheEchelle    = 1;       // dernière taille choisie, en tirant un coin
 var _ficheId         = 0;
@@ -61,7 +60,7 @@ function _ficheHTML(d) {
         }
     });
     if (d.lignes.length) h += '</div>';
-    return d.survol ? h : h + '<span class="fiche-coin" title="' + trad('Tirer pour agrandir ou réduire') + '"></span>';
+    return !d.epingle ? h : h + '<span class="fiche-coin" title="' + trad('Tirer pour agrandir ou réduire') + '"></span>';
 }
 
 /* Lisible du fond de la classe : la taille suit la hauteur de la scène */
@@ -87,9 +86,9 @@ function _majFiche(d) {
     var forme = [d.proj].concat(d.lignes.map(function(l) { return l.vecName; })).join();
     if (!f) {
         f = _fiches[d.cle] = { el: document.createElement('div') };
-        f.el.className = 'fiche' + (d.survol ? ' fiche-survol' : '');
+        f.el.className = 'fiche' + (d.epingle ? '' : ' fiche-suivante');
         document.getElementById('fiches').appendChild(f.el);
-        if (!d.survol) _rendreDeplacable(f);
+        if (d.epingle) _rendreDeplacable(f);
     }
     f.d = d;
     if (f.forme !== forme) {
@@ -156,7 +155,7 @@ function _rendreDeplacable(f) {
         depart = { x: e.clientX - f.x, y: e.clientY - f.y, cx: e.clientX, cy: e.clientY,
                    coin: !!e.target.closest('.fiche-coin'), w: f.w, h: f.h, echelle: _echelleDe(f.d) };
         bouge = false;
-        f.tenue = { x: f.x, y: f.y };     /* elle attend, même si le mobile avance */
+        f.tenue = { x: f.x, y: f.y };
         f.el.setPointerCapture(e.pointerId);
     });
     f.el.addEventListener('pointermove', function(e) {
@@ -174,14 +173,13 @@ function _rendreDeplacable(f) {
     f.el.addEventListener('pointerup', fin);
     f.el.addEventListener('pointercancel', fin);
     f.el.addEventListener('wheel', moletteVue, { passive: false });
-    f.el.addEventListener('pointerenter', function() { _epingleVisee = f.d.epingle || null; });
+    f.el.addEventListener('pointerenter', function() { _epingleVisee = f.d.epingle; });
     f.el.addEventListener('pointerleave', function() { _epingleVisee = null; });
 }
 
 /* Écart choisi à la main */
 function _fixerEcart(f) {
-    var e = { dx: f.tenue.x - f.d.p.cx, dy: f.tenue.y - f.d.p.cy, libre: true };
-    if (f.d.epingle) f.d.epingle.fiche = e; else _ecartsChoisis[activeTab] = e;
+    f.d.epingle.fiche = { dx: f.tenue.x - f.d.p.cx, dy: f.tenue.y - f.d.p.cy, libre: true };
 }
 
 /* Le coin opposé reste en place ; la fiche doit tenir dans la scène */
@@ -189,7 +187,7 @@ function _etirer(f, depart, dx, dy) {
     var k = ((depart.w + dx) * depart.w + (depart.h + dy) * depart.h) / (depart.w * depart.w + depart.h * depart.h);
     k = Math.min(k, (_animW - f.x - 6) / depart.w, (_animH - f.y - 6) / depart.h);
     var e = _ficheEchelle = _borner(depart.echelle * k, 0.6, 3);
-    if (f.d.epingle) f.d.epingle.ficheEchelle = e;
+    f.d.epingle.ficheEchelle = e;
     _fixerEcart(f);
 }
 
@@ -249,7 +247,6 @@ function _chercherPlace(f, p, posees, actuelle, remise) {
 
 /* Écart qui gêne le moins sur toute la trajectoire, passée et à venir */
 function _ecartTrajet(d, f, ranger, posees) {
-    if (_ecartsChoisis[activeTab]) return _ecartsChoisis[activeTab];
     var tr = _simActive()._trajet, cle = d.course || tr, e = _ecartsTrajet.get(cle);
     var forme = f.forme + '|' + f.taille;
     if (e && e.forme === forme && !ranger) return e;
