@@ -37,7 +37,7 @@ function loop(ts) {
             if (_wasEnded && !sim.ended) { sim.paused = true; _updatePlayBtn(); }
         } else {
             advanceSim(dtReal);
-            if (!_wasEnded && sim.ended) _updatePlayBtn();
+            if (!_wasEnded && sim.ended) { sim.fantome = null; _updatePlayBtn(); }
         }
 
         /* À la fin, le rejeu reste affiché sur son dernier instant : on peut le
@@ -66,7 +66,7 @@ function loop(ts) {
             if (_wasEndedE && !simE.ended) { simE.paused = true; _updatePlayBtnE(); }
         } else {
             advanceSimE(dtReal);
-            if (!_wasEndedE && simE.ended) _updatePlayBtnE();
+            if (!_wasEndedE && simE.ended) { simE.fantome = null; _updatePlayBtnE(); }
         }
 
         if (!_rewindHeldE && _replayPlayingE) {
@@ -198,7 +198,7 @@ document.addEventListener('keydown', function(e) {
         if (activeTab === 'champ-electrique') togglePauseE(); else togglePause();
     } else if (e.key === 'r' || e.key === 'R') {
         if (e.target && e.target.tagName && (_enSaisie(e.target) || e.target.tagName === 'SELECT')) return;
-        if (activeTab === 'champ-electrique') resetSimAnimE(); else resetSimAnim();
+        remettreAZero();
     }
 });
 /* Un bouton s'active au relâchement de la barre d'espace */
@@ -210,9 +210,8 @@ document.addEventListener('change', function(e) {
     if (e.target.tagName === 'SELECT' && !_focusParTab) e.target.blur();
 });
 
-/* Anti-rebond requestAnimationFrame : le recalcul de densité de la barre
-   d'outils mesure le DOM (donc force un reflow), on ne le fait qu'une fois
-   par frame et non à chaque événement resize. */
+/* Le redimensionnement des canvas force un calcul de mise en page : une fois par
+   image, et non à chaque événement resize. */
 var _resizeRaf = null;
 
 function _onResize() {
@@ -333,6 +332,7 @@ function expandBoundsGlobal() {
         if (r.yMax > sim.yMax) sim.yMax = r.yMax;
         if (r.maxT > sim.maxT) sim.maxT = r.maxT;
     }
+    _elargirAuFantome(sim);
     cadrerVue(sim);
 }
 
@@ -378,6 +378,7 @@ function adapterGraphes() {
    cours disparaissent avec elle, sauf si l'on relance sans rien changer. */
 function resetSimAnim(garderEpingles) {
     var epingles = sim.analysisPoints;
+    if (garderEpingles !== true) garderFantome(sim);
     _stopReplay();
     sim.paused = true;
     resetSim();
@@ -386,6 +387,14 @@ function resetSimAnim(garderEpingles) {
     _updateCurrentRunColor();
     _updatePlayBtn();
     Saisie.maj();
+}
+
+/* Bouton RAZ et touche R : la trajectoire reste en pâle ; un second RAZ, mobile
+   déjà au départ, l'efface. Pendant un rejeu, RAZ ne fait que le quitter. */
+function remettreAZero() {
+    var s = _simActive();
+    if (s.t === 0 && !(s === simE ? _replaySessionActiveE : _replaySessionActive)) s.fantome = null;
+    if (activeTab === 'champ-electrique') resetSimAnimE(); else resetSimAnim();
 }
 
 /* État et libellé d'un bouton Lancer / Pause */
@@ -547,6 +556,14 @@ function onSliderH(v)     { _regler('h',     'sl-h',     v); }
 function onSliderV0(v)    { _regler('v0',    'sl-v0',    v); }
 function onSliderAlpha(v) { _regler('alpha', 'sl-alpha', v); }
 
+/* Ballon déplacé dans la scène : les deux à la fois */
+function reglerPosition(x0, h) {
+    if (x0 === sim.x0 && h === sim.h) return;
+    sim.x0 = x0;
+    _setSl('sl-x0', x0);
+    onSliderH(h);
+}
+
 /* 9,81 est la seule valeur usuelle à ne pas tomber sur un cran du curseur : le
    cran 9,8 la vaut donc. Au clavier, 9,8 reste 9,8. */
 function onSliderG(v) {
@@ -611,6 +628,7 @@ function _syncAllUI() {
         '×' + sim.speedFactor.toFixed(2).replace('.', I18n.virgule);
 
     /* Conditions initiales */
+    oublierTrajet(sim);
     _setSl('sl-mass',  sim.mass);
     _setSl('sl-x0',    sim.x0);
     _setSl('sl-h',     sim.h);
@@ -860,6 +878,7 @@ function sauvegarderRun() {
     });
     renderSavedRuns();
     _buildGraphCtrl();
+    oublierTrajet(sim);
     resetSimAnim();   /* efface la run courante — elle est désormais affichée via la couche sauvegardée */
 }
 
@@ -928,6 +947,7 @@ function _updatePlayBtnE() {
 
 function resetSimAnimE(garderEpingles) {
     var epingles = simE.analysisPoints;
+    if (garderEpingles !== true) garderFantome(simE);
     _stopReplay();
     simE.paused = true;
     resetSimE();
@@ -1021,6 +1041,7 @@ function _reglerLimiteE(cle, voulu, pas) {
 
 
 function setArmatureModeE(mode) {
+    oublierTrajet(simE);
     simE.armatureMode = mode;
     document.getElementById('btn-e-arm-parallel').classList.toggle('active', mode === 'parallel-x');
     document.getElementById('btn-e-arm-perp').classList.toggle('active',     mode === 'perp-x');
@@ -1137,6 +1158,7 @@ function sauvegarderRunE() {
     });
     _updateCurrentRunColorE();
     renderSavedRunsE();
+    oublierTrajet(simE);
     resetSimAnimE();
 }
 
@@ -1173,6 +1195,7 @@ function expandBoundsGlobalE() {
         if (r.yTraj > simE.yTraj) simE.yTraj = r.yTraj;
         if (r.maxT > simE.maxT) simE.maxT = r.maxT;
     }
+    _elargirAuFantome(simE);
     cadrerVue(simE);
 }
 

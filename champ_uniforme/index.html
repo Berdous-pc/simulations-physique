@@ -117,7 +117,7 @@
             <button id="btn-e-playpause" class="btn btn-play"
                     onclick="togglePauseE()">▶ Lancer</button>
             <button class="btn btn-raz"
-                    onclick="resetSimAnimE()">↺ RAZ</button>
+                    onclick="remettreAZero()">↺ RAZ</button>
           </div>
           <button id="btn-e-save" class="btn btn-save"
                   onclick="sauvegarderRunE()" disabled>✦ Sauvegarder</button>
@@ -325,7 +325,7 @@
             <button id="btn-playpause" class="btn btn-play"
                     onclick="togglePause()">▶ Lancer</button>
             <button class="btn btn-raz"
-                    onclick="resetSimAnim()">↺ RAZ</button>
+                    onclick="remettreAZero()">↺ RAZ</button>
           </div>
           <button id="btn-save" class="btn btn-save"
                   onclick="sauvegarderRun()" disabled>✦ Sauvegarder</button>
@@ -553,7 +553,7 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → vue → draw → graph → saisie → épingles, légende → ui → aide
+     Ordre de chargement : sim → vue → draw → graph → saisie → épingles, prises, légende → ui → aide
 ════════════════════════════════════════════════ -->
 <script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
@@ -562,6 +562,7 @@
 <script src="js/graph.js"></script>
 <script src="js/saisie.js"></script>
 <script src="js/epingles.js"></script>
+<script src="js/prises.js"></script>
 <script src="js/legende.js"></script>
 <script src="js/ui.js"></script>
 <script src="../aide/aide.js"></script>

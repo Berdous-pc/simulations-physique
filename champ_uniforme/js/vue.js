@@ -147,7 +147,7 @@ function cadreE(xMax, yMax, yTraj) {
    automatique. */
 function cadrerVue(s) {
     s.cadre = (s === simE) ? cadreE(s.xMax, s.yMax, s.yTraj) : cadreP(s.xMin, s.xMax, s.yMax);
-    if (_animW && s.vueAuto) {
+    if (_animW && s.vueAuto && !(_prise && _prise.actif)) {
         _viserVue(s, _vueEntiere(s), !s.vuePosee);
         s.vuePosee = true;
     }
@@ -290,6 +290,7 @@ function _initGestesVue() {
 
     c.addEventListener('wheel', function(e) {
         e.preventDefault();
+        if (_prise) return;
         var p = _posCanvas(e);
         /* deltaMode 1 : défilement compté en lignes (Firefox). ctrlKey : geste
            de pincement d'un pavé tactile, aux deltas bien plus petits. */
@@ -299,15 +300,31 @@ function _initGestesVue() {
 
     c.addEventListener('pointerdown', function(e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (_prise) return;                       /* un second doigt n'interrompt pas un réglage */
+        /* Une saisie en cours est validée avant que la scène ne serve */
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
         if (Object.keys(_gestePts).length === 0) _gesteActif = false;
         _gestePts[e.pointerId] = _posCanvas(e);
         _gesteDepart = _gestePts[e.pointerId];
         c.setPointerCapture(e.pointerId);
+        if (Object.keys(_gestePts).length === 1 && saisirPrise(_gesteDepart, e.pointerType === 'touch')) {
+            c.classList.add('deplacement');
+        }
     });
 
     c.addEventListener('pointermove', function(e) {
         var avant = _gestePts[e.pointerId], p = _posCanvas(e);
-        if (!avant) { _updateAnimHover(p.x, p.y); return; }
+        if (!avant) {
+            if (_prise) return;
+            _updateAnimHover(p.x, p.y);
+            survolerPrise(p.x, p.y);
+            return;
+        }
+        if (_prise) {
+            bougerPrise(p);
+            if (!_prise || _prise.actif) _gesteActif = true;   /* ce n'est plus un clic */
+            return;
+        }
         var ids = Object.keys(_gestePts);
         if (ids.length === 1) {
             if (!_gesteActif && Math.hypot(p.x - _gesteDepart.x, p.y - _gesteDepart.y) < SEUIL_GLISSER) return;
@@ -329,7 +346,9 @@ function _initGestesVue() {
     });
 
     function fin(e) {
+        if (!_gestePts[e.pointerId]) return;
         delete _gestePts[e.pointerId];
+        if (_prise) lacherPrise();
         if (Object.keys(_gestePts).length === 0) c.classList.remove('deplacement');
     }
     c.addEventListener('pointerup', fin);

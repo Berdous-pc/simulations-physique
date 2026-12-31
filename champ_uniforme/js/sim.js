@@ -44,6 +44,7 @@ var sim = {
     chronoSnaps:     [],  // [{x,y,vx,vy,ax,ay,t}]
     graphData:       [],  // [{t,x,y,vx,vy,ax,ay}]
     analysisPoints:  [],  // [{x,y,vx,vy,ax,ay,t,color}]
+    fantome:         null, // trajectoire précédente, en pâle (cf. prises.js)
     nextChronoTime: 0,
 
     /* ── Durée totale pré-calculée ── */
@@ -500,7 +501,7 @@ var simE = {
     hoverShowCoords: false,
     deltaT: 1e-9,
     /* ── Données run courant ── */
-    trajPoints: [], chronoSnaps: [], graphData: [], analysisPoints: [],
+    trajPoints: [], chronoSnaps: [], graphData: [], analysisPoints: [], fantome: null,
     nextChronoTime: 0,
     /* ── Bornes ── */
     maxT: 0, xMax: 0, yMax: 0,
@@ -562,7 +563,8 @@ function _echellesVecteursE() {
     var vMax = _vitesseMaxE(simE);
     var expV = vMax > 0 ? Math.max(simE.expV0, Math.floor(Math.log(vMax) / Math.LN10)) : simE.expV0;
     var FRef = Math.abs(simE.q) * Math.pow(10, simE.expE);     /* force pour une mantisse de 1 */
-    simE.vecScaleVit   = pxV / Math.pow(10, expV);
+    /* Pendant qu'on tire sur la flèche, son échelle ne change pas */
+    if (!_prise) simE.vecScaleVit = pxV / Math.pow(10, expV);
     simE.vecScaleAcc   = PX_ACC_E * simE.mass / FRef;
     simE.vecScaleForce = PX_ACC_E * RAPPORT_F_A / FRef;
 }

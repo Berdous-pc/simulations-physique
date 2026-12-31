@@ -69,10 +69,11 @@ main {
   display: block;
   width: 100%;
   height: 100%;
-  cursor: grab;
+  cursor: move;
   touch-action: none;   /* les gestes déplacent et zooment la scène */
 }
 #anim-canvas.epingler    { cursor: crosshair; }
+#anim-canvas.prise       { cursor: grab; }
 #anim-canvas.deplacement { cursor: grabbing; }
 
 /* ══════════════════════════════════════════════════

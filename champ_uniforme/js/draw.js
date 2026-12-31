@@ -660,6 +660,8 @@ function drawAnim() {
         }
     }
 
+    _drawFantome(ctx);
+
     /* Runs sauvegardées (en dessous de la run courante) */
     _labelPrio = PRIO_SAVED;
     var _leadDone = false;
@@ -701,6 +703,7 @@ function drawAnim() {
     _labelPrio = PRIO_MOBILE;
     _labelSrc  = 'mobile';
     if (!_replaySessionActive) _drawBall(ctx);
+    _drawPrises(ctx);
     _drawViewLabel(ctx);
     _labelPrio = PRIO_PIN;
     _drawAnalysisPoints(ctx);
@@ -1425,47 +1428,51 @@ function _drawSavedBallE(ctx, run, withVec) {
    Trajectoire courante
 ───────────────────────────────────────────────── */
 function _drawTrajectory(ctx) {
-    if (sim.trajPoints.length < 2) return;
     ctx.save();
     ctx.strokeStyle = _currentRunColor || 'rgba(255,255,100,0.75)';
     ctx.lineWidth = _axisLW(2);
     ctx.lineJoin = 'round';
+    _tracerTrajet(ctx, sim.trajPoints);
+    ctx.restore();
+}
 
+/* Trace la ligne passant par pts, dans le style déjà posé */
+function _tracerTrajet(ctx, pts) {
+    if (pts.length < 2) return;
     if (_splitActive()) {
         /* Trouver l'index du sommet (y max) */
         var peakIdx = 0;
-        for (var k = 1; k < sim.trajPoints.length; k++) {
-            if (sim.trajPoints[k].y > sim.trajPoints[peakIdx].y) peakIdx = k;
+        for (var k = 1; k < pts.length; k++) {
+            if (pts[k].y > pts[peakIdx].y) peakIdx = k;
         }
         /* Segment montée */
         var oxUp = _phaseOx(1);
         ctx.beginPath();
         for (var i = 0; i <= peakIdx; i++) {
-            var q = toCanvas(sim.trajPoints[i].x, sim.trajPoints[i].y);
+            var q = toCanvas(pts[i].x, pts[i].y);
             i === 0 ? ctx.moveTo(oxUp, q.cy) : ctx.lineTo(oxUp, q.cy);
         }
         ctx.stroke();
         /* Segment descente */
-        if (peakIdx < sim.trajPoints.length - 1) {
+        if (peakIdx < pts.length - 1) {
             var oxDn = _phaseOx(-1);
             ctx.beginPath();
-            for (var j = peakIdx; j < sim.trajPoints.length; j++) {
-                var q2 = toCanvas(sim.trajPoints[j].x, sim.trajPoints[j].y);
+            for (var j = peakIdx; j < pts.length; j++) {
+                var q2 = toCanvas(pts[j].x, pts[j].y);
                 j === peakIdx ? ctx.moveTo(oxDn, q2.cy) : ctx.lineTo(oxDn, q2.cy);
             }
             ctx.stroke();
         }
     } else {
         ctx.beginPath();
-        var p0 = toCanvas(sim.trajPoints[0].x, sim.trajPoints[0].y);
+        var p0 = toCanvas(pts[0].x, pts[0].y);
         ctx.moveTo(p0.cx, p0.cy);
-        for (var i = 1; i < sim.trajPoints.length; i++) {
-            var p = toCanvas(sim.trajPoints[i].x, sim.trajPoints[i].y);
+        for (var i = 1; i < pts.length; i++) {
+            var p = toCanvas(pts[i].x, pts[i].y);
             ctx.lineTo(p.cx, p.cy);
         }
         ctx.stroke();
     }
-    ctx.restore();
 }
 
 /* ─────────────────────────────────────────────────
@@ -1832,6 +1839,7 @@ function _updateAnimHover(mouseX, mouseY) {
 var VEC_NAME_PARTS = {
     'OM': [{ t: 'OM' }],
     'v':  [{ t: 'v', i: true }],
+    'v0': [{ t: 'v', i: true }, { t: '0', sub: true }],
     'a':  [{ t: 'a', i: true }],
     'P':  [{ t: 'P', i: true }],
     'f':  [{ t: 'f', i: true }],
@@ -4329,6 +4337,8 @@ function drawAnimE() {
         _drawArmatures(ctx);
         if (simE.showFieldE) _drawFieldE(ctx);
 
+        _drawFantome(ctx);
+
         _labelPrio = PRIO_SAVED;
         var _leadDoneE = false;
         for (var _sri = 0; _sri < savedRuns.length; _sri++) {
@@ -4360,6 +4370,7 @@ function drawAnimE() {
         _labelPrio = PRIO_MOBILE;
         _labelSrc  = 'mobile';
         if (!_replaySessionActive) _drawParticleE(ctx);
+        _drawPrises(ctx);
         _labelPrio = PRIO_PIN;
         _drawAnalysisPoints(ctx);
         _drawViewLabel(ctx);
