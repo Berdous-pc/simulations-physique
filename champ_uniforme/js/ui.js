@@ -1053,7 +1053,6 @@ function onSliderDeltaTE(v) {
 }
 
 /* ── v₀ : une valeur et un exposant, les mêmes pour toutes les particules ── */
-var _EXPOSANTS_E = { 5: '⁵', 6: '⁶', 7: '⁷' };
 
 function _exposantV0(v0) {
     if (!(v0 > 0)) return 7;
