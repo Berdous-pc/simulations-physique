@@ -930,36 +930,35 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   margin-bottom: 7px;
 }
 
-.ro-label {
-  font-size: clamp(10px, 0.95vw, 12px);
-  color: #7a8a96;
-  margin-bottom: 2px;
-}
-
-.ro-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px 8px;
-}
-
-.ro-item {
+.ro-ligne {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 8px;
+  padding: 2px 0;
+  font-size: clamp(11px, 1.05vw, 14px);
+  color: #5a6a78;
 }
-
-.ro-item-label {
-  font-size: clamp(9px, 0.85vw, 11px);
-  color: #7a8a96;
-}
-
-.ro-item-value {
-  font-size: clamp(12px, 1.2vw, 15px);
-  font-weight: 700;
+.ro-ligne b {
+  margin-left: auto;
+  font-size: 1.1em;
   color: #2a5080;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-
-.ro-unit { font-size: 0.8em; font-weight: 400; color: #7a8a96; }
+.ro-note, .equations small {
+  display: block;
+  padding: 2px 0;
+  font: clamp(11px, 1vw, 13px)/1.35 'Segoe UI', Arial, sans-serif;
+  color: #5a6a78;
+}
+/* Une équation trop longue passe à la ligne entre deux termes, en retrait */
+.equations { font: clamp(13px, 1.2vw, 17px)/1.6 Cambria, Georgia, serif; }
+.equations > div { padding-left: 1.6em; text-indent: -1.6em; }
+/* Un terme ne se coupe que s'il est plus large que le panneau */
+.equations span  { display: inline-block; max-width: 100%; text-indent: 0; }
+.equations sup   { font-size: 0.75em; line-height: 0; }
 
 /* ══════════════════════════════════════════════════
    BOUTON SAUVEGARDER

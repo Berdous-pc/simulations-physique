@@ -383,6 +383,7 @@ function resetSimAnim(garderEpingles) {
     sim.paused = true;
     resetSim();
     if (garderEpingles === true) sim.analysisPoints = epingles;
+    majValeurs(sim);
     expandBoundsGlobal();
     _updateCurrentRunColor();
     _updatePlayBtn();
@@ -952,6 +953,7 @@ function resetSimAnimE(garderEpingles) {
     simE.paused = true;
     resetSimE();
     if (garderEpingles === true) simE.analysisPoints = epingles;
+    majValeurs(simE);
     expandBoundsGlobalE();
     _majTempsE();
     _updateCurrentRunColorE();
