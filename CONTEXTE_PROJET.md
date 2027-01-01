@@ -21,12 +21,15 @@ Collection de **simulations interactives** de physique-chimie. Chaque simulation
 
 ## 3. Responsivité — exigence prioritaire
 
-**Toutes les pages doivent être pleinement responsives**, afin de s'adapter sans perte de lisibilité à deux contextes d'usage très différents :
+**Toutes les pages doivent être pleinement responsives**, afin de s'adapter sans perte de lisibilité à trois contextes d'usage très différents :
 
 | Contexte | Écran typique | Priorités |
 |---|---|---|
 | Projection en classe (vidéoprojecteur) | 1280–1920 px, distance > 3 m | Textes et chiffres grands, contrastes forts, pas de scroll |
 | Utilisation élève sur PC personnel | 1024–1440 px, parfois 768 px | Interface complète visible, panneau scrollable si besoin |
+| Téléphone ou tablette, au doigt | 320–430 px de large (droit), 300–430 px de haut (couché), 768–1024 px (tablette) | Tout se fait au doigt, la scène reste grande, rien de coupé |
+
+**L'usage au doigt sur un petit écran doit valoir celui sur ordinateur.** Ce n'est pas une finition : une page se conçoit dès le départ pour les trois contextes, et elle n'est terminée qu'une fois les contrôles de « Téléphone et tactile » (plus bas) passés.
 
 ### Principes appliqués dans toutes les pages
 
@@ -48,7 +51,62 @@ Collection de **simulations interactives** de physique-chimie. Chaque simulation
 - **Container queries (`cqmin`/`cqw`) pour un overlay HTML posé sur un conteneur qui n'a pas la taille de la fenêtre** (ex. légende de `dissolution/`, posée sur `#diss-scene-wrap`, plus petit que le viewport à cause de la grille de l'onglet) : un `clamp(…, Nvw, …)` classique suit la largeur de la FENÊTRE, pas celle du conteneur réel, et ignore totalement sa hauteur. Poser `container-type: size` sur le conteneur, puis dimensionner l'overlay en `cqmin` (le plus petit des deux axes du conteneur) fait suivre les DEUX dimensions réelles. Distinguer largeur/hauteur si besoin : une propriété qui ne doit être contrainte que par la largeur disponible (ex. `max-width` d'une boîte qui doit s'aplatir plutôt que se resserrer quand seule la hauteur diminue) doit rester en `cqw`, pas `cqmin`.
 - **Splitter draggable** (condensateur, radioactivité) : l'élève peut ajuster la proportion simulation / graphe selon la taille de son écran.
 - **Panneau droit scrollable** (`overflow-y: auto`) quand le contenu est plus long que la fenêtre (petits écrans).
-- **Textes des zones de simulation** (canvas) dessinés proportionnellement à la taille du canvas, pas en px fixes.
+- **Textes des zones de simulation** (canvas) dessinés proportionnellement à la taille du canvas, pas en px fixes — avec un minimum lisible (11–12 px) sur petit écran.
+
+### Téléphone et tactile
+
+Posé sur toutes les pages en janvier 2027. Pages modèles : `canon-newton/` (la plus simple, sans onglets), `ondes/` (onglets, scène dense, menus), `atome/` (test sur téléphone). On **copie** les fichiers et les styles dans la nouvelle page, on ne les partage pas.
+
+#### Disposition
+
+| Fenêtre | Disposition |
+|---|---|
+| Plus de 500 px de large (ordinateur, tablette, **téléphone couché**) | Scène à gauche, panneau à droite, repliable |
+| 500 px ou moins (**téléphone droit**) | Scène en haut (`50dvh`, davantage avec un graphe), panneau dessous sur toute la largeur ; replié, il n'en reste qu'une barre de 54 px en bas |
+
+Les deux sont dans le bloc « PANNEAU REPLIABLE » en fin de `style.css` ; le téléphone droit dans `@media (max-width: 500px)`. Écrire `minmax(0, 1fr)`, jamais `1fr` seul, pour la colonne ou la ligne d'un canvas : sinon il refuse de rétrécir.
+
+#### Panneau repliable (toutes les pages)
+
+- **`#btn-panneau`** replie : au bout de la barre d'onglets, ou de `.panel-tete` (titre + flèche) sur une page sans onglets. **`#btn-deplier`** rouvre : premier niveau de `<main>`, **au même endroit**. Même dessin partout, sans arrondi ; flèches tournées vers le bas et vers le haut au téléphone droit.
+- **Panneau replié, seules les commandes importantes** restent dans la scène (`#commandes-scene`) : Pause / Lancer, RAZ, rarement une ou deux de plus. Elles sont au même endroit dans tous les onglets de la page et ne couvrent rien d'utile. Seul Pause / Lancer est coloré, RAZ reste beige. Au téléphone droit, elles vont dans la barre du bas, centrées en hauteur.
+- **`js/panneau-repliable.js`** : ne régler que `COMMANDES` et `PLACES` en tête de fichier. Chaque commande double un bouton du panneau (même action, même état). Une page sans commande utile prend la version courte d'`atome/`.
+- Aucun éclair blanc à la bascule (le script s'en charge) : le vérifier.
+- Pas de rubrique à ce sujet dans l'aide.
+
+Solutions essayées et refusées : languette au bord de la scène, panneau en tiroir, colonne fine de commandes, bouton pour rouvrir placé loin de la flèche.
+
+#### Au doigt
+
+- **Toute action possible à la souris l'est au doigt** : glisser un objet, lire une courbe, zoomer, déplacer la vue, remettre à zéro. Rien ne dépend du seul survol, de la molette ou du clic droit.
+- **Nouvelle page : événements `pointer…`** (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`) avec `setPointerCapture`, jamais `mouse…` seuls. Code existant qui n'écoute que la souris ou la molette : ajouter `js/doigt.js` (modèle : `condensateur/`), un doigt y vaut la souris, deux doigts la molette, toucher deux fois un double-clic.
+- **`touch-action: none`** sur tout ce qui se glisse (canvas, séparateur), sinon c'est la page qui défile ; `manipulation` sur les boutons. Un canvas qu'on ne touche jamais garde le défilement normal.
+- **Cible d'environ 40 px** pour les boutons de la scène, 26 px de haut au moins pour un curseur. Un objet petit (balise, point, séparateur) garde son dessin mais reçoit une **zone de saisie plus large** : `@media (pointer: coarse)` en CSS, rayon de capture plus grand en JS.
+- **Clavier du téléphone** : il couvre la moitié de l'écran. Zone numérique en `inputmode="decimal"` ou `"numeric"` ; si plusieurs saisies s'enchaînent devant un schéma, préférer un pavé de touches dans la page (`atome/js/test-telephone.js`).
+
+#### Petite scène
+
+- **Ne pas réduire les boutons jusqu'à l'illisible** : quand la place manque, les regrouper dans un menu « Outils ▾ » (`champ_uniforme/`, `ondes/`), à taille normale.
+- Un menu ouvert passe **par-dessus** tout le reste, panneau compris, et tient en entier dans l'écran. Attention à l'`overflow: hidden` de `#left-col`, qui le rogne.
+- Le bouton « Outils » n'est coloré que si un outil **de l'onglet affiché** est allumé. Un choix de vue ne compte pas.
+- **Le schéma d'abord** : la place gagnée va à la scène ; les légendes et valeurs se logent dans ses coins vides plutôt que dans une bande à part.
+- **Mesurer le conteneur, pas la fenêtre** : dès qu'un bloc n'occupe qu'une colonne, ses seuils s'écrivent en `@container`, pas en `@media (max-width)`. Un seuil en largeur de fenêtre devient faux dès qu'on change la largeur d'une colonne.
+
+#### « Se tester » sur téléphone
+
+La question, le schéma, les réponses et « Valider » sont visibles **ensemble, sans défilement**, téléphone droit et couché. Le message de correction ne cache ni les réponses ni le schéma. Tourner le téléphone garde les réponses. Le test se joue jusqu'au score final.
+
+#### Contrôles avant d'enregistrer une page
+
+À faire sur une page nouvelle **et** après toute modification de mise en page, en français et en anglais :
+
+1. **Balayer les tailles de façon serrée**, pas seulement quelques formats de téléphone : 320 à 500 px de large pour 420 à 940 px de haut, puis 480 à 1320 px de large pour 300 à 500 px de haut, par pas de 20 à 30 px. Les défauts se cachent entre les formats courants, juste avant ou juste après un seuil.
+2. À chaque taille, aucun bouton, champ ou texte ne **sort de sa zone**, n'en **recouvre** un autre, n'est **coupé** ni **caché** sous autre chose, et la page ne défile pas.
+3. Dans **chaque état** : chaque onglet, panneau ouvert et replié, graphe affiché ou non, chaque menu ouvert, chaque message affiché (le plus long), noms et valeurs les plus longs.
+4. **Au doigt** (mode appareil mobile de Chrome, F12) : refaire chaque geste de la page, puis tourner l'écran en cours d'utilisation.
+5. **Ordinateur et tablette inchangés** quand la modification ne visait que le téléphone : comparer à 1280 × 720, 1920 × 1080, 820 × 1180 et 1024 × 768.
+6. Regarder des captures de quelques tailles : un affichage peut être sans défaut mesurable et rester laid ou mal équilibré (grands vides, schéma trop petit).
+7. Essayer sur un vrai téléphone avant la mise en ligne, iPhone compris si possible : le mode mobile de Chrome ne montre ni le vrai clavier ni les barres du navigateur.
 
 ---
 
@@ -80,7 +138,7 @@ Les tailles sont **volontairement grandes** pour la lisibilité en projection. L
 
 | Rôle | Police | Taille / règle |
 |---|---|---|
-| Corps UI | `'Segoe UI', Arial, sans-serif` | `clamp(11px, 1.1vw, 14px)` sur `#panel` (toutes pages) |
+| Corps UI | `'Segoe UI', Arial, sans-serif` | `clamp(11px, 1.1vw, 14px)` sur `#panel` (toutes pages), `14px` au téléphone droit |
 | Labels composants (circuit, canvas) | `bold monospace` | `28–36px` (calculé en JS selon taille canvas) |
 | Valeurs instantanées | `bold tabular-nums` | `14–20px` |
 | Labels / graduations graphes | `monospace` | `12–13px` |
@@ -93,7 +151,8 @@ Les tailles sont **volontairement grandes** pour la lisibilité en projection. L
 
 - **Grille principale** : `grid-template-columns: 1fr clamp(200px, 22vw, 300px)` (écriture unique)
   - Colonne gauche : simulation + graphes (flex column avec splitter draggable si applicable)
-  - Colonne droite : panneau de contrôle, scrollable, hauteur 100 %
+  - Colonne droite : panneau de contrôle, scrollable, hauteur 100 %, repliable par une flèche
+  - Téléphone droit (500 px de large ou moins) : une seule colonne, panneau sous la scène (cf. §3 « Téléphone et tactile »)
 - `overflow: hidden` sur `body` et `main` — pas de scroll page, conçu pour `100vh`
 - **Pas de `<header>`** — le `<main>` occupe toute la hauteur du `body`
 - Sur très petit écran, la zone simulation peut autoriser `overflow-y: auto` localement (cf. `reaction.html`)
@@ -111,8 +170,9 @@ Les pages les plus récentes (`ondes/`, `champ_uniforme/`, `dissolution/`) font 
 ```
 #panel
   ├── .panel-main-tabs              ← onglets principaux, seulement si la page en a
+  │     └── #btn-panneau            ← flèche qui replie le panneau, au bout des onglets (cf. §3)
+  ├── .panel-tete                   ← seulement si PAS d'onglets : .panel-title + #btn-panneau, hors scroll
   ├── #panel-body                   ← corps scrollable
-  │     ├── .panel-title            ← titre de la page, seulement si PAS d'onglets principaux
   │     └── .panel-main-section     ← un par onglet (absent si pas d'onglets : les .panel-section sont alors directement dans #panel-body)
   │           ├── .panel-section    ← UNE section = un bloc
   │           │     ├── .section-title          ← toujours le 1er enfant du bloc
@@ -127,7 +187,7 @@ Les pages les plus récentes (`ondes/`, `champ_uniforme/`, `dissolution/`) font 
 
 ```html
 <div id="panel">
-  <div class="panel-main-tabs">…</div>          <!-- si onglets -->
+  <div class="panel-main-tabs">… <button id="btn-panneau">…</button></div>   <!-- si onglets, sinon .panel-tete -->
   <div id="panel-body">
     <div class="panel-main-section" id="section-xxx">
 
@@ -174,7 +234,7 @@ Les pages les plus récentes (`ondes/`, `champ_uniforme/`, `dissolution/`) font 
 - **Conteneurs en bloc, jamais en flex** : `#panel-body` (pages sans onglets), `.panel-main-section` (pages à onglets) et les blocs intermédiaires sont en `display: block`. En flex, les marges ne fusionnent pas (marge basse de la section + marge haute du `.sep` s'additionnent, la marge du dernier `.param-row` reste dans la section) : on obtenait ~35 px entre deux sections sur les pages sans onglets contre ~19 px sur les pages à onglets. En bloc, tout fusionne et l'espacement est identique partout. (`#panel-body` des pages à onglets peut rester flex : son seul enfant visible est la `.panel-main-section`, elle-même en bloc.)
 - **Plusieurs boutons empilés** : les regrouper dans `.btn-stack` (au lieu de `style="margin-top:6px"` sur chacun). Boutons côte à côte : `.btn-row`.
 - **Tous les boutons portent la classe `btn`** en plus de leur variante (`class="btn btn-toggle-one"`, jamais `btn-toggle-one` seul).
-- **`.panel-title`** : présent uniquement sur les pages sans onglets principaux (les onglets tiennent lieu de titre).
+- **`.panel-title`** : présent uniquement sur les pages sans onglets principaux (les onglets tiennent lieu de titre), dans `.panel-tete` avec la flèche.
 - **Onglets principaux** : chaque `.panel-main-section` est affichée/masquée par le JS (`style.display`, comme `ondes/`) ; les pages qui utilisent la classe `.visible` (titrage, reaction, radioactivite) peuvent la garder, c'est équivalent.
 
 **CSS de référence (d'après `ondes/css/style.css`, plus `min-height: 0` et `overflow-x: hidden` sur `#panel-body`, repris de `titrage/`) :**
@@ -193,12 +253,9 @@ Les pages les plus récentes (`ondes/`, `champ_uniforme/`, `dissolution/`) font 
   padding: clamp(8px, 1vw, 14px) clamp(8px, 1vw, 12px);
   display: block;   /* PAS flex : voir « Conteneurs en bloc » dans les règles */
 }
-.panel-title {                      /* pages sans onglets uniquement */
+.panel-title {                      /* pages sans onglets uniquement ; .panel-tete et flèche : copier canon-newton/ */
   font-size: clamp(14px, 1.4vw, 17px); font-weight: 700; color: #2c3e50;
   text-align: center; letter-spacing: 0.3px;
-  padding-bottom: clamp(8px, 1vw, 12px);
-  border-bottom: 1.5px solid #c8c0b4;
-  margin-bottom: clamp(8px, 1vw, 12px);
 }
 .panel-section { margin-bottom: 8px; }
 .section-title {
@@ -465,6 +522,7 @@ Les pages `ondes/`, `champ_uniforme/` et `radioactivite/` implémentent un ensem
 - Barre de `6px` entre la zone simulation (haut) et la zone graphes (bas), `cursor: row-resize`.
 - Fond `#c8c0b4`, passe en `#2a6aaa` au survol et pendant le drag.
 - Redimensionnement piloté par `pointermove` (pas `mousemove`), mis à jour via `requestAnimationFrame`.
+- Au doigt : `touch-action: none`, et zone de saisie élargie par un `::before` dans `@media (pointer: coarse)` (le trait ne change pas).
 - Permet à l'élève d'agrandir la zone qui l'intéresse selon la taille de son écran.
 
 ### Overlay "agrandir" le récipient (radioactivité — mode continu)
@@ -492,7 +550,8 @@ nom-simulation/
     ├── sim.js       ← état global + utilitaires physiques (chargé en premier)
     ├── circuit.js   ← rendu canvas principal + interactions
     ├── graph.js     ← graphes interactifs (zoom/pan/réticule)
-    └── ui.js        ← contrôles UI + boucle d'animation (chargé en dernier)
+    ├── ui.js        ← contrôles UI + boucle d'animation
+    └── panneau-repliable.js  ← flèches du panneau, commandes dans la scène (chargé après ui.js, cf. §3)
 ```
 
 > **Référence d'architecture** : les dossiers `ondes/` et `champ_uniforme/` sont la référence pour toute nouvelle simulation (patterns les plus à jour : deep-linking par `#hash`, graphes interactifs, splitters). Consulter `ondes/ARCHITECTURE.md` avant de créer une nouvelle page.
@@ -556,6 +615,7 @@ Quatrième exception : le dossier racine **`i18n/`**, chargé par les pages qui 
 - **Redimensionnement** : fonction `resize()` appelée sur l'événement `resize` avec anti-rebond `requestAnimationFrame`.
 - **Canvas et écrans haute densité (`devicePixelRatio`)** : dans toute fonction `resize()` qui pose `canvas.width`/`canvas.height`, multiplier ces deux valeurs par `window.devicePixelRatio || 1` (`canvas.width = Math.round(cssW * dpr)`) puis réappliquer `ctx.setTransform(dpr, 0, 0, dpr, 0, 0)` juste après — sinon le rendu est flou sur écran Retina/haute densité. Attention : l'attribut `canvas.width/height` devient alors des pixels **physiques**, donc toute lecture ailleurs dans le code qui l'utilisait comme taille logique (axes de graphe, conversion de coordonnées souris, `getAxDims(canvas.width, ...)`, etc.) doit être remplacée par `canvas.clientWidth`/`canvas.clientHeight` (toujours en pixels CSS, insensibles au dpr). Cas particulier : si le rendu manipule des pixels bruts (`createImageData`/`putImageData`, cf. `ondes/js/vagues.js`), cette API ignore `ctx.setTransform` et travaille toujours en pixels physiques — il faut alors dimensionner le buffer sur `canvas.width/height` (physique) tout en reconvertissant les coordonnées de la boucle en pixels CSS (`/ dpr`) pour les calculs physiques, et garder l'overlay vectoriel (source, balises, axes) en pixels CSS.
 - Code entièrement **commenté en français** avec bandeaux de section `══════`.
+- **Téléphone et tactile** : critères et contrôles du §3, dès la conception de la page.
 - **Responsivité** : utiliser `clamp()` pour toutes les tailles qui doivent s'adapter, ne jamais fixer une dimension critique en `px` sans prévoir une valeur fluide. Hauteur de page : pattern `100vh` + repli `100dvh` (cf. §3).
 - **Favicon commun** : toute page HTML inclut dans le `<head>` le favicon ⚛️ inline (aucun fichier externe) :
   ```html
@@ -828,6 +888,7 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 
 ### Ajouter une nouvelle simulation
 
+0. **La page elle-même** : structure du panneau (§5), panneau repliable, disposition au téléphone et gestes au doigt (§3 « Téléphone et tactile ») prévus **dès le départ**, puis les sept contrôles du §3 passés. Ne pas aller plus loin avant
 1. Créer la(les) carte(s) dans `index.html` avec les bons attributs `data-*`
 2. Ajouter le screenshot dans `assets/previews/<nom>.jpg` (redimensionné à 800 px de large max, qualité JPEG ~82 — pas de PNG plein format), et sur la balise `<img>` : `width`/`height` réels + `loading="lazy"`
 3. Si la simulation a des onglets : ajouter le deep linking dans son `ui.js`
@@ -838,8 +899,11 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 8. Barre du bas « Accueil / ? Aide » et `js/aide-contenu.js` : mode d'emploi et notions à explorer (voir §10)
 9. **Traduire la page en anglais** : suivre « Traduire une nouvelle page » dans `i18n/METHODE.md` (adresse, `trad`, dictionnaire, images d'aide, contrôle)
 10. Après toute modification de l'accueil : `python i18n/generer.py accueil`, qui refait l'accueil anglais
+11. Refaire le contrôle des tailles sur la page anglaise (textes souvent plus longs ou plus courts) et ouvrir l'aide sur téléphone
 
 ### Modifier une page existante
+
+Toute modification visible (bouton, texte, section, message, mise en page) repasse les contrôles du §3 « Téléphone et tactile », à toutes les tailles et pas seulement à celle où l'on travaille.
 
 Suivre « Après une modification d'une page traduite » dans `i18n/METHODE.md` : sans `python i18n/generer.py <page>`, la page anglaise reste à l'ancienne version.
 
