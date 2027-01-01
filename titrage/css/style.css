@@ -709,6 +709,7 @@ body.test-prepa :is(#liquide-burette, #liquide-becher, #ph-metre-display, #condu
 /* Bouton dans le panel */
 .btn-test-mode { background: #4a2a8a; color: #fff; border-color: #3a1a7a; font-size: 15px; padding: 10px 6px; width: 100%; border-radius: 6px; font-weight: 700; font-family: inherit; cursor: pointer; }
 .btn-test-mode:hover { background: #3a1a7a; }
+#section-titrage > .garde-test { margin-top: 18px; }   /* « Se tester », détaché de la carte du dessus */
 .btn-quitter-test { background: #c03010; color: #fff; border-color: #a02000; font-size: 15px; padding: 10px 6px; width: 100%; border-radius: 6px; font-weight: 700; font-family: inherit; cursor: pointer; }
 .btn-quitter-test:hover { background: #a02000; }
 
