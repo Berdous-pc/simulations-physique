@@ -1124,8 +1124,8 @@ body.test-tel:not(.compare) #atom-title #atom-za { display: block; flex: none; o
 }
 /* Zone bien plus haute que large : deux lignes, donc plus gros */
 @container (max-aspect-ratio: 8/10) {
-  body.test-tel:not(.compare) #atom-title { font-size: clamp(16px, 9cqw, 25px); }
-  body.test-tel:not(.compare) #atom-title #atom-za { font-size: clamp(17px, 9cqw, 25px); line-height: 1.15; text-align: right; }
+  body.test-tel:not(.compare) #atom-title { font-size: clamp(14px, 9cqw, 25px); }
+  body.test-tel:not(.compare) #atom-title #atom-za { font-size: clamp(15px, 9cqw, 25px); line-height: 1.15; text-align: right; }
   #atom-za b { display: block; }
 }
 body.test-tel #left-bottom { overflow: visible; contain: none; }
@@ -1292,13 +1292,13 @@ body.test-tel .tp-colnum-gap { font-size: 9px; }
   body.test-tel .test-input, body.test-tel .cfg-exp { width: 36px; }
   body.test-tel .ion-charge { width: 52px; }
   body.test-tel #test-bar-cfg { gap: 5px; }
+}
+/* Message de correction : compact quand la hauteur ou la colonne manque */
+@media (orientation: landscape) and (max-height: 440px) and (max-width: 800px) {
   #test-popup-place #test-popup { gap: 4px; padding: 4px 8px; }
   #test-popup-place #test-popup-msg { font-size: 13px; line-height: 1.2; }
   #test-popup-place .popup-astuce { margin-top: 1px; font-size: 11.5px; }
   #test-popup-place .btn-test-confirm { padding: 6px 12px; font-size: 14px; }
-}
-@media (orientation: landscape) and (max-width: 720px) {
-  body.test-tel .test-tete-quitter span { display: none; }
 }
 /* Fenêtre presque carrée : la largeur manque au schéma, pas la hauteur. Les
    réponses passent à la ligne et le pavé à cinq touches de large. */
@@ -1317,7 +1317,26 @@ body.test-tel .tp-colnum-gap { font-size: 9px; }
   #test-pave [data-touche="suivant"] { order: 3; grid-column: span 2; }
   #test-pave .btn-valider-test { order: 4; }
 }
-/* Le titre de la ligne n'a de place à côté des cases que sur un grand téléphone */
-@media (orientation: landscape) and (max-width: 860px) {
+/* La colonne de droite n'a pas la largeur de la fenêtre : c'est elle qu'on mesure */
+@media (orientation: landscape) {
+  body.test-tel #left-bottom, body.test-tel #test-tete { container-type: inline-size; }
   body.test-tel .test-bar-row:has(#test-bar-cfg) > .test-q-lab { display: none; }
+  @container (max-width: 380px) {
+    body.test-tel .test-tete-quitter span { display: none; }
+    body.test-tel .test-input, body.test-tel .cfg-exp { width: 36px; }
+    body.test-tel .ion-charge { width: 52px; }
+    body.test-tel #test-bar-cfg { gap: 5px; }
+  }
+}
+/* « Configuration électronique » : au-dessus des cases s'il y a la hauteur… */
+@media (orientation: landscape) and (min-height: 420px) and (min-aspect-ratio: 3/2) {
+  body.test-tel .test-bar-row:has(#test-bar-cfg) { flex-direction: column; }
+  body.test-tel .test-bar-row:has(#test-bar-cfg) > .test-q-lab { display: inline; }
+}
+/* … à côté s'il y a la largeur */
+@media (orientation: landscape) {
+  @container (min-width: 530px) {
+    body.test-tel .test-bar-row:has(#test-bar-cfg) { flex-direction: row; }
+    body.test-tel .test-bar-row:has(#test-bar-cfg) > .test-q-lab { display: inline; }
+  }
 }
