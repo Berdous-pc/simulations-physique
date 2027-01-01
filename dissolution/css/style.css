@@ -967,7 +967,6 @@ body.sans-panneau #commandes-scene { display: flex; }
 #commandes-scene button:active { transform: scale(0.94); }
 #commandes-scene button:disabled { opacity: 0.5; cursor: not-allowed; }
 #commandes-scene button:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 1px; }
-#commandes-scene .cmd-rembobiner { touch-action: none; -webkit-touch-callout: none; }
 #commandes-scene .cmd-texte { width: auto; min-width: 42px; padding: 0 11px; }
 #commandes-scene .active { background: #cfe0f2; color: #1a5a9a; }
 /* Mêmes couleurs que dans le panneau : Pause en orange, Lancer en vert */

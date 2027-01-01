@@ -734,7 +734,6 @@ body.sans-panneau #panel { display: none; }
   z-index: 24;
 }
 body.sans-panneau #commandes-scene { display: flex; }
-#commandes-scene.en-colonne { flex-direction: column; }
 #commandes-scene button {
   display: flex;
   align-items: center;
@@ -761,7 +760,6 @@ body.sans-panneau #commandes-scene { display: flex; }
 #commandes-scene button:active { transform: scale(0.94); }
 #commandes-scene button:disabled { opacity: 0.5; cursor: not-allowed; }
 #commandes-scene button:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 1px; }
-#commandes-scene .cmd-rembobiner { touch-action: none; -webkit-touch-callout: none; }
 #commandes-scene .cmd-texte { width: auto; min-width: 42px; padding: 0 11px; }
 #commandes-scene .active { background: #cfe0f2; color: #1a5a9a; }
 /* Mêmes couleurs que dans le panneau : Pause en orange, Lancer en vert */
@@ -796,7 +794,7 @@ body.sans-panneau #commandes-scene { display: flex; }
 
   #btn-deplier { top: auto; bottom: 0; width: 64px; height: 52.5px; border-width: 0 0 0 1px; }
   #btn-panneau svg, #btn-deplier svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas, vers le haut */
-  #commandes-scene, #commandes-scene.en-colonne { flex-direction: row; left: 6px !important; top: auto !important; bottom: 0; height: 52.5px; align-items: center; gap: 6px; }   /* centrées sous le filet du bandeau */
+  #commandes-scene { flex-direction: row; left: 6px !important; top: auto !important; bottom: 0; height: 52.5px; align-items: center; gap: 6px; }   /* centrées sous le filet du bandeau */
   #commandes-scene button { min-width: 50px; border: 1px solid rgba(60,50,30,0.22); box-shadow: none; }
   #commandes-scene .cmd-lecture { width: 66px; }
 

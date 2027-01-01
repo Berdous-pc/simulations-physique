@@ -30,11 +30,7 @@
     pause:      '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>',
     lecture:    '<path d="M4 2l9.5 6L4 14z"/>',
     raz:        '<path class="trait" d="M3.2 5.2A5.5 5.5 0 1 1 2.5 8.6M3 1.8v3.6h3.6"/>',
-    rembobiner: '<path d="M8 3v10L1.5 8zM14.5 3v10L8 8z"/>',
-    recul:      '<path d="M11.5 2.5v11L4.5 8z"/><path d="M2 2.5h2v11H2z"/>',
-    avance:     '<path d="M4.5 2.5v11l7-5.5z"/><path d="M12 2.5h2v11h-2z"/>',
-    annuler:    '<path class="trait" d="M5.5 3L2.5 6l3 3M2.5 6h7a3.8 3.8 0 0 1 0 7.5H6"/>',
-    refaire:    '<path class="trait" d="M10.5 3l3 3-3 3M13.5 6h-7a3.8 3.8 0 0 0 0 7.5H10"/>'
+    rembobiner: '<path d="M8 3v10L1.5 8zM14.5 3v10L8 8z"/>'
   };
   var panel = document.getElementById('panel'), main = panel.parentElement;
   var replier = document.getElementById('btn-panneau'), rouvrir = document.getElementById('btn-deplier');
@@ -111,8 +107,6 @@
       if (!z || !z.offsetWidth || !z.offsetHeight) continue;
       var r = z.getBoundingClientRect(), m = main.getBoundingClientRect();
       var w = barre.offsetWidth, h = barre.offsetHeight, x, y;
-      barre.classList.toggle('en-colonne', !!p.colonne);
-      if (p.colonne) { w = barre.offsetWidth; h = barre.offsetHeight; }
       if (/gauche/.test(p.coin)) x = r.left + 6; else if (/droite/.test(p.coin)) x = r.right - w - 6; else x = r.left + (r.width - w) / 2;
       if (/haut/.test(p.coin)) y = r.top + 6; else y = r.bottom - h - 6;
       x += (typeof p.dx === 'function' ? p.dx() : p.dx) || 0;
