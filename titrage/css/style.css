@@ -484,6 +484,17 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .btn-toggle-one.active { background: #fde8c8; color: #a04010; border-color: #d08040; font-weight: 700; }
 /* Ancre du masque #cmp-mask posé sur le bouton Comparaison */
 #cmp-btn-wrap { position: relative; }
+#section-principe .btn-row .btn { font-size: clamp(11.5px, 1.1vw, 14px); font-weight: 600; padding: 4px 6px; min-height: 30px; }
+/* L'action principale ressort (grand texte, sur deux lignes) et prend la largeur, RAZ seulement celle de son texte */
+#section-principe .panel-section:has(#row-avancement) { container-type: inline-size; }
+#section-principe #btn-avancer { font-size: clamp(12.5px, 6.2cqw, 17px); font-weight: 700; line-height: 1.25; padding: 11px 4px; text-wrap: balance; }
+#section-principe #btn-raz { flex: none; width: auto; padding: 4px 8px; }
+@container (max-width: 200px) {          /* deux lignes au plus */
+  #section-principe #btn-avancer { padding-left: 1px; padding-right: 1px; }
+  #section-principe #btn-raz     { padding: 4px 5px; }
+}
+.sous-titre { margin-bottom: 4px; }
+#btn-show-one { margin-top: 8px; font-size: clamp(11.5px, 1.1vw, 14px); font-weight: 600; padding: 4px 6px; min-height: 30px; }
 /* Trois choix sur une ligne : le texte suit la largeur du panneau */
 #cmp-btn-wrap { container-type: inline-size; container-name: cmp; }
 #grp-comparaison .btn { font-size: clamp(11px, 5.6cqw, 14px); padding: 7px 2px; white-space: nowrap; }
@@ -528,7 +539,7 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 
 /* ── Slider vitesse ── */
 .speed-slider-wrap { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.speed-slider-wrap label { font-size: clamp(12px, 1.2vw, 14px); font-weight: 600; color: #2c3e50; }
+.speed-slider-wrap label, .sous-titre { font-size: clamp(12px, 1.2vw, 14px); font-weight: 600; color: #2c3e50; }
 .speed-slider {
   -webkit-appearance: none; appearance: none;
   width: 100%; height: 6px; border-radius: 3px;

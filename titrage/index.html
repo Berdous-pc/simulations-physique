@@ -485,7 +485,7 @@
 
         <div class="panel-section">
           <div class="section-title">Actions</div>
-          <div class="btn-stack">
+          <div class="btn-row" id="row-avancement">
             <button class="btn btn-primary" id="btn-avancer" onclick="avancerStep()">Augmenter l'avancement de 1 mol</button>
             <button class="btn btn-raz" id="btn-raz" onclick="razPrincipe()">RAZ</button>
           </div>
@@ -514,13 +514,17 @@
             </div>
             <div id="qty-mask" style="display:none;"></div>
           </div>
-          <button class="btn btn-toggle-one" onclick="randomQteTitre()">Valeur aléatoire</button>
+          <div class="btn-row">
+            <button class="btn btn-toggle-one" id="btn-alea-qte" onclick="randomQteTitre()">Au hasard</button>
+            <button class="btn btn-toggle-one" id="btn-prediction" onclick="togglePrediction()">Cacher</button>
+          </div>
         </div>
 
         <div class="sep"></div>
 
         <div class="panel-section">
-          <div class="section-title">Comparaison</div>
+          <div class="section-title">Options</div>
+          <div class="sous-titre">Comparaison</div>
           <div id="cmp-btn-wrap">
             <div class="btn-group" id="grp-comparaison" role="group" aria-label="Comparaison">
               <button class="btn btn-toggle-one active" aria-pressed="true"  onclick="choisirComparaison(0)">Non</button>
@@ -529,16 +533,7 @@
             </div>
             <div id="cmp-mask" style="display:none;"></div>
           </div>
-        </div>
-
-        <div class="sep"></div>
-
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Options</div>
-          <div class="btn-stack">
-            <button class="btn btn-toggle-one" id="btn-prediction" onclick="togglePrediction()">Cacher la quantité d'espèce titrée</button>
-            <button class="btn btn-toggle-one" id="btn-show-one" onclick="toggleShowCoeffOne()">Afficher les coefficients 1</button>
-          </div>
+          <button class="btn btn-toggle-one" id="btn-show-one" onclick="toggleShowCoeffOne()">Afficher les coefficients 1</button>
         </div>
 
         <div class="sep"></div>

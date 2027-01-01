@@ -272,7 +272,7 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Textes nouveaux à traduire : « Réactif », « Produit », « Espèce spectatrice ». Images de l'aide à refaire.
    - Reste connu : vers 510 px de large (fenêtre haute), l'encadré Burette touche le bouton de l'indicateur et l'appareil.
 5. Onglet Principe (partie 6) — **fait, à valider**
-   - Panneau : Réaction, Actions (avancement, RAZ, vitesse d'animation), Quantité, Comparaison (trois boutons, hors des Options), Options, Mode Test. Nom de la réaction écrit en entier, sur deux lignes au besoin.
+   - Panneau : Réaction, Actions (avancement, en gros bouton sur deux lignes, et RAZ à côté ; vitesse d'animation), Quantité (« Au hasard » et « Cacher » / « Montrer » côte à côte, comme dans Titrage), Options (toujours dépliée : comparaison en trois boutons, coefficients 1), Mode Test. Nom de la réaction écrit en entier, sur deux lignes au besoin.
    - Tableau : colonne de gauche proportionnelle à la largeur ; sur tableau étroit, réactifs élargis, case des molécules plus haute et molécules plus serrées. « = 4 mol » ne se coupe jamais.
    - Mode Test de Principe : score au-dessus de l'équation (il s'écrivait par-dessus) ; question sur toute la largeur sur téléphone vertical.
    - Reste connu : « Valider » avec une réponse vide bloque la question (`reponduCette` est posé avant le contrôle), défaut ancien, non corrigé. Téléphone horizontal : formules longues, la quantité passe sous son nom.

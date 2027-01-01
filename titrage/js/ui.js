@@ -909,8 +909,6 @@ function toggleShowCoeffOne() {
 ══════════════════════════════════════════════════════════════════════════ */
 function togglePrediction() {
   state.predictionMode = !state.predictionMode;
-  const btn = document.getElementById('btn-prediction');
-  btn.classList.toggle('active', state.predictionMode);
 
   // Remettre la comparaison sur "Non" quand on active le masque
   if (state.predictionMode && state.comparaisonMode !== 0) choisirComparaison(0);
@@ -920,6 +918,9 @@ function togglePrediction() {
 }
 
 function updateTitreMask() {
+  const btn = document.getElementById('btn-prediction');
+  btn.classList.toggle('active', state.predictionMode);
+  btn.textContent = state.predictionMode ? trad('Montrer') : trad('Cacher');
   _updateTableMask();
   _updateQtyMask();
   _updateCmpMask();
@@ -1545,7 +1546,7 @@ function setTestUI(actif) {
   if (sel) sel.disabled = actif;
 
   // Bouton valeur aléatoire bloqué
-  const btnRand = document.querySelector('button[onclick="randomQteTitre()"]');
+  const btnRand = document.getElementById('btn-alea-qte');
   if (btnRand) btnRand.disabled = actif;
 
   // Bouton cacher le réactif titré : bloqué (automatiquement actif)
@@ -1626,8 +1627,6 @@ function chargerReactionTest() {
   // Activer le mode "cacher le réactif titré"
   if (!state.predictionMode) {
     state.predictionMode = true;
-    const btnPred = document.getElementById('btn-prediction');
-    if (btnPred) btnPred.classList.add('active');
     // Désactiver la comparaison
     if (state.comparaisonMode !== 0) choisirComparaison(0);
     requestAnimationFrame(updateTitreMask);
@@ -1680,8 +1679,6 @@ function validerReponseTest() {
 
   // Révéler le réactif titré
   state.predictionMode = false;
-  const btnPred = document.getElementById('btn-prediction');
-  if (btnPred) btnPred.classList.remove('active');
   requestAnimationFrame(updateTitreMask);
   fixAndRedraw();
 
@@ -1761,8 +1758,6 @@ function quitterModeTest() {
   // Désactiver le mode prédiction si actif
   if (state.predictionMode) {
     state.predictionMode = false;
-    const btnPred = document.getElementById('btn-prediction');
-    if (btnPred) btnPred.classList.remove('active');
     requestAnimationFrame(updateTitreMask);
   }
 
