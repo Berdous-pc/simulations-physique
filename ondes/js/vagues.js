@@ -2191,6 +2191,7 @@ function togglePauseVagues() {
     if (!btn) return;
     if (simVagues.paused) { btn.textContent = trad('▶ Reprendre'); btn.className = 'btn btn-play'; }
     else                  { btn.textContent = trad('⏸ Pause');     btn.className = 'btn btn-pause'; }
+    syncCommandesScene();
 }
 
 function resetSimAnimVagues() {

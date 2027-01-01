@@ -243,6 +243,12 @@
       <div id="tube-canvas-wrap">
         <canvas id="tube-canvas"></canvas>
       </div>
+      <div id="commandes-scene">
+        <button type="button" id="btn-scene-pause" onclick="basculerPauseScene()"
+                title="Pause" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ico-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/><path class="ico-lecture" d="M4 2l9.5 6L4 14z"/></svg></button>
+        <button type="button" id="btn-scene-raz" onclick="razScene()"
+                title="Reset the animation" aria-label="Reset the animation"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ico-raz" d="M3.2 5.2A5.5 5.5 0 1 1 2.5 8.6M3 1.8v3.6h3.6"/></svg></button>
+      </div>
 
     </div>
     <div id="left-splitter"></div>
@@ -273,6 +279,8 @@
       </div>
 
     </div>
+    <button type="button" id="btn-panneau" onclick="basculerPanneau()" aria-expanded="true"
+            title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg></button>
 
   </div>
   <div id="panel">

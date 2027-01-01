@@ -272,5 +272,10 @@ I18n.ajouter({
   "Section Propriétés de la corde dépliée.": "Properties of the string section expanded.",
   "Balises 1 et 2 à 10 cm et 30 cm de la source.": "Markers 1 and 2 at 10 cm and 30 cm from the source.",
   "Balises 1 et 2 à 1 m et 3 m de la source.": "Markers 1 and 2 at 1 m and 3 m from the source.",
-  "×1,00": "×1.00"
+  "×1,00": "×1.00",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel",
+  "Remettre l'animation à zéro": "Reset the animation",
+  "Reprendre": "Resume",
+  "Pause": "Pause"
 });

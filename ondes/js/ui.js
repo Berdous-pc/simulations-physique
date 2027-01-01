@@ -401,6 +401,7 @@ function _setPaused(paused) {
     if (!btn) return;
     if (paused) { btn.textContent = trad('▶ Reprendre'); btn.className = 'btn btn-play'; }
     else        { btn.textContent = trad('⏸ Pause');     btn.className = 'btn btn-pause'; }
+    syncCommandesScene();
 }
 
 function togglePause() { _setPaused(!sim.paused); }
@@ -1019,6 +1020,7 @@ function _setPausedCorde(paused) {
     if (!btn) return;
     if (paused) { btn.textContent = trad('▶ Reprendre'); btn.className = 'btn btn-play'; }
     else        { btn.textContent = trad('⏸ Pause');     btn.className = 'btn btn-pause'; }
+    syncCommandesScene();
 }
 
 function togglePauseCorde() { _setPausedCorde(!simCorde.paused); }
@@ -1564,6 +1566,50 @@ function setMainTab(tab) {
         resizeVagues();
     }
     resizeGraph();
+    syncCommandesScene();
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  Panneau repliable — languette #btn-panneau, et commandes dans la scène
+//  (#commandes-scene) quand le panneau est replié
+// ══════════════════════════════════════════════════════════════════════
+
+/** Replie ou rouvre le panneau. Les canvas suivent comme pour un
+    redimensionnement de la fenêtre : l'animation continue. */
+function basculerPanneau() {
+    var replie = document.body.classList.toggle('sans-panneau');
+    var b = document.getElementById('btn-panneau');
+    b.title = replie ? trad('Rouvrir le panneau') : trad('Réduire le panneau');
+    b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-expanded', String(!replie));
+    applySplitFrac(splitFrac);
+    scheduleResizeTube();
+}
+
+/** Pause / reprise de l'onglet affiché. */
+function basculerPauseScene() {
+    if (activeTab === 'corde')       togglePauseCorde();
+    else if (activeTab === 'vagues') togglePauseVagues();
+    else                             togglePause();
+}
+
+/** Remise à zéro de l'onglet affiché. */
+function razScene() {
+    if (activeTab === 'corde')       resetSimAnimCorde();
+    else if (activeTab === 'vagues') resetSimAnimVagues();
+    else                             resetSimAnim();
+}
+
+/** Accorde le bouton de la scène avec celui du panneau. On lit ce dernier
+    plutôt que `paused`, que Vagues force pendant le changement de vue. */
+function syncCommandesScene() {
+    var panneau = document.getElementById('btn-playpause' + (activeTab === 'son' ? '' : '-' + activeTab));
+    var b       = document.getElementById('btn-scene-pause');
+    if (!panneau || !b) return;
+    var enPause = panneau.classList.contains('btn-play');
+    b.classList.toggle('en-pause', enPause);
+    b.title = enPause ? trad('Reprendre') : trad('Pause');
+    b.setAttribute('aria-label', b.title);
 }
 
 // ══════════════════════════════════════════════════════════════════════

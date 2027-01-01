@@ -198,6 +198,7 @@ function scheduleResizeTube() {
 // Elle vaut exactement 1 dès que tout tient sans réduction — l'aspect grand
 // écran est alors celui d'origine au pixel près.
 
+var CMD_SCENE_H   = 50;     // hauteur de #commandes-scene, marges comprises (px)
 var SRC_S_MIN     = 0.50;   // échelle minimale ; en dessous, la colonne est retirée
 var SRC_S_NOTITLE = 0.85;   // sous cette échelle, le titre « Source » est masqué
 
@@ -370,6 +371,11 @@ function _applySourceScale() {
     animArea.style.setProperty('--src-s', s.toFixed(3));
     animArea.classList.toggle('src-tiny', hide && !gone);
     animArea.classList.toggle('src-hidden', gone);
+
+    // Place sous la box source pour Pause et RAZ (#commandes-scene, panneau
+    // replié) : sans elle, ces boutons passent sur la ligne des balises.
+    var placeSous = (h - btnH - (hide ? nat.noTitle : nat.full) * s) / 2;
+    animArea.classList.toggle('commandes-en-haut', gone || placeSous < CMD_SCENE_H);
 
     // La largeur de la colonne source suit l'échelle, et tombe à zéro quand
     // elle est retirée : le canvas change donc de largeur, et doit être
