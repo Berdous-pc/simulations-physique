@@ -1023,7 +1023,7 @@ function _tfDessinerChrono() {
   c.save();
   c.font = '700 20px ' + police;
   var gabarit = Math.max(c.measureText('Δt = 000,0 ms').width, c.measureText(txtT).width);
-  var f1 = Math.max(13, Math.min(24, Math.floor(20 * dispo / gabarit)));
+  var f1 = Math.max(dispo < 90 ? 9 : 13, Math.min(24, Math.floor(20 * dispo / gabarit)));
   var f2 = Math.round(f1 * 0.8);
   c.font = '700 ' + f2 + 'px ' + police;
   var wV = c.measureText(txtV).width;

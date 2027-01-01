@@ -93,5 +93,7 @@ I18n.ajouter({
   "▶ Lancer": "▶ Start",
   "Condensateur chargé": "Capacitor charged",
   "Condensateur déchargé": "Capacitor discharged",
-  "E = 5 V et C = 200 µF": "E = 5 V and C = 200 µF"
+  "E = 5 V et C = 200 µF": "E = 5 V and C = 200 µF",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

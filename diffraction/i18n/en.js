@@ -220,5 +220,7 @@ I18n.ajouter({
   "Angle de diffraction": "Diffraction angle",
   "sin θ ≈ θ = λ / a :": "sin θ ≈ θ = λ / a:",
   "Les réglages en cours sont remplacés.": "Your current settings are replaced.",
-  "L'onde repart de zéro avec ces réglages.": "The wave restarts with these settings."
+  "L'onde repart de zéro avec ces réglages.": "The wave restarts with these settings.",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

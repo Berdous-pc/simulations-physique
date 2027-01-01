@@ -505,5 +505,7 @@ I18n.ajouter({
   "air": "air",
   "pompe": "pump",
   "masses": "masses",
-  "enceinte": "chamber"
+  "enceinte": "chamber",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

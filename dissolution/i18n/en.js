@@ -152,5 +152,8 @@ I18n.ajouter({
   "Les ions libérés s'entourent de molécules d'eau qui les isolent des autres ions : ils se solvatent.": "The freed ions are surrounded by water molecules, which keep them apart from the other ions: they become hydrated.",
   "Étape 3 : Dispersion": "Step 3: Dispersion",
   "Sous l'effet de l'agitation thermique, les ions solvatés se dispersent dans l'ensemble de la solution.": "Because of thermal motion, the hydrated ions spread out through the whole solution.",
-  "Les trois étapes du mécanisme de dissolution se répètent simultanément, en continu : 1) Dissociation 2) Solvatation 3) Dispersion": "The three steps of dissolving keep happening at the same time: \n1) Dissociation \n2) Hydration \n3) Dispersion"
+  "Les trois étapes du mécanisme de dissolution se répètent simultanément, en continu : 1) Dissociation 2) Solvatation 3) Dispersion": "The three steps of dissolving keep happening at the same time: \n1) Dissociation \n2) Hydration \n3) Dispersion",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel",
+  "+ 1 mmol": "+ 1 mmol"
 });

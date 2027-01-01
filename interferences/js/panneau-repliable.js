@@ -1,0 +1,155 @@
+/* ══════════════════════════════════════════════════════════════════
+   panneau-repliable.js
+   La flèche du panneau (#btn-panneau) le replie, la flèche inverse
+   (#btn-deplier), au même endroit, le rouvre. Panneau replié, les
+   commandes utiles à la simulation apparaissent dans la scène : chaque
+   bouton en double un du panneau (même action, même état, même nom) et
+   n'apparaît que si celui-ci fait partie de l'onglet ou du mode affiché.
+   Seuls les réglages ci-dessous sont propres à la page.
+   Auteur : Mathieu Berdous — berdouspc.com
+   ══════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ══ Réglages propres à cette page ══
+     COMMANDES : bouton du panneau, type (lecture, raz, rembobiner, recul,
+       avance, annuler, refaire ou texte), libellé et couleur pour le type texte.
+     PLACES : zone de la scène et coin où poser les boutons (la première
+       zone affichée), avec un décalage éventuel en pixels. */
+  var COMMANDES = [
+    { bouton: '#btn-playpause-prin', type: 'lecture' },
+    { bouton: '[onclick="resetPrincipe()"]', type: 'raz' },
+    { bouton: '#btn-playpause-surf', type: 'lecture' },
+    { bouton: '[onclick="razSurfaces()"]', type: 'raz' }
+  ];
+  var PLACES = [
+    { zone: '#surf-scene-area', coin: 'bas-droite' },
+    { zone: '#principe-area', coin: 'bas-droite' }
+  ];
+
+  /* ══ Partie commune à toutes les pages ══ */
+  var ICONES = {
+    pause:      '<path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/>',
+    lecture:    '<path d="M4 2l9.5 6L4 14z"/>',
+    raz:        '<path class="trait" d="M3.2 5.2A5.5 5.5 0 1 1 2.5 8.6M3 1.8v3.6h3.6"/>',
+    rembobiner: '<path d="M8 3v10L1.5 8zM14.5 3v10L8 8z"/>',
+    recul:      '<path d="M11.5 2.5v11L4.5 8z"/><path d="M2 2.5h2v11H2z"/>',
+    avance:     '<path d="M4.5 2.5v11l7-5.5z"/><path d="M12 2.5h2v11h-2z"/>',
+    annuler:    '<path class="trait" d="M5.5 3L2.5 6l3 3M2.5 6h7a3.8 3.8 0 0 1 0 7.5H6"/>',
+    refaire:    '<path class="trait" d="M10.5 3l3 3-3 3M13.5 6h-7a3.8 3.8 0 0 0 0 7.5H10"/>'
+  };
+  var panel = document.getElementById('panel'), main = panel.parentElement;
+  var replier = document.getElementById('btn-panneau'), rouvrir = document.getElementById('btn-deplier');
+  var barre = document.createElement('div');
+  barre.id = 'commandes-scene';
+  main.insertBefore(barre, rouvrir);
+
+  function replie() { return document.body.classList.contains('sans-panneau'); }
+
+  /* Le bouton du panneau fait-il partie de l'onglet ou du mode affiché ?
+     (une section repliée par son titre compte comme affichée) */
+  function affiche(b) {
+    for (var e = b; e && e !== panel; e = e.parentElement) {
+      if (e.hidden || (getComputedStyle(e).display === 'none' && !e.classList.contains('collapsed'))) return false;
+    }
+    return true;
+  }
+
+  var doubles = [];
+  COMMANDES.forEach(function (c) {
+    var source = panel.querySelector(c.bouton);
+    if (!source) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cmd-' + c.type + (c.couleur ? ' ' + c.couleur : '');
+    if (c.type === 'rembobiner') {
+      // Maintenu : mêmes événements que sur le bouton du panneau. Celui-ci est
+      // masqué et ne peut pas capturer le pointeur, c'est son double qui le fait.
+      ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
+        b.addEventListener(type, function (e) {
+          if (type === 'pointerdown') { e.preventDefault(); b.setPointerCapture(e.pointerId); }
+          source.setPointerCapture = function () {};
+          source.dispatchEvent(new PointerEvent(type, { pointerId: e.pointerId, pointerType: e.pointerType, cancelable: true }));
+          delete source.setPointerCapture;
+        });
+      });
+      b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    } else {
+      b.addEventListener('click', function () { source.click(); synchroniser(); });
+    }
+    barre.appendChild(b);
+    doubles.push({ b: b, source: source, c: c, dessin: '' });
+  });
+
+  /* Recopie l'état des boutons du panneau : présents, en marche, grisés */
+  function synchroniser() {
+    if (!replie()) return;
+    doubles.forEach(function (d) {
+      var s = d.source, texte = s.textContent.replace(/\s+/g, ' ').trim();
+      d.b.hidden = !affiche(s);
+      d.b.disabled = s.disabled;
+      d.b.classList.toggle('active', s.classList.contains('active'));
+      if (s.classList.contains('btn-green')) d.b.classList.add('vert'); else if (!d.c.couleur) d.b.classList.remove('vert');
+      var dessin, marche = /⏸|▮/.test(texte);
+      if (d.c.type === 'texte') dessin = d.c.texte ? d.c.texte(texte) : texte;
+      else dessin = '<svg viewBox="0 0 16 16" aria-hidden="true">' + ICONES[d.c.type === 'lecture' && marche ? 'pause' : d.c.type] + '</svg>';
+      if (d.c.type === 'lecture') d.b.classList.toggle('en-pause', !marche);
+      if (dessin !== d.dessin) {
+        d.dessin = dessin;
+        if (d.c.type === 'texte') d.b.textContent = dessin; else d.b.innerHTML = dessin;
+      }
+      var nom = texte.replace(/^[^\p{L}\d+Δ]+|[^\p{L}\d)+₀→ ]+$/gu, '').trim() || s.title;
+      if (d.b.title !== nom) { d.b.title = nom; d.b.setAttribute('aria-label', nom); }
+    });
+    placer();
+  }
+
+  /* Pose la rangée dans le coin choisi de la zone (téléphone tenu droit :
+     la feuille de style la range dans la barre du bas) */
+  function placer() {
+    if (!replie()) return;
+    for (var i = 0; i < PLACES.length; i++) {
+      var p = PLACES[i], z = document.querySelector(p.zone);
+      if (!z || !z.offsetWidth || !z.offsetHeight) continue;
+      var r = z.getBoundingClientRect(), m = main.getBoundingClientRect();
+      var w = barre.offsetWidth, h = barre.offsetHeight, x, y;
+      barre.classList.toggle('en-colonne', !!p.colonne);
+      if (p.colonne) { w = barre.offsetWidth; h = barre.offsetHeight; }
+      if (/gauche/.test(p.coin)) x = r.left + 6; else if (/droite/.test(p.coin)) x = r.right - w - 6; else x = r.left + (r.width - w) / 2;
+      if (/haut/.test(p.coin)) y = r.top + 6; else y = r.bottom - h - 6;
+      x += (typeof p.dx === 'function' ? p.dx() : p.dx) || 0;
+      y += (typeof p.dy === 'function' ? p.dy() : p.dy) || 0;
+      barre.style.left = Math.round(Math.max(2, Math.min(m.width - w - 2, x - m.left))) + 'px';
+      barre.style.top = Math.round(Math.max(2, Math.min(m.height - h - 2, y - m.top))) + 'px';
+      return;
+    }
+  }
+
+  function basculer() {
+    var r = document.body.classList.toggle('sans-panneau');
+    (r ? rouvrir : replier).focus({ preventScroll: true });
+    window.dispatchEvent(new Event('resize'));      // la scène se recalcule à sa nouvelle taille
+    synchroniser();
+    requestAnimationFrame(placer);
+  }
+  replier.addEventListener('click', basculer);
+  rouvrir.addEventListener('click', basculer);
+
+  // Un changement dans le panneau (pause, onglet, mode) se voit aussitôt dans la scène
+  var prevu = false;
+  function prevoir() {
+    if (prevu || !replie()) return;
+    prevu = true;
+    requestAnimationFrame(function () { prevu = false; synchroniser(); });
+  }
+  new MutationObserver(prevoir).observe(panel, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'disabled', 'hidden'] });
+  doubles.forEach(function (d) {
+    new MutationObserver(prevoir).observe(d.source, { subtree: true, childList: true, characterData: true });
+  });
+  window.addEventListener('resize', function () { requestAnimationFrame(placer); });
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(placer);
+    PLACES.forEach(function (p) { var z = document.querySelector(p.zone); if (z) ro.observe(z); });
+    ro.observe(barre);
+  }
+})();

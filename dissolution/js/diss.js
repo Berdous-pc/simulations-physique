@@ -1464,6 +1464,9 @@ function renderDissTable() {
    afficher sa scrollbar (overflow-y: auto, cf. CSS) plutôt que de continuer
    à réduire la police indéfiniment. */
 const DISS_TABLE_MIN_FONT_PX = 20;
+function dissPoliceMin() {   // téléphone : lu de près, le tableau peut descendre plus bas
+  return Math.min(window.innerWidth, window.innerHeight) <= 500 ? 11 : DISS_TABLE_MIN_FONT_PX;
+}
 function fitDissTable() {
   const zone = document.getElementById('diss-bottom-zone');
   const wrap = document.getElementById('diss-table-wrap');
@@ -1480,10 +1483,10 @@ function fitDissTable() {
 
   if (scale < 1 && isFinite(scale) && scale > 0) {
     const basePx = parseFloat(getComputedStyle(table).fontSize);
-    const targetPx = Math.max(DISS_TABLE_MIN_FONT_PX, basePx * scale);
+    const targetPx = Math.max(dissPoliceMin(), basePx * scale);
     table.style.fontSize = targetPx + 'px';
     const clampedScale = targetPx / basePx;
-    const labelScale = Math.max(DISS_TABLE_MIN_FONT_PX / basePx, Math.pow(clampedScale, 1.6));
+    const labelScale = Math.max(dissPoliceMin() / basePx, Math.pow(clampedScale, 1.6));
     labels.forEach(el => { el.style.fontSize = (basePx * labelScale) + 'px'; });
   }
 }

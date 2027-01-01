@@ -128,5 +128,10 @@ I18n.ajouter({
   "Insuffisant. Reprends le cours !": "Not enough yet. Go back over the lesson!",
   "Résultat du test —": "Test result —",
   "Réessayer": "Try again",
-  "Sortir": "Leave"
+  "Sortir": "Leave",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel",
+  "Réagir": "React",
+  "Tester": "Test",
+  "+ 1 mol": "+ 1 mol"
 });

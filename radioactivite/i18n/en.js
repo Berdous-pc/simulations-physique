@@ -229,5 +229,10 @@ I18n.ajouter({
   "1/6 ≈ 16,7 %": "1/6 ≈ 16.7%",
   "1/4 = 25,0 %": "1/4 = 25.0%",
   "1/3 ≈ 33,3 %": "1/3 ≈ 33.3%",
-  "1/2 = 50,0 %": "1/2 = 50.0%"
+  "1/2 = 50,0 %": "1/2 = 50.0%",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel",
+  "Lancer tous": "Roll all",
+  "Lancer les gris": "Roll the gray ones",
+  "Simuler": "Simulate"
 });

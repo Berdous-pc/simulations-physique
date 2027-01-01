@@ -125,8 +125,15 @@ function resizeRecipientCanvasBig() {
    UTILITAIRES GRAPHE
 ══════════════════════════════════════════════════ */
 
+/* Téléphone : textes du graphe plus petits, pour garder des axes lisibles */
+function graphePetit() { return window.innerWidth <= 500 || window.innerHeight <= 480; }
+function policeGraphe() { return graphePetit() ? 14 : 26; }
+
 function getAxDims(W, H) {
-  const ml = 80, mr = 16, mt = 20, mb = 56;
+  const petit = graphePetit();
+  // En vertical, la barre d'outils du graphe prend toute la largeur : tracé dessous
+  const mt = petit && window.innerWidth <= 500 ? 40 : 20;
+  const ml = petit ? 50 : 80, mr = 16, mb = petit ? 36 : 56;
   return { ml, mr, mt, mb, gW: W - ml - mr, gH: H - mt - mb };
 }
 
@@ -160,8 +167,8 @@ function pickTimeUnit(tMax) {
 
 /* Dessine axes + grille avec bornes explicites */
 function drawAxesView(ctx, W, H, xMin, xMax, yMin, yMax, xLabel, yLabel) {
-  const ml = 80, mr = 16, mt = 20, mb = 56;
-  const gW = W - ml - mr, gH = H - mt - mb;
+  const { ml, mr, mt, mb, gW, gH } = getAxDims(W, H);
+  const fs = policeGraphe();
 
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(ml, mt, gW, gH);
@@ -171,7 +178,7 @@ function drawAxesView(ctx, W, H, xMin, xMax, yMin, yMax, xLabel, yLabel) {
   /* Graduations Y */
   const yStep  = niceStep(yMax - yMin, 5);
   const yFirst = Math.ceil(yMin / yStep) * yStep;
-  ctx.font = '26px monospace';
+  ctx.font = fs + 'px monospace';
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   for (let v = yFirst; v <= yMax + yStep * 0.01; v += yStep) {
     const yp = mt + gH - (v - yMin) / (yMax - yMin) * gH;
@@ -183,7 +190,7 @@ function drawAxesView(ctx, W, H, xMin, xMax, yMin, yMax, xLabel, yLabel) {
   }
 
   /* Graduations X */
-  const xStep  = niceStep(xMax - xMin, 8);
+  const xStep  = niceStep(xMax - xMin, gW < 400 ? 4 : 8);
   const xFirst = Math.ceil(xMin / xStep) * xStep;
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   for (let i = xFirst; i <= xMax + xStep * 0.01; i += xStep) {
@@ -197,11 +204,11 @@ function drawAxesView(ctx, W, H, xMin, xMax, yMin, yMax, xLabel, yLabel) {
 
   /* Labels axes */
   ctx.fillStyle = '#2c3e50';
-  ctx.font = 'bold 26px Segoe UI, Arial, sans-serif';
+  ctx.font = 'bold ' + fs + 'px Segoe UI, Arial, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.fillText(xLabel, ml + gW / 2, H - 2);
   ctx.save();
-  ctx.translate(18, mt + gH / 2);
+  ctx.translate(fs === 26 ? 18 : 10, mt + gH / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(yLabel, 0, 0);
@@ -423,7 +430,7 @@ function drawHoverInfo(ctx, hover, pts, maxI, maxN, ax, color, yLabelPrefix) {
   ctx.beginPath(); ctx.arc(bx, byc, 5, 0, Math.PI * 2); ctx.fill();
   ctx.shadowBlur = 0;
   const label = `i = ${bestIdx},  ${yLabelPrefix} = ${pts[bestIdx].toFixed(1)}`;
-  ctx.font = '26px monospace'; ctx.fillStyle = color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+  ctx.font = policeGraphe() + 'px monospace'; ctx.fillStyle = color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
   const lw = ctx.measureText(label).width;
   const lx = bx + 10 + lw > ml + gW ? bx - 10 - lw : bx + 10;
   const ly = byc - 6 < mt + 14       ? byc + 18      : byc - 6;
@@ -654,7 +661,7 @@ function drawGraphAuto() {
         ctx.beginPath(); ctx.arc(bx, byc, 5, 0, Math.PI * 2); ctx.fill();
         ctx.shadowBlur = 0;
         const label = `i = ${bestIdx},  ${trad('N_moy')} = ${bestSerie.nmoy[bestIdx].toFixed(1)}`;
-        ctx.font = '26px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+        ctx.font = policeGraphe() + 'px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
         const lw = ctx.measureText(label).width;
         const lx = bx + 10 + lw > ml + gW ? bx - 10 - lw : bx + 10;
         const ly = byc - 6 < mt + 30       ? byc + 32      : byc - 6;
@@ -855,7 +862,7 @@ function drawGraphContinu() {
         const tStr    = formatTimeInUnit(bestPt.t, tFactor);
         const yPrefix = isN ? 'N' : 'A';
         const label   = `t = ${tStr},  ${yPrefix} = ${yStr}`;
-        ctx.font = '26px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+        ctx.font = policeGraphe() + 'px monospace'; ctx.fillStyle = bestSerie.color; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
         const lw = ctx.measureText(label).width;
         const lx = bx + 10 + lw > ml + gW ? bx - 10 - lw : bx + 10;
         const ly = byc - 6 < mt + 30       ? byc + 32      : byc - 6;

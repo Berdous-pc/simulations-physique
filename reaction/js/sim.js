@@ -231,7 +231,10 @@ function fixCanvasRowHeight(mode) {
 
   const _invalidateAfter = () => invalidateGeomCache();
 
-  let tableTargetH = Math.round(window.innerHeight * 0.55);
+  // Téléphone couché : tableau plus bas, pour que tout tienne sans défilement
+  // (à l'équilibrage, la zone de transition vient encore dessous)
+  const basse = window.innerHeight <= 480;
+  let tableTargetH = Math.round(window.innerHeight * (basse ? 0.34 : 0.55));
 
   const theadH = thead ? thead.getBoundingClientRect().height : 0;
   const rowQtyEl = document.querySelector('#table-tbody tr.row-qty');
@@ -242,7 +245,7 @@ function fixCanvasRowHeight(mode) {
   }
   const fixedH = theadH + rowQtyH + tfootH;
 
-  let MIN_CANVAS_CELL = Math.max(120, Math.round(window.innerHeight * 0.15));
+  let MIN_CANVAS_CELL = Math.max(basse ? 78 : 120, Math.round(window.innerHeight * 0.15));
 
   if (mode === 'lim') {
     const colRects = getColRects(true);

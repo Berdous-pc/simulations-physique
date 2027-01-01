@@ -389,5 +389,7 @@ I18n.ajouter({
   "<strong>Point le plus proche de la souris</strong>": "<strong>Point nearest the pointer</strong>",
   "<strong>Épingler un point</strong> : cliquer sur Épingler, puis sur la courbe. Recliquer sur l'épingle la retire.": "<strong>Pin a point</strong>: click Pin, then click the curve. Click the pin again to remove it.",
   "<strong>Lien avec la figure</strong> : des pointillés relient maxima et minima à l'écran. Ce bouton existe en vue Écran et en monochromatique.": "<strong>Link to the pattern</strong>: dashed lines connect maxima and minima to the screen. Available in Screen view with monochromatic light.",
-  "<strong>En lumière blanche</strong> : la légende du graphe permet de choisir les couleurs affichées.": "<strong>With white light</strong>: use the graph key to choose which colours are shown."
+  "<strong>En lumière blanche</strong> : la légende du graphe permet de choisir les couleurs affichées.": "<strong>With white light</strong>: use the graph key to choose which colours are shown.",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });
