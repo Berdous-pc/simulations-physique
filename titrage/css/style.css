@@ -1834,8 +1834,8 @@ body.test-eleve #row-pas-acquisition { display: none !important; }
   color: #9a9288;
   font-weight: 500;
   cursor: default;
-  pointer-events: none;
 }
+.zoom-badge--hint:hover { background: none; }
 
 /* ══════════════════════════════════════════════════════════════════════════
    Agencement selon la fenêtre

@@ -178,7 +178,6 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
   // Un outil en cours ou un point à saisir prend aussi le glisser.
   const outil = canvas.id === 'titrage-chart-ph' && (_outilSuitDoigt() || _poignees().length > 0);
   canvas.style.touchAction = zoomed || outil ? 'none' : 'pan-y';
-  canvas.title = trad('Molette ou pincement : zoomer · Maj + molette : zoom vertical seul · Glisser : se déplacer');
 
   const b = _zoomBadgeFor(canvas);
   if (!b) return;
@@ -199,6 +198,8 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
     b.classList.remove('zoom-badge--hint');
   } else {
     b.textContent = _ecranTactile.matches ? trad('Deux doigts : zoom') : trad('Molette : zoom');
+    // Ici et non sur le graphe : l'infobulle y couvrirait les valeurs lues au curseur
+    b.title = trad('Molette ou pincement : zoomer · Maj + molette : zoom vertical seul · Glisser : se déplacer');
     b.classList.add('zoom-badge--hint');
   }
   b.style.display = (!zoomed && !tient(b.textContent)) ? 'none' : '';
