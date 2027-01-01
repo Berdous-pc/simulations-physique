@@ -56,13 +56,13 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="5"><strong>Message de stabilité</strong> : il indique si la couche de valence est saturée.</p>`
   },
   {
-    id: 'test', titre: 'Mode Test',
-    motsCles: 'exercice quiz evaluation score points constitution stabilite ion stable',
+    id: 'test', titre: 'Se tester',
+    motsCles: 'mode test exercice quiz evaluation score points constitution stabilite ion stable',
     image: 'images/aide/test.webp',
     html: `
-      <p data-fleche="1"><strong>Mode Test</strong> : le premier thème porte sur la constitution des atomes, le second sur les ions stables. Cinq éléments sont tirés au hasard.</p>
+      <p data-fleche="1"><strong>Se tester</strong> : le premier thème porte sur la constitution des atomes, le second sur les ions stables. Cinq éléments sont tirés au hasard.</p>
       <p><strong>Répondre</strong> : remplir les cases sous l'atome. Il y a deux essais par élément. Le premier rapporte 1 point, le second 0,5 point.</p>
-      <p>Le bouton Sortir du mode test prend la place du bouton Mode Test.</p>`
+      <p>Le bouton Quitter le test prend la place du bouton Se tester.</p>`
   }
 ];
 

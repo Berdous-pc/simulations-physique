@@ -46,7 +46,7 @@ I18n.ajouter({
   "Neutron": "Neutron",
   "Proton": "Proton",
   "Électron": "Electron",
-  "⚙ Mode Test": "⚙ Test mode",
+  "⚙ Se tester": "⚙ Test yourself",
 
   // ── Aide ──
   "Choisir et lire un atome": "Choosing and reading an atom",
@@ -57,8 +57,8 @@ I18n.ajouter({
   "comparaison cote a cote gaz noble famille colonne": "comparison side by side noble gas group family column",
   "Options et légende": "Options and key",
   "sous-couches vides stabilite stable instable duet octet couche de valence saturee legende couleurs": "empty subshells stability stable unstable duet octet rule full valence shell key legend colours colors",
-  "Mode Test": "Test mode",
-  "exercice quiz evaluation score points constitution stabilite ion stable": "exercise quiz test score marks points composition stability stable ion",
+  "Se tester": "Test yourself",
+  "mode test exercice quiz evaluation score points constitution stabilite ion stable": "test mode exercise quiz test score marks points composition stability stable ion",
   "Structure des atomes et des ions": "Structure of atoms and ions",
   "<strong>Choix de l'élément</strong>": "<strong>Choose the element</strong>",
   "<strong>Éléments voisins</strong>": "<strong>Neighbouring elements</strong>",
@@ -80,9 +80,9 @@ I18n.ajouter({
   "<strong>Légende</strong>": "<strong>Key</strong>",
   "<strong>Sous-couche vide</strong> : son cercle est pâle et ne porte aucun électron.": "<strong>Empty subshell</strong>: its circle is pale and holds no electrons.",
   "<strong>Message de stabilité</strong> : il indique si la couche de valence est saturée.": "<strong>Stability message</strong>: it says whether the valence shell is full.",
-  "<strong>Mode Test</strong> : le premier thème porte sur la constitution des atomes, le second sur les ions stables. Cinq éléments sont tirés au hasard.": "<strong>Test mode</strong>: the first topic is the composition of atoms, the second is stable ions. Five elements are drawn at random.",
+  "<strong>Se tester</strong> : le premier thème porte sur la constitution des atomes, le second sur les ions stables. Cinq éléments sont tirés au hasard.": "<strong>Test yourself</strong>: the first topic is the composition of atoms, the second is stable ions. Five elements are drawn at random.",
   "<strong>Répondre</strong> : remplir les cases sous l'atome. Il y a deux essais par élément. Le premier rapporte 1 point, le second 0,5 point.": "<strong>Answer</strong>: fill in the boxes below the atom. You get two tries per element. The first is worth 1 mark, the second 0.5.",
-  "Le bouton Sortir du mode test prend la place du bouton Mode Test.": "The Leave test mode button takes the place of the Test mode button.",
+  "Le bouton Quitter le test prend la place du bouton Se tester.": "The Leave the test button takes the place of the Test yourself button.",
 
   // ── draw.js ──
   "✓ Stable": "✓ Stable",
@@ -129,7 +129,7 @@ I18n.ajouter({
   "Constitution des atomes": "Composition of atoms",
   "Stabilité des éléments": "Stability of the elements",
   "Annuler": "Cancel",
-  "✕ Sortir du mode test": "✕ Leave test mode",
+  "✕ Quitter le test": "✕ Leave the test",
   "Parfait ! Maîtrise totale.": "Perfect! You have mastered this topic.",
   "Très bien ! Tu maîtrises le sujet.": "Very good! You know this topic well.",
   "Bien. Quelques points à retravailler.": "Good. A few points to go over again.",

@@ -93,8 +93,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="5"><strong>Coordonnées entières</strong> : décocher pour tracer au dixième.</p>`
   },
   {
-    id: 'test', titre: 'Mode Test',
-    motsCles: 'exercice question theme serie score point essai unite force somme vitesse variation travail definition copie construction entrainement',
+    id: 'test', titre: 'Se tester',
+    motsCles: 'mode test exercice question theme serie score point essai unite force somme vitesse variation travail definition copie construction entrainement',
     image: ['images/aide/test-choix.webp', 'images/aide/test-question.webp'],
     html: `
       <p data-fleche="1"><strong>Thème</strong> : les questions vont de la plus simple à la plus difficile. Le mélange les tire au hasard.</p>
@@ -106,7 +106,7 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="6"><strong>Échelle</strong></p>
       <p><strong>Réponse chiffrée</strong> : écrire la valeur suivie de son unité, par exemple « 12 N » ou « 3,5 m/s ».</p>
       <p><strong>Points</strong> : 1 point au premier essai, 0,5 au second. Une valeur juste sans la bonne unité perd la moitié des points. Une question à laquelle on répond par oui ou non n'a qu'un essai.</p>
-      <p><strong>Sortir du mode test</strong> : le plan d'avant le test revient.</p>`
+      <p><strong>Quitter le test</strong> : le plan d'avant le test revient.</p>`
   },
   {
     id: 'raccourcis', titre: 'Raccourcis clavier',
@@ -122,7 +122,7 @@ const RUBRIQUES_AIDE = [
         <tr><td><kbd>+</kbd> et <kbd>-</kbd></td><td>Zoomer</td></tr>
         <tr><td><kbd>R</kbd></td><td>RAZ</td></tr>
         <tr><td><kbd>Échap</kbd></td><td>Abandonner le tracé, fermer la bulle</td></tr>
-        <tr><td><kbd>Entrée</kbd></td><td>Valider une réponse du mode test</td></tr>
+        <tr><td><kbd>Entrée</kbd></td><td>Valider une réponse du test</td></tr>
       </table>`
   }
 ];

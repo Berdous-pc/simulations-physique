@@ -63,13 +63,13 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="3"><strong>Coefficients égaux à 1</strong></p>`
   },
   {
-    id: 'test-eq', onglets: ['equilibrage'], titre: 'Mode Test',
-    motsCles: 'exercice quiz evaluation score points',
+    id: 'test-eq', onglets: ['equilibrage'], titre: 'Se tester',
+    motsCles: 'mode test exercice quiz evaluation score points',
     image: 'images/aide/test-eq.webp',
     html: `
-      <p data-fleche="1"><strong>Mode Test</strong> : cinq réactions sont tirées au hasard, de difficulté croissante.</p>
+      <p data-fleche="1"><strong>Se tester</strong> : cinq réactions sont tirées au hasard, de difficulté croissante.</p>
       <p><strong>Répondre</strong> : régler les coefficients, puis cliquer sur Tester. Il y a deux essais par réaction. Le premier rapporte 1 point, le second 0,5 point.</p>
-      <p>Le bouton Sortir du mode test prend la place du bouton Mode Test.</p>`
+      <p>Le bouton Quitter le test prend la place du bouton Se tester.</p>`
   },
 
   // ═══ Onglet Réactif limitant ═══
@@ -112,13 +112,13 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="5"><strong>Résultat de la comparaison</strong> : avec les coefficients, le réactif limitant est écrit au bout de la ligne.</p>`
   },
   {
-    id: 'test-lim', onglets: ['limitant'], titre: 'Mode Test',
-    motsCles: 'exercice quiz evaluation score points prediction',
+    id: 'test-lim', onglets: ['limitant'], titre: 'Se tester',
+    motsCles: 'mode test exercice quiz evaluation score points prediction',
     image: 'images/aide/test-lim.webp',
     html: `
-      <p data-fleche="1"><strong>Mode Test</strong> : cinq réactions sont tirées au hasard, avec leurs quantités initiales.</p>
+      <p data-fleche="1"><strong>Se tester</strong> : cinq réactions sont tirées au hasard, avec leurs quantités initiales.</p>
       <p><strong>Répondre</strong> : remplir la ligne de prédiction, puis cliquer sur Réagir jusqu'à x<sub>max</sub>. Une prédiction entièrement juste rapporte 1 point.</p>
-      <p>Le bouton Sortir du mode test prend la place du bouton Mode Test.</p>`
+      <p>Le bouton Quitter le test prend la place du bouton Se tester.</p>`
   }
 ];
 

@@ -82,8 +82,8 @@ Le bouton est un simple lien vers l'autre langue tant que le script n'a pas agi 
 | Balise, Chronomètre | Marker, Stopwatch |
 | Épingler | Pin |
 | Illustrer (notion), Détails | Demonstrate, Details |
-| Mode Test, Valider, Réessayer, Sortir | Test mode, Check, Try again, Leave |
-| Se tester, Quitter le test (remplacent Mode Test, `titrage/` d'abord) | Test yourself, Leave the test |
+| Valider, Réessayer, Sortir | Check, Try again, Leave |
+| Se tester, Quitter le test | Test yourself, Leave the test |
 | point(s) d'un test | mark(s) |
 | célérité, retard, opposition de phase | wave speed, time delay, antiphase |
 | réactif, avancement, réactif limitant | reactant, extent, limiting reactant |

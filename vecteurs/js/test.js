@@ -32,7 +32,7 @@ const niveauH = n => I18n.langue === 'fr' ? '<small>' + n + '</small>' : '';
 
 function ouvrirChoixTest() {
   decal = 0;                           // définitions écrites pour M2
-  afficherOverlay('<h2>' + trad('Mode Test') + '</h2><p>' + trad('Choisir un thème.') + '</p><div class="test-themes">' +
+  afficherOverlay('<h2>' + trad('Se tester') + '</h2><p>' + trad('Choisir un thème.') + '</p><div class="test-themes">' +
     THEMES.map(t => '<button type="button" class="test-theme" onclick="lancerTest(\'' + t.id + '\')">' + t.titre() + niveauH(t.niveau) + '</button>').join('') +
     '<button type="button" class="test-theme melange" onclick="lancerTest(\'melange\')">' + titreTheme('melange') + niveauH('Seconde et Première') + '</button></div>' +
     '<div class="test-defs"><div class="test-def test-taille"><b>' + trad('Longueur de la série') + '</b><span class="test-def-choix">' + TAILLES.map(n =>
@@ -66,7 +66,7 @@ function lancerTest(theme) {
   sim.trace = false; majAffichage();
   $('bloc-explorer').hidden = true; $('test-suivi').hidden = false; $('test-bar').hidden = false;
   const b = $('btn-test-mode');
-  b.textContent = trad('✕ Sortir du mode test'); b.className = 'btn btn-quitter-test'; b.onclick = quitterTest;
+  b.textContent = trad('✕ Quitter le test'); b.className = 'btn btn-quitter-test'; b.onclick = quitterTest;
   chargerQuestion();
 }
 
@@ -76,7 +76,7 @@ function quitterTest() {
   restaure(test.avant.etat); Object.assign(sim.aff, test.avant.aff);
   $('bloc-explorer').hidden = false; $('test-suivi').hidden = true; $('test-bar').hidden = true;
   const b = $('btn-test-mode');
-  b.textContent = trad('⚙ Mode Test'); b.className = 'btn btn-test-mode'; b.onclick = ouvrirChoixTest;
+  b.textContent = trad('⚙ Se tester'); b.className = 'btn btn-test-mode'; b.onclick = ouvrirChoixTest;
   // Vue d'avant le test, adaptée si la fenêtre a changé de taille depuis
   sim.vue = { ...test.avant.vue }; L = test.avant.l; H = test.avant.h;
   dimensionne();

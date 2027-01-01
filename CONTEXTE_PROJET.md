@@ -228,7 +228,7 @@ Le reste (onglets, sous-onglets, variantes de boutons, `.param-row`, `.readout`,
 | `atome/` | ✅ terminée | Contrôles, Comparaison (dans cet ordre), Options, Légende (sortie d'Options dans sa propre section) |
 | `cinematique/` | ✅ terminée | aucune (Piste et Graphes : une seule commande ; Voitures : contenu principal) |
 | `dissolution/` | ✅ terminée | aucune (une seule commande par section) |
-| `reaction/` | ✅ terminée | Options (×2 onglets), Mode Test sorti dans sa propre section |
+| `reaction/` | ✅ terminée | Options (×2 onglets), « Se tester » sorti dans sa propre section |
 | `lentille/` | ✅ terminée | Paramètres optiques, Objet à l'infini, Options, Valeurs (bouton « Afficher les valeurs » supprimé), Légende des rayons |
 | `lunette/` | ✅ terminée | Paramètres, Options, Valeurs (bouton supprimé) |
 | `refraction/` | ✅ terminée | Affichage, Mesures (×2 onglets, boutons « Afficher les mesures » supprimés) |
@@ -279,7 +279,7 @@ Le reste (onglets, sous-onglets, variantes de boutons, `.param-row`, `.readout`,
 
 But : alléger le panneau de droite. Un titre de section peut porter un petit chevron qui masque/affiche les commandes de la section. **Pliées par défaut.**
 
-**Quelles sections ?** Seulement celles qui regroupent plusieurs commandes secondaires (typiquement « Options », « Paramètres »). **Ne pas** rendre repliable : une section à un seul élément (ex. slider « Vitesse d'animation », select « Réaction »), ni celles qui contiennent les boutons importants (Contrôles, Animation, Actions : Lancer / Pause / RAZ…), ni « Se tester » (ancien « Mode Test », renommé dans `titrage/` en janvier 2027, à porter aux autres pages). Chaque titre concerné est marqué à la main par l'attribut `data-repliable` ; les autres titres restent inchangés. **Section importante mais volumineuse** (ex. Encadrement de `derivee/`, qui porte l'action Δt → 0) : on peut la rendre repliable en la laissant **dépliée au chargement** avec `data-repliable="ouvert"`.
+**Quelles sections ?** Seulement celles qui regroupent plusieurs commandes secondaires (typiquement « Options », « Paramètres »). **Ne pas** rendre repliable : une section à un seul élément (ex. slider « Vitesse d'animation », select « Réaction »), ni celles qui contiennent les boutons importants (Contrôles, Animation, Actions : Lancer / Pause / RAZ…), ni « Se tester » (ancien « Mode Test », renommé sur tout le site en janvier 2027 ; pour en sortir : « Quitter le test »). Chaque titre concerné est marqué à la main par l'attribut `data-repliable` ; les autres titres restent inchangés. **Section importante mais volumineuse** (ex. Encadrement de `derivee/`, qui porte l'action Δt → 0) : on peut la rendre repliable en la laissant **dépliée au chargement** avec `data-repliable="ouvert"`.
 
 **Fonctionnement.** Le HTML du panneau n'est pas restructuré : au chargement, `js/sections-repliables.js` regroupe tout ce qui suit chaque `.section-title[data-repliable]` dans son `.panel-section` (structure canonique : le titre est le 1er enfant du bloc, donc tout le reste du bloc) dans un `<div class="section-body">`, ajoute un `<button class="section-toggle">` dans le titre, puis plie la section. Un clic sur le titre ou sur le chevron bascule. Les `id` des éléments déplacés sont conservés, donc le JS existant de la page n'est pas affecté.
 

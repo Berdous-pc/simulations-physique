@@ -36,9 +36,9 @@ I18n.ajouter({
   "Points A et B du vecteur sélectionné": "Points A and B of selected vector",
   "Grille": "Grid",
   "Coordonnées entières": "Whole-number components",
-  "Mode test": "Test mode",
-  "⚙ Mode Test": "⚙ Test mode",
-  "Mode Test": "Test mode",
+  "Test": "Test",
+  "⚙ Se tester": "⚙ Test yourself",
+  "Se tester": "Test yourself",
 
   // ── Panneau, bulle, plan ──
   "et": "and",
@@ -83,7 +83,7 @@ I18n.ajouter({
   "angle produit scalaire orthogonaux perpendiculaires colineaires determinant paralleles": "angle dot scalar product orthogonal perpendicular collinear parallel determinant",
   "decomposition base exprimer combinaison lineaire directions": "resolve decompose decomposition components basis linear combination directions",
   "coordonnees norme angle projections axes constructions points a b grille entieres arrondi aimant": "components coordinates magnitude angle projections axes constructions points a b grid whole integer rounding snap",
-  "exercice question theme serie score point essai unite force somme vitesse variation travail definition copie construction entrainement": "exercise practice question quiz topic set score mark attempt unit force resultant net velocity change work definition copy construction",
+  "mode test exercice question theme serie score point essai unite force somme vitesse variation travail definition copie construction entrainement": "test mode exercise practice question quiz topic set score mark attempt unit force resultant net velocity change work definition copy construction",
   "Raccourcis clavier": "Keyboard shortcuts",
   "clavier touche raccourci fleches espace": "keyboard key shortcut arrows space",
 
@@ -132,7 +132,7 @@ I18n.ajouter({
   "<strong>Échelle</strong>": "<strong>Scale</strong>",
   "<strong>Réponse chiffrée</strong> : écrire la valeur suivie de son unité, par exemple « 12 N » ou « 3,5 m/s ».": "<strong>Numerical answer</strong>: type the value followed by its unit, for example “12 N” or “3.5 m/s”.",
   "<strong>Points</strong> : 1 point au premier essai, 0,5 au second. Une valeur juste sans la bonne unité perd la moitié des points. Une question à laquelle on répond par oui ou non n'a qu'un essai.": "<strong>Marks</strong>: 1 mark at the first attempt, 0.5 at the second. A correct value without the right unit loses half the marks. Yes-or-no questions allow only one attempt.",
-  "<strong>Sortir du mode test</strong> : le plan d'avant le test revient.": "<strong>Leave test mode</strong>: your grid comes back as it was before the test.",
+  "<strong>Quitter le test</strong> : le plan d'avant le test revient.": "<strong>Leave the test</strong>: your grid comes back as it was before the test.",
   "<kbd>V</kbd>": "<kbd>V</kbd>",
   "Tracer un vecteur": "Draw a vector",
   "Flèches": "Arrow keys",
@@ -150,7 +150,7 @@ I18n.ajouter({
   "<kbd>Échap</kbd>": "<kbd>Esc</kbd>",
   "Abandonner le tracé, fermer la bulle": "Stop drawing, close the pop-up",
   "<kbd>Entrée</kbd>": "<kbd>Enter</kbd>",
-  "Valider une réponse du mode test": "Check an answer in test mode",
+  "Valider une réponse du test": "Check an answer in the test",
 
   // ── Mode test : thèmes et fenêtre ──
   "Vecteur vitesse": "Velocity vector",
@@ -166,7 +166,7 @@ I18n.ajouter({
   "Définitions utilisées": "Definitions used",
   "Vitesse au point {m}": "Velocity at point {m}",
   "Variation de vitesse au point {m}": "Change in velocity at point {m}",
-  "✕ Sortir du mode test": "✕ Leave test mode",
+  "✕ Quitter le test": "✕ Leave the test",
   "Score : {n} pts": "Score: {n} marks",
   "Score : {n} pt": "Score: {n} mark",
   "valeur et unité": "value and unit",

@@ -1713,11 +1713,11 @@ function setTestUI(actif,mode) {
   if (selLim) selLim.disabled=actif;
   const btnEq=document.getElementById('btn-test-mode-eq'), btnLim=document.getElementById('btn-test-mode-lim');
   if (actif) {
-    if (btnEq) { btnEq.textContent=trad('✕ Sortir du mode test'); btnEq.className='btn btn-quitter-test'; btnEq.onclick=quitterModeTest; }
-    if (btnLim) { btnLim.textContent=trad('✕ Sortir du mode test'); btnLim.className='btn btn-quitter-test'; btnLim.onclick=quitterModeTest; }
+    if (btnEq) { btnEq.textContent=trad('✕ Quitter le test'); btnEq.className='btn btn-quitter-test'; btnEq.onclick=quitterModeTest; }
+    if (btnLim) { btnLim.textContent=trad('✕ Quitter le test'); btnLim.className='btn btn-quitter-test'; btnLim.onclick=quitterModeTest; }
   } else {
-    if (btnEq) { btnEq.textContent=trad('⚙ Mode test'); btnEq.className='btn btn-test-mode'; btnEq.onclick=()=>ouvrirConfirmTest('eq'); }
-    if (btnLim) { btnLim.textContent=trad('⚙ Mode test'); btnLim.className='btn btn-test-mode'; btnLim.onclick=()=>ouvrirConfirmTest('lim'); }
+    if (btnEq) { btnEq.textContent=trad('⚙ Se tester'); btnEq.className='btn btn-test-mode'; btnEq.onclick=()=>ouvrirConfirmTest('eq'); }
+    if (btnLim) { btnLim.textContent=trad('⚙ Se tester'); btnLim.className='btn btn-test-mode'; btnLim.onclick=()=>ouvrirConfirmTest('lim'); }
   }
   if (mode==='lim') {
     const btnStep=document.getElementById('btn-reagir-step');
@@ -1733,8 +1733,8 @@ function setTestUI(actif,mode) {
 function ouvrirConfirmTest(mode) {
   if (state.onglet!==(mode==='eq'?'equilibrage':'limitant')) setOnglet(mode==='eq'?'equilibrage':'limitant');
   if (REACTIONS.length<5) { alert(trad('Pas assez de réactions disponibles pour un test (minimum 5).')); return; }
-  const msg=mode==='eq'?trad("Se tester en essayant d'équilibrer 5 réactions ?"):trad("Se tester en essayant de prédire 5 états finaux ?");
-  afficherOverlay(`<h2>${trad('Mode test')}</h2><p>${msg}</p><div class="test-modal-btns"><button class="btn-test-confirm btn-test-oui" onclick="lancerTest('${mode}')">${trad('Oui')}</button><button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">${trad('Non')}</button></div>`);
+  const msg=mode==='eq'?trad("Essayer d'équilibrer 5 réactions ?"):trad("Essayer de prédire 5 états finaux ?");
+  afficherOverlay(`<h2>${trad('Se tester')}</h2><p>${msg}</p><div class="test-modal-btns"><button class="btn-test-confirm btn-test-oui" onclick="lancerTest('${mode}')">${trad('Oui')}</button><button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">${trad('Non')}</button></div>`);
 }
 
 function tirerReactionsTest() {

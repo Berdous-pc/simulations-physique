@@ -113,7 +113,7 @@ function majBarreProgression() {
 ───────────────────────────────────────────────── */
 function ouvrirConfirmTest() {
   afficherOverlay(
-    '<h2>' + trad('Mode Test') + '</h2>' +
+    '<h2>' + trad('Se tester') + '</h2>' +
     '<p>' + trad('Choisissez un thème :') + '</p>' +
     '<div class="test-modal-btns">' +
       '<button class="btn-test-confirm btn-test-oui" ' +
@@ -153,11 +153,11 @@ function setTestUI(actif) {
 
   var btn = document.getElementById('btn-test-mode');
   if (actif) {
-    btn.textContent = trad('✕ Sortir du mode test');
+    btn.textContent = trad('✕ Quitter le test');
     btn.className = 'btn btn-quitter-test';
     btn.onclick = quitterModeTest;
   } else {
-    btn.innerHTML = trad('⚙ Mode Test');
+    btn.innerHTML = trad('⚙ Se tester');
     btn.className = 'btn btn-test-mode';
     btn.onclick = ouvrirConfirmTest;
     /* Les états « disabled » légitimes (limites d'ionisation, animation en
