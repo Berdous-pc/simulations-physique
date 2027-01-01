@@ -62,7 +62,8 @@ const RUBRIQUES_AIDE = [
     html: `
       <p data-fleche="1"><strong>Se tester</strong> : le premier thème porte sur la constitution des atomes, le second sur les ions stables. Cinq éléments sont tirés au hasard.</p>
       <p><strong>Répondre</strong> : remplir les cases sous l'atome. Il y a deux essais par élément. Le premier rapporte 1 point, le second 0,5 point.</p>
-      <p>Le bouton Quitter le test prend la place du bouton Se tester.</p>`
+      <p>Le bouton Quitter le test prend la place du bouton Se tester.</p>
+      <p><strong>Petit écran</strong> : un pavé de touches remplace le clavier. Les boutons Tableau et Quitter se trouvent en haut.</p>`
   }
 ];
 

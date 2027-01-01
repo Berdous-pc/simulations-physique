@@ -30,6 +30,16 @@
   ══════════════════════════════════════════════ -->
   <div id="left-col">
 
+    <!-- ── Ligne du haut du test sur petit écran (js/test-telephone.js) ── -->
+    <div id="test-tete">
+      <div id="test-tete-info"></div>
+      <button type="button" class="test-tete-btn" title="Tableau périodique"
+              onclick="ouvrirTableauTest()">Tableau</button>
+      <div id="test-tete-comparer"></div>
+      <button type="button" class="test-tete-btn test-tete-quitter" title="Quitter le test"
+              aria-label="Quitter le test" onclick="quitterModeTest()">✕<span> Quitter</span></button>
+    </div>
+
     <!-- ── Schéma de l'atome ──────────────────── -->
     <div id="atom-zone">
 
@@ -106,6 +116,9 @@
          comme hors mode test. -->
     <div id="test-bar">
 
+      <!-- Petit écran : sur grand écran, la consigne est écrite sous le schéma -->
+      <p id="test-consigne" class="mode-stab" data-trad>Répondre pour l’<strong>ion stable</strong> de l’élément.</p>
+
       <div class="test-bar-row">
         <div class="test-q">
           <label class="test-q-lab" for="ti-p">Protons</label>
@@ -173,6 +186,7 @@
                 aria-expanded="true" aria-controls="tp-grid"
                 title="Réduire le tableau périodique"><span
           id="tp-toggle-lab">Réduire</span></button>
+        <button type="button" id="tp-fermer" onclick="fermerTableauTest()">✕ Fermer</button>
       </div>
       <div id="tp-grid">
         <!-- cases construites par buildTP() (js/ui.js) -->
@@ -180,6 +194,31 @@
     </div>
 
     </div><!-- fin #left-bottom -->
+
+    <!-- ── Pavé de touches du test sur petit écran (js/test-telephone.js) ──
+         Il remplace le clavier du téléphone, qui cacherait les réponses. La
+         correction (#test-popup) prend sa place. -->
+    <div id="test-bas">
+      <div id="test-popup-place"></div>
+      <div id="test-pave">
+        <button type="button" class="touche" data-touche="1">1</button>
+        <button type="button" class="touche" data-touche="2">2</button>
+        <button type="button" class="touche" data-touche="3">3</button>
+        <button type="button" class="touche" data-touche="4">4</button>
+        <button type="button" class="touche" data-touche="5">5</button>
+        <button type="button" class="touche touche-signe" data-signe="0"><span class="mode-constit">s</span><span class="mode-stab">+</span></button>
+        <button type="button" class="touche" data-touche="effacer" aria-label="Effacer">⌫</button>
+        <button type="button" class="touche" data-touche="6">6</button>
+        <button type="button" class="touche" data-touche="7">7</button>
+        <button type="button" class="touche" data-touche="8">8</button>
+        <button type="button" class="touche" data-touche="9">9</button>
+        <button type="button" class="touche" data-touche="0">0</button>
+        <button type="button" class="touche touche-signe" data-signe="1"><span class="mode-constit">p</span><span class="mode-stab">−</span></button>
+        <button type="button" class="touche" data-touche="suivant" aria-label="Case suivante">➜</button>
+        <button type="button" class="btn btn-primary btn-valider-test"
+                onclick="validerTest()">Valider</button>
+      </div>
+    </div>
 
   </div><!-- fin #left-col -->
 
@@ -327,13 +366,14 @@
 </div>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → draw → ui → test → aide
+     Ordre de chargement : sim → draw → ui → test → test-telephone → aide
 ════════════════════════════════════════════════ -->
 <script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/draw.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/test.js"></script>
+<script src="js/test-telephone.js"></script>
 <script src="js/panneau-repliable.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>

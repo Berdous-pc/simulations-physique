@@ -26,6 +26,14 @@
 
 <main>
   <div id="left-col">
+    <div id="test-tete">
+      <div id="test-tete-info"></div>
+      <button type="button" class="test-tete-btn" title="Periodic table"
+              onclick="ouvrirTableauTest()">Table</button>
+      <div id="test-tete-comparer"></div>
+      <button type="button" class="test-tete-btn test-tete-quitter" title="Leave the test"
+              aria-label="Leave the test" onclick="quitterModeTest()">✕<span> Leave</span></button>
+    </div>
     <div id="atom-zone">
       <div id="atom-title">
         <span id="atom-title-a"></span>
@@ -71,6 +79,7 @@
     </div>
     <div id="left-bottom">
     <div id="test-bar">
+      <p id="test-consigne" class="mode-stab">Answer for the element’s <strong>stable ion</strong>.</p>
 
       <div class="test-bar-row">
         <div class="test-q">
@@ -126,11 +135,33 @@
                 aria-expanded="true" aria-controls="tp-grid"
                 title="Collapse the periodic table"><span
           id="tp-toggle-lab">Collapse</span></button>
+        <button type="button" id="tp-fermer" onclick="fermerTableauTest()">✕ Close</button>
       </div>
       <div id="tp-grid">
       </div>
     </div>
 
+    </div>
+    <div id="test-bas">
+      <div id="test-popup-place"></div>
+      <div id="test-pave">
+        <button type="button" class="touche" data-touche="1">1</button>
+        <button type="button" class="touche" data-touche="2">2</button>
+        <button type="button" class="touche" data-touche="3">3</button>
+        <button type="button" class="touche" data-touche="4">4</button>
+        <button type="button" class="touche" data-touche="5">5</button>
+        <button type="button" class="touche touche-signe" data-signe="0"><span class="mode-constit">s</span><span class="mode-stab">+</span></button>
+        <button type="button" class="touche" data-touche="effacer" aria-label="Delete">⌫</button>
+        <button type="button" class="touche" data-touche="6">6</button>
+        <button type="button" class="touche" data-touche="7">7</button>
+        <button type="button" class="touche" data-touche="8">8</button>
+        <button type="button" class="touche" data-touche="9">9</button>
+        <button type="button" class="touche" data-touche="0">0</button>
+        <button type="button" class="touche touche-signe" data-signe="1"><span class="mode-constit">p</span><span class="mode-stab">−</span></button>
+        <button type="button" class="touche" data-touche="suivant" aria-label="Next box">➜</button>
+        <button type="button" class="btn btn-primary btn-valider-test"
+                onclick="validerTest()">Check</button>
+      </div>
     </div>
 
   </div>
@@ -259,6 +290,7 @@
 <script src="../../atome/js/draw.js"></script>
 <script src="../../atome/js/ui.js"></script>
 <script src="../../atome/js/test.js"></script>
+<script src="../../atome/js/test-telephone.js"></script>
 <script src="../../atome/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../atome/js/aide-contenu.js"></script>

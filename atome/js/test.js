@@ -200,6 +200,7 @@ function lancerTest(mode) {
   testState.idx    = 0;
   testState.score  = 0;
   setTestUI(true);
+  majTestTelephone();   /* disposition et pavé du petit écran (test-telephone.js) */
   chargerAtomeTest();
 }
 
@@ -214,6 +215,7 @@ function quitterModeTest() {
   state.testConsigne = null;
   majBarreProgression();
   setTestUI(false);
+  majTestTelephone();
   /* Retour à l'affichage normal : l'atome du dernier test reste sélectionné. */
   selectElement(Z);
 }
@@ -230,7 +232,6 @@ function chargerAtomeTest() {
   state.Z = Z;
   state.ionQ = 0;
   state.testShells = [0, 0, 0, 0, 0];
-  state.testConsigne = estModeStab() ? CONSIGNE_STAB : null;
   resetNucVue(); resetChargeVue(); resetIonVue();
 
   /* Thème « stabilité » : le symbole de l'élément est donné, seule la
@@ -244,6 +245,7 @@ function chargerAtomeTest() {
 
   buildTestBar();
   viderSaisiesTest();
+  preparerPaveTest();
   majBarreProgression();
   majInfos();   /* le nom de l'élément reste affiché au-dessus du schéma */
   render();
@@ -454,7 +456,7 @@ function validerTest() {
   } else {
     afficherPopupTest(trad('✗ {faux} (en rouge) — il vous reste un essai', { faux: nbFaux }) + astuce, 'nok',
       '<button class="btn-test-confirm btn-test-non" ' +
-      'onclick="fermerPopupTest()">' + trad('Corriger') + '</button>');
+      'onclick="fermerPopupTest(); allerPremiereErreurTest()">' + trad('Corriger') + '</button>');
   }
 }
 

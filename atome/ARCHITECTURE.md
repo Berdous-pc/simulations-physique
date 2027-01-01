@@ -25,6 +25,7 @@ atome/
     ├── draw.js      ← rendu canvas du schéma de l'atome
     ├── ui.js        ← tableau périodique cliquable, panneau, resize, init
     ├── test.js      ← mode test (quiz)
+    ├── test-telephone.js ← mode test sur petit écran (disposition, pavé de touches)
     ├── aide-contenu.js ← mode d'emploi illustré (fenêtre commune `../aide/`)
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
@@ -329,6 +330,16 @@ pop-up de correction, score final, 2 essais (1 pt puis 0,5 pt).
   **aucune case n'y est surlignée**, la période trahirait le nombre de
   couches ; la capacité des sous-couches rappelée dans la légende
   (`.leg-cap`, « 2 électrons max ») disparaît aussi.
+- **Petit écran** (`test-telephone.js`, classe `body.test-tel`) — fenêtre de
+  500 px ou moins en largeur ou en hauteur. Le clavier du téléphone couvrirait
+  les réponses : les zones passent en `inputmode="none"` et un pavé
+  (`#test-pave`) les remplit. « s » et « p » n'y sont actifs que pour la couche
+  de valence, « + » et « − » que pour la charge. La disposition est une grille
+  sans défilement : ligne du haut (`#test-tete`), schéma, réponses, pavé ;
+  téléphone couché, le schéma passe à gauche. `majTestTelephone()` **déplace**
+  la progression, « Comparer », son sélecteur et la pop-up de correction (qui
+  prend la place du pavé), et les remet en sortant ou en changeant de taille.
+  Le tableau périodique s'ouvre par-dessus (`body.test-tableau`).
 - **Correction** (`validerTest()`) : les zones fausses passent en rouge
   (`.ko`), tout est vert (`.ok`) et verrouillé en cas de réussite. La zone
   « couche de valence » n'est pas filtrée en numérique, justement pour qu'une

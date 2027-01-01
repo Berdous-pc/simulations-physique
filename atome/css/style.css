@@ -136,7 +136,7 @@ body.compare #atom-nav-cmp  {
 }
 /* Mode test : l'élément est imposé par le tirage — pas de navigation
    (le coin haut gauche est d'ailleurs pris par #test-progress-bar). */
-body.test .atom-nav { display: none; }
+body.test #atom-main .atom-nav { display: none; }
 
 /* Même pastille bleue que #tp-toggle (charte du site) */
 .atom-nav-btn {
@@ -374,7 +374,7 @@ body.tp-collapsed #tp-toggle::after { transform: rotate(180deg); }
 .tp-cell:active { transform: scale(0.95); }
 
 .tp-sym {
-  font-size: clamp(12px, 3.1vh, 26px);
+  font-size: clamp(12px, min(3.1vh, 4.4vw), 26px);   /* vw : « Na » et « Mg » tiennent dans leur case sur téléphone */
   font-weight: 700;
   color: #2c3e50;
   line-height: 1;
@@ -1087,14 +1087,199 @@ body.sans-panneau #panel { display: none; }
 /* ── Réglages propres à cette page ── */
 /* Pendant le test, le panneau reste ouvert : il porte « Quitter le test » */
 body.test #btn-panneau { display: none; }
-/* Téléphone tenu droit : le panneau se réduit à ce qui sert pendant le test
-   (la comparaison pour le thème « Stabilité »), la place va aux réponses */
-@media (max-width: 500px) {
-  body.test main { grid-template-rows: minmax(0, 1fr) auto; }
-  body.test #left-col { height: auto; }
-  body.test #atom-zone { min-height: 190px; }
-  body.test #panel { max-height: 42vh; }
-  body.test .panel-tete, body.test #panel-body .sep { display: none; }
-  body.test #panel-body > .panel-section:has(.section-title) { display: none; }
-  body.test-stab #panel-body > .panel-section:has(#btn-comparer) { display: block; }
+/* ══════════════════════════════════════════════════════════════════
+   TEST SUR PETIT ÉCRAN (body.test-tel, posée par js/test-telephone.js)
+   Une ligne en haut, le schéma, les réponses, puis le pavé de touches ;
+   téléphone couché, le schéma passe à gauche. Rien ne défile.
+══════════════════════════════════════════════════════════════════ */
+#test-tete, #test-bas, #test-consigne, #tp-fermer { display: none; }
+
+body.test-tel {
+  --case: clamp(34px, 6.4vh, 44px);      /* hauteur des cases et des touches */
+}
+body.test-tel main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+body.test-tel main::after,
+body.test-tel #panel,
+body.test-tel #btn-deplier { display: none; }
+body.test-tel #left-col {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  width: auto;
+  height: auto;
+  border-right: none;
+}
+body.test-tel #atom-zone { min-height: 0; }
+body.test-tel #atom-title { align-items: center; padding: 2px 8px 0; font-size: 22px; }
+body.test-tel #left-bottom { overflow: visible; contain: none; }
+
+/* ── Ligne du haut : progression, tableau, comparaison, sortie ── */
+body.test-tel #test-tete {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-bottom: 1.5px solid #c8c0b4;
+  background: #e8e4de;
+}
+#test-tete-info { flex: 1; min-width: 0; }
+#test-tete #test-progress-bar { position: static; font-size: 12.5px; line-height: 1.25; }
+.test-tete-btn, #test-tete-comparer .btn {
+  width: auto;
+  height: 32px;
+  padding: 0 9px;
+  border: 1.5px solid #2a6aaa;
+  border-radius: 6px;
+  background: #eaf2fa;
+  color: #2a6aaa;
+  font: 700 13px 'Segoe UI', Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#test-tete-comparer .btn.active { background: #2a6aaa; color: #fff; }
+.test-tete-btn.test-tete-quitter { border-color: #c03010; background: #c03010; color: #fff; }
+body.test-constit #test-tete-comparer { display: none; }
+
+/* Comparaison : le choix de l'élément prend la place du nom de droite */
+#atom-title .cmp-select { display: none; }
+body.test-tel.compare #atom-title { font-size: 16px; }
+body.test-tel.compare #atom-title-b { display: none; }
+body.test-tel.compare #atom-title .cmp-select { display: block; flex: 1; width: 0; min-width: 0; height: 32px; margin: 0; padding: 0 4px; font-size: 13px; }
+
+/* ── Réponses ── */
+body.test-tel #test-bar { gap: 5px; padding: 5px 6px; }
+body.test-tel.test-stab #test-consigne { display: block; font-size: 13px; line-height: 1.15; text-align: center; }
+body.test-tel .test-bar-row { gap: 4px 10px; }
+body.test-tel .test-bar-row:has(#test-bar-cfg) { flex-direction: column; flex-wrap: nowrap; }
+body.test-tel .test-bar-row:has(.mode-constit) { flex-wrap: nowrap; }
+body.test-tel #test-bar .btn-valider-test { display: none; }   /* celui du pavé le remplace */
+body.test-tel .test-q { gap: 5px; }
+body.test-tel .test-q-lab { font-size: 13px; line-height: 1.1; }
+body.test-tel .test-q.mode-constit .test-q-lab { white-space: normal; text-align: right; }
+body.test-tel .test-input,
+body.test-tel .cfg-exp { width: 40px; height: var(--case); padding: 0; font-size: 18px; border-radius: 6px; }
+body.test-tel .cfg-exp { margin-left: 2px; }
+body.test-tel .ion-charge { width: 56px; }
+body.test-tel #test-bar-cfg { flex-wrap: nowrap; gap: 6px; }
+/* Le symbole en bas de la case : la case garde l'air d'un exposant */
+body.test-tel .cfg-term, body.test-tel .ion-formule { align-items: flex-end; font-size: 17px; line-height: 1.5; }
+body.test-tel #test-bar input.courante { border-color: #2a6aaa; box-shadow: 0 0 0 2px rgba(42,106,170,0.35); }
+
+/* ── Pavé de touches ; la correction occupe la même cellule ── */
+body.test-tel #test-bas {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  border-top: 1.5px solid #c8c0b4;
+  background: #e8e4de;
+}
+#test-popup-place, #test-pave { grid-area: 1 / 1; }
+#test-pave {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding: 6px;
+  touch-action: manipulation;   /* deux appuis rapides ne zooment pas */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touche {
+  height: var(--case);
+  border: 1px solid #b0a898;
+  border-radius: 7px;
+  background: #fff;
+  color: #2c3e50;
+  font: 700 19px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+.touche:active { background: #dedad2; }
+.touche[data-touche="effacer"], .touche-signe { background: #f2eee6; }
+.touche[data-touche="suivant"] { background: #eaf2fa; border-color: #2a6aaa; color: #2a6aaa; }
+.touche:disabled { opacity: 0.35; cursor: default; }
+body.test-constit .touche .mode-constit, body.test-stab .touche .mode-stab { display: inline; }
+#test-pave .btn-valider-test { grid-column: 1 / -1; width: auto; height: var(--case); margin: 0; padding: 0; font-size: 16px; }
+
+body.test-tel #test-popup-place:has(#test-popup.visible) + #test-pave { visibility: hidden; }
+#test-popup-place { display: flex; }
+#test-popup-place #test-popup {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+#test-popup-place #test-popup-msg { font-size: 15px; line-height: 1.25; }
+#test-popup-place .popup-astuce { margin-top: 2px; font-size: 12.5px; }
+#test-popup-place .btn-test-confirm { padding: 8px 16px; font-size: 15px; }
+
+/* ── Tableau périodique, ouvert par-dessus le test ── */
+body.test-tel #tp-zone { display: none; }
+body.test-tel.test-tableau #tp-zone {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px;
+  border: none;
+  background: #fdf8f0;
+}
+body.test-tel #tp-head { justify-content: space-between; }
+body.test-tel #tp-head-lab { display: block; font-size: 16px; color: #2c3e50; }
+body.test-tel #tp-toggle { display: none; }
+body.test-tel #tp-fermer { display: block; height: 36px; padding: 0 14px; border: none; border-radius: 7px; background: #2a6aaa; color: #fff; font: 700 14px 'Segoe UI', Arial, sans-serif; cursor: pointer; }
+body.test-tel #tp-grid {
+  display: grid;                          /* même si le tableau était réduit */
+  grid-template-columns: 16px repeat(2, minmax(0, 1fr)) 18px repeat(6, minmax(0, 1fr));
+  grid-template-rows: 18px repeat(3, clamp(44px, 22vh, 76px));
+  max-width: 760px;
+}
+
+body.test-tel .tp-sym { font-size: 17px; }
+body.test-tel .tp-a, body.test-tel .tp-z { font-size: 11px; }
+body.test-tel .tp-colnum, body.test-tel .tp-rownum { font-size: 13px; }
+body.test-tel .tp-colnum-gap { font-size: 9px; }
+
+/* Petit téléphone tenu droit */
+@media (max-width: 350px) {
+  body.test-tel .test-tete-btn span { display: none; }
+  body.test-tel .test-bar-row { gap: 4px 5px; }
+  body.test-tel .test-q-lab { font-size: 12px; }
+  body.test-tel .test-input, body.test-tel .cfg-exp { width: 36px; }
+  body.test-tel .ion-charge { width: 52px; }
+  body.test-tel #test-bar-cfg { gap: 3px; }
+}
+
+/* ── Téléphone couché : schéma à gauche, réponses et pavé à droite ── */
+@media (orientation: landscape) {
+  body.test-tel { --case: clamp(28px, 10.5vh, 44px); }
+  body.test-tel #left-col { grid-template: auto minmax(0, 1fr) auto / minmax(0, 42fr) minmax(320px, 58fr); }
+  body.test-tel #test-tete { grid-area: 1 / 1 / 2 / 3; }
+  body.test-tel #atom-zone { grid-area: 2 / 1 / 4 / 2; border-right: 1.5px solid #c8c0b4; }
+  body.test-tel #left-bottom { grid-area: 2 / 2; justify-content: center; border-top: none; }
+  body.test-tel #test-bas { grid-area: 3 / 2; }
+  body.test-tel .test-bar-row:has(#test-bar-cfg) { flex-direction: row; }
+  body.test-tel .tp-sym { font-size: 21px; }
+  body.test-tel .tp-a, body.test-tel .tp-z { left: 5px; font-size: 12px; }
+  body.test-tel .touche, body.test-tel #test-pave .btn-valider-test { font-size: 16px; }
+  #test-popup-place #test-popup-msg { font-size: 14px; }
+}
+@media (orientation: landscape) and (max-width: 600px) {
+  body.test-tel .test-input, body.test-tel .cfg-exp { width: 36px; }
+  body.test-tel .ion-charge { width: 52px; }
+  body.test-tel #test-bar-cfg { gap: 5px; }
+  #test-popup-place #test-popup { gap: 4px; padding: 4px 8px; }
+  #test-popup-place #test-popup-msg { font-size: 13px; line-height: 1.2; }
+  #test-popup-place .popup-astuce { margin-top: 1px; font-size: 11.5px; }
+  #test-popup-place .btn-test-confirm { padding: 6px 12px; font-size: 14px; }
+}
+/* Le titre de la ligne n'a de place à côté des cases que sur un grand téléphone */
+@media (orientation: landscape) and (max-width: 860px) {
+  body.test-tel .test-bar-row:has(#test-bar-cfg) > .test-q-lab { display: none; }
 }
