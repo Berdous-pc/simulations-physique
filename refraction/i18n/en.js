@@ -165,5 +165,7 @@ I18n.ajouter({
   "<strong>Spectre discret ou continu</strong> : en discret, la lumière blanche est réduite à six couleurs.": "<strong>Discrete or continuous spectrum</strong>: in discrete mode, white light is reduced to six colours.",
   "mesures indice deviation rouge violet ecart": "measurements refractive index deviation red violet difference",
   "<strong>Indice et déviation</strong> : en lumière blanche, les valeurs sont données pour le rouge et pour le violet.": "<strong>Refractive index and deviation</strong>: with white light, values are given for red and for violet.",
-  "<strong>Si un message s'affiche</strong> : le faisceau manque le prisme, ou une réflexion totale s'y produit.": "<strong>If a message appears</strong>: the beam misses the prism, or total internal reflection occurs inside it."
+  "<strong>Si un message s'affiche</strong> : le faisceau manque le prisme, ou une réflexion totale s'y produit.": "<strong>If a message appears</strong>: the beam misses the prism, or total internal reflection occurs inside it.",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

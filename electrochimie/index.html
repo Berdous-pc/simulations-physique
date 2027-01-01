@@ -43,6 +43,9 @@
 
   </div>
 
+  <!-- Rouvrir le panneau, une fois replié -->
+  <button type="button" id="btn-deplier" title="Rouvrir le panneau" aria-label="Rouvrir le panneau"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
+
   <!-- ══════════════════════════════════════════════
        PANNEAU DROIT : contrôles
   ══════════════════════════════════════════════ -->
@@ -53,6 +56,8 @@
               onclick="setMainTab('oxydoreduction')">Oxydoréduction</button>
       <button class="panel-main-tab" id="tab-pile-electrolyse"
               onclick="setMainTab('pile-electrolyse')">Pile et électrolyse</button>
+      <!-- Replier le panneau (js/panneau-repliable.js) -->
+      <button type="button" id="btn-panneau" title="Réduire le panneau" aria-label="Réduire le panneau"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
     </div>
 
     <div id="panel-body">
@@ -324,6 +329,7 @@
 <script src="js/pile.js"></script>
 <script src="js/pile-loupe.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/panneau-repliable.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>

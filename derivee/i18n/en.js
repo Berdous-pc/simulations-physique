@@ -124,5 +124,7 @@ I18n.ajouter({
   "Valeur en {m}": "Value at {m}",
   "Δ{x} = 0 : la sécante EST la tangente.": "Δ{x} = 0: the secant IS the tangent.",
   "Écart :": "Difference:",
-  "vitesse": "velocity"
+  "vitesse": "velocity",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

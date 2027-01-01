@@ -156,5 +156,7 @@ I18n.ajouter({
   "✗ {faux} (en rouge) — il vous reste un essai": "✗ {faux} (in red) — you have one try left",
   "Corriger": "Correct it",
   "Réponse affichée": "Answer shown",
-  ":": ":"
+  ":": ":",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

@@ -406,5 +406,7 @@ I18n.ajouter({
   "Aucun courant : la tension du générateur n’atteint pas le seuil d’électrolyse ({u} V environ).": "No current: the supply voltage is below the electrolysis threshold (about {u} V).",
   "Aucun courant : un réactif est épuisé.": "No current: a reactant has run out.",
   "Les réactifs sont amenés en continu : la pile ne s’use pas tant qu’elle est alimentée.": "The reactants are supplied continuously: the cell does not run down as long as it is fed.",
-  "HO<sup>−</sup>": "OH<sup>−</sup>"
+  "HO<sup>−</sup>": "OH<sup>−</sup>",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

@@ -93,5 +93,7 @@ I18n.ajouter({
   // ── Aide ──
 
   // ── ui.js ──
-  "Masquer le sens": "Hide the directions"
+  "Masquer le sens": "Hide the directions",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

@@ -80,5 +80,7 @@ I18n.ajouter({
   "Simulation {n}": "Simulation {n}",
 
   // ── ui.js ──
-  "⏸ Pause": "⏸ Pause"
+  "⏸ Pause": "⏸ Pause",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

@@ -428,7 +428,9 @@ function drawCorps(ctx, x, y, r, cps) {
 // dans les deux onglets. L'encadré des valeurs de la 2ᵉ loi occupe la gauche.
 function drawTemps(ctx, W, H, txt) {
   var fs = Math.round(Math.max(22, Math.min(36, Math.min(W, H) * 0.042)));
-  texteHalo(ctx, 't = ' + txt, W - 16, fs * 0.85 + 6, '#a8b8c8',
+  // Panneau replié, le coin est pris par la flèche qui le rouvre
+  var coin = document.body.classList.contains('sans-panneau') && window.innerWidth > 500 ? 28 : 0;
+  texteHalo(ctx, 't = ' + txt, W - 16 - coin, fs * 0.85 + 6, '#a8b8c8',
             '700 ' + fs + 'px monospace', 'right');
 }
 

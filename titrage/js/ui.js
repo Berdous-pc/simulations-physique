@@ -4728,15 +4728,6 @@ function _syncZoomOverlayVars() {
   zone.classList.toggle('incrustation-large', zr.width - gx >= 850);   // deux graphes côte à côte
 }
 
-/** Masque ou rouvre le panneau de commande (languette au bout de la barre « Affichage »). */
-function basculerPanneau() {
-  const masque = document.body.classList.toggle('sans-panneau');
-  const b = document.getElementById('btn-panneau');
-  b.title = masque ? trad('Rouvrir le panneau') : trad('Réduire le panneau');
-  b.setAttribute('aria-label', b.title);
-  b.setAttribute('aria-expanded', String(!masque));
-}
-
 let _zoomOverlayObserver = null;
 function _initZoomOverlayObserver() {
   if (_zoomOverlayObserver) return;

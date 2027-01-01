@@ -363,5 +363,8 @@ I18n.ajouter({
   "Multiplier la force par la distance.": "Multiply the force by the distance.",
   "La force {f} est dans le sens du déplacement. Calculer sa valeur.": "The force {f} acts in the direction of the displacement. Calculate its magnitude.",
   "Le travail est déjà un produit : il faut diviser.": "Work is already a product: you need to divide.",
-  "La division est inversée.": "The division is the wrong way round."
+  "La division est inversée.": "The division is the wrong way round.",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel",
+  "Vecteur": "Vector"
 });

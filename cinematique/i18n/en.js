@@ -75,5 +75,7 @@ I18n.ajouter({
   "Entre {a} et {b}": "Between {a} and {b}",
   "❚❚ Pause": "❚❚ Pause",
   "↻ Rejouer": "↻ Replay",
-  ";": ","
+  ";": ",",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

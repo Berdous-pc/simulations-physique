@@ -81,5 +81,7 @@ I18n.ajouter({
   "zoom centre suivre canon boulet courbure terre entiere sol vecteur vitesse acceleration force attraction gravitationnelle": "zoom centre center follow cannon cannonball curvature whole earth ground vector velocity acceleration force gravity gravitational attraction",
   "<strong>Suivre le canon ou le boulet</strong> : la vue Boulet se déplace sans tourner. Le sol peut donc apparaître au-dessus du boulet.": "<strong>Following the cannon or the cannonball</strong>: the Cannonball view moves without rotating, so the ground can appear above the ball.",
   "<strong>Zoom</strong>": "<strong>Zoom</strong>",
-  "<strong>Vecteurs affichés</strong> : l'échelle de chaque vecteur est la même pour tous les tirs.": "<strong>Vectors shown</strong>: each vector keeps the same scale for every shot."
+  "<strong>Vecteurs affichés</strong> : l'échelle de chaque vecteur est la même pour tous les tirs.": "<strong>Vectors shown</strong>: each vector keeps the same scale for every shot.",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

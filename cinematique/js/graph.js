@@ -419,6 +419,9 @@ function dessineChronometre(ctx, g) {
   // Décalé de l'axe vertical : ses graduations s'écrivent à sa droite.
   var bx = g.yAxeX + 58 * s;
   var by = Math.max(g.padT + 8 * s, g.boiteTitreY.y2 + 6 * s);
+  // Graphe étroit (téléphone) : sous les boutons Tangente / réticule
+  var boutons = document.querySelector('.canvas-btn, #btn-tangente');
+  if (boutons && bx + w > boutons.offsetLeft - 4) by = Math.max(by, boutons.offsetTop + boutons.offsetHeight + 6);
 
   ctx.fillStyle = 'rgba(255,255,255,0.94)';
   ctx.strokeStyle = COUL.accent;

@@ -342,5 +342,7 @@ I18n.ajouter({
   "Trajectoire horizontale": "Horizontal trajectory",
   " ;": ";",
   "x et y en m, t en s": "x and y in m, t in s",
-  "Entre les armatures ; x et y en m, t en s": "Between the plates; x and y in m, t in s"
+  "Entre les armatures ; x et y en m, t en s": "Between the plates; x and y in m, t in s",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

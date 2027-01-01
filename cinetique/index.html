@@ -65,15 +65,22 @@
 
   </div>
 
+  <!-- Rouvrir le panneau, une fois replié -->
+  <button type="button" id="btn-deplier" title="Rouvrir le panneau" aria-label="Rouvrir le panneau"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
+
   <!-- ══════════════════════════════════════════════
        PANNEAU DROIT : contrôles
   ══════════════════════════════════════════════ -->
   <div id="panel">
+    <!-- Titre, et flèche qui replie le panneau (js/panneau-repliable.js) -->
+    <div class="panel-tete">
+      <div class="panel-title">Cinétique chimique</div>
+      <button type="button" id="btn-panneau" title="Réduire le panneau" aria-label="Réduire le panneau"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
+
     <div id="panel-body">
 
       <!-- ── Titre ─────────────────────────────── -->
-      <div class="panel-title">Cinétique chimique</div>
-
       <!-- ── Contrôle du temps ──────────────────── -->
       <div class="panel-section">
         <div class="section-title">Contrôle</div>
@@ -281,6 +288,7 @@
 <script src="js/graph.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/doigt.js"></script>
+<script src="js/panneau-repliable.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>

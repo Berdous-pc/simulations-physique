@@ -7,6 +7,7 @@ I18n.ajouter({
   "Simulation d'une lunette astronomique afocale à deux lentilles": "Refracting telescope simulation — interactive ray diagram of a two-lens afocal telescope",
   "Revenir au cadrage nominal": "Return to the default framing",
   "Défaut": "Default",
+  "Faites glisser les lentilles sur l'axe optique — écartez deux doigts pour changer l'échelle, glissez le fond pour vous déplacer": "Drag the lenses along the optical axis — pinch to change the scale, drag the background to move around",
   "Faites glisser les lentilles sur l'axe optique — molette pour changer l'échelle, glisser le fond pour se déplacer": "Drag the lenses along the optical axis — scroll to change the scale, drag the background to move around",
   "Lunette astronomique": "Refracting telescope",
   "Mode système": "System",
@@ -196,5 +197,7 @@ I18n.ajouter({
   "Légende : OUI": "Lens names: ON",
   "f'₁ = 50 cm et f'₂ = 20 cm": "f'₁ = 50 cm and f'₂ = 20 cm",
   "f'₁ = 60 cm et f'₂ = 20 cm": "f'₁ = 60 cm and f'₂ = 20 cm",
-  "f'₁ = 30 cm et f'₂ = 15 cm": "f'₁ = 30 cm and f'₂ = 15 cm"
+  "f'₁ = 30 cm et f'₂ = 15 cm": "f'₁ = 30 cm and f'₂ = 15 cm",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

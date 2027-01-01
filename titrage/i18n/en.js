@@ -427,5 +427,6 @@ I18n.ajouter({
   "⟲ Réinitialiser le zoom ({x})": "⟲ Reset zoom ({x})",
   "Molette : zoom": "Scroll: zoom",
   "ex : 12,5": "e.g. 12.5",
-  "+ 0,5 mL": "+ 0.5 mL"
+  "+ 0,5 mL": "+ 0.5 mL",
+  "+ 1 mol": "+ 1 mol"
 });

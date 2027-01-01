@@ -208,5 +208,7 @@ I18n.ajouter({
   "<strong>Décalage</strong>": "<strong>Doppler shift</strong>",
   "La fréquence reçue n'est pas affichée quand plusieurs ondes arrivent en même temps sur le récepteur, comme dans le cas supersonique.": "The received frequency is not shown when several waves reach the receiver at once, as in the supersonic case.",
   "points emission cretes centres masquer": "points emission crests centres centers hide",
-  "<strong>Points d'émission des crêtes</strong> : un petit point vert marque la position de l'émetteur à chaque émission.": "<strong>Points where crests were emitted</strong>: a small green dot marks the emitter position each time."
+  "<strong>Points d'émission des crêtes</strong> : un petit point vert marque la position de l'émetteur à chaque émission.": "<strong>Points where crests were emitted</strong>: a small green dot marks the emitter position each time.",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

@@ -581,6 +581,10 @@ function dessineBandeau(ctx, g, pente, tangenteSeule) {
   var h = 46 * s;
   var bx = g.x0 + g.plotW - w - 8 * s, by = g.padT + 8 * s;
 
+  // Petit graphe (téléphone, deux graphes) : en haut, le bandeau cacherait les
+  // points et leurs cotes. Il descend alors dans le coin du bas.
+  if (g.y0 - g.padT < 7 * h) by = g.y0 - h - 20 * s;
+
   // Fond blanc comme la zone de tracé : seul le liseré coloré marque le
   // bandeau, il ne doit pas apparaître comme une tache d'une autre teinte.
   ctx.fillStyle = 'rgba(255,255,255,0.94)';

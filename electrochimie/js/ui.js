@@ -824,7 +824,7 @@ function _dessiner() {
 // Chronomètre « Δt = … » en haut à gauche de la zone d'animation (px CSS) :
 // durée de fonctionnement du montage, comme dans le panneau
 function _dessinerChrono(ctx) {
-  var taille = Math.max(26, 6.4 * dispP.k);
+  var taille = Math.max(_cw < 620 ? 18 : 26, 6.4 * dispP.k);
   ctx.save();
   ctx.font = '600 ' + taille.toFixed(1) + 'px "Segoe UI", Arial, sans-serif';
   ctx.textAlign = 'left';

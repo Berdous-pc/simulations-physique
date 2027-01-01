@@ -390,5 +390,7 @@ I18n.ajouter({
   "bloqué": "jammed",
   "fondu": "blown",
   "Charge le circuit « {a} ».": "Loads the “{a}” circuit.",
-  ";": ","
+  ";": ",",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });

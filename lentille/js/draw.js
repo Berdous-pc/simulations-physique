@@ -901,7 +901,9 @@ function drawViewfinders() {
 
   const frameY  = margin;
   const leftX   = margin;
-  const rightX  = W - margin - frameW;
+  // Panneau replié, le coin est pris par la flèche qui le rouvre
+  const coin    = document.body.classList.contains('sans-panneau') && window.innerWidth > 500 ? 34 : 0;
+  const rightX  = W - margin - frameW - coin;
 
   // Les deux cadres sont opaques : ils réservent leur emprise, repliés
   // (barre de titre seule) comme dépliés.

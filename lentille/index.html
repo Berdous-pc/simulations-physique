@@ -40,7 +40,7 @@
 
     <div id="canvas-wrap">
     <canvas id="cv"></canvas>
-    <div id="drag-hint">Faites glisser l'objet, la lentille ou l'écran sur l'axe optique — molette pour changer l'échelle</div>
+    <div id="drag-hint"><span class="geste-souris">Faites glisser l'objet, la lentille ou l'écran sur l'axe optique — molette pour changer l'échelle</span><span class="geste-doigt">Faites glisser l'objet, la lentille ou l'écran sur l'axe optique — écartez deux doigts pour changer l'échelle</span></div>
 
     <!-- Boutons superposés au canvas : positionnés par layoutCanvasButtons()
          car ils suivent la géométrie des cadres Objet / Image. -->
@@ -64,11 +64,18 @@
     </div><!-- /canvas-wrap -->
   </div>
 
+  <!-- Rouvrir le panneau, une fois replié -->
+  <button type="button" id="btn-deplier" title="Rouvrir le panneau" aria-label="Rouvrir le panneau"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
+
   <!-- Panneau droit -->
   <div id="panel">
-   <div id="panel-body">
-
+    <!-- Titre, et flèche qui replie le panneau (js/panneau-repliable.js) -->
+    <div class="panel-tete">
       <div class="panel-title">Lentilles minces</div>
+      <button type="button" id="btn-panneau" title="Réduire le panneau" aria-label="Réduire le panneau"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
+
+   <div id="panel-body">
 
       <!-- Mode d'affichage des rayons -->
       <div class="panel-section">
@@ -297,6 +304,7 @@
 <script src="js/construction.js"></script>
 <script src="../saisie/saisie.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/panneau-repliable.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>
 <script src="../export/export.js"></script>

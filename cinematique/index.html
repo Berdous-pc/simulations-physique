@@ -50,13 +50,20 @@
 
   </div><!-- fin #left-col -->
 
+  <!-- Rouvrir le panneau, une fois replié -->
+  <button type="button" id="btn-deplier" title="Rouvrir le panneau" aria-label="Rouvrir le panneau"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
+
   <!-- ══════════════════════════════════════════════
        PANNEAU DROIT
   ══════════════════════════════════════════════ -->
   <div id="panel">
-    <div id="panel-body">
-
+    <!-- Titre, et flèche qui replie le panneau (js/panneau-repliable.js) -->
+    <div class="panel-tete">
       <div class="panel-title">Cinématique en 1 dimension</div>
+      <button type="button" id="btn-panneau" title="Réduire le panneau" aria-label="Réduire le panneau"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
+
+    <div id="panel-body">
 
       <!-- ═══ Contrôles : commandes de l'animation ═══
            Mêmes commandes que le décollage de la page « Dérivée » :
@@ -157,6 +164,7 @@
 <script src="js/graph.js"></script>
 <script src="js/piste.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/panneau-repliable.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>
 

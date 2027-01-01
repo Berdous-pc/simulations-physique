@@ -808,3 +808,170 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   color: #7a8a96;
   white-space: nowrap;
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   PANNEAU REPLIABLE (js/panneau-repliable.js)
+   Une flèche, en haut à droite du panneau, le replie ; la flèche
+   inverse, au même endroit, le rouvre. Replié, il laisse toute la
+   largeur à la scène, où apparaissent les commandes utiles.
+══════════════════════════════════════════════════════════════════ */
+main {
+  --fleche-l: clamp(26px, 2.4vw, 34px);   /* largeur des deux flèches */
+  position: relative;                      /* repère de #btn-deplier et de #commandes-scene */
+}
+#btn-panneau, #btn-deplier {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0 solid #b0a898;
+  background: #d4d0c8;
+  color: #5a6a78;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.12s, color 0.12s;
+}
+/* Le titre du panneau ne défile pas : la flèche reste à portée */
+#panel { position: relative; }
+.panel-tete {
+  flex-shrink: 0;
+  margin: 0 clamp(8px, 1vw, 12px);
+  padding: clamp(8px, 1vw, 14px) calc(var(--fleche-l) - 6px) 0;
+  border-bottom: 1.5px solid #c8c0b4;
+}
+.panel-tete .panel-title { margin-bottom: 0; border-bottom: none; }
+#panel #panel-body { padding-top: clamp(8px, 1vw, 12px); }
+#btn-panneau {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+  width: var(--fleche-l);
+  height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 7px;
+}
+#btn-deplier {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 25;
+  width: var(--fleche-l);
+  height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 7px;
+}
+body.sans-panneau #btn-deplier { display: flex; }
+#btn-panneau:hover, #btn-deplier:hover { background: #ccc8c0; color: #2a6aaa; }
+#btn-panneau:focus-visible, #btn-deplier:focus-visible { outline: 2px solid #2a6aaa; outline-offset: -3px; }
+#btn-panneau svg, #btn-deplier svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body.sans-panneau main   { grid-template-columns: minmax(0, 1fr); }
+body.sans-panneau #panel { display: none; }
+
+/* ── Commandes dans la scène, panneau replié ── */
+#commandes-scene {
+  display: none;
+  gap: 6px;
+  position: absolute;
+  z-index: 24;
+}
+body.sans-panneau #commandes-scene { display: flex; }
+#commandes-scene.en-colonne { flex-direction: column; }
+#commandes-scene button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 9px;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+  background: #dedad2;   /* beige comme dans le panneau : c'est Pause qui attire l'œil */
+  color: #5a6a78;
+  font: 700 13px/1.1 "Segoe UI", Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.15s, transform 0.1s;
+}
+#commandes-scene button[hidden] { display: none; }
+#commandes-scene button:hover  { background: #d0ccc4; color: #2c3e50; }
+#commandes-scene button:active { transform: scale(0.94); }
+#commandes-scene button:disabled { opacity: 0.5; cursor: not-allowed; }
+#commandes-scene button:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 1px; }
+#commandes-scene .cmd-rembobiner { touch-action: none; -webkit-touch-callout: none; }
+#commandes-scene .cmd-texte { width: auto; min-width: 42px; padding: 0 11px; }
+#commandes-scene .active { background: #cfe0f2; color: #1a5a9a; }
+/* Mêmes couleurs que dans le panneau : Pause en orange, Lancer en vert */
+#commandes-scene .cmd-lecture                { width: 56px; background: #c08020; color: #fff; }
+#commandes-scene .cmd-lecture:hover          { background: #a06010; color: #fff; }
+#commandes-scene .cmd-lecture.en-pause,
+#commandes-scene .vert                       { background: #2a8a50; color: #fff; }
+#commandes-scene .cmd-lecture.en-pause:hover,
+#commandes-scene .vert:hover                 { background: #1a6a38; color: #fff; }
+#commandes-scene svg { width: 20px; height: 20px; fill: currentColor; }
+#commandes-scene .trait { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 900px) {
+  #commandes-scene { gap: 4px; }
+  #commandes-scene button { width: 40px; height: 40px; }
+  #commandes-scene .cmd-lecture { width: 50px; }
+  #commandes-scene .cmd-texte { width: auto; padding: 0 9px; }
+}
+
+/* ── Téléphone tenu droit : la scène en haut, le panneau en dessous sur
+   toute la largeur. Replié, il n'en reste qu'une barre en bas, avec les
+   commandes et la flèche. ── */
+@media (max-width: 500px) {
+  main {
+    --fleche-l: 48px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #left-col { width: auto; height: 68vh; height: 68dvh; border-right: none; }
+  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 48px; }
+  body.sans-panneau #left-col { height: auto; }
+  body.sans-panneau main::after { content: ''; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
+
+  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 46.5px; border-width: 0 0 0 1px; border-radius: 0; }
+  #btn-panneau svg, #btn-deplier svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas, vers le haut */
+  #commandes-scene, #commandes-scene.en-colonne { flex-direction: row; left: 6px !important; top: auto !important; bottom: 3px; gap: 6px; }
+  #commandes-scene button { min-width: 50px; }
+  #commandes-scene .cmd-lecture { width: 66px; }
+
+  #panel { height: auto; min-height: 0; border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
+  .panel-main-tab, #panel .param-row label, #panel .param-value, #panel .btn { font-size: 14px; }
+  #panel input[type="range"] { min-height: 26px; }
+}
+
+/* ── Réglages propres à cette page ── */
+@media (max-width: 500px) {
+  #left-col { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; grid-template-rows: minmax(0, 32fr) minmax(0, 68fr); gap: 8px; padding: 8px; }
+  body.duo #left-col { grid-template-columns: 2fr 3fr; grid-template-rows: none; grid-auto-rows: 1fr; }
+  #equilibre-equation { font-size: 20px; }
+  body.duo #equilibre-equation { font-size: 14px; }
+  .chart-wrap { flex: 1 1 auto; aspect-ratio: auto; }
+  .frise-formulas { padding: 2px 8px; }
+}
+/* Téléphone couché : les commandes au bout de la ligne « Afficher Qr » */
+@media (max-height: 480px) and (min-width: 501px) {
+  .frise-block { flex-shrink: 0; }
+  .frise-formulas { flex-wrap: nowrap; gap: 12px; font-size: 12px; padding: 2px 4px; }
+  .frise-wrap { height: 58px; }
+  body.sans-panneau label.frise-check { justify-content: flex-start; min-height: 40px; max-width: calc(100% - 100px); align-self: flex-start; }
+  body.sans-panneau .view-body { gap: 2px; }
+}
+/* Deux simulations : une ligne en bas pour les commandes */
+@media (min-width: 501px) { body.duo.sans-panneau #left-col { padding-bottom: 50px; } body.duo.sans-panneau .graph-area { padding-bottom: 0; } }

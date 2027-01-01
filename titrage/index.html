@@ -299,8 +299,6 @@
           <button class="btn btn-toggle-one" id="btn-zoom-becher" onclick="toggleZoomBecher()" title="Bécher agrandi"><span class="nom-long">Bécher agrandi</span><span class="nom-court">Bécher</span></button>
           <span class="barre-afficher-sep" id="sep-especes"></span>
           <button class="btn btn-toggle-one" id="btn-toggle-especes" onclick="toggleEspeces()" title="Molécules et ions"><span class="nom-long">Molécules et ions</span><span class="nom-court">Molécules</span></button>
-          <!-- Masque ou rouvre le panneau de droite (onglet Titrage seulement) -->
-          <button type="button" id="btn-panneau" onclick="basculerPanneau()" aria-expanded="true" title="Réduire le panneau" aria-label="Réduire le panneau"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg></button>
         </div>
       </div>
       <!-- Message pH à l'équivalence (mode test colorimétrique indicateur coloré) -->
@@ -432,11 +430,16 @@
     </div>
   </div>
 
+  <!-- Rouvrir le panneau, une fois replié -->
+  <button type="button" id="btn-deplier" title="Rouvrir le panneau" aria-label="Rouvrir le panneau"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
+
   <!-- Panneau droit -->
   <div id="panel">
     <div class="panel-main-tabs">
       <button class="panel-main-tab active" id="tab-principe" onclick="setOnglet('principe')">Principe</button>
       <button class="panel-main-tab"        id="tab-titrage"  onclick="setOnglet('titrage')">Titrage</button>
+      <!-- Replier le panneau (js/panneau-repliable.js) -->
+      <button type="button" id="btn-panneau" title="Réduire le panneau" aria-label="Réduire le panneau"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
     </div>
     <div id="panel-body">
 
@@ -699,6 +702,7 @@
 <script src="js/graph.js"></script>
 <script src="js/mesures.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/panneau-repliable.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>
 <script src="js/sections-repliables.js"></script>

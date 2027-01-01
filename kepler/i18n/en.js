@@ -184,5 +184,8 @@ I18n.ajouter({
   "ua²": "AU²",
   "Astre": "Body",
   ":": ":",
-  ";": ","
+  ";": ",",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel",
+  "Balayer": "Sweep"
 });

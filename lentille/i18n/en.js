@@ -7,6 +7,7 @@ I18n.ajouter({
   "Simulation de construction géométrique d'une image par une lentille mince convergente ou divergente": "Ray diagram simulator — image formation by a thin converging or diverging lens",
 
   // ── Schéma ──
+  "Faites glisser l'objet, la lentille ou l'écran sur l'axe optique — écartez deux doigts pour changer l'échelle": "Drag the object, lens or screen along the optical axis — pinch to change the scale",
   "Faites glisser l'objet, la lentille ou l'écran sur l'axe optique — molette pour changer l'échelle": "Drag the object, lens or screen along the optical axis — scroll to change the scale",
   "Placer automatiquement l'écran sur l'image": "Automatically place the screen at the image",
   "Auto": "Auto",
@@ -234,5 +235,7 @@ I18n.ajouter({
   "<strong>Éléments à afficher</strong> : les cases grisées sont sans effet avec les réglages en cours.": "<strong>Items to show</strong>: greyed-out boxes have no effect with the current settings.",
   "<strong>Cadrage</strong> : Au plus près coupe les bords vides. Comme la page garde la vue en cours.": "<strong>Framing</strong>: Tight crop trims the empty edges. Same as page keeps the current view.",
   "<strong>Copier l'image</strong> : elle se colle ensuite dans un document.": "<strong>Copy image</strong>: ready to paste into a document.",
-  "<strong>Enregistrer un fichier</strong> : le PDF tient sur une page A4.": "<strong>Save a file</strong>: the PDF fits on one A4 page."
+  "<strong>Enregistrer un fichier</strong> : le PDF tient sur une page A4.": "<strong>Save a file</strong>: the PDF fits on one A4 page.",
+  "Réduire le panneau": "Collapse the panel",
+  "Rouvrir le panneau": "Open the panel"
 });
