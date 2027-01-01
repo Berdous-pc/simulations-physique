@@ -123,7 +123,7 @@ function _hoverStep(span) {
 }
 
 /** Étiquette de graduation X : décimales déduites du pas. */
-function _fmtXTick(x, step) { return x.toFixed(_decForStep(step)); }
+function _fmtXTick(x, step) { return I18n.decimal(x.toFixed(_decForStep(step))); }
 
 /* ── Badge « zoom » (indice + bouton de réinitialisation) ───────────────── */
 
@@ -154,8 +154,9 @@ function _fmtFactor(f) { return f >= 10 ? f.toFixed(0) : f.toFixed(1).replace('.
  * (aligné à droite de la ligne du titre de l'axe X).
  * @param {number} rowY     ordonnée (px canvas) du centre de la ligne du titre X
  * @param {number} yFactor  facteur de zoom Y du graphe (1 = pas de zoom)
+ * @param {number} fst      police du titre de l'axe X s'il est sur cette ligne, sinon 0
  */
-function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor) {
+function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
   const fx = xFull / (view.x1 - view.x0);
   const fy = yFactor || 1;
   const zoomed = view.zoomed || fy > 1 + 1e-9;
@@ -168,25 +169,35 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor) {
       canvas.style.cursor = 'none';
     }
   }
+  // Tracé d'une droite ou d'une tangente, point à saisir
+  const curseur = canvas.id === 'titrage-chart-ph' && !_zoomPanning ? _curseurOutil() : null;
+  if (curseur) canvas.style.cursor = curseur;
   // Hors zoom on laisse le défilement vertical de la page ; zoomé, le glisser est à nous.
   canvas.style.touchAction = zoomed ? 'none' : 'pan-y';
   canvas.title = trad('Molette ou pincement : zoomer · Maj + molette : zoom vertical seul · Glisser : se déplacer');
 
   const b = _zoomBadgeFor(canvas);
   if (!b) return;
-  // En incrustation sur le zoom bécher, badge réduit (pas d'indice « Molette : zoom »)
-  const narrow = gw < 340 || (typeof _chartCompact === 'function' && _chartCompact());
+  // Place à droite du titre de l'axe X, centré sur la même ligne. Un texte qui n'y
+  // tient pas est raccourci ; l'indice « Molette : zoom » disparaît. En incrustation
+  // sur le bécher agrandi : toujours court.
+  const ctx = canvas.getContext('2d');
+  const large = (txt, font) => { ctx.save(); ctx.font = font; const w = ctx.measureText(txt).width; ctx.restore(); return w; };
+  const place = fst ? gw / 2 - large(trad('V versé (mL)'), `bold ${fst}px 'Segoe UI', Arial, sans-serif`) / 2 - 10 : 0;
+  const tient = txt => large(txt, "600 12px 'Segoe UI', Arial, sans-serif") + 22 <= place;
   if (zoomed) {
     // Un seul facteur s'ils sont proches ; sinon « X ×a · Y ×b »
     const same = Math.abs(fx - fy) <= 0.1 * Math.max(fx, fy);
     const fTxt = same ? `×${_fmtFactor(fx)}` : `X ×${_fmtFactor(fx)} · Y ×${_fmtFactor(fy)}`;
-    b.textContent = narrow ? `⟲ ${fTxt}` : trad('⟲ Réinitialiser le zoom ({x})', { x: fTxt });
+    const long = trad('⟲ Réinitialiser le zoom ({x})', { x: fTxt });
+    b.textContent = tient(long) ? long : `⟲ ${fTxt}`;
+    b.title = trad('Réinitialiser le zoom');
     b.classList.remove('zoom-badge--hint');
   } else {
-    b.textContent = narrow ? '' : trad('Molette : zoom');
+    b.textContent = trad('Molette : zoom');
     b.classList.add('zoom-badge--hint');
   }
-  b.style.display = (!zoomed && narrow) ? 'none' : '';
+  b.style.display = (!zoomed && !tient(b.textContent)) ? 'none' : '';
   b.style.left = (canvas.offsetLeft + pad.l + gw) + 'px';
   b.style.top  = (canvas.offsetTop + rowY) + 'px';
 }

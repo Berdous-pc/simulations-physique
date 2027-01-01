@@ -247,25 +247,32 @@
       <!-- Boîte de gestion de la burette (sibling flex de #svg-stage, plus en position:absolute) -->
       <div id="burette-box">
         <div class="burette-box-title">Burette</div>
-        <button id="btn-reinit-titrage" class="schema-btn burette-box-btn-raz" onclick="reinitialiserTitrage()" title="Réinitialiser">↺ Remise à zéro</button>
-        <p class="burette-box-hint">Appuyer sur le robinet pour vider la burette.</p>
-        <!-- Slider vitesse d'écoulement -->
-        <div class="burette-box-slider-wrap">
-          <label class="burette-box-slider-label">Vitesse d'écoulement</label>
-          <div class="speed-slider-wrap">
-            <input type="range" id="slider-debit" min="1" max="5" step="1" value="1" class="speed-slider debit-slider">
-            <div class="speed-labels" id="debit-labels">
-              <span class="active">×1</span><span>×2</span><span>×3</span><span>×4</span><span>×5</span>
-            </div>
-          </div>
-        </div>
-        <!-- Boutons ajout manuel -->
+        <p class="burette-box-hint">Appuyer sur le robinet pour verser.</p>
+        <!-- Verser -->
         <div class="burette-box-ajout-row">
           <button class="burette-box-btn-ajout" onclick="_verserVolume(0.5)">+ 0,5 mL</button>
           <button class="burette-box-btn-ajout" onclick="_verserVolume(1)">+ 1 mL</button>
         </div>
-        <!-- Vidage automatique -->
-        <button id="btn-vidage-auto" class="burette-box-btn-auto" onclick="toggleVidageAuto()">▶ Vidage automatique</button>
+        <div class="burette-box-auto-row">
+          <button id="btn-vidage-auto" class="burette-box-btn-auto" onclick="toggleVidageAuto()">▶ Vidage automatique</button>
+          <button id="btn-reinit-titrage" class="burette-box-btn-raz" onclick="reinitialiserTitrage()" title="Remise à zéro" aria-label="Remise à zéro">RAZ</button>
+        </div>
+        <!-- Vitesse d'écoulement, sur une ligne -->
+        <div class="burette-box-ligne" title="Vitesse d'écoulement">
+          <label for="slider-debit">Vitesse</label>
+          <input type="range" id="slider-debit" min="1" max="5" step="1" value="1" class="speed-slider" aria-label="Vitesse d'écoulement">
+          <span id="debit-valeur">×1</span>
+        </div>
+        <!-- Pas des mesures : pH et conductimétrie seulement (masqué en CSS sinon) -->
+        <div class="burette-box-ligne" id="row-pas-acquisition">
+          <label for="sel-pas-acquisition">Un point tous les</label>
+          <select id="sel-pas-acquisition" class="titrage-select" onchange="onPasAcquisitionChange(this.value)">
+            <option value="0.1">0,1 mL</option>
+            <option value="0.5">0,5 mL</option>
+            <option value="1.0" selected>1 mL</option>
+            <option value="2.0">2 mL</option>
+          </select>
+        </div>
         <!-- ═══ Légende des espèces chimiques (visible si le mode est actif) ═══ -->
         <div id="especes-legende-section" style="display:none;">
           <div class="especes-legende-title">Légende des espèces</div>
@@ -303,24 +310,23 @@
         <p id="titrage-rien" style="display:none;">Choisir ce qu'il faut afficher</p>
         <!-- Graphique pH=f(V) — visible uniquement en mode pH-métrique -->
         <div id="titrage-chart-ph-panel" class="chart-panel" style="display:none;">
-          <!-- Menu « Outils » : visible seulement en incrustation sur le zoom bécher,
-               il remplace la barre de boutons (déroulée en liste verticale) -->
+          <!-- Outils du graphe : en barre si leurs noms tiennent, sinon derrière le menu
+               « Outils ▾ » (_rangerOutils, graph.js) -->
           <button id="btn-outils-ph" class="btn-menu-compact" onclick="toggleMenuGraphe('ph-analysis-btns', event)"
                   title="Outils d'analyse du graphe">Outils ▾</button>
-          <!-- Boutons overlay dans le cadre graphique -->
           <div id="ph-analysis-btns">
             <button class="ph-analysis-btn" id="btn-ph-cursor"
-                    onclick="togglePhCursor()" title="Réticule libre">+</button>
+                    onclick="togglePhCursor()" title="Lire les coordonnées d'un point quelconque">Réticule</button>
             <button class="ph-analysis-btn" id="btn-ph-indicateur"
-                    onclick="togglePhIndicateur()" disabled title="Colorier le graphe selon l'indicateur coloré">Indicateur coloré</button>
+                    onclick="togglePhIndicateur()" title="Colorier le graphe selon l'indicateur coloré">Zone de virage</button>
             <button class="ph-analysis-btn" id="btn-modeliser-courbe"
-                    onclick="toggleModelCourbe()" title="Modéliser la courbe">Modéliser la courbe</button>
+                    onclick="toggleModelCourbe()" title="Tracer la courbe théorique">Modéliser la courbe</button>
             <button class="ph-analysis-btn" id="btn-tracer-droites"
-                    onclick="toggleTracerDroites()" style="display:none;" title="Tracer des droites">Tracer des droites</button>
+                    onclick="toggleTracerDroites()" style="display:none;" title="Tracer deux droites">Droites</button>
             <button class="ph-analysis-btn" id="btn-courbe-derivee"
-                    onclick="toggleCourbeDerivee()" disabled title="Courbe dérivée">Courbe dérivée</button>
+                    onclick="toggleCourbeDerivee()" title="Courbe dérivée dpH/dV">Dérivée</button>
             <button class="ph-analysis-btn" id="btn-methode-tangentes"
-                    onclick="toggleMethodeTangentes()" disabled title="Méthode des tangentes">Méthode des tangentes</button>
+                    onclick="toggleMethodeTangentes()" title="Méthode des tangentes">Tangentes</button>
           </div>
           <div id="ph-reticule-tooltip"></div>
           <canvas id="titrage-chart-ph"></canvas>
@@ -357,6 +363,12 @@
                   title="Maintenir pour ouvrir le robinet"/>
           </svg>
         </div>
+      </div>
+
+      <!-- Réglage changé en cours de titrage : proposer de revenir en arrière -->
+      <div id="msg-annuler" role="status" style="display:none;">
+        <span id="msg-annuler-texte"></span>
+        <button class="btn" onclick="annulerChangement()">Annuler</button>
       </div>
 
       <!-- ═══ Fenêtre flottante mode test titrage ═══ -->
@@ -529,9 +541,9 @@
         <div class="panel-section">
           <div class="section-title">Type de suivi</div>
           <div class="btn-group" id="grp-type-titrage">
-            <button class="btn btn-toggle-one active" id="btn-type-colorimetrique"   onclick="onTypeTitrageChange('colorimetrique')">Couleur</button>
-            <button class="btn btn-toggle-one"        id="btn-type-phmetrique"       onclick="onTypeTitrageChange('phmetrique')">pH</button>
-            <button class="btn btn-toggle-one"        id="btn-type-conductimetrique" onclick="onTypeTitrageChange('conductimetrique')">Conductivité</button>
+            <button class="btn btn-toggle-one active" id="btn-type-colorimetrique"   onclick="choisirTypeTitrage('colorimetrique')">Couleur</button>
+            <button class="btn btn-toggle-one"        id="btn-type-phmetrique"       onclick="choisirTypeTitrage('phmetrique')">pH</button>
+            <button class="btn btn-toggle-one"        id="btn-type-conductimetrique" onclick="choisirTypeTitrage('conductimetrique')">Conductivité</button>
           </div>
         </div>
 
@@ -542,7 +554,7 @@
                #nom-titree, la liste est posée dessus, transparente. -->
           <div class="liste-nom">
             <div id="nom-titree" aria-hidden="true"></div>
-            <select id="sel-rxn-titrage" aria-label="Solution titrée" onchange="onTitrageRxnChange(this.value)"></select>
+            <select id="sel-rxn-titrage" aria-label="Solution titrée" onchange="_changerReglage(() => onTitrageRxnChange(this.value))"></select>
           </div>
 
           <div id="conc-titre-maskable">
@@ -563,7 +575,7 @@
             <div id="titrage-conc-mask" style="display:none;"></div>
           </div>
           <div class="btn-row" id="row-conc-titre">
-            <button class="btn btn-toggle-one" id="btn-alea-titre" onclick="titrageConcAlea()">Au hasard</button>
+            <button class="btn btn-toggle-one" id="btn-alea-titre" onclick="_changerReglage(titrageConcAlea)">Au hasard</button>
             <button class="btn btn-toggle-one" id="btn-cacher-titre" onclick="toggleCacherTitreTitrage()">Cacher</button>
             <div id="msg-alea-titre" role="status" style="display:none;">La concentration titrante a été adaptée aussi.</div>
           </div>
@@ -609,19 +621,6 @@
                 </select>
               </div>
             </div>
-        </div>
-
-        <!-- Provisoire : ce réglage passe dans l'encadré Burette (refonte.md, partie 4) -->
-        <div class="panel-section" id="row-pas-acquisition" style="display:none;">
-          <div class="param-row param-ligne">
-            <label for="sel-pas-acquisition">Un point tous les</label>
-            <select id="sel-pas-acquisition" class="titrage-select" onchange="onPasAcquisitionChange(this.value)">
-              <option value="0.1">0,1 mL</option>
-              <option value="0.5">0,5 mL</option>
-              <option value="1.0" selected>1,0 mL</option>
-              <option value="2.0">2,0 mL</option>
-            </select>
-          </div>
         </div>
 
         <!-- Mode Test : section sans titre, jamais repliable -->

@@ -65,7 +65,7 @@ De haut en bas :
 1. Verser : « + 0,5 mL », « + 1 mL », puis « Vidage automatique » ;
 2. Vitesse d'écoulement, plus compacte ;
 3. « Un point tous les [1 mL] » (pH et conductimétrie seulement), venu du panneau ;
-4. Remise à zéro, en bas.
+4. Remise à zéro : bouton « RAZ » à droite de « Vidage automatique » (demande de l'auteur, 1er janvier 2027).
 
 On garde l'indication « Appuyer sur le robinet » et la légende des espèces.
 
@@ -244,8 +244,12 @@ Chaque étape est essayée à l'écran avant la suivante.
 2. Barre « Affichage » (partie 3) — **fait et validé le 1er janvier 2027**
    - Entre pH et conductimétrie, la vue en cours est gardée ; la vue d'ouverture ne revient qu'en passant par la couleur, ou en lançant un test.
    - Bécher agrandi seul, en couleur : centré dans la zone (sauf en test, à cause de la fenêtre Résultats, à revoir à l'étape 6).
-   - « Un point tous les… » reste provisoirement dans le panneau, jusqu'à l'étape 3.
-3. Encadré Burette (partie 4), outils et affichage des graphes (parties 5 et 5 bis)
+3. Encadré Burette (partie 4), outils et affichage des graphes (parties 5 et 5 bis) — **fait et validé le 1er janvier 2027**
+   - « Annuler » reste proposé 15 secondes, ou jusqu'au versement suivant (`_changerReglage`, `annulerChangement`). Sans courbe affichée, le message est « Titrage remis à zéro ». Le bouton « Remise à zéro » ne le propose pas.
+   - Outils : en barre si leurs noms tiennent, sinon dans le menu « Outils ▾ » (`_rangerOutils`).
+   - Droites et tangentes se corrigent par leurs points, avec le même code (`_poignees`).
+   - Encadré Burette resserré à la demande de l'auteur : 215 px de large, complet avec la légende pour toutes les réactions, de 1920 × 950 à 900 × 600. À 1000 × 450 (non remesuré depuis) : étape 4. Indication raccourcie en « Appuyer sur le robinet pour verser. »
+   - La hauteur minimale de 380 px d'un graphe est laissée à l'étape 4.
 4. Agencement selon la fenêtre et écran tactile (parties 7 et 7 bis). À traiter aussi : en couleur à 768 × 1024, l'encadré Burette et le bouton de l'empois d'amidon sont coupés par la zone centrale. Les blocs des étapes 1 à 3 sont conçus dès le départ pour ces quatre dispositions.
 5. Onglet Principe (partie 6)
 6. Mode Test du titrage (partie 7 ter)

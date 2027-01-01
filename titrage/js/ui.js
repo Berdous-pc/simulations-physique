@@ -287,7 +287,8 @@ function setOnglet(o) {
     _syncPanelToState();
     _choisirBecher();
     renderTitrageEquation();
-    initChartData();
+    // Retour d'un passage par Principe en cours de titrage : la courbe est gardée
+    if (!(state.titrageVverse > 0)) initChartData();
     buildChartLegende();
     updateLiquides();
     _updateLabelVolume();
@@ -329,6 +330,11 @@ function _vueParDefaut(couleur) {
   else _applyChartsLayout();
 }
 
+/** Clic sur un type de suivi ; celui déjà affiché ne change rien. */
+function choisirTypeTitrage(val) {
+  if (val !== state.titrageType) _changerReglage(() => onTypeTitrageChange(val));
+}
+
 function onTypeTitrageChange(val) {
   if (!_TITRAGE_VIEWBOX[val]) val = 'colorimetrique';
   state.titrageType = val;
@@ -365,12 +371,6 @@ function onTypeTitrageChange(val) {
 
   // Adapter le layout des graphes (pH ou σ actif par défaut selon le mode)
   if (typeof _applyChartsLayout === 'function') _applyChartsLayout();
-
-  // Afficher le sélecteur "Pas d'acquisition" uniquement en pH-métrique / conducti
-  const rowPas = document.getElementById('row-pas-acquisition');
-  if (rowPas) {
-    rowPas.style.display = (val === 'phmetrique' || val === 'conductimetrique') ? '' : 'none';
-  }
 
   // Le ratio SVG↔px change avec le viewBox : resynchroniser les overlays
   // positionnés en absolu (robinet, label volume, boutons, bouton amidon).
@@ -754,11 +754,8 @@ function _applyChartsLayout() {
   if (zoneCharts) zoneCharts.classList.toggle('deux-graphes', showMain && showN);
   _syncZoomOverlayVars();   // le bas des graphes dépend du mode (boîtier de mesure)
 
-  // Les boutons dérivée et tangentes sont pertinents uniquement en
-  // pH-métrique ; on les masque en conductimétrique. Le bouton
-  // "Modéliser la courbe" et le réticule restent visibles dans les deux modes.
-  // On ne masque plus tout #ph-analysis-btns : on cache seulement les
-  // boutons dérivée/tangentes individuellement.
+  // Dérivée, tangentes et zone de virage : pH-métrie. Droites : conductimétrie.
+  // Réticule et modèle : les deux.
   const btnDerivee      = document.getElementById('btn-courbe-derivee');
   const btnTangentes    = document.getElementById('btn-methode-tangentes');
   const btnTracerDroites = document.getElementById('btn-tracer-droites');
@@ -767,7 +764,7 @@ function _applyChartsLayout() {
   if (btnDerivee)       btnDerivee.style.display       = isCond ? 'none' : '';
   if (btnTangentes)     btnTangentes.style.display      = isCond ? 'none' : '';
   if (btnTracerDroites) btnTracerDroites.style.display  = isCond ? '' : 'none';
-  // "Indicateur coloré" colorie le graphe pH=f(V) : sans objet en conductimétrie
+  // « Zone de virage » colorie le graphe pH=f(V) : sans objet en conductimétrie
   // (le canvas est partagé, un clic y repeindrait la courbe pH par-dessus σ).
   if (btnIndicateur)    btnIndicateur.style.display     = isCond ? 'none' : '';
   // Masquer tout le panneau en mode colorimétrique (pas de graphe principal)
@@ -2291,8 +2288,7 @@ function _initDebitSlider() {
   if (!slider) return;
   const updateLabels = () => {
     _robinetDebit = parseInt(slider.value);
-    const spans = document.querySelectorAll('#debit-labels span');
-    spans.forEach((s, i) => s.classList.toggle('active', i === _robinetDebit - 1));
+    document.getElementById('debit-valeur').textContent = '×' + _robinetDebit;
     // Mettre à jour le gradient de la piste comme le speed-slider
     const pct = ((_robinetDebit - 1) / 4) * 100;
     slider.style.background = `linear-gradient(to right, #2a6aaa 0%, #2a6aaa ${pct}%, #c8c0b4 ${pct}%)`;
@@ -2313,6 +2309,7 @@ function ajouterTitrant(mL) {
   // Arrondi à 4 décimales pour éviter l'accumulation d'erreurs flottantes
   // (ex. 400 additions de 0.05 mL donnent 19.999...96 au lieu de 20.000).
   state.titrageVverse = vFinal;
+  if (_photoAnnuler) _masquerAnnuler();   // un nouveau titrage commence
   // Enregistrer les éventuels points expérimentaux franchis (modes pH/conducti).
   // Ignoré pendant un versement manuel (_verserVolume) : dans ce cas un unique
   // point est posé à la fin du versement, exactement à vPrec + mLTotal.
@@ -2481,6 +2478,7 @@ function reinitialiserTitrage() {
   fermerRobinet();
   _stopVersement();
   _arreterVidageAuto();
+  _masquerAnnuler();
   _choisirBecher();
   state.titrageVverse      = 0;
   state.titrageAmidon  = false;
@@ -2489,6 +2487,7 @@ function reinitialiserTitrage() {
   // Réinitialiser l'indicateur coloré (one-way comme l'amidon)
   // On conserve l'indicateur choisi mais sa couleur sera recalculée via updateLiquides()
   _updateIndicateurBtn();
+  _eteindreOutils();
   initChartData();
   drawTitrageGraph();
   if (typeof _drawMainGraph === 'function') _drawMainGraph();
@@ -2497,17 +2496,10 @@ function reinitialiserTitrage() {
   _updateLabelVolume();
   _updatePhDisplay();
   updatePhAnalysisBtns();
-  // Réinitialiser le réticule libre si actif
-  if (typeof _phCursorActive !== 'undefined' && _phCursorActive) {
-    _phCursorActive = false;
-    const btnC = document.getElementById('btn-ph-cursor');
-    if (btnC) btnC.classList.remove('active');
-    const tt = document.getElementById('ph-reticule-tooltip');
-    if (tt) tt.style.display = 'none';
-  }
   // Mode "représentation des espèces" : régénérer les sphères pour les
   // nouvelles concentrations / volume / Veq.
   if (typeof _especesRebuild === 'function') _especesRebuild();
+  _reglagesPoses = _lireReglagesTitrage();
 }
 
 /**
@@ -2680,7 +2672,7 @@ function _updateBuretteBoxPosition() {
   const MARGIN_RIGHT = 10;  // px : marge entre la box et le bord droit du wrapper
   const MARGIN_BOT   = 10;  // px : marge entre la box et l'obstacle bas (pH-mètre / robinet)
   const MIN_WIDTH    = 140; // px : largeur minimale (lisibilité)
-  const PREF_WIDTH   = 260; // px : largeur préférée par défaut
+  const PREF_WIDTH   = 215; // px : largeur préférée par défaut
   const MAX_WIDTH    = 290; // px : largeur maximale
 
   const wRect = wrapper.getBoundingClientRect();
@@ -2762,7 +2754,8 @@ function _updateAmidonPosition() {
    VIDAGE AUTOMATIQUE
    Vide la burette mL par mL (1 mL/pas), point par point sur le graphe.
    Cible :
-     - colorimétrique : Veq
+     - colorimétrique : Veq, ou Veq + 5 mL si la concentration est cachée
+       (s'arrêter pile à l'équivalence donnerait la réponse)
      - pH-métrique / conductimétrique : Veq + 10 mL
    La vitesse d'animation suit le multiplicateur de débit.
 ══════════════════════════════════════════════════════════════════════════ */
@@ -2828,7 +2821,8 @@ function _demarrerVidageAuto() {
   if (veq === null || veq <= 0) return;
 
   const isPh = state.titrageType === 'phmetrique' || state.titrageType === 'conductimetrique';
-  const cible = isPh ? veq + 10 : veq;
+  const cachee = document.getElementById('btn-cacher-titre').classList.contains('active');
+  const cible = veq + (isPh ? 10 : cachee ? 5 : 0);
 
   if (state.titrageVverse >= cible) return;
 
@@ -2994,7 +2988,7 @@ function _initPanelListeners() {
   ids.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.addEventListener('change', () => { _syncPanelToState(); reinitialiserTitrage(); });
+    el.addEventListener('change', () => _changerReglage(() => { _syncPanelToState(); reinitialiserTitrage(); }));
   });
 
   // Mise en place du montage pour le type de suivi d'ouverture
@@ -3077,11 +3071,7 @@ function renderTitrageEquation() {
       if (tok.type === 'implicit') f.classList.add('implicit');
       if (tok.type === 'active') {
         const key = tok.text.replace(/↓/g, '');
-        // Pour le texte de l'équation, utiliser MOL_BORDER_COLORS (foncées)
-        // car MOL_COLORS peut être très pâle pour certaines espèces (ex. précipités).
-        const col = (typeof MOL_BORDER_COLORS !== 'undefined' && MOL_BORDER_COLORS[key])
-          || MOL_COLORS[key] || '#333';
-        f.style.color = col;
+        f.style.color = _couleurEspece(key);   // la même que sur le graphe n = f(V)
       }
       f.textContent = tok.text.replace(/↓/g, '');
       grp.appendChild(f);
@@ -3291,6 +3281,7 @@ function _indicCellCouleur(coul, label) {
 /** Sélectionne l'indicateur d'index `idx` et ferme la modal. */
 function choisirIndicateur(idx) {
   state.titrageIndicateur = idx;
+  if (_colorierApresChoix) _allumerZoneVirage(true);
   fermerModalIndicateur();
   _updateIndicateurBtn();
   updateLiquides();
@@ -3310,6 +3301,7 @@ function retirerIndicateur() {
 
 /** Ferme la modal sans changer la sélection. */
 function fermerModalIndicateur() {
+  _colorierApresChoix = false;
   const overlay = document.getElementById('indicateur-overlay');
   if (overlay) overlay.style.display = 'none';
 }
@@ -4872,6 +4864,73 @@ function _rendreReglagesTitrage(r) {
   if (state.titrageZoomBecher !== r.zoom) toggleZoomBecher();
   else _applyChartsLayout();
   if (state.titrageShowEspeces !== r.especes) toggleEspeces();
+}
+
+/* ── Réglage changé en cours de titrage : « Courbe effacée », avec Annuler ── */
+let _reglagesPoses = null;   // réglages du titrage affiché (relevés à chaque remise à zéro)
+let _photoAnnuler  = null;   // titrage effacé, à rétablir si l'utilisateur annule
+let _annulerTimer  = null;
+
+/**
+ * Exécute un changement de réglage demandé par l'utilisateur. S'il efface un
+ * titrage commencé, propose de le rétablir.
+ */
+function _changerReglage(changer) {
+  const photo = (state.titrageVverse > 0 && !titrageTestState.actif) ? _photoTitrage() : _photoAnnuler;
+  changer();
+  if (photo && state.titrageVverse === 0) _proposerAnnuler(photo);
+}
+
+/** Photographie le titrage en cours : réglages, volume, couleurs, courbes, outils. */
+function _photoTitrage() {
+  // Le champ ou la liste porte déjà la nouvelle valeur : on reprend l'ancienne
+  const { type, rxn, champs } = _reglagesPoses;
+  return {
+    reglages:   { ..._lireReglagesTitrage(), type, rxn, champs },
+    vVerse:     state.titrageVverse,
+    amidon:     state.titrageAmidon,
+    indicateur: state.titrageIndicateur,
+    especesVisible: { ...state.titrageEspecesVisible },
+    courbe:     _courbeMesureVisible() || state.titrageShowGraphN,
+    graphes:    _lireGraphes(),
+  };
+}
+
+function _proposerAnnuler(photo) {
+  _photoAnnuler = photo;
+  document.getElementById('msg-annuler-texte').textContent =
+    photo.courbe ? trad('Courbe effacée') : trad('Titrage remis à zéro');
+  document.getElementById('msg-annuler').style.display = '';
+  clearTimeout(_annulerTimer);
+  _annulerTimer = setTimeout(_masquerAnnuler, 15000);
+}
+
+function _masquerAnnuler() {
+  _photoAnnuler = null;
+  clearTimeout(_annulerTimer);
+  document.getElementById('msg-annuler').style.display = 'none';
+}
+
+/** Rétablit le titrage effacé par le dernier changement de réglage. */
+function annulerChangement() {
+  const p = _photoAnnuler;
+  if (!p) return;
+  _rendreReglagesTitrage(p.reglages);      // burette pleine, message masqué
+  document.getElementById('msg-alea-titre').style.display = 'none';
+  state.titrageVverse         = p.vVerse;
+  state.titrageAmidon         = p.amidon;
+  state.titrageIndicateur     = p.indicateur;
+  state.titrageEspecesVisible = p.especesVisible;
+  document.getElementById('btn-amidon').disabled = p.amidon;
+  _rendreGraphes(p.graphes);
+  buildChartLegende();
+  updateLiquides();
+  _updateLabelVolume();
+  _updatePhDisplay();
+  _updateIndicateurBtn();
+  _especesRebuild();
+  drawTitrageGraph();
+  _drawMainGraph();
 }
 
 // ── Ouverture de la modal de choix du type de titrage ──────────────────────

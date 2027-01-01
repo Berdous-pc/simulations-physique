@@ -944,15 +944,15 @@ body.titrage-cond #conductimetre-svg {
 #ph-analysis-btns {
   position: absolute;
   top: 12px;
-  right: 20px;
+  right: var(--bord-droit, 20px);   /* bord du tracé, posé par _rangerOutils */
   display: flex;
-  gap: 6px;
+  gap: 5px;
   z-index: 10;
   flex-wrap: nowrap;
 }
 .ph-analysis-btn {
   height: 30px;
-  padding: 0 12px;
+  padding: 0 8px;
   font-weight: 700;
   font-size: 13px;
   line-height: 30px;
@@ -963,31 +963,12 @@ body.titrage-cond #conductimetre-svg {
   border-radius: 5px;
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
   transition: background 0.1s, color 0.1s;
 }
 :lang(en) .ph-analysis-btn { padding: 0 6px; font-size: 12px; }
 .ph-analysis-btn:hover:not(:disabled) { background: #d0ccc4; color: #2c3e50; }
 .ph-analysis-btn.active               { background: #2a6aaa; color: #fff; border-color: #1a5a9a; }
 .ph-analysis-btn.active:hover         { background: #1a5a9a; color: #fff; }
-.ph-analysis-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.ph-analysis-btn:disabled:hover { background: #e8e4de; color: #5a6a78; }
-
-/* Bouton curseur libre : icône + grande, centrée via flex */
-#btn-ph-cursor {
-  font-size: 20px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
 /* Bulle tooltip réticule libre graphe pH */
 #ph-reticule-tooltip {
   display: none;
@@ -1263,10 +1244,11 @@ body.titrage-cond #conductimetre-svg {
   background: #f5f2ec;
   border: 1.5px solid #2a6aaa;
   border-radius: 8px;
-  padding: clamp(7px, 3.5cqw, 14px) clamp(8px, 5cqw, 16px) clamp(8px, 4cqw, 14px);
+  padding: 7px 10px 9px;
+  scrollbar-width: thin;
   display: flex;
   flex-direction: column;
-  gap: clamp(5px, 3cqw, 10px);
+  gap: 7px;
   z-index: 5;
   box-shadow: 0 2px 10px rgba(42,106,170,0.13);
   container-type: inline-size;
@@ -1274,15 +1256,14 @@ body.titrage-cond #conductimetre-svg {
 }
 
 .burette-box-title {
-  font-size: clamp(10px, 5.5cqw, 15px);
+  font-size: clamp(10px, 6cqw, 13px);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
   color: #2a6aaa;
   text-align: center;
   border-bottom: 1px solid #b0c8e0;
-  padding-bottom: 6px;
-  margin-bottom: 1px;
+  padding-bottom: 4px;
 }
 
 .burette-box-btn-raz {
@@ -1290,12 +1271,12 @@ body.titrage-cond #conductimetre-svg {
   color: #5a6a78;
   border: 1px solid #b0a898;
   border-radius: 5px;
-  padding: 7px 9px;
-  font-size: clamp(11px, 6cqw, 17px);
+  padding: 6px 7px;
+  font-size: clamp(10px, 6.2cqw, 14px);
   font-weight: 700;
   cursor: pointer;
   text-align: center;
-  width: 100%;
+  flex: 1 0 auto;
   font-family: inherit;
   transition: background .15s, transform .1s;
 }
@@ -1303,23 +1284,38 @@ body.titrage-cond #conductimetre-svg {
 .burette-box-btn-raz:active { transform: scale(.96); }
 
 .burette-box-hint {
-  font-size: clamp(10px, 5cqw, 14px);
+  font-size: clamp(9.5px, 5.8cqw, 12px);
   color: #5a6a78;
   font-style: italic;
   text-align: center;
-  line-height: 1.35;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
-.burette-box-slider-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+@container burette-box (max-width: 139px) {
+  .burette-box-hint { white-space: normal; }
 }
-.burette-box-slider-label {
-  font-size: clamp(10px, 5cqw, 14px);
+
+/* Une ligne : intitulé, réglage, valeur */
+.burette-box-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(10px, 6.2cqw, 13px);
   font-weight: 600;
   color: #2c3e50;
+  white-space: nowrap;
 }
+.burette-box-ligne .speed-slider { flex: 1; min-width: 0; }
+#debit-valeur { min-width: 1.4em; text-align: right; color: #2a6aaa; font-weight: 700; }
+#row-pas-acquisition label { flex: 1; }
+#row-pas-acquisition .titrage-select { width: auto; flex: none; font-size: inherit; padding: 2px 3px; }
+@container burette-box (max-width: 165px) {
+  #row-pas-acquisition { gap: 3px; letter-spacing: -0.2px; }
+  #row-pas-acquisition .titrage-select { padding: 2px 0; }
+}
+/* Un point de mesure n'existe qu'en pH-métrie et en conductimétrie */
+body:not(.titrage-ph):not(.titrage-cond) #row-pas-acquisition { display: none; }
 
 /* Ligne +0.5 / +1 mL */
 .burette-box-ajout-row {
@@ -1332,10 +1328,10 @@ body.titrage-cond #conductimetre-svg {
   border: 1px solid #b0b8c4;
   border-radius: 5px;
   cursor: pointer;
-  font-size: clamp(10px, 5.5cqw, 16px);
+  font-size: clamp(10px, 6.2cqw, 14px);
   font-weight: 700;
   color: #2c3e50;
-  padding: 7px 4px;
+  padding: 5px 4px;
   text-align: center;
   font-family: inherit;
   transition: background .15s, transform .1s;
@@ -1349,17 +1345,20 @@ body.titrage-cond #conductimetre-svg {
 }
 
 /* Bouton vidage automatique */
+/* Vidage automatique et RAZ : côte à côte, l'un sous l'autre si l'encadré est étroit */
+.burette-box-auto-row { display: flex; flex-wrap: wrap; gap: 7px; }
 .burette-box-btn-auto {
   background: #2a6aaa;
   color: #fff;
   border: 1px solid #1a5a9a;
   border-radius: 5px;
   cursor: pointer;
-  font-size: clamp(10px, 5.5cqw, 16px);
+  font-size: clamp(10px, 6.2cqw, 14px);
   font-weight: 700;
-  padding: 8px 6px;
+  padding: 6px 4px;
+  white-space: nowrap;
   text-align: center;
-  width: 100%;
+  flex: 20 0 auto;
   font-family: inherit;
   transition: background .15s, transform .1s;
 }
@@ -1388,18 +1387,15 @@ body.titrage-cond #conductimetre-svg {
    LÉGENDE DES ESPÈCES CHIMIQUES (intégrée à #burette-box quand le mode actif)
 ══════════════════════════════════════════════════════════════════════════ */
 #especes-legende-section {
-  margin-top: 4px;
-  padding-top: 8px;
+  padding-top: 6px;
   border-top: 1px solid #b0c8e0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
 }
 .especes-legende-title {
-  font-size: clamp(10px, 5.5cqw, 14px);
+  font-size: clamp(10px, 5.5cqw, 12px);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   color: #2a6aaa;
   text-align: center;
 }
@@ -1412,17 +1408,21 @@ body.titrage-cond #conductimetre-svg {
 .especes-legende-list {
   flex: 1 1 100%;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-right: 4px;
+  display: grid;
+  grid-template-columns: auto auto;   /* une seule colonne si l'encadré est étroit */
+  justify-content: space-between;
+  gap: 0 6px;
   /* Pas de scroll local : la box burette gère un scroll global unique. */
+}
+@container burette-box (max-width: 165px) {
+  .especes-legende-list { grid-template-columns: 1fr; }
 }
 .especes-legende-row {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: clamp(11px, 5.5cqw, 14px);
+  gap: 5px;
+  font-size: clamp(11px, 6.2cqw, 13px);
+  white-space: nowrap;
   color: #2c3e50;
   cursor: pointer;
   padding: 2px 3px;
@@ -1439,8 +1439,8 @@ body.titrage-cond #conductimetre-svg {
   flex-shrink: 0;
 }
 .especes-pastille {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: 1.5px solid;
   flex-shrink: 0;
@@ -1557,15 +1557,37 @@ body.titrage-cond #conductimetre-svg {
   padding: 5px;
 }
 #titrage-charts-zone.avec-zoom #ph-analysis-btns .ph-analysis-btn {
-  width: auto !important;          /* annule le rognage de _updateGraphBtnsSize */
   height: auto;
   line-height: 1.3;
   padding: 4px 10px;
   font-size: clamp(11px, 0.95vw, 17px);
   text-align: left;
 }
-/* Dans la liste, le « + » seul serait obscur : on le complète d'un libellé */
-#titrage-charts-zone.avec-zoom #btn-ph-cursor::after { content: '\00a0Réticule libre'; }
+/* Graphe trop étroit pour la barre d'outils : même menu, à la taille de la page */
+#titrage-chart-ph-panel.outils-menu .btn-menu-compact {
+  display: block;
+  position: absolute;
+  top: 12px; right: var(--bord-droit, 20px);
+  z-index: 35;
+  height: 30px; padding: 0 12px;
+  font: 700 13px 'Segoe UI', Arial, sans-serif;
+  color: #5a6a78; background: #e8e4de;
+  border: 1px solid #b0a898; border-radius: 5px;
+  cursor: pointer; white-space: nowrap;
+}
+#titrage-chart-ph-panel.outils-menu .btn-menu-compact:hover { background: #d0ccc4; color: #2c3e50; }
+#titrage-chart-ph-panel.outils-menu #ph-analysis-btns {
+  display: none;
+  top: 46px;
+  z-index: 40;
+  flex-direction: column; gap: 4px; padding: 5px;
+  background: #fff; border: 1.5px solid #b0a898; border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2);
+}
+#titrage-chart-ph-panel.outils-menu #ph-analysis-btns.ouverte { display: flex; }
+#titrage-chart-ph-panel.outils-menu .ph-analysis-btn { text-align: left; }
+/* Un outil est actif derrière le menu fermé */
+#titrage-chart-ph-panel:has(.ph-analysis-btn.active) #btn-outils-ph { background: #2a6aaa; color: #fff; border-color: #1a5a9a; }
 #titrage-charts-zone.avec-zoom #titrage-legende.ouverte {
   display: table;
   font-size: clamp(11px, 1vw, 18px);
@@ -1982,6 +2004,22 @@ body.titrage-cond #btn-ph-indicateur {
   box-shadow: 0 2px 8px rgba(74,42,138,0.12);
   width: fit-content;
 }
+
+/* ── Réglage changé en cours de titrage : « Courbe effacée — Annuler » ── */
+#msg-annuler {
+  position: absolute;
+  left: 50%; bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 8px 7px 14px;
+  background: #2c3e50; color: #fff;
+  border-radius: 7px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.25);
+  font-size: 14px; white-space: nowrap;
+}
+#msg-annuler .btn { width: auto; padding: 4px 12px; font-size: 14px; background: #fff; color: #2c3e50; }
+#msg-annuler .btn:hover { background: #fde8c8; }
 
 /* ── Zoom molette des graphes : indice + bouton de réinitialisation ── */
 #titrage-chart-panel { position: relative; }   /* ancrage du badge du graphe n=f(V) */

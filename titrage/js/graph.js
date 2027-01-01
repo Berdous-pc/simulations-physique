@@ -19,6 +19,106 @@ let _chartLayout   = null;  // layout du dernier dessin n=f(V) : { pad, gw, gh, 
 
 /* ── Utilitaires ────────────────────────────────────────────────────────── */
 
+/** Nombre à `dec` décimales, avec la virgule en français. */
+function _nb(x, dec) { return I18n.decimal(x.toFixed(dec)); }
+
+/** Deux graphes affichés l'un sous l'autre (ou empilés sur le bécher agrandi) ? */
+function _deuxGraphes() {
+  const z = document.getElementById('titrage-charts-zone');
+  return !!(z && z.classList.contains('deux-graphes'));
+}
+
+/**
+ * Couleur d'une espèce sur le graphe n = f(V), dans sa légende et dans l'équation.
+ * Les teintes trop claires pour se lire sur fond blanc sont foncées.
+ */
+const _couleursEspeces = {};
+function _couleurEspece(id) {
+  if (_couleursEspeces[id]) return _couleursEspeces[id];
+  const hex = (MOL_COLORS[id] || '#888888').slice(1);
+  let rvb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+  // Contraste avec le blanc (WCAG), à partir de la luminance relative
+  const contraste = () => {
+    const [r, v, b] = rvb.map(x => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+    return 1.05 / (0.2126 * r + 0.7152 * v + 0.0722 * b + 0.05);
+  };
+  while (contraste() < 2.8) rvb = rvb.map(x => x * 0.94);
+  return _couleursEspeces[id] = '#' + rvb.map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Polices et marges d'un graphe. Deux graphes affichés partagent la même police
+ * et la même marge gauche : leurs axes des volumes sont alignés.
+ */
+function _cadreGraphe(canvas) {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  const estN = canvas.id === 'titrage-chart';
+  const cpt  = _chartCompact();
+  // Largeur des étiquettes de l'axe Y, en nombre de caractères (constante : pas de décalage au zoom)
+  const genre = estN ? 'n' : state.titrageType === 'conductimetrique' ? 'sigma' : 'ph';
+  let car = (cpt ? { ph: 2.2, sigma: 3.0, n: 2.8 } : { ph: 2.6, sigma: 3.4, n: 3.4 })[genre];
+  let dim = Math.min(W, H);
+  if (_deuxGraphes()) {
+    car = cpt ? 3.0 : 3.4;
+    const autre = document.getElementById(estN ? 'titrage-chart-ph' : 'titrage-chart');
+    if (autre.clientHeight) dim = (dim + Math.min(autre.clientWidth, autre.clientHeight)) / 2;
+  }
+  const fs  = cpt ? _compactFs(dim) : Math.max(9,  Math.round(dim * 0.040));   // graduations
+  const fst = cpt ? fs + 1          : Math.max(10, Math.round(dim * 0.044));   // titres
+  const etiq = Math.round(fs * car);
+  const pad = cpt ? _compactPads(fs, fst, etiq, estN ? 'btn-legende-n' : 'btn-outils-ph') : {
+    // Titre de l'axe Y sur deux lignes ; au-dessus de pH et σ, les outils (8 + 30 px)
+    t: Math.max(2 + fst + 2 + fs + 4, estN ? 0 : 44),
+    r: Math.round(fs * 1.4),                       // demi-étiquette de l'axe X, ou le « 0 » de la dérivée
+    b: 4 + 6 + fs + 6 + fst + 4,                   // tick, étiquette, titre
+    l: etiq + 4 + 7 + Math.round(fst * 0.3),
+  };
+  return { cpt, fs, fst, pad };
+}
+
+/** Le point (x, y) du canvas est-il dans le cadre du graphe ? */
+function _dansCadre(pad, gw, gh, x, y) {
+  return x >= pad.l - 0.5 && x <= pad.l + gw + 0.5 && y >= pad.t - 0.5 && y <= pad.t + gh + 0.5;
+}
+
+/* ── Repère commun : le volume survolé sur un graphe est marqué sur les deux ── */
+let _vSurvol = null;   // mL, ou null
+
+function _drawRepere(ctx, pad, gw, gh, vw) {
+  if (_vSurvol === null || !_deuxGraphes() || _vSurvol < vw.x0 || _vSurvol > vw.x1) return;
+  const x = pad.l + ((_vSurvol - vw.x0) / (vw.x1 - vw.x0)) * gw;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(160, 64, 16, 0.55)';
+  ctx.lineWidth   = 1.2;
+  ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + gh); ctx.stroke();
+  ctx.restore();
+}
+
+/** Consigne d'un tracé en cours, en haut du graphe (sur deux lignes au besoin). */
+function _drawConsigne(ctx, pad, gw, fs, texte) {
+  ctx.save();
+  // Police réduite jusqu'à 11 px pour tenir sur une ligne
+  let f = Math.max(11, Math.min(15, fs + 1)) + 1;
+  do { f--; ctx.font = `600 ${f}px 'Segoe UI', Arial, sans-serif`; }
+  while (f > 11 && ctx.measureText(texte).width > gw - 30);
+  const lignes = [''];
+  texte.split(' ').forEach(mot => {
+    const essai = (lignes[lignes.length - 1] + ' ' + mot).trim();
+    if (ctx.measureText(essai).width <= gw - 30) lignes[lignes.length - 1] = essai;
+    else lignes.push(mot);
+  });
+  const w = Math.max(...lignes.map(l => ctx.measureText(l).width)) + 18;
+  const xc = pad.l + gw / 2, h = lignes.length * (f + 4) + 6;
+  ctx.fillStyle   = 'rgba(253, 232, 200, 0.94)';
+  ctx.strokeStyle = '#d08040';
+  ctx.beginPath(); ctx.roundRect(xc - w / 2, pad.t + 5, w, h, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle    = '#a04010';
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  lignes.forEach((l, i) => ctx.fillText(l, xc, pad.t + 9 + (i + 0.5) * (f + 4)));
+  ctx.restore();
+}
+
 function _niceStep(range, targetN) {
   if (range <= 0) return 1;
   const raw  = range / targetN;
@@ -34,7 +134,7 @@ function _niceStep(range, targetN) {
  */
 function _yScale(yMax) {
   if (yMax <= 0) return { scale: 1, label: 'mol' };
-  const exp = Math.floor(Math.log10(yMax));
+  const exp = Math.floor(Math.log10(yMax) + 1e-9);
   // On choisit l'exposant de la décade juste en dessous de yMax
   // ex: yMax=0.004 → exp=-3 → scale=1e-3, label="×10⁻³ mol"
   if (exp >= 0)  return { scale: 1,    label: 'mol' };
@@ -42,15 +142,6 @@ function _yScale(yMax) {
   const absExp = Math.abs(exp);
   const expStr = '\u207b' + (absExp < 10 ? sup[absExp] : absExp.toString().split('').map(d=>sup[+d]).join(''));
   return { scale: Math.pow(10, exp), label: `\u00d710${expStr} mol` };
-}
-
-function _fmtY(v, scale) {
-  const val = v / scale;
-  if (val === 0) return '0';
-  if (val >= 100) return val.toFixed(0);
-  if (val >= 10)  return val.toFixed(1);
-  if (val >= 1)   return val.toFixed(2);
-  return val.toFixed(2);
 }
 
 /**
@@ -73,8 +164,6 @@ function _hexToRgba(css, alpha) {
   }
   return `rgba(${r},${g},${b},${alpha})`;
 }
-
-/** Parse une couleur CSS → [r,g,b] (0-255). */
 
 function _getRxnEntry() {
   if (state.titrageType === 'phmetrique') {
@@ -290,19 +379,7 @@ function drawTitrageSigmaGraph() {
   const yFit  = yz.zoomed;                  // graduations adaptées à l'échelle affichée
   const yMin = yz.lo, yMax = yz.hi;
 
-  // ── Tailles de police ──
-  const dim = Math.min(W, H);
-  const cpt = _chartCompact();
-  const fs  = cpt ? _compactFs(dim) : Math.max(9,  Math.round(dim * 0.040));
-  const fst = cpt ? fs + 1          : Math.max(10, Math.round(dim * 0.044));
-
-  const tickLabelW = Math.round(fs * (cpt ? 3.0 : 3.4));  // un peu plus large pour σ (décimales) ; constant : pas de décalage au zoom
-  const padL = tickLabelW + 4 + 7 + Math.round(fst * 0.3);
-  const padR = padL;
-  const padB = 4 + 6 + fs + 6 + fst + 4;
-  const padT = 2 + fst + 2 + fs + 4;
-  const pad  = cpt ? _compactPads(fs, fst, tickLabelW, 'btn-outils-ph')
-                   : { t: padT, r: padR, b: padB, l: padL };
+  const { cpt, fs, fst, pad } = _cadreGraphe(canvas);
   const gw = W - pad.l - pad.r;
   const gh = H - pad.t - pad.b;
   if (gw < 40 || gh < 40) return;
@@ -310,9 +387,8 @@ function drawTitrageSigmaGraph() {
   // Stocker le layout pour les handlers souris (clic, drag, mousemove)
   const vw = { x0, x1, yMin, yMax };
   _sigmaLayout = { pad, gw, gh, xFull, yFull, vw, W, H };
-  // Partager pad.l avec _updateGraphBtnsSize (même panel que pH)
-  _phLayout = { pad, gw, gh, W, H, xFull, yFull, vw };
-  _updateGraphBtnsSize();
+  _phLayout = _sigmaLayout;
+  _rangerOutils(fs);
 
   const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 80)));
   const xStep   = _niceStep(xSpan, nTicksX);
@@ -387,7 +463,7 @@ function drawTitrageSigmaGraph() {
   for (const y of _tickValues(yMin, yMax, yStep)) {
     const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
     ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l - 4, py); ctx.stroke();
-    ctx.fillText(y.toFixed(decY), pad.l - (cpt ? 5 : 7), py);
+    ctx.fillText(y ? _nb(y, decY) : '0', pad.l - (cpt ? 5 : 7), py);
   }
   ctx.restore();
 
@@ -433,27 +509,12 @@ function drawTitrageSigmaGraph() {
   // d'acquisition (cf. _recordExpPointIfNeeded). Aucune courbe continue
   // n'est dessinée : c'est conforme à un TP réel où l'élève reporte ses
   // mesures point par point.
-  if (_sigmaExpPoints && _sigmaExpPoints.length > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(pad.l, pad.t, gw, gh);
-    ctx.clip();
-    const color = '#2a8a50';
-    const r     = Math.max(2, Math.round(Math.min(W, H) * 0.008));   // demi-longueur
-    const lw    = Math.max(1.0, Math.min(W, H) * 0.0025);
-    for (const p of _sigmaExpPoints) {
-      if (p.v < x0 - xSpan * 0.02 || p.v > x1 + xSpan * 0.02) continue;
-      const px = pad.l + ((p.v - x0) / xSpan) * gw;
-      const py = pad.t + gh - ((p.sigma - yMin) / (yMax - yMin)) * gh;
-      _drawExpCross(ctx, px, py, r, color, lw);
-    }
-    ctx.restore();
-  }
+  _drawMesures(ctx, pad, gw, gh, vw, _sigmaExpPoints, 'sigma', '#2a8a50', W, H);
 
   // ── Hover : snap sur point expérimental ou sur courbe modélisée ──
-  // Désactivé pendant les phases de tracé des droites (1-4).
-  const _condPlacementActive = _condLinesActive && _condLinesCtx.phase >= 1 && _condLinesCtx.phase <= 4;
-  if (_phChartHover && !_condPlacementActive) {
+  // Désactivé pendant le tracé ou le déplacement d'une droite.
+  _drawSurvolLibre(pad, gw, gh, vw);
+  if (_phChartHover && !_outilEnTrace()) {
     const { mx, my } = _phChartHover;
     if (mx >= pad.l - 10 && mx <= pad.l + gw + 10 &&
         my >= pad.t  - 10 && my <= pad.t  + gh + 10) {
@@ -468,8 +529,8 @@ function drawTitrageSigmaGraph() {
         if (vSnap >= x0 - 1e-9 && vSnap <= x1 + 1e-9) {
           const bx    = pad.l + ((vSnap - x0) / xSpan) * gw;
           const by    = pad.t + gh - ((sigmaSnap - yMin) / (yMax - yMin)) * gh;
-          const label = `${vSnap.toFixed(2)} mL  |  σ = ${sigmaSnap.toFixed(2)} mS/cm`;
-          _drawHoverTooltip(ctx, pad, gw, gh, bx, by, label, '#2a8a50', W, H);
+          const label = `${_nb(vSnap, 2)} mL  |  σ = ${_nb(sigmaSnap, 2)} mS/cm`;
+          _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, '#2a8a50', W, H);
         }
       } else if (_sigmaExpPoints && _sigmaExpPoints.length > 0) {
         // Mode points expérimentaux : point le plus proche (≤ 24 px)
@@ -484,8 +545,8 @@ function drawTitrageSigmaGraph() {
         if (best && bestDist <= 24) {
           const bx    = best.px;
           const by    = best.py;
-          const label = `${best.p.v.toFixed(2)} mL  |  σ = ${best.p.sigma.toFixed(2)} mS/cm`;
-          _drawHoverTooltip(ctx, pad, gw, gh, bx, by, label, '#2a8a50', W, H);
+          const label = `${_nb(best.p.v, 2)} mL  |  σ = ${_nb(best.p.sigma, 2)} mS/cm`;
+          _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, '#2a8a50', W, H);
         }
       }
     }
@@ -496,7 +557,7 @@ function drawTitrageSigmaGraph() {
 
   // ── Droites (outil "Tracer des droites") ──
   if (_condLinesActive) {
-    _drawCondLines(ctx, pad, gw, gh, vw, W, H);
+    _drawCondLines(ctx, pad, gw, gh, vw, fs);
   }
 
   // ── Bordure ──
@@ -507,7 +568,7 @@ function drawTitrageSigmaGraph() {
   ctx.restore();
 
   // En incrustation, le titre X occupe la ligne des graduations : badge dans le coin haut droit du tracé
-  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor);
+  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor, cpt ? 0 : fst);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -525,11 +586,6 @@ let _phShowModelCourbe = false; // état bouton "Modéliser la courbe"
 let _phShowIndicateur  = false; // état bouton "Indicateur coloré"
 let _phSampledPts    = [];      // derniers points échantillonnés par _samplePhCurve (pour le hover)
 
-// Dernière position souris connue sur le canvas (px canvas), indépendante
-// de _phChartHover (qui est remis à null au mouseleave). Utilisée par
-// _drawCondLines pour animer la droite en cours même quand la souris est
-// immobile entre deux événements mousemove.
-let _condMousePx  = null;
 let _sigmaLayout  = null;  // layout courant du graphe σ (pad, gw, gh, xFull, vw = fenêtre de vue)
 let _phLayout     = null;  // layout courant du graphe pH (pad, gw, gh, …)
 
@@ -559,29 +615,18 @@ let _sigmaExpPoints = [];   // mode conductimétrique
    data : { v, sigma }). Chaque droite est tracée en trait plein s'étendant
    sur toute la largeur du graphe.
 
-   Machine à états (_condLinesCtx.phase) :
-     0  inactif (outil désactivé ou reset)
-     1  placement du 1er pivot de la droite 1
-          → un point fixe au centre, la droite pivote vers la souris
-          → clic gauche : fige le pivot, passe à la phase 2
-     2  placement du 2e point de la droite 1
-          → même principe : le 2e point suit la souris
-          → clic gauche : fige le 2e point, passe à la phase 3
-     3  placement du 1er pivot de la droite 2  (identique phase 1)
-     4  placement du 2e point de la droite 2   (identique phase 2)
-     5  toutes les droites tracées — seul le drag & drop est actif
+   Machine à états (_condLinesCtx.phase) : 0 inactif ; 1 et 2 : premier puis
+   second point de la droite 1 ; 3 et 4 : idem pour la droite 2 ; 5 terminé.
+   Rien ne s'affiche avant le premier clic ; entre les deux clics, la droite
+   suit la souris en pointillé. Une consigne écrite sur le graphe guide le tracé.
 
-   Chaque droite stocke deux points de contrôle (data) + la couleur :
-     { p1: {v, sigma}, p2: {v, sigma}, color }
-
-   Drag & drop : mousedown sur un point de contrôle (< DRAG_RADIUS px) →
-   drag → mouseup. Actif en phase 5 uniquement.
+   Chaque droite : { p1: {v, sigma}, p2: {v, sigma}, color }. Dès qu'elle est
+   tracée, ses deux points se déplacent à la souris (cf. _poignees).
 ══════════════════════════════════════════════════════════════════════════ */
 
 let _condLinesActive = false;   // bouton actif
 const _COND_LINE_COLORS = ['#c0392b', '#1a5276'];  // rouge D1, bleu foncé D2
 const _CTRL_PT_RADIUS   = 7;    // rayon des cercles de contrôle (px)
-const _DRAG_HIT_RADIUS  = 14;   // zone de détection drag (px)
 
 function _condLinesInitCtx() {
   return {
@@ -590,7 +635,6 @@ function _condLinesInitCtx() {
       { p1: null, p2: null, color: _COND_LINE_COLORS[0] },
       { p1: null, p2: null, color: _COND_LINE_COLORS[1] },
     ],
-    drag: null,   // { lineIdx, ptKey ('p1'|'p2') } pendant le drag
   };
 }
 let _condLinesCtx = _condLinesInitCtx();
@@ -646,85 +690,34 @@ function _condLineClip(ax, ay, bx, by, pad, gw, gh) {
   };
 }
 
-/**
- * Dessine les droites et les points de contrôle par-dessus le graphe σ.
- * Appelé à la fin de drawTitrageSigmaGraph.
- */
-function _drawCondLines(ctx, pad, gw, gh, vw, W, H) {
-  const ctx2 = ctx;
-  const phase = _condLinesCtx.phase;
-  if (phase === 0) return;
-
-  const lines = _condLinesCtx.lines;
-
-  // ── Droite 1 complète ──
-  if (phase >= 3 && lines[0].p1 && lines[0].p2) {
-    _renderCondLine(ctx2, lines[0], pad, gw, gh, vw, false);
-  }
-  // ── Droite 2 complète ──
-  if (phase >= 5 && lines[1].p1 && lines[1].p2) {
-    _renderCondLine(ctx2, lines[1], pad, gw, gh, vw, false);
-  }
-
-  // ── Droite en cours de placement (pointillés) ──
-  // On utilise _condMousePx (position brute en px canvas, conservée entre
-  // les mousemove) plutôt que _phChartHover (remis à null au mouseleave).
-  // Cela permet à la droite de rester visible même quand la souris est
-  // immobile ou sort brièvement du canvas.
-  const mousePx = _condMousePx;   // { mx, my } ou null
-
-  if (phase === 1) {
-    const vCenter = (vw.x0 + vw.x1) / 2, sCenter = (vw.yMin + vw.yMax) / 2;
-    const pivot   = _condDataToPx(vCenter, sCenter, pad, gw, gh, vw);
-    const target  = mousePx ? { x: mousePx.mx, y: mousePx.my }
-                             : { x: pivot.x + 60, y: pivot.y - 30 };
-    const clip = _condLineClip(pivot.x, pivot.y, target.x, target.y, pad, gw, gh);
-    if (clip) _renderClippedLine(ctx2, clip, lines[0].color, true);
-    _renderCtrlPt(ctx2, pivot.x, pivot.y, lines[0].color, false);
-
-  } else if (phase === 2 && lines[0].p1) {
-    const pivot  = _condDataToPx(lines[0].p1.v, lines[0].p1.sigma, pad, gw, gh, vw);
-    const target = mousePx ? { x: mousePx.mx, y: mousePx.my }
-                            : { x: pivot.x + 60, y: pivot.y - 30 };
-    const clip = _condLineClip(pivot.x, pivot.y, target.x, target.y, pad, gw, gh);
-    if (clip) _renderClippedLine(ctx2, clip, lines[0].color, true);
-    _renderCtrlPt(ctx2, pivot.x, pivot.y, lines[0].color, true);
-
-  } else if (phase === 3) {
-    _renderCondLine(ctx2, lines[0], pad, gw, gh, vw, true);
-    const vCenter = (vw.x0 + vw.x1) / 2, sCenter = (vw.yMin + vw.yMax) / 2;
-    const pivot   = _condDataToPx(vCenter, sCenter, pad, gw, gh, vw);
-    const target  = mousePx ? { x: mousePx.mx, y: mousePx.my }
-                             : { x: pivot.x + 60, y: pivot.y + 30 };
-    const clip = _condLineClip(pivot.x, pivot.y, target.x, target.y, pad, gw, gh);
-    if (clip) _renderClippedLine(ctx2, clip, lines[1].color, true);
-    _renderCtrlPt(ctx2, pivot.x, pivot.y, lines[1].color, false);
-
-  } else if (phase === 4 && lines[1].p1) {
-    _renderCondLine(ctx2, lines[0], pad, gw, gh, vw, true);
-    const pivot  = _condDataToPx(lines[1].p1.v, lines[1].p1.sigma, pad, gw, gh, vw);
-    const target = mousePx ? { x: mousePx.mx, y: mousePx.my }
-                            : { x: pivot.x + 60, y: pivot.y + 30 };
-    const clip = _condLineClip(pivot.x, pivot.y, target.x, target.y, pad, gw, gh);
-    if (clip) _renderClippedLine(ctx2, clip, lines[1].color, true);
-    _renderCtrlPt(ctx2, pivot.x, pivot.y, lines[1].color, true);
-
-  } else if (phase === 5) {
-    _renderCondLine(ctx2, lines[0], pad, gw, gh, vw, true);
-    _renderCondLine(ctx2, lines[1], pad, gw, gh, vw, true);
-  }
+/** Dessine les droites, leurs points et la consigne par-dessus le graphe σ. */
+function _drawCondLines(ctx, pad, gw, gh, vw, fs) {
+  _condLinesCtx.lines.forEach(line => {
+    if (!line.p1) return;
+    if (line.p2) { _renderCondLine(ctx, line, pad, gw, gh, vw); return; }
+    // Second point pas encore posé : la droite suit la souris
+    const a = _condDataToPx(line.p1.v, line.p1.sigma, pad, gw, gh, vw);
+    if (_phChartHover && !_poigneeTenue) {
+      const clip = _condLineClip(a.x, a.y, _phChartHover.mx, _phChartHover.my, pad, gw, gh);
+      if (clip) _renderClippedLine(ctx, clip, line.color, true);
+    }
+    if (_dansCadre(pad, gw, gh, a.x, a.y)) _renderCtrlPt(ctx, a.x, a.y, line.color);
+  });
+  const consigne = [null,
+    trad('Cliquer pour placer un point de la première droite'),
+    trad('Placer un autre point de la première droite'),
+    trad('Cliquer pour placer un point de la seconde droite'),
+    trad('Placer un autre point de la seconde droite'),
+  ][_condLinesCtx.phase];
+  if (consigne) _drawConsigne(ctx, pad, gw, fs, consigne);
 }
 
-function _renderCondLine(ctx, line, pad, gw, gh, vw, withPts) {
-  if (!line.p1 || !line.p2) return;
+function _renderCondLine(ctx, line, pad, gw, gh, vw) {
   const a = _condDataToPx(line.p1.v, line.p1.sigma, pad, gw, gh, vw);
   const b = _condDataToPx(line.p2.v, line.p2.sigma, pad, gw, gh, vw);
   const clip = _condLineClip(a.x, a.y, b.x, b.y, pad, gw, gh);
   if (clip) _renderClippedLine(ctx, clip, line.color, false);
-  if (withPts) {
-    _renderCtrlPt(ctx, a.x, a.y, line.color, true);
-    _renderCtrlPt(ctx, b.x, b.y, line.color, true);
-  }
+  [a, b].forEach(p => { if (_dansCadre(pad, gw, gh, p.x, p.y)) _renderCtrlPt(ctx, p.x, p.y, line.color); });
 }
 
 function _renderClippedLine(ctx, clip, color, dashed) {
@@ -741,11 +734,12 @@ function _renderClippedLine(ctx, clip, color, dashed) {
   ctx.restore();
 }
 
-function _renderCtrlPt(ctx, cx, cy, color, fixed) {
+/** Point déplaçable à la souris. */
+function _renderCtrlPt(ctx, cx, cy, color) {
   ctx.save();
-  ctx.fillStyle   = fixed ? color : 'rgba(255,255,255,0.85)';
-  ctx.strokeStyle = color;
-  ctx.lineWidth   = 2;
+  ctx.fillStyle   = color;
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth   = 1.5;
   ctx.beginPath();
   ctx.arc(cx, cy, _CTRL_PT_RADIUS, 0, Math.PI * 2);
   ctx.fill();
@@ -753,137 +747,86 @@ function _renderCtrlPt(ctx, cx, cy, color, fixed) {
   ctx.restore();
 }
 
-/** Gère un clic gauche dans le graphe σ en mode "Tracer des droites". */
-function _condLinesHandleClick(mx, my, pad, gw, gh, vw) {
+/** Clic dans le graphe σ pendant le tracé des droites : pose le point attendu. */
+function _condLinesHandleClick(mx, my, { pad, gw, gh, vw }) {
   const phase = _condLinesCtx.phase;
-  const lines  = _condLinesCtx.lines;
-  if (phase === 0 || phase === 5) return;
-
-  const data = _condPxToData(mx, my, pad, gw, gh, vw);
-
-  if (phase === 1) {
-    // Fige le 1er pivot de la droite 1 à la position courante de la souris
-    lines[0].p1 = data;
-    _condLinesCtx.phase = 2;
-  } else if (phase === 2) {
-    lines[0].p2 = data;
-    _condLinesCtx.phase = 3;
-  } else if (phase === 3) {
-    lines[1].p1 = data;
-    _condLinesCtx.phase = 4;
-  } else if (phase === 4) {
-    lines[1].p2 = data;
-    _condLinesCtx.phase = 5;
+  if (phase < 1 || phase > 4 || !_dansCadre(pad, gw, gh, mx, my)) return;
+  const line = _condLinesCtx.lines[phase <= 2 ? 0 : 1];
+  if (phase % 2 === 0) {
+    // Second point confondu avec le premier (double clic) : pas de droite
+    const a = _condDataToPx(line.p1.v, line.p1.sigma, pad, gw, gh, vw);
+    if (Math.hypot(mx - a.x, my - a.y) < 6) return;
   }
-  drawTitrageSigmaGraph();
+  line[phase % 2 ? 'p1' : 'p2'] = _condPxToData(mx, my, pad, gw, gh, vw);
+  _condLinesCtx.phase++;
 }
 
-/** Tente de démarrer un drag sur un point de contrôle (phase 5). */
-function _condLinesHandleMousedown(mx, my, pad, gw, gh, vw) {
-  if (_condLinesCtx.phase !== 5) return false;
-  const lines = _condLinesCtx.lines;
-  for (let li = 0; li < 2; li++) {
-    for (const key of ['p1', 'p2']) {
-      const pt = lines[li][key];
-      if (!pt) continue;
-      const px = _condDataToPx(pt.v, pt.sigma, pad, gw, gh, vw);
-      if (Math.hypot(mx - px.x, my - px.y) <= _DRAG_HIT_RADIUS) {
-        _condLinesCtx.drag = { lineIdx: li, ptKey: key };
-        return true;
-      }
-    }
+/* ══════════════════════════════════════════════════════════════════════════
+   POINTS DÉPLAÇABLES — extrémités des droites, points des tangentes
+   Une droite ou une tangente se corrige dès qu'elle est tracée.
+══════════════════════════════════════════════════════════════════════════ */
+const _RAYON_PRISE = 14;      // px : distance de saisie
+let _poigneeTenue  = null;    // point en cours de déplacement, { deplacer(mx, my, layout) }
+let _clicDePrise   = false;   // le clic qui suit une saisie ne place rien
+
+/** Points déplaçables du graphe affiché, en px canvas. */
+function _poignees() {
+  const l = _phLayout, liste = [];
+  if (!l) return liste;
+  const ajouter = (v, y, deplacer) => {
+    const p = _condDataToPx(v, y, l.pad, l.gw, l.gh, l.vw);
+    if (_dansCadre(l.pad, l.gw, l.gh, p.x, p.y)) liste.push({ x: p.x, y: p.y, deplacer });
+  };
+  if (state.titrageType === 'conductimetrique' && _condLinesActive) {
+    _condLinesCtx.lines.forEach(line => {
+      if (!line.p2) return;
+      ['p1', 'p2'].forEach(cle => ajouter(line[cle].v, line[cle].sigma,
+        (mx, my, l) => { line[cle] = _condPxToData(mx, my, l.pad, l.gw, l.gh, l.vw); }));
+    });
+  } else if (state.titrageType === 'phmetrique' && _phShowTangentes) {
+    const { t1, t2 } = _phTanCtx;
+    if (t1) ajouter(t1.v, t1.ph, (mx, my) => _phPoserTangente1(mx, my));
+    if (t2) ajouter(t2.v, t2.ph, (mx, my, l) => {
+      const d = _condPxToData(mx, my, l.pad, l.gw, l.gh, l.vw);
+      _phTanCtx.t2 = { v: d.v, ph: d.sigma };
+    });
   }
-  return false;
+  return liste;
 }
 
-/**
- * Vrai si (mx, my) tombe sur un point de contrôle déplaçable d'une droite :
- * le pointeur appartient alors à l'outil, pas au déplacement du graphe (zoom).
- */
-function _condPointHit(mx, my) {
-  if (state.titrageType !== 'conductimetrique' || !_condLinesActive || !_sigmaLayout) return false;
-  if (_condLinesCtx.phase !== 5) return false;
-  const l = _sigmaLayout;
-  for (const line of _condLinesCtx.lines) {
-    for (const key of ['p1', 'p2']) {
-      const pt = line[key];
-      if (!pt) continue;
-      const px = _condDataToPx(pt.v, pt.sigma, l.pad, l.gw, l.gh, l.vw);
-      if (Math.hypot(mx - px.x, my - px.y) <= _DRAG_HIT_RADIUS) return true;
-    }
-  }
-  return false;
+/** Point déplaçable le plus proche de (mx, my), à portée de saisie, ou null. */
+function _poigneeSous(mx, my) {
+  let choix = null, dMin = _RAYON_PRISE;
+  _poignees().forEach(p => {
+    const d = Math.hypot(mx - p.x, my - p.y);
+    if (d <= dMin) { dMin = d; choix = p; }
+  });
+  return choix;
 }
 
-function _condLinesHandleMousemove(mx, my, pad, gw, gh, vw) {
-  if (!_condLinesCtx.drag) return;
-  const { lineIdx, ptKey } = _condLinesCtx.drag;
-  // Contraindre mx/my aux bornes de la zone graphique pour empêcher
-  // le point de sortir hors du canvas lors d'un drag rapide
-  const mxC = Math.max(pad.l, Math.min(pad.l + gw, mx));
-  const myC = Math.max(pad.t, Math.min(pad.t + gh, my));
-  _condLinesCtx.lines[lineIdx][ptKey] = _condPxToData(mxC, myC, pad, gw, gh, vw);
-  drawTitrageSigmaGraph();
+/** Un tracé (droite ou tangente) est-il en cours de placement ou de correction ? */
+function _outilEnTrace() {
+  if (_poigneeTenue) return true;
+  if (state.titrageType === 'conductimetrique') return _condLinesActive && _condLinesCtx.phase >= 1 && _condLinesCtx.phase <= 4;
+  return _phShowTangentes && (_phTanCtx.phase === 1 || _phTanCtx.phase === 2);
 }
 
-function _condLinesHandleMouseup() {
-  _condLinesCtx.drag = null;
-  document.removeEventListener('mousemove', _condLinesDragMove);
-  document.removeEventListener('mouseup',   _condLinesHandleMouseup);
+/** Curseur de souris imposé par l'outil en cours, ou null. */
+function _curseurOutil() {
+  if (_poigneeTenue) return 'grabbing';
+  if (!_phChartHover || !_phLayout) return null;
+  const { mx, my } = _phChartHover;
+  if (_poigneeSous(mx, my)) return 'grab';
+  return _outilEnTrace() && _dansCadre(_phLayout.pad, _phLayout.gw, _phLayout.gh, mx, my) ? 'crosshair' : null;
 }
 
-// Handlers document-level pour capturer le drag hors du canvas
-function _condLinesDragMove(e) {
-  if (!_condLinesCtx.drag || !_sigmaLayout) return;
-  const canvas = document.getElementById('titrage-chart-ph');
-  if (!canvas) return;
-  const r   = canvas.getBoundingClientRect();
-  const scX = canvas.clientWidth  / r.width;
-  const scY = canvas.clientHeight / r.height;
-  const mx  = (e.clientX - r.left) * scX;
-  const my  = (e.clientY - r.top)  * scY;
-  const l   = _sigmaLayout;
-  _condLinesHandleMousemove(mx, my, l.pad, l.gw, l.gh, l.vw);
-}
-
-/** Active/désactive le mode "Tracer des droites". Reset si réactivation. */
-// RAF loop pour animer la droite en cours de placement (phases 1-4)
-// sans dépendre du mousemove.
-let _condLinesRafId = null;
-function _condLinesStartRaf() {
-  if (_condLinesRafId) return;
-  function loop() {
-    const phase = _condLinesCtx.phase;
-    if (_condLinesActive && phase >= 1 && phase <= 4) {
-      drawTitrageSigmaGraph();
-      _condLinesRafId = requestAnimationFrame(loop);
-    } else {
-      _condLinesRafId = null;
-      drawTitrageSigmaGraph(); // dernier draw pour afficher l'état final
-    }
-  }
-  _condLinesRafId = requestAnimationFrame(loop);
-}
-function _condLinesStopRaf() {
-  if (_condLinesRafId) { cancelAnimationFrame(_condLinesRafId); _condLinesRafId = null; }
-}
-
+/** Active ou coupe l'outil « Droites » (efface les droites). */
 function toggleTracerDroites() {
-  const btn = document.getElementById('btn-tracer-droites');
-  if (!btn) return;
-  if (_condLinesActive) {
-    _condLinesStopRaf();
-    _condLinesActive = false;
-    _condLinesCtx    = _condLinesInitCtx();
-    btn.classList.remove('active');
-    drawTitrageSigmaGraph();
-  } else {
-    _condLinesActive    = true;
-    _condLinesCtx       = _condLinesInitCtx();
-    _condLinesCtx.phase = 1;
-    btn.classList.add('active');
-    _condLinesStartRaf();
-  }
+  _condLinesActive = !_condLinesActive;
+  _condLinesCtx    = _condLinesInitCtx();
+  if (_condLinesActive) { _condLinesCtx.phase = 1; _fermerMenusGraphe(); }
+  _syncOutils();
+  drawTitrageSigmaGraph();
 }
 
 /**
@@ -977,6 +920,19 @@ function _drawExpCross(ctx, cx, cy, r, color, lw) {
 }
 
 /**
+ * Croix des mesures. Une croix dont le centre est dans le cadre est dessinée en
+ * entier, même sur un axe (point V = 0).
+ */
+function _drawMesures(ctx, pad, gw, gh, vw, mesures, champ, color, W, H) {
+  const r  = Math.max(2, Math.round(Math.min(W, H) * 0.008));   // demi-longueur
+  const lw = Math.max(1.0, Math.min(W, H) * 0.0025);
+  for (const p of mesures) {
+    const { x, y } = _condDataToPx(p.v, p[champ], pad, gw, gh, vw);
+    if (_dansCadre(pad, gw, gh, x, y)) _drawExpCross(ctx, x, y, r, color, lw);
+  }
+}
+
+/**
  * État de la construction interactive de la méthode des tangentes.
  *   phase : 0 = inactif, 1 = tracé tangente 1, 2 = tracé tangente 2, 3 = terminé
  *   slope : pente commune en pH/mL (figée à la phase 1, conservée parallèle)
@@ -1020,8 +976,12 @@ function calcPHAtVolume(vVerse) {
  *  - autour de l'équivalence estimée (Veq = Ca·V1/Cb), grille fine à `dvFine` mL.
  * Renvoie un tableau ordonné { v, ph }.
  */
+let _phCourbeCache = { cle: '', pts: [] };   // le survol redessine sans cesse la même courbe
 function _samplePhCurve(vMax) {
   if (vMax <= 0) return [{ v: 0, ph: calcPHAtVolume(0) }];
+  const cle = [state.titragePhRxnIdx, state.titrageConcTitree, state.titrageConcTitrante,
+               state.titrageV1, state.titrageVeau, vMax].join('|');
+  if (cle === _phCourbeCache.cle) return _phCourbeCache.pts;
 
   // Volume équivalent théorique (mL) — utilisé pour densifier la zone du saut.
   // Pour les bases titrées par HCl : Ca = [HCl] titrante, Cb = [base] titrée,
@@ -1075,14 +1035,23 @@ function _samplePhCurve(vMax) {
   for (let v = 0; v <= wStart + 1e-9; v += dvFine) vols.add(+v.toFixed(6));
 
   const sorted = Array.from(vols).filter(v => v >= 0 && v <= vMax).sort((a, b) => a - b);
-  return sorted.map(v => ({ v, ph: calcPHAtVolume(v) }));
+  _phCourbeCache = { cle, pts: sorted.map(v => ({ v, ph: calcPHAtVolume(v) })) };
+  return _phCourbeCache.pts;
+}
+
+/** Volume sous le pointeur, pour le repère commun (sans point de courbe à lire). */
+function _drawSurvolLibre(pad, gw, gh, vw) {
+  if (!_phChartHover) return;
+  const { mx, my } = _phChartHover;
+  _vSurvol = _dansCadre(pad, gw, gh, mx, my) ? vw.x0 + ((mx - pad.l) / gw) * (vw.x1 - vw.x0) : null;
 }
 
 /**
  * Dessine le tooltip de hover (lignes en tirets, point, bulle de texte).
  * Utilisé par les deux graphes (pH et σ).
  */
-function _drawHoverTooltip(ctx, pad, gw, gh, bx, by, label, color, W, H) {
+function _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, color, W, H) {
+  _vSurvol = vw.x0 + ((bx - pad.l) / gw) * (vw.x1 - vw.x0);   // le repère commun suit le point lu
   ctx.save();
   ctx.setLineDash([4, 4]);
   ctx.strokeStyle = 'rgba(60,60,60,0.45)';
@@ -1127,6 +1096,7 @@ function _drawHoverTooltip(ctx, pad, gw, gh, bx, by, label, color, W, H) {
  * @param {string} unitLabel  - "pH" ou "σ (mS/cm)" selon le mode
  */
 function _drawReticule(ctx, pad, gw, gh, vw, W, H, unitLabel) {
+  if (!_phChartHover || !(_phCursorActive || _outilEnTrace())) _drawRepere(ctx, pad, gw, gh, vw);
   const tooltip = document.getElementById('ph-reticule-tooltip');
   if (_phCursorActive && _phChartHover && tooltip) {
     const { mx, my } = _phChartHover;
@@ -1144,9 +1114,8 @@ function _drawReticule(ctx, pad, gw, gh, vw, W, H, unitLabel) {
       const vCur   = vw.x0 + ((mx - pad.l) / gw) * (vw.x1 - vw.x0);
       const yCur   = vw.yMin + (1 - (my - pad.t) / gh) * (vw.yMax - vw.yMin);
       const ttFs   = Math.max(11, Math.round(Math.min(W, H) * 0.038));
-      const decY   = unitLabel === 'pH' ? 2 : 2;
       tooltip.style.fontSize = ttFs + 'px';
-      tooltip.innerHTML = `V = ${vCur.toFixed(2)} mL<br>${unitLabel} = ${yCur.toFixed(decY)}`;
+      tooltip.innerHTML = `V = ${_nb(vCur, 2)} mL<br>${unitLabel} = ${_nb(yCur, 2)}`;
       tooltip.style.display = 'block';
       const canvas   = document.getElementById('titrage-chart-ph');
       const canvRect = canvas.getBoundingClientRect();
@@ -1163,67 +1132,24 @@ function _drawReticule(ctx, pad, gw, gh, vw, W, H, unitLabel) {
 }
 
 /**
- * Distribue la largeur disponible entre les boutons visibles de #ph-analysis-btns.
- * - Les boutons dont la largeur naturelle < perBtn gardent leur largeur naturelle.
- * - Le reste est distribué équitablement entre les boutons larges.
- * - Sur grand écran : tous les boutons tiennent → aucun crop.
- * - Sur petit écran : texte croppé avec ellipsis, title natif au hover.
+ * Outils du graphe : en barre si tous les noms tiennent à côté du titre de
+ * l'axe Y, sinon dans le menu « Outils ▾ » (toujours le cas sur le bécher agrandi).
  */
-function _updateGraphBtnsSize() {
-  const btnsEl = document.getElementById('ph-analysis-btns');
-  if (!btnsEl) return;
+let _outilsCle = '';   // dernière situation mesurée : rien à refaire à chaque dessin
+function _rangerOutils(fs) {
   const panel = document.getElementById('titrage-chart-ph-panel');
-  if (!panel) return;
-
-  // Réinitialiser les largeurs pour mesurer la taille naturelle
-  const btns = Array.from(btnsEl.querySelectorAll('button'))
-    .filter(b => b.style.display !== 'none');
-  btns.forEach(b => { b.style.width = ''; });
-  if (!btns.length) return;
-  // En incrustation, les boutons sont dans le menu « Outils ▾ » : pas de rognage
+  const barre = document.getElementById('ph-analysis-btns');
+  const btns  = [...barre.children].filter(b => b.style.display !== 'none');
+  // À gauche : « pH », ou « σ » et « (mS/cm) »
+  const place = Math.round(_phLayout.gw - fs * (state.titrageType === 'conductimetrique' ? 4.5 : 1.8));
+  const cle   = [_chartCompact(), place, btns.length, state.titrageType].join();
+  if (cle === _outilsCle) return;
+  _outilsCle = cle;
+  panel.style.setProperty('--bord-droit', (12 + _phLayout.pad.r) + 'px');
+  panel.classList.remove('outils-menu');
   if (_chartCompact()) return;
-
-  // Largeur disponible :
-  // panelW (hors padding CSS 12×2) − padL (axe Y gauche) − padR (marge droite) − right:20px
-  const panelW = panel.clientWidth - 24;
-  const padL = (_phLayout && _phLayout.pad) ? _phLayout.pad.l : 55;
-  const padR = (_phLayout && _phLayout.pad) ? _phLayout.pad.r : 20;
-  const availW = Math.max(40, panelW - padL - padR - 20);
-
-  const n = btns.length;
-  const gap = 6 * (n - 1);
-
-  // Mesure largeur naturelle de chaque bouton
-  const naturalWidths = btns.map(b => b.offsetWidth);
-  const naturalTotal  = naturalWidths.reduce((s, w) => s + w, 0) + gap;
-
-  if (naturalTotal <= availW) {
-    // Assez de place — taille naturelle, aucun crop
-    return;
-  }
-
-  // Pas assez de place : les "petits" boutons (< moyenne) gardent leur taille,
-  // on distribue le reste entre les "grands".
-  const avgW = (availW - gap) / n;
-  const smallBtns = btns.filter((b, i) => naturalWidths[i] <= avgW);
-  const largeBtns = btns.filter((b, i) => naturalWidths[i] >  avgW);
-
-  const smallTotal = smallBtns.reduce((s, b, i) => {
-    const idx = btns.indexOf(b);
-    return s + naturalWidths[idx];
-  }, 0);
-
-  const perLarge = largeBtns.length
-    ? Math.max(20, Math.floor((availW - gap - smallTotal) / largeBtns.length))
-    : 20;
-
-  btns.forEach((b, i) => {
-    if (naturalWidths[i] <= avgW) {
-      b.style.width = naturalWidths[i] + 'px';  // garde sa taille naturelle
-    } else {
-      b.style.width = perLarge + 'px';           // contraint + ellipsis
-    }
-  });
+  const largeur = btns.reduce((s, b) => s + b.offsetWidth, 0) + 5 * (btns.length - 1);
+  panel.classList.toggle('outils-menu', largeur > place);
 }
 
 function drawTitragePhGraph() {
@@ -1272,34 +1198,13 @@ function drawTitragePhGraph() {
   const yFit  = yz.zoomed;                  // graduations adaptées à l'échelle affichée
   const yMin = yz.lo, yMax = yz.hi;
 
-  // ── Tailles de police adaptées ──
-  const dim = Math.min(W, H);
-  const cpt = _chartCompact();
-  const fs  = cpt ? _compactFs(dim) : Math.max(9,  Math.round(dim * 0.040));
-  const fst = cpt ? fs + 1          : Math.max(10, Math.round(dim * 0.044));
-
-  const tickLabelW = Math.round(fs * (cpt ? 2.2 : 3.0));   // constant : pas de décalage horizontal au zoom
-  const padL = tickLabelW + 4 + 7 + Math.round(fst * 0.3);
-  const padR = padL;
-  const padB = 4 + 6 + fs + 6 + fst + 4;
-  // padT : réserve de la place pour les boutons overlay.
-  // On lit la hauteur réelle du div boutons (peut dépasser 30px si wrap),
-  // on y ajoute la distance top (20px depuis panel = ~8px depuis bord canvas)
-  // et une marge de sécurité de 8px.
-  const padTBase = 2 + fst + 2 + 4;
-  const btnsEl = document.getElementById('ph-analysis-btns');
-  const btnsH  = btnsEl ? btnsEl.offsetHeight : 30;
-  const BTN_OFFSET_IN_CANVAS = 8;   // top:20px panel - padding:12px = 8px dans canvas
-  const padT = Math.max(padTBase, BTN_OFFSET_IN_CANVAS + btnsH + 8);
-  // En incrustation, la barre est remplacée par le petit bouton « Outils ▾ »
-  const pad  = cpt ? _compactPads(fs, fst, tickLabelW, 'btn-outils-ph')
-                   : { t: padT, r: padR, b: padB, l: padL };
+  const { cpt, fs, fst, pad } = _cadreGraphe(canvas);
   const gw = W - pad.l - pad.r;
   const gh = H - pad.t - pad.b;
   if (gw < 40 || gh < 40) return;
   const vw = { x0, x1, yMin, yMax };
   _phLayout = { pad, gw, gh, W, H, xFull, yFull, vw };
-  _updateGraphBtnsSize();
+  _rangerOutils(fs);
 
   const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 80)));
   const xStep   = _niceStep(xSpan, nTicksX);
@@ -1402,13 +1307,18 @@ function drawTitragePhGraph() {
       });
       ctx.setLineDash([]);
 
-      const fsI = Math.max(8, Math.round(fs * 0.88));
-      ctx.font         = `600 ${fsI}px 'Segoe UI', Arial, sans-serif`;
-      ctx.fillStyle    = 'rgba(60,60,60,0.75)';
-      ctx.textAlign    = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(indic.pHmin.toFixed(1).replace('.', I18n.virgule), pad.l - 2, pyBot2);
-      ctx.fillText(indic.pHmax.toFixed(1).replace('.', I18n.virgule), pad.l - 2, pyTop2);
+      // Bornes, hors de la zone, du côté où la courbe en est loin au départ :
+      // à gauche si le pH monte, à droite s'il descend
+      const fsI  = Math.max(11, fs);
+      const bas  = _titrageDeBase();
+      const xTxt = bas ? pad.l + gw - 8 : pad.l + 8;
+      ctx.font      = `700 ${fsI}px 'Segoe UI', Arial, sans-serif`;
+      ctx.fillStyle = '#3c3c3c';
+      ctx.textAlign = bas ? 'right' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(_nb(indic.pHmin, 1), xTxt, pyBot2 + 4);
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(_nb(indic.pHmax, 1), xTxt, pyTop2 - 3);
 
       ctx.restore();
     }
@@ -1459,7 +1369,7 @@ function drawTitragePhGraph() {
   for (const y of _tickValues(yMin, yMax, yStep)) {
     const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
     ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l - 4, py); ctx.stroke();
-    ctx.fillText(y.toFixed(decY), pad.l - (cpt ? 5 : 7), py);
+    ctx.fillText(y ? _nb(y, decY) : '0', pad.l - (cpt ? 5 : 7), py);
   }
   ctx.restore();
 
@@ -1501,26 +1411,12 @@ function drawTitragePhGraph() {
   // La courbe théorique reste utilisée *en interne* par dérivée / tangentes
   // / réticule via `pts` (issu de _samplePhCurve) — d'où on conserve `pts`
   // pour ces outils plus bas dans la fonction.
-  if (_phExpPoints && _phExpPoints.length > 0) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(pad.l, pad.t, gw, gh);
-    ctx.clip();
-    const color = '#2a6aaa';
-    const r     = Math.max(2, Math.round(Math.min(W, H) * 0.008));
-    const lw    = Math.max(1.0, Math.min(W, H) * 0.0025);
-    for (const p of _phExpPoints) {
-      if (p.v < x0 - xSpan * 0.02 || p.v > x1 + xSpan * 0.02) continue;
-      const px = pad.l + ((p.v - x0) / xSpan) * gw;
-      const py = pad.t + gh - ((p.ph - yMin) / (yMax - yMin)) * gh;
-      _drawExpCross(ctx, px, py, r, color, lw);
-    }
-    ctx.restore();
-  }
+  _drawMesures(ctx, pad, gw, gh, vw, _phExpPoints, 'ph', '#2a6aaa', W, H);
 
   // ── Hover : snap sur point expérimental ou sur courbe modélisée ──
-  //   Désactivé pendant les phases 1/2 de la méthode des tangentes.
-  if (_phChartHover && !_phCursorActive && !(_phShowTangentes && _phTanCtx.phase >= 1 && _phTanCtx.phase <= 2)) {
+  //   Désactivé pendant le tracé ou le déplacement d'une tangente.
+  _drawSurvolLibre(pad, gw, gh, vw);
+  if (_phChartHover && !_phCursorActive && !_outilEnTrace()) {
     const { mx, my } = _phChartHover;
     if (mx >= pad.l - 10 && mx <= pad.l + gw + 10 &&
         my >= pad.t  - 10 && my <= pad.t  + gh + 10) {
@@ -1538,8 +1434,8 @@ function drawTitragePhGraph() {
           if (d < bestDist) { bestDist = d; best = { px, py, p }; }
         }
         if (best && bestDist <= 24) {
-          const label = `${best.p.v.toFixed(2)} mL  |  pH = ${best.p.ph.toFixed(2)}`;
-          _drawHoverTooltip(ctx, pad, gw, gh, best.px, best.py, label, '#2a6aaa', W, H);
+          const label = `${_nb(best.p.v, 2)} mL  |  pH = ${_nb(best.p.ph, 2)}`;
+          _drawHoverTooltip(ctx, pad, gw, gh, vw, best.px, best.py, label, '#2a6aaa', W, H);
         }
       } else if (_phExpPoints && _phExpPoints.length > 0) {
         // Mode points expérimentaux : point le plus proche (≤ 24 px)
@@ -1554,68 +1450,17 @@ function drawTitragePhGraph() {
         if (best && bestDist <= 24) {
           const bx    = best.px;
           const by    = best.py;
-          const label = `${best.p.v.toFixed(2)} mL  |  pH = ${best.p.ph.toFixed(2)}`;
-          _drawHoverTooltip(ctx, pad, gw, gh, bx, by, label, '#2a6aaa', W, H);
+          const label = `${_nb(best.p.v, 2)} mL  |  pH = ${_nb(best.p.ph, 2)}`;
+          _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, '#2a6aaa', W, H);
         }
       }
     }
   }
 
-  // ── Courbe dérivée dpH/dV superposée ──
-  if (_phShowDerivee && vVerse > 0) {
-    // |dpH/dV| LISSÉE (gaussienne de σ = 2 % de la largeur visible) : la vraie dérivée
-    // est un pic de quelques millièmes de mL, invisible à l'écran ; lissée, elle donne
-    // une cloche dont le sommet reste au volume équivalent. Valeur absolue pour gérer
-    // les deux sens (acide→base et base→acide).
-    const dSigma = Math.max(1e-4, xSpan * 0.02);
-    const dDelta = dSigma / 4;
-    const kLo = Math.max(0, Math.floor(x0 / dDelta) - 1);
-    const kHi = Math.min(Math.floor(vVerse / dDelta), Math.ceil(x1 / dDelta) + 1);
-    const dpts = kHi > kLo ? _dphSmoothSeries(kLo, kHi, dDelta, dSigma, vVerse) : [];
-    // Normalisation : maximum de la courbe lissée sur [4 % de l'axe, vVerse] (indépendant
-    // du défilement). On ignore le tout début : pour un acide/une base très faible
-    // (phénol, éthanoate…) la dérivée y diverge (le pH chute/monte dès la première
-    // goutte) et écraserait tout le reste. Pas d'écrêtage : ce début sort simplement
-    // du cadre par le haut au lieu de former un palier.
-    const maxD = _dphMaxSmooth(dSigma, xFull * 0.04, vVerse);
-    if (maxD > 0 && dpts.length > 1) {
-      // Sommet normalisé à 5 unités pH sur 14 (~36 % de la hauteur : garde le haut du graphe libre)
-      const dScale = 5 / maxD;
-      ctx.save();
-      ctx.strokeStyle = '#cc4400';
-      ctx.lineWidth   = Math.max(1.0, W * 0.0017);   // trait fin (la courbe pH, elle, reste en croix)
-      ctx.lineJoin    = 'round';
-      ctx.lineCap     = 'round';
-      ctx.beginPath();
-      ctx.rect(pad.l, pad.t, gw, gh);
-      ctx.clip();
-      ctx.beginPath();
-      let firstD = true;
-      for (const p of dpts) {
-        const phNorm = Math.abs(p.d) * dScale;   // valeur absolue (le cadre coupe ce qui dépasse)
-        const px = pad.l + ((p.v - x0) / xSpan) * gw;
-        const py = pad.t + gh - (phNorm / 14) * gh;   // repère propre (0..14), indépendant du zoom Y
-        if (firstD) { ctx.moveTo(px, py); firstD = false; }
-        else        { ctx.lineTo(px, py); }
-      }
-      ctx.stroke();
-      ctx.restore();
-      // Légende dérivée
-      const fsLg = Math.max(9, Math.round(Math.min(W, H) * 0.033));
-      ctx.save();
-      ctx.font         = `bold ${fsLg}px 'Segoe UI', Arial, sans-serif`;
-      ctx.textBaseline = 'top';
-      ctx.textAlign    = 'right';
-      ctx.fillStyle    = '#cc4400';
-      ctx.fillText('|dpH/dV|', pad.l + gw - 4, pad.t + 4);
-      ctx.restore();
-    }
-  }
+  if (_phShowDerivee) _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse);
 
   // ── Méthode des tangentes ──
-  if (_phShowTangentes && pts.length >= 3) {
-    _drawTangentesMethode(ctx, pad, gw, gh, vw, pts);
-  }
+  if (_phShowTangentes) _drawTangentesMethode(ctx, pad, gw, gh, vw, fs);
 
   // ── Réticule libre ──
   _drawReticule(ctx, pad, gw, gh, vw, W, H, 'pH');
@@ -1628,7 +1473,7 @@ function drawTitragePhGraph() {
   ctx.restore();
 
   // En incrustation, le titre X occupe la ligne des graduations : badge dans le coin haut droit du tracé
-  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor);
+  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor, cpt ? 0 : fst);
 }
 
 /** Vrai quand les graphes sont incrustés sur le zoom bécher (cadre réduit :
@@ -1727,6 +1572,7 @@ function _syncPhCanvasSize() {
     canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   _drawMainGraph();
+  if (_deuxGraphes()) drawTitrageGraph();   // police et marges communes
 }
 
 /** Aiguille vers le bon draw pour le canvas principal selon le mode. */
@@ -1750,7 +1596,6 @@ function initPhChartCanvas() {
     if (!_phResizeObserver && panel) {
       _phResizeObserver = new ResizeObserver(() => requestAnimationFrame(() => {
         _syncPhCanvasSize();
-        _updateGraphBtnsSize();
       }));
       _phResizeObserver.observe(panel);
     }
@@ -1760,75 +1605,65 @@ function initPhChartCanvas() {
 
   // Zoom molette / pincement + glisser pour se déplacer. Doit être branché AVANT
   // les autres listeners : son `click` en capture annule le faux clic d'un glisser.
-  _zoomAttach(canvas, () => _phLayout, _condPointHit,
+  _zoomAttach(canvas, () => _phLayout, (mx, my) => !!_poigneeSous(mx, my),
               () => state.titrageType === 'conductimetrique' ? 'sigma' : 'ph');
 
-  canvas.addEventListener('mousemove', e => {
-    const r   = canvas.getBoundingClientRect();
-    const scX = canvas.clientWidth  / r.width;
-    const scY = canvas.clientHeight / r.height;
-    const mx  = (e.clientX - r.left) * scX;
-    const my  = (e.clientY - r.top)  * scY;
-    _phChartHover = { mx, my };
-    _condMousePx  = { mx, my };   // toujours conservé même après mouseleave
-    // Le drag conducti est géré par le listener document-level (_condLinesDragMove)
-    if (_condLinesCtx.drag) return;
-    _drawMainGraph();
-  });
+  // Position du pointeur en px canvas
+  const pos = e => {
+    const r = canvas.getBoundingClientRect();
+    return { mx: (e.clientX - r.left) * (canvas.clientWidth  / r.width),
+             my: (e.clientY - r.top)  * (canvas.clientHeight / r.height) };
+  };
 
+  canvas.addEventListener('mousemove', e => {
+    _phChartHover = pos(e);
+    _drawMainGraph();
+    if (_deuxGraphes()) drawTitrageGraph();      // repère commun
+  });
   canvas.addEventListener('mouseleave', () => {
     _phChartHover = null;
-    _condLinesHandleMouseup();
+    _vSurvol = null;
+    _drawMainGraph();
+    if (_deuxGraphes()) drawTitrageGraph();
+  });
+
+  // Saisir et déplacer un point d'une droite ou d'une tangente
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const { mx, my } = pos(e);
+    _poigneeTenue = _poigneeSous(mx, my);
+    _clicDePrise  = !!_poigneeTenue;
+    if (_poigneeTenue) canvas.setPointerCapture(e.pointerId);   // suivi même hors du canvas
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!_poigneeTenue) return;
+    const { mx, my } = pos(e), l = _phLayout;
+    _poigneeTenue.deplacer(Math.max(l.pad.l, Math.min(l.pad.l + l.gw, mx)),
+                           Math.max(l.pad.t, Math.min(l.pad.t + l.gh, my)), l);
     _drawMainGraph();
   });
-
-  canvas.addEventListener('mousedown', e => {
-    if (state.titrageType !== 'conductimetrique') return;
-    if (!_condLinesActive || !_sigmaLayout) return;
-    const r   = canvas.getBoundingClientRect();
-    const scX = canvas.clientWidth  / r.width;
-    const scY = canvas.clientHeight / r.height;
-    const mx  = (e.clientX - r.left) * scX;
-    const my  = (e.clientY - r.top)  * scY;
-    const l   = _sigmaLayout;
-    const started = _condLinesHandleMousedown(mx, my, l.pad, l.gw, l.gh, l.vw);
-    if (started) {
-      // Capturer le drag même hors du canvas
-      document.addEventListener('mousemove', _condLinesDragMove);
-      document.addEventListener('mouseup',   _condLinesHandleMouseup);
-    }
-  });
-
-  canvas.addEventListener('mouseup', () => {
-    _condLinesHandleMouseup();
-  });
+  ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => {
+    if (!_poigneeTenue) return;
+    _poigneeTenue = null;
+    _drawMainGraph();
+  }));
 
   canvas.addEventListener('click', e => {
-    const r   = canvas.getBoundingClientRect();
-    const scX = canvas.clientWidth  / r.width;
-    const scY = canvas.clientHeight / r.height;
-    const mx  = (e.clientX - r.left) * scX;
-    const my  = (e.clientY - r.top)  * scY;
-
-    // Mode "Tracer des droites" (conducti) — prioritaire
-    if (state.titrageType === 'conductimetrique' && _condLinesActive && _sigmaLayout) {
-      if (_condLinesCtx.phase >= 1 && _condLinesCtx.phase <= 4) {
-        const l = _sigmaLayout;
-        _condLinesHandleClick(mx, my, l.pad, l.gw, l.gh, l.vw);
-        return;
-      }
+    if (_clicDePrise) { _clicDePrise = false; return; }
+    const { mx, my } = pos(e);
+    if (state.titrageType === 'conductimetrique') {
+      if (!_condLinesActive || !_sigmaLayout) return;
+      _condLinesHandleClick(mx, my, _sigmaLayout);
+    } else {
+      if (!_phShowTangentes) return;
+      _phHandleTangenteClick(mx, my);
     }
-    // Mode "Méthode des tangentes" (pH)
-    if (!_phShowTangentes) return;
-    if (_phTanCtx.phase !== 1 && _phTanCtx.phase !== 2) return;
-    _phHandleTangenteClick(mx, my);
-    drawTitragePhGraph();
+    _drawMainGraph();
   });
 
   if (!_phResizeObserver && panel) {
     _phResizeObserver = new ResizeObserver(() => requestAnimationFrame(() => {
       _syncPhCanvasSize();
-      _updateGraphBtnsSize();
     }));
     _phResizeObserver.observe(panel);
   }
@@ -1856,36 +1691,61 @@ function _phPxToVPh(mx, my) {
   return { v, ph };
 }
 
+/** Pente de la courbe pH = f(V) en v, sans sortir de la partie tracée. */
+function _phPente(v) {
+  const a = Math.max(0, v - 0.02), b = Math.min(state.titrageVverse, v + 0.02);
+  return b > a ? (calcPHAtVolume(b) - calcPHAtVolume(a)) / (b - a) : 0;
+}
+
 /**
- * Gère un clic dans le canvas pendant les phases 1 ou 2 de la méthode des
- * tangentes.
- *   Phase 1 → fige la tangente 1 sur la courbe au volume sous le curseur
- *             (pente = dpH/dV évaluée numériquement).
- *   Phase 2 → fige la tangente 2 à la position libre du curseur (V, pH)
- *             avec la même pente que la tangente 1.
+ * Volume du point de la courbe tracée le plus proche du curseur, AU SENS DISTANCE
+ * PIXELS : dans le saut, presque vertical, projeter le curseur à la verticale
+ * tomberait au milieu du saut quel que soit le pH visé. null si rien n'est tracé
+ * dans la fenêtre affichée.
+ */
+function _phVProche(mx, my) {
+  const { pad, gw, gh, vw } = _phLayout;
+  const vLo = Math.max(0, vw.x0), vHi = Math.min(vw.x1, state.titrageVverse);
+  if (!(vHi > vLo)) return null;
+  const d = v => {
+    const p = _condDataToPx(v, calcPHAtVolume(v), pad, gw, gh, vw);
+    return Math.hypot(p.x - mx, p.y - my);
+  };
+  const N = 600, pas = (vHi - vLo) / N;
+  let best = vLo, dBest = Infinity;
+  const essayer = v => {
+    if (v < vLo || v > vHi) return;
+    const e = d(v);
+    if (e < dBest) { dBest = e; best = v; }
+  };
+  for (let i = 0; i <= N; i++) essayer(vLo + i * pas);
+  for (let k = 0; k < 4; k++) {                       // affinage autour du meilleur point
+    const c = best;
+    for (let s = -5; s <= 5; s++) essayer(c + s * pas / Math.pow(5, k));
+  }
+  return best;
+}
+
+/** Pose (ou déplace) la première tangente au point de la courbe le plus proche. */
+function _phPoserTangente1(mx, my) {
+  const v = _phVProche(mx, my);
+  if (v === null) return false;
+  _phTanCtx.t1    = { v, ph: calcPHAtVolume(v) };
+  _phTanCtx.slope = _phPente(v);
+  return true;
+}
+
+/**
+ * Clic pendant la construction : phase 1, la tangente à la courbe ; phase 2, sa
+ * parallèle, à la position libre du curseur.
  */
 function _phHandleTangenteClick(mx, my) {
+  const pos = _phPxToVPh(mx, my);
+  if (!pos) return;
   if (_phTanCtx.phase === 1) {
-    // Utiliser le V mémorisé par l'aperçu hover (point le plus proche du
-    // curseur sur la courbe au sens distance pixels). Si pas dispo, fallback
-    // sur la projection verticale.
-    let v = _phTanCtx._previewV;
-    if (v === undefined || v === null) {
-      const pos = _phPxToVPh(mx, my);
-      if (!pos) return;
-      v = pos.v;
-    }
-    const ph = calcPHAtVolume(v);
-    const dv = 0.02;
-    const slope = (calcPHAtVolume(v + dv) - calcPHAtVolume(v - dv)) / (2 * dv);
-    _phTanCtx.t1    = { v, ph };
-    _phTanCtx.slope = slope;
-    _phTanCtx.phase = 2;
-    delete _phTanCtx._previewV;
+    if (_phPoserTangente1(mx, my)) _phTanCtx.phase = 2;
   } else if (_phTanCtx.phase === 2) {
-    const pos = _phPxToVPh(mx, my);
-    if (!pos) return;
-    _phTanCtx.t2    = { v: pos.v, ph: pos.ph };
+    _phTanCtx.t2    = pos;
     _phTanCtx.phase = 3;
   }
 }
@@ -1910,51 +1770,34 @@ function drawTitrageGraph() {
   const view  = _zoomView(xFull);
   const x0 = view.x0, x1 = view.x1, xSpan = x1 - x0;
 
-  const nTitreeInit = state.titrageConcTitree * (state.titrageV1 / 1000);
-  let yMax = nTitreeInit * 2 || 0.002;
+  // Axe Y calé sur la plus grande quantité atteinte par les espèces affichées,
+  // arrondie à une graduation : il ne change que par paliers pendant le versement.
+  let yMax = 0;
   _chartEspeces.forEach(e => {
-    if (!_chartVisible[e.id]) return;
-    (_chartPoints[e.id] || []).forEach(p => { yMax = Math.max(yMax, p.n); });
+    if (_chartVisible[e.id]) (_chartPoints[e.id] || []).forEach(p => { yMax = Math.max(yMax, p.n); });
   });
-  yMax *= 1.08;
+  yMax = 1.04 * (yMax || state.titrageConcTitree * state.titrageV1 / 1000 || 0.001);
+  const { cpt, fs, fst, pad } = _cadreGraphe(canvas);
+  const nTicksY = Math.max(3, Math.min(5, Math.round((H - pad.t - pad.b) / 70)));
+  const palier  = _niceStep(yMax, nTicksY);
+  yMax = Math.ceil(yMax / palier - 1e-6) * palier;
   // Plage Y : autoscale historique sans zoom ; zoomée, fenêtre propre à l'utilisateur
   // (jamais recalculée d'après les données : la vue reste stable).
   const yFull = { lo: 0, hi: yMax };
   const yz    = _zoomYView('n', yFull);
-  const yFit  = yz.zoomed;                  // graduations adaptées à l'échelle affichée
   const yMin = yz.lo;
   yMax = yz.hi;
 
   const { scale: yScale, label: yUnit } = _yScale(yMax);
 
-  // ── Taille de police : basée sur la plus petite dimension ──
-  const dim = Math.min(W, H);
-  const cpt = _chartCompact();
-  const fs  = cpt ? _compactFs(dim) : Math.max(9,  Math.round(dim * 0.040));  // labels ticks
-  const fst = cpt ? fs + 1          : Math.max(10, Math.round(dim * 0.044));  // titre axe
-
-  // ── Padding calculé depuis les besoins réels ──
-  //
-  // pad.l : largeur max label Y + tick (4) + gap (7)
-  // pad.r : symétrique de pad.l
-  // pad.b : tick (4) + gap (6) + hauteur label X (fs) + gap (6) + titre X (fst) + marge (4)
-  // pad.t : symétrique de pad.b  →  "n" + unité tiennent dans cet espace
-  const tickLabelW = Math.round(fs * (cpt ? 2.8 : 3.8));   // constant : pas de décalage horizontal au zoom
-  const padL = tickLabelW + 4 + 7 + Math.round(fst * 0.3);
-  const padR = padL;
-  const padB = 4 + 6 + fs + 6 + fst + 4;   // tick + gap + label + gap + titre + marge
-  const padT = 2 + fst + 2 + fs + 4;        // top marge + "n" + gap + unité + marge bas
-  const pad  = cpt ? _compactPads(fs, fst, tickLabelW, 'btn-legende-n')
-                   : { t: padT, r: padR, b: padB, l: padL };
   const gw = W - pad.l - pad.r;
   const gh = H - pad.t - pad.b;
   if (gw < 40 || gh < 40) return;
 
   // ── Nombre de graduations (peu !) ──
   const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 80)));
-  const nTicksY = Math.max(3, Math.min(5, Math.round(gh / 70)));
   const xStep   = _niceStep(xSpan, nTicksX);
-  const yStep   = _niceStep((yMax - yMin) / yScale, nTicksY) * yScale;
+  const yStep   = +(_niceStep((yMax - yMin) / yScale, nTicksY) * yScale).toPrecision(6);
   const vw      = { x0, x1, yMin, yMax };
   _chartLayout  = { pad, gw, gh, xFull, yFull, vw };
 
@@ -2030,7 +1873,7 @@ function drawTitrageGraph() {
   for (const y of _tickValues(yMin, yMax, yStep)) {
     const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
     ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l - 4, py); ctx.stroke();
-    ctx.fillText(yFit ? (y / yScale).toFixed(_decForStep(yStep / yScale)) : _fmtY(y, yScale), pad.l - (cpt ? 5 : 7), py);
+    ctx.fillText(!y ? '0' : _nb(y / yScale, _decForStep(+(yStep / yScale).toPrecision(6))), pad.l - (cpt ? 5 : 7), py);
   }
   ctx.restore();
 
@@ -2055,7 +1898,7 @@ function drawTitrageGraph() {
     if (!_chartVisible[e.id]) return;
     const pts = _chartPoints[e.id];
     if (!pts || pts.length < 1) return;
-    const color = MOL_COLORS[e.id] || '#888';
+    const color = _couleurEspece(e.id);
     ctx.save();
     ctx.strokeStyle = color;
     ctx.lineWidth   = Math.max(1.2, W * 0.003);
@@ -2089,6 +1932,7 @@ function drawTitrageGraph() {
       // Snap au multiple de 0.10 mL (0.05 / 0.01 en zoom) le plus proche dans la fenêtre
       const STEP  = _hoverStep(xSpan);
       const vSnap = Math.max(x0, Math.min(x1, Math.round(vMouse / STEP) * STEP));
+      _vSurvol = Math.max(x0, Math.min(x1, vMouse));
 
       // Calculer les valeurs de toutes les espèces à ce volume
       const vals = _calcPointAt(vSnap);
@@ -2112,7 +1956,7 @@ function drawTitrageGraph() {
         const d  = Math.hypot(px - mx, py - my);
         if (d < bestDist) {
           bestDist  = d;
-          bestColor = MOL_COLORS[e.id] || '#888';
+          bestColor = _couleurEspece(e.id);
           bestEsp   = e;
           bestN     = n;
         }
@@ -2122,66 +1966,14 @@ function drawTitrageGraph() {
         const bx = pad.l + ((vSnap - x0) / xSpan) * gw;
         const by = Math.max(pad.t, Math.min(pad.t + gh, pad.t + gh - ((bestN - yMin) / (yMax - yMin)) * gh));
 
-        // Lignes pointillées vers axes
-        ctx.save();
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = 'rgba(60,60,60,0.45)';
-        ctx.lineWidth   = 1;
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, pad.t + gh); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(pad.l, by);      ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Point snappé
-        ctx.fillStyle = bestColor;
-        ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.stroke();
-
-        // Tooltip
-        const xLbl = vSnap.toFixed(2) + ' mL';
-        const yLbl = (bestN / yScale).toFixed(2) + ' ' + yUnit;
-        const label = `${xLbl}  |  ${yLbl}`;
-        const ttFs  = Math.max(11, Math.round(Math.min(W, H) * 0.038));
-        ctx.font = `bold ${ttFs}px 'Segoe UI', Arial, sans-serif`;
-        const lw   = ctx.measureText(label).width;
-        const pad2 = 6;
-        const ttW  = lw + pad2 * 2;
-        const ttH  = ttFs + pad2 * 2;
-
-        // Choisir le côté : droite si assez de place, sinon gauche, en garantissant
-        // que le tooltip reste dans [pad.l … pad.l+gw]
-        const spaceRight = pad.l + gw - (bx + 12);
-        const spaceLeft  = bx - 12 - pad.l;
-        let lx = (spaceRight >= ttW || spaceRight >= spaceLeft)
-                   ? bx + 12
-                   : bx - 12 - ttW;
-        // Clamp final pour ne jamais déborder
-        lx = Math.max(pad.l, Math.min(pad.l + gw - ttW, lx));
-
-        let ly = by - ttFs - 8;
-        if (ly - pad2 < pad.t) ly = by + 10;
-
-        // Fond tooltip
-        ctx.fillStyle = 'rgba(255,255,255,0.93)';
-        ctx.strokeStyle = bestColor;
-        ctx.lineWidth = 1.5;
-        const rr = 4;
-        const tx = lx - pad2, ty = ly - pad2;
-        ctx.beginPath();
-        ctx.roundRect(tx, ty, ttW, ttH, rr);
-        ctx.fill(); ctx.stroke();
-
-        // Texte tooltip
-        ctx.fillStyle    = '#1a2535';
-        ctx.textBaseline = 'top';
-        ctx.textAlign    = 'left';
-        ctx.fillText(label, lx, ly);
-
-        ctx.restore();
+        const nom   = bestEsp.label.replace('↓', '');
+        const label = `${_nb(vSnap, 2)} mL  |  n(${nom}) = ${_nb(bestN / yScale, 2)} ${yUnit.replace('×', '× ')}`;
+        _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, bestColor, W, H);
       }
       } // fin else (vSnap <= vTracé)
     }
   }
+  _drawRepere(ctx, pad, gw, gh, vw);
 
   // ── Bordure ──
   ctx.save();
@@ -2191,7 +1983,7 @@ function drawTitrageGraph() {
   ctx.restore();
 
   // En incrustation, le titre X occupe la ligne des graduations : badge dans le coin haut droit du tracé
-  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor);
+  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor, cpt ? 0 : fst);
 }
 
 /* ── Légende ────────────────────────────────────────────────────────────── */
@@ -2227,7 +2019,7 @@ function buildChartLegende() {
     itemsWrap.className = 'chart-legend-items';
 
     especes.forEach(e => {
-      const color   = MOL_COLORS[e.id] || '#888';
+      const color   = _couleurEspece(e.id);
       const checked = _chartVisible[e.id] !== false;
 
       const lbl = document.createElement('label');
@@ -2292,6 +2084,7 @@ function _syncCanvasSize() {
     canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   drawTitrageGraph();
+  if (_deuxGraphes()) _drawMainGraph();     // police et marges communes
 }
 
 let _chartCanvasInited = false;
@@ -2318,8 +2111,14 @@ function initChartCanvas() {
     const scY = canvas.clientHeight / r.height;
     _chartHover = { mx: (e.clientX - r.left) * scX, my: (e.clientY - r.top) * scY };
     drawTitrageGraph();
+    if (_deuxGraphes()) _drawMainGraph();        // repère commun
   });
-  canvas.addEventListener('mouseleave', () => { _chartHover = null; drawTitrageGraph(); });
+  canvas.addEventListener('mouseleave', () => {
+    _chartHover = null;
+    _vSurvol = null;
+    drawTitrageGraph();
+    if (_deuxGraphes()) _drawMainGraph();
+  });
 
   // ── ResizeObserver sur le panel ──
   if (!_chartResizeObserver && panel) {
@@ -2334,126 +2133,172 @@ function resetChartSize() {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   BOUTONS ANALYTIQUES pH — Courbe dérivée & Méthode des tangentes
-   Activables uniquement quand V versé >= Veq + 5 mL.
+   OUTILS DES GRAPHES pH ET σ
+   Toujours disponibles : ils travaillent sur la partie de la courbe déjà tracée.
 ══════════════════════════════════════════════════════════════════════════ */
+
+/** Allume les boutons des outils actifs. */
+function _syncOutils() {
+  const actifs = {
+    'btn-ph-cursor':         _phCursorActive,
+    'btn-ph-indicateur':     _phShowIndicateur,
+    'btn-modeliser-courbe':  _phShowModelCourbe,
+    'btn-tracer-droites':    _condLinesActive,
+    'btn-courbe-derivee':    _phShowDerivee,
+    'btn-methode-tangentes': _phShowTangentes,
+  };
+  for (const id in actifs) {
+    const b = document.getElementById(id);
+    b.classList.toggle('active', actifs[id]);
+    b.setAttribute('aria-pressed', String(actifs[id]));
+  }
+  if (!_phCursorActive) document.getElementById('ph-reticule-tooltip').style.display = 'none';
+}
+
+/** Nouveau titrage : coupe les outils et efface les constructions. La zone de
+ *  virage reste, comme l'indicateur choisi. */
+function _eteindreOutils() {
+  _phShowModelCourbe = _phShowDerivee = _phShowTangentes = _phCursorActive = _condLinesActive = false;
+  _phTanCtx     = { phase: 0, slope: 0, t1: null, t2: null };
+  _condLinesCtx = _condLinesInitCtx();
+  _poigneeTenue = null;
+  _syncOutils();
+}
+
+/** Photographie courbes, zoom et outils (bouton « Annuler »). */
+function _lireGraphes() {
+  return {
+    ph: _phExpPoints, sigma: _sigmaExpPoints, n: _chartPoints, nVisible: _chartVisible,
+    zoomX: _zoomX, zoomY: _zoomY,
+    modele: _phShowModelCourbe, zone: _phShowIndicateur, derivee: _phShowDerivee, reticule: _phCursorActive,
+    tangentes: _phShowTangentes, tanCtx: _phTanCtx, droites: _condLinesActive, droitesCtx: _condLinesCtx,
+  };
+}
+
+function _rendreGraphes(g) {
+  _phExpPoints = g.ph;  _sigmaExpPoints = g.sigma;  _chartPoints = g.n;  _chartVisible = g.nVisible;
+  _zoomX = g.zoomX;  _zoomY = g.zoomY;
+  _phShowModelCourbe = g.modele;  _phShowIndicateur = g.zone;  _phShowDerivee = g.derivee;  _phCursorActive = g.reticule;
+  _phShowTangentes = g.tangentes;  _phTanCtx = g.tanCtx;
+  _condLinesActive = g.droites;    _condLinesCtx = g.droitesCtx;
+  _syncOutils();
+}
 
 /** Bascule l'affichage de la courbe modélisée (pH ou σ selon le mode). */
 function toggleModelCourbe() {
-  const btn = document.getElementById('btn-modeliser-courbe');
-  if (!btn) return;
   _phShowModelCourbe = !_phShowModelCourbe;
-  btn.classList.toggle('active', _phShowModelCourbe);
+  _syncOutils();
   _drawMainGraph();
 }
 
-/** Bascule la coloration du fond du graphe pH selon l'indicateur coloré actif. */
+/** « Zone de virage » : colorie le graphe pH selon l'indicateur choisi, ou le fait
+ *  d'abord choisir dans le tableau. */
+let _colorierApresChoix = false;
 function togglePhIndicateur() {
-  const btn = document.getElementById('btn-ph-indicateur');
-  if (!btn || btn.disabled) return;
-  // Outil réservé au graphe pH=f(V) : ne rien faire hors mode pH-métrique
-  // (le canvas #titrage-chart-ph est partagé avec σ=f(V)).
-  if (state.titrageType !== 'phmetrique') return;
-  _phShowIndicateur = !_phShowIndicateur;
-  btn.classList.toggle('active', _phShowIndicateur);
+  if (state.titrageType !== 'phmetrique') return;   // canvas partagé avec σ = f(V)
+  _fermerMenusGraphe();
+  if (state.titrageIndicateur === null) {
+    ouvrirModalIndicateur();
+    _colorierApresChoix = true;
+    return;
+  }
+  _allumerZoneVirage(!_phShowIndicateur);
   _drawMainGraph();
 }
 
-/**
- * Met à jour l'état enabled/disabled des boutons analytiques.
- * Appelé à chaque ajout de titrant et à la réinitialisation.
- */
+function _allumerZoneVirage(oui) {
+  _phShowIndicateur = oui;
+  _syncOutils();
+}
+
+/** Indicateur retiré : plus de zone de virage à montrer. */
 function updatePhAnalysisBtns() {
-  const btnD = document.getElementById('btn-courbe-derivee');
-  const btnT = document.getElementById('btn-methode-tangentes');
-  const btnM = document.getElementById('btn-modeliser-courbe');
-  if (!btnD || !btnT) return;
-
-  const Ca  = state.titrageConcTitree;
-  const Cb  = state.titrageConcTitrante;
-  const V1  = state.titrageV1;
-  const vEq = (Cb > 0) ? (Ca * V1 / Cb) : null;
-  const vVerse = state.titrageVverse ?? 0;
-  const canActivate = (vEq !== null) && (vVerse >= vEq + 5);
-
-  btnD.disabled = !canActivate;
-  btnT.disabled = !canActivate;
-
-  // Si on désactive alors que les modes étaient actifs, on les coupe
-  if (!canActivate) {
-    if (_phShowDerivee)   { _phShowDerivee   = false; btnD.classList.remove('active'); }
-    if (_phShowTangentes) { _phShowTangentes = false; btnT.classList.remove('active'); }
-  }
-
-  // "Modéliser la courbe" : toujours actif, mais on le remet à off à la
-  // réinitialisation (vVerse == 0 après reinitialiserTitrage).
-  if (vVerse === 0 && _phShowModelCourbe) {
-    _phShowModelCourbe = false;
-    if (btnM) btnM.classList.remove('active');
-  }
-
-  // "Indicateur coloré" : activable uniquement si un indicateur est sélectionné.
-  // Désactivé (et coupé) à la réinitialisation ou si l'indicateur est retiré.
-  const btnI = document.getElementById('btn-ph-indicateur');
-  if (btnI) {
-    const hasIndic = state.titrageIndicateur !== null;
-    btnI.disabled = !hasIndic;
-    if (!hasIndic && _phShowIndicateur) {
-      _phShowIndicateur = false;
-      btnI.classList.remove('active');
-    }
-  }
-
-  // "Tracer des droites" : reset à la réinitialisation
-  if (vVerse === 0 && _condLinesActive) {
-    _condLinesActive = false;
-    _condLinesCtx    = _condLinesInitCtx();
-    const btnTD = document.getElementById('btn-tracer-droites');
-    if (btnTD) btnTD.classList.remove('active');
-  }
+  if (state.titrageIndicateur === null && _phShowIndicateur) _allumerZoneVirage(false);
 }
 
-/** Bascule l'affichage de la courbe dérivée dpH/dV. */
+/** Bascule l'affichage de dpH/dV. */
 function toggleCourbeDerivee() {
-  const btn = document.getElementById('btn-courbe-derivee');
-  if (!btn || btn.disabled) return;
   _phShowDerivee = !_phShowDerivee;
-  btn.classList.toggle('active', _phShowDerivee);
+  _syncOutils();
   drawTitragePhGraph();
 }
+
+/** Active ou coupe la méthode des tangentes (efface la construction). */
+function toggleMethodeTangentes() {
+  _phShowTangentes = !_phShowTangentes;
+  _phTanCtx = { phase: _phShowTangentes ? 1 : 0, slope: 0, t1: null, t2: null };
+  if (_phShowTangentes) _fermerMenusGraphe();
+  _syncOutils();
+  drawTitragePhGraph();
+}
+
+/** Bascule le réticule (lecture libre des coordonnées). */
+function togglePhCursor() {
+  _phCursorActive = !_phCursorActive;
+  if (_phCursorActive) _fermerMenusGraphe();
+  _syncOutils();
+  _drawMainGraph();
+}
+
+/** La solution titrée est-elle une base (le pH descend) ? */
+function _titrageDeBase() {
+  const entry = TITRAGE_PH_REACTIONS[state.titragePhRxnIdx || 0];
+  return !!entry && entry.titre.type.startsWith('base');
+}
+
+const _COUL_DERIVEE = '#1f8a4c';   // vert : ni la courbe (bleu), ni les tangentes (orange, violet)
 
 /**
- * Bascule l'affichage de la méthode des tangentes.
- * À chaque clic : reset complet → phase 1 (l'utilisateur recommence la
- * construction depuis le début). Recliquer alors qu'une construction est
- * affichée la supprime et la recommence.
+ * dpH/dV, avec son signe, sur la partie déjà tracée. Elle a son propre repère :
+ * ligne du zéro en pointillé, près du bas si le pic monte (acide titré), près du
+ * haut s'il descend (base titrée). Ni le zoom vertical ni le signe ne la cachent.
+ *
+ * Courbe LISSÉE (gaussienne de σ = 2 % de la largeur visible) : la vraie dérivée
+ * est un pic de quelques millièmes de mL, invisible à l'écran ; lissée, elle donne
+ * une cloche dont le sommet reste au volume équivalent.
  */
-function toggleMethodeTangentes() {
-  const btn = document.getElementById('btn-methode-tangentes');
-  if (!btn || btn.disabled) return;
-  if (_phShowTangentes) {
-    _phShowTangentes = false;
-    _phTanCtx = { phase: 0, slope: 0, t1: null, t2: null };
-    btn.classList.remove('active');
-  } else {
-    _phShowTangentes = true;
-    _phTanCtx = { phase: 1, slope: 0, t1: null, t2: null };
-    btn.classList.add('active');
-  }
-  drawTitragePhGraph();
-}
+function _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse) {
+  const base  = _titrageDeBase();
+  const yZero = pad.t + gh * (base ? 0.07 : 0.93);
+  const xSpan = vw.x1 - vw.x0;
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = _COUL_DERIVEE;
 
-/** Bascule le mode réticule libre (curseur libre sur le graphe pH). */
-function togglePhCursor() {
-  const btn = document.getElementById('btn-ph-cursor');
-  if (!btn) return;
-  _phCursorActive = !_phCursorActive;
-  btn.classList.toggle('active', _phCursorActive);
-  if (!_phCursorActive) {
-    const tooltip = document.getElementById('ph-reticule-tooltip');
-    if (tooltip) tooltip.style.display = 'none';
+  // Ligne du zéro, marquée dans la marge, et nom de la courbe
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yZero); ctx.lineTo(pad.l + gw, yZero); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font         = `bold ${Math.max(11, fs)}px 'Segoe UI', Arial, sans-serif`;
+  ctx.textAlign    = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('0', pad.l + gw + 4, yZero);
+  ctx.textAlign    = 'right';
+  ctx.textBaseline = base ? 'top' : 'bottom';
+  ctx.fillText('dpH/dV', pad.l + gw - 5, yZero + (base ? 5 : -4));
+
+  const dSigma = Math.max(1e-4, xSpan * 0.02);
+  const dDelta = dSigma / 4;
+  const kLo = Math.max(0, Math.floor(vw.x0 / dDelta) - 1);
+  const kHi = Math.min(Math.floor(vVerse / dDelta), Math.ceil(vw.x1 / dDelta) + 1);
+  if (kHi > kLo) {
+    // Hauteur : 36 % du cadre pour le maximum sur [4 % de l'axe, vVerse] (indépendant
+    // du défilement). Le tout début est ignoré : pour un acide ou une base très faible
+    // la dérivée y diverge et écraserait le reste ; il sort simplement du cadre.
+    // Plancher de 1 pH/mL : tant que le saut n'est pas atteint, la dérivée reste petite.
+    const maxD  = Math.max(1, _dphMaxSmooth(dSigma, xFull * 0.04, vVerse));
+    const ech   = gh * 0.36 / maxD;
+    ctx.lineWidth = Math.max(1.4, gw * 0.0022);
+    ctx.lineJoin  = ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, gw, gh); ctx.clip();
+    ctx.beginPath();
+    _dphSmoothSeries(kLo, kHi, dDelta, dSigma, vVerse).forEach((p, i) => {
+      const x = pad.l + ((p.v - vw.x0) / xSpan) * gw, y = yZero - p.d * ech;
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    });
+    ctx.stroke();
   }
-  _drawMainGraph();
+  ctx.restore();
 }
 
 /**
@@ -2461,7 +2306,8 @@ function togglePhCursor() {
  * v = k·delta pour k ∈ [k0, k1]. On convolue la courbe pH (bornée, sans singularité)
  * avec la dérivée de la gaussienne : le résultat ne dépend pas de la finesse
  * d'échantillonnage du saut. Renvoie [{ v, d }] (d en pH/mL, signé).
- * Les volumes sont bornés à [0, vMax] (prolongement par continuité aux bords).
+ * Au-delà de [0, vMax], la courbe est prolongée par symétrie autour de son extrémité :
+ * sans cela, la dérivée lissée retomberait artificiellement aux deux bouts.
  */
 function _dphSmoothSeries(k0, k1, delta, sigma, vMax) {
   const R = Math.ceil(4 * sigma / delta);
@@ -2472,7 +2318,13 @@ function _dphSmoothSeries(k0, k1, delta, sigma, vMax) {
     ker.push(-s / s2 * Math.exp(-s * s / (2 * s2)) * norm);   // g'(s)·δ
   }
   const ph = [];
-  for (let k = k0 - R; k <= k1 + R; k++) ph.push(calcPHAtVolume(Math.min(vMax, Math.max(0, k * delta))));
+  const borne = v => Math.min(vMax, Math.max(0, v));
+  const ph0 = calcPHAtVolume(0), phMax = calcPHAtVolume(vMax);
+  for (let k = k0 - R; k <= k1 + R; k++) {
+    const v = k * delta;
+    ph.push(v < 0    ? 2 * ph0   - calcPHAtVolume(borne(-v)) :
+            v > vMax ? 2 * phMax - calcPHAtVolume(borne(2 * vMax - v)) : calcPHAtVolume(v));
+  }
   const out = [];
   for (let k = k0; k <= k1; k++) {
     const i = k - k0 + R;
@@ -2497,29 +2349,6 @@ function _dphMaxSmooth(sigma, vMin, vMax) {
   return m;
 }
 
-/**
- * Calcule la dérivée numérique dpH/dV à partir d'un tableau de points { v, ph }.
- * Utilise les différences centrales sauf aux extrémités (différences unilatérales).
- * Renvoie un tableau { v, dphdv }.
- */
-function _computeDerivee(pts) {
-  if (pts.length < 2) return [];
-  const result = [];
-  const n = pts.length;
-  for (let i = 0; i < n; i++) {
-    let dphdv;
-    if (i === 0) {
-      dphdv = (pts[1].ph - pts[0].ph) / (pts[1].v - pts[0].v || 1e-9);
-    } else if (i === n - 1) {
-      dphdv = (pts[n-1].ph - pts[n-2].ph) / (pts[n-1].v - pts[n-2].v || 1e-9);
-    } else {
-      dphdv = (pts[i+1].ph - pts[i-1].ph) / (pts[i+1].v - pts[i-1].v || 1e-9);
-    }
-    result.push({ v: pts[i].v, dphdv });
-  }
-  return result;
-}
-
 /* ─────────────────────────────────────────────────────────────────────────
  * Méthode des tangentes — construction INTERACTIVE en 3 phases.
  *
@@ -2530,15 +2359,19 @@ function _computeDerivee(pts) {
  *             Clic pour figer.
  *   Phase 3 : tracé automatique du segment perpendiculaire commun [AB] aux
  *             deux tangentes et de la médiatrice de [AB] (parallèle aux
- *             tangentes), avec marques d''angle droit et de longueurs égales.
+ *             tangentes), avec marques d'angle droit et de longueurs égales.
  *             Aucune étiquette : c''est à l''élève de hover l''intersection
  *             médiatrice/courbe pour lire Veq via le tooltip de point courant.
  * ───────────────────────────────────────────────────────────────────────── */
 
-function _drawTangentesMethode(ctx, pad, gw, gh, vw, pts) {
-  if (!_phShowTangentes) return;
+function _drawTangentesMethode(ctx, pad, gw, gh, vw, fs) {
   const phase = _phTanCtx.phase;
-  if (phase < 1) return;
+  if (phase === 1 || phase === 2) {
+    _drawConsigne(ctx, pad, gw, fs,
+      !(state.titrageVverse > 0) ? trad('Verser d\'abord de la solution titrante') :
+      phase === 1 ? trad('Cliquer sur la courbe pour placer la première tangente')
+                  : trad('Placer la seconde tangente'));
+  }
 
   // Helpers de conversion (V, pH) ↔ pixels canvas
   const toX = v  => pad.l + ((v - vw.x0) / (vw.x1 - vw.x0)) * gw;
@@ -2570,70 +2403,26 @@ function _drawTangentesMethode(ctx, pad, gw, gh, vw, pts) {
     const { v, ph } = _phTanCtx.t1;
     const b1 = ph - _phTanCtx.slope * v;
     drawLineMath(_phTanCtx.slope, b1, '#c05020', [7, 4], 2);
-    // Petit marqueur du point de tangence sur la courbe
-    ctx.save();
-    ctx.fillStyle = '#c05020';
-    ctx.beginPath(); ctx.arc(toX(v), toY(ph), 4, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(toX(v), toY(ph), 4, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
+    // Point de tangence, déplaçable le long de la courbe
+    if (_dansCadre(pad, gw, gh, toX(v), toY(ph))) _renderCtrlPt(ctx, toX(v), toY(ph), '#c05020');
   }
 
-  // ── Phase 1 : aperçu hover de la tangente locale ──
-  //   On cherche le point de la courbe le plus proche du curseur AU SENS
-  //   DISTANCE PIXELS (pas en V), pour que l'aperçu corresponde vraiment au
-  //   point que l'utilisateur vise visuellement. Sans cela, dans la zone du
-  //   saut quasi-vertical, projeter verticalement (V du curseur) tomberait
-  //   au milieu du saut quel que soit le pH visé par l'utilisateur.
-  if (phase === 1 && _phChartHover) {
-    const { mx, my } = _phChartHover;
-    // Échantillonner la courbe finement et chercher le point le plus proche
-    let bestV = null, bestD2 = Infinity;
-    // Balayage de la fenêtre visible (le point visé est forcément à l'écran)
-    const vLo = Math.max(0, vw.x0), vHi = vw.x1;
-    const NSTEP = 600;
-    for (let i = 0; i <= NSTEP; i++) {
-      const v  = vLo + (i / NSTEP) * (vHi - vLo);
-      const ph = calcPHAtVolume(v);
-      const dx = toX(v) - mx;
-      const dy = toY(ph) - my;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < bestD2) { bestD2 = d2; bestV = v; }
-    }
-    // Affinage : recherche locale autour du meilleur point
-    if (bestV !== null) {
-      const dvFine = (vHi - vLo) / NSTEP;
-      for (let k = 0; k < 4; k++) {
-        const step = dvFine / Math.pow(5, k);
-        for (let s = -5; s <= 5; s++) {
-          const v = bestV + s * step;
-          if (v < vLo || v > vHi) continue;
-          const ph = calcPHAtVolume(v);
-          const dx = toX(v) - mx;
-          const dy = toY(ph) - my;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < bestD2) { bestD2 = d2; bestV = v; }
-        }
-      }
-      const vH  = bestV;
-      const phH = calcPHAtVolume(vH);
-      const dv  = 0.02;
-      const sl  = (calcPHAtVolume(vH + dv) - calcPHAtVolume(vH - dv)) / (2 * dv);
-      const bH  = phH - sl * vH;
-      drawLineMath(sl, bH, 'rgba(192, 80, 32, 0.55)', [5, 4], 1.5);
-      // Marqueur du point sur la courbe
-      ctx.save();
-      ctx.fillStyle = 'rgba(192, 80, 32, 0.85)';
-      ctx.beginPath(); ctx.arc(toX(vH), toY(phH), 4, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      // Mémoriser pour qu'un clic utilise ce même point
-      _phTanCtx._previewV = vH;
-    }
+  // ── Phase 1 : aperçu de la tangente au point de la courbe le plus proche ──
+  if (phase === 1) {
+    const v = _phChartHover && _dansCadre(pad, gw, gh, _phChartHover.mx, _phChartHover.my)
+      ? _phVProche(_phChartHover.mx, _phChartHover.my) : null;
+    if (v === null) return;
+    const ph = calcPHAtVolume(v), sl = _phPente(v);
+    drawLineMath(sl, ph - sl * v, 'rgba(192, 80, 32, 0.55)', [5, 4], 1.5);
+    ctx.save();
+    ctx.fillStyle = 'rgba(192, 80, 32, 0.85)';
+    ctx.beginPath(); ctx.arc(toX(v), toY(ph), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
     return;
   }
 
   // ── Phase 2 : aperçu hover de la droite parallèle ──
-  if (phase === 2 && _phChartHover) {
+  if (phase === 2 && _phChartHover && !_poigneeTenue) {
     const pos = _phPxToVPh(_phChartHover.mx, _phChartHover.my);
     if (pos) {
       const b2H = pos.ph - _phTanCtx.slope * pos.v;
@@ -2647,6 +2436,7 @@ function _drawTangentesMethode(ctx, pad, gw, gh, vw, pts) {
     const { v, ph } = _phTanCtx.t2;
     const b2 = ph - _phTanCtx.slope * v;
     drawLineMath(_phTanCtx.slope, b2, '#c05020', [7, 4], 2);
+    if (_dansCadre(pad, gw, gh, toX(v), toY(ph))) _renderCtrlPt(ctx, toX(v), toY(ph), '#c05020');
   }
 
   // ── Phase 3 : segment perpendiculaire commun + médiatrice parallèle ──
@@ -2730,7 +2520,11 @@ function _drawTangentesMethode(ctx, pad, gw, gh, vw, pts) {
   ctx.setLineDash([]);
   ctx.restore();
 
-  // ── 3. Symboles d''angle droit aux extrémités A et B ──
+  // Angles droits et marques d'égalité : rien ne sort du cadre quand on zoome
+  ctx.save();
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, gw, gh); ctx.clip();
+
+  // ── 3. Symboles d'angle droit aux extrémités A et B ──
   //   On dessine un petit carré formé des vecteurs perpendiculaire (vers M)
   //   et parallèle aux tangentes, taille = ~9 px.
   function drawRightAngle(px, py, perpDirX, perpDirY) {
@@ -2787,4 +2581,5 @@ function _drawTangentesMethode(ctx, pad, gw, gh, vw, pts) {
     drawEqualMark(cAMx, cAMy, ux, uy);
     drawEqualMark(cBMx, cBMy, ux, uy);
   }
+  ctx.restore();
 }
