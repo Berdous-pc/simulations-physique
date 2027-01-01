@@ -1469,6 +1469,7 @@ body:not(.titrage-ph):not(.titrage-cond) #row-pas-acquisition { display: none; }
 
 /* Zone basse : elle défile plutôt que d'écraser les deux graphes */
 #titrage-charts-zone.avec-zoom.deux-graphes #zoom-becher-panel { min-height: 430px; }
+#titrage-charts-zone.avec-zoom.deux-graphes:not(.incrustation-large) #zoom-becher-panel { min-height: 560px; }
 
 /* Le schéma remplit le cadre, calé en bas : au-dessus du bécher, la burette continue */
 #zoom-becher-svg { display: block; width: 100%; height: 100%; }
@@ -1950,7 +1951,7 @@ body.sans-panneau #btn-panneau svg { transform: scaleX(-1); }
   #titrage-chart-ph-panel, #titrage-charts-zone.avec-zoom { height: calc(55vh - 92px); height: calc(55dvh - 92px); min-height: 250px; }
   #titrage-chart { flex: none; height: 250px; }
   #titrage-charts-zone.avec-zoom #titrage-chart { flex: 1 1 0; height: auto; }
-  #titrage-charts-zone.avec-zoom.deux-graphes { height: 520px; }
+  #titrage-charts-zone.avec-zoom.deux-graphes { height: 620px; }
 
   #panel { overflow: visible; border-top: 1.5px solid #b0a898; font-size: 14px; }
   #panel-body { overflow: visible; }
@@ -1983,6 +1984,6 @@ button, select, input, label, a { touch-action: manipulation; }
   }
   /* En dessous de 16 px, l'iPhone zoome sur la page quand on ouvre un champ */
   @media (max-width: 500px) {
-    #panel input[type="number"], #panel select, #burette-box select { font-size: 16px; }
+    #panel input:is([type="number"], [type="text"]), #panel select, #burette-box select { font-size: 16px; }
   }
 }

@@ -295,7 +295,11 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Droites et Tangentes ne s'utilisent pas en même temps : allumer l'une éteint l'autre.
    - Reste connu : sur téléphone vertical, le tableau est sous le montage et le graphe ; il faut défiler entre la lecture et la saisie. Une fenêtre très basse (moins de 500 px) fait défiler la préparation et le panneau.
    - Étape 8 : textes à traduire de la préparation, du panneau du test et des messages ; `nomTitree` dans `data.js` ; fiche d'aide « Mode Test » (`test-t`) et ses images à refaire (`aide/captures.py` cite l'ancienne fenêtre Résultats).
-7. Vérification complète (partie 10)
+7. Vérification complète (partie 10) — **faite le 1er janvier 2027, sauf l'anglais (étape 8)**
+   - Essayé dans Chrome, aux onze tailles de la partie 10 : les trois suivis avec toutes les combinaisons de la barre « Affichage » (40 par taille), les quatre tests du titrage et celui de Principe du début à la fin, « Annuler » après six sortes de réglage dans chaque suivi, le redimensionnement en plein titrage. Principe avec toutes les réactions. Gestes tactiles simulés en 1024 × 768 et 390 × 844.
+   - Corrigé : avec les deux graphes et le bécher agrandi allumés ensemble, les graphes tombaient à 86 px de haut ; la zone défile maintenant. Cases de saisie du test en 16 px sur téléphone (sinon l'iPhone zoome).
+   - Reste connu : téléphone horizontal (844 × 390), la légende des espèces défile dans l'encadré Burette et la quantité passe sous son nom pour trois réactions de Principe. Avertissement « ResizeObserver loop » vu une seule fois au redimensionnement, sans effet, non reproduit.
+   - À essayer par l'auteur : vraie tablette, si possible un iPad.
 8. **Tout à la fin, ensemble, une fois les modifications validées** : aide et ses images, notions à explorer, page anglaise, `ARCHITECTURE.md`, `CONTEXTE_PROJET.md`, plan du site, aperçu de l'accueil
 
 À corriger avec les textes, à l'étape 8 (le français sert de clé de traduction) : le gras de la solution titrante doit désigner l'espèce qui réagit. Il est sur Cl⁻ au lieu de H₃O⁺ (acide chlorhydrique), sur NO₃⁻ au lieu de Ag⁺ et sur Cl⁻ au lieu de Ba²⁺. [à confirmer]
