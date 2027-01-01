@@ -877,8 +877,7 @@ body.titrage-cond #conductimetre-svg {
 .barre-afficher-rang {
   display: flex; flex-wrap: wrap; align-items: center;
   gap: 4px;
-  padding: 7px 12px 0;
-  margin-bottom: -5px;         /* rapproche du cadre, qui a 12 px de marge */
+  padding: 7px 12px 3px;
 }
 #barre-afficher .btn {
   width: auto; padding: 3px 9px;
@@ -890,13 +889,19 @@ body.titrage-cond #conductimetre-svg {
 .barre-afficher-titre { font-size: 12.5px; color: #7a8a96; margin-right: 3px; }
 .barre-afficher-sep { width: 1px; height: 16px; background: #c8c0b4; margin: 0 4px; }
 #barre-afficher .nom-court { display: none; }
-@container barre (max-width: 630px) { .barre-afficher-titre { display: none; } }
-@container barre (max-width: 530px) {      /* noms courts */
+/* Zone étroite : on resserre les boutons, puis noms courts ; le titre ne
+   disparaît que lorsque même les noms courts ne tiennent plus avec lui */
+@container barre (max-width: 630px) {
+  .barre-afficher-rang { gap: 3px; }
+  #barre-afficher .btn { padding: 3px 7px; }
+  .barre-afficher-sep { margin: 0 2px; }
+}
+@container barre (max-width: 605px) {
   #barre-afficher .nom-long { display: none; }
   #barre-afficher .nom-court { display: inline; }
 }
-@container barre (max-width: 340px) {      /* noms courts serrés, puis deux lignes */
-  .barre-afficher-rang { gap: 3px; }
+@container barre (max-width: 400px) { .barre-afficher-titre { display: none; } }
+@container barre (max-width: 340px) {
   #barre-afficher .btn { padding: 3px 5px; font-size: 12px; }
   .barre-afficher-sep { display: none; }
 }
@@ -921,10 +926,11 @@ body.titrage-cond #conductimetre-svg {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  padding: 12px;
+  padding: 4px 12px 12px;   /* haut réduit : la barre « Affichage » est juste au-dessus */
   gap: 8px;
   box-sizing: border-box;
 }
+#titrage-charts-zone.deux-graphes:not(.avec-zoom) #titrage-chart-panel { padding-top: 12px; }
 
 /* Séparateur entre deux panneaux quand les deux sont actifs */
 .chart-panel + .chart-panel {
@@ -937,7 +943,7 @@ body.titrage-cond #conductimetre-svg {
 }
 #ph-analysis-btns {
   position: absolute;
-  top: 20px;
+  top: 12px;
   right: 20px;
   display: flex;
   gap: 6px;
