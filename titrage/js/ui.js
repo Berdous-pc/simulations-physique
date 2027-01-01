@@ -5133,7 +5133,13 @@ function _ouvrirConsigneTest() {
   }[titrageTestState.lastType];
   document.getElementById('consigne-test-etapes').innerHTML = etapes.map(e => `<li>${e}</li>`).join('');
   document.getElementById('consigne-test').style.display = '';
-  document.getElementById(cible).classList.add('a-commencer');
+  const debut = document.getElementById(cible);
+  debut.classList.add('a-commencer');
+  // Téléphone tenu droit : la consigne, fixée en bas, ne doit pas cacher l'élément entouré
+  if (matchMedia('(max-width: 500px)').matches) {
+    const a = document.getElementById('consigne-test').getBoundingClientRect(), b = debut.getBoundingClientRect();
+    if (b.top < a.bottom && b.bottom > a.top) debut.scrollIntoView({ block: 'center' });
+  }
   _suivreFlecheConsigne();
 }
 

@@ -923,6 +923,7 @@ body.test-stab   .mode-stab     { display: flex; }
   bottom: clamp(8px, 1.5vh, 18px);
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;   /* sinon limitée à la moitié du schéma, donc très haute sur téléphone */
   max-width: 94%;
   background: #fdf8f0;
   border: 2px solid #c8c0b4;

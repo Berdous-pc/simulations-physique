@@ -760,3 +760,8 @@ body:has(.btn-quitter-test) #btn-panneau { display: none; }
   .qty-cell-btn, .pred-widget-btn { width: 17px; }
   .qty-cell-input, .pred-widget-input { width: 19px; }
 }
+/* Téléphone tenu droit : le message reste sur la scène, sans couvrir « Tester » */
+@media (max-width: 500px) {
+  #status-msg { bottom: calc(42vh + 10px); bottom: calc(42dvh + 10px); }
+  body.sans-panneau #status-msg { bottom: 64px; }
+}

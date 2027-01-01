@@ -400,6 +400,8 @@ function setBtnTesterState(text, colorClass) {
 }
 
 function testerEquilibrage() {
+  // Question déjà corrigée (fenêtre de résultat affichée) : pas de second point
+  if (testState.actif && document.getElementById('test-popup').classList.contains('visible')) return;
   const anim = state.animEq;
   if (anim && !anim.done) {
     if (anim.paused) resumeAnimEq(); else pauseAnimEq();
@@ -1699,7 +1701,7 @@ function fermerPopupTest() {
 function majBarreProgression() {
   const bar=document.getElementById('test-progress-bar');
   if (!testState.actif) { bar.classList.remove('visible'); bar.innerHTML=''; ajusterEquation(); return; }
-  const scoreAff=testState.score%1===0?testState.score:testState.score.toFixed(1);
+  const scoreAff=testState.score%1===0?testState.score:testState.score.toFixed(1).replace('.',I18n.virgule);
   bar.innerHTML=`<div>${trad('Réaction : {n} / 5', { n: testState.questionIdx+1 })}</div><div>${testState.score>1?trad('Score : {n} pts', { n: scoreAff }):trad('Score : {n} pt', { n: scoreAff })}</div>`;
   bar.classList.add('visible');
   ajusterEquation();   // la colonne du score réduit la place de l'équation
@@ -1818,7 +1820,7 @@ function prochainQuestionTest() {
 }
 
 function afficherScoreFinal() {
-  const score=testState.score, scoreAff=score%1===0?score:score.toFixed(1);
+  const score=testState.score, scoreAff=score%1===0?score:score.toFixed(1).replace('.',I18n.virgule);
   let message='';
   if      (score>=5)   message=trad('Parfait ! Maîtrise totale.');
   else if (score>=4)   message=trad('Très bien ! Tu maîtrises le sujet.');

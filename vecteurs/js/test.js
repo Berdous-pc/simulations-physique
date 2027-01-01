@@ -24,7 +24,10 @@ const scoreTest = () => test.points.reduce((a, b) => a + (b || 0), 0);
 //  Entrée et sortie
 // ══════════════════════════════════════════════════════════════════════
 
-function afficherOverlay(html) { $('test-modal-content').innerHTML = html; $('test-overlay').classList.add('visible'); }
+function afficherOverlay(html) {
+  $('test-modal-content').innerHTML = html; $('test-overlay').classList.add('visible');
+  $('test-modal-content').scrollTop = 0;      // la fenêtre précédente a pu être défilée
+}
 function fermerOverlay() { $('test-overlay').classList.remove('visible'); }
 
 // Classe du programme français : sans objet dans une autre langue
