@@ -1426,8 +1426,7 @@ main {
   z-index: 25;
   width: var(--fleche-l);
   height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);
-  border-width: 0 0 1px 1px;
-  border-bottom-left-radius: 7px;
+  border-width: 0 0 1.5px 1px;
 }
 body.sans-panneau #btn-deplier { display: flex; }
 #btn-panneau:hover, #btn-deplier:hover { background: #ccc8c0; color: #2a6aaa; }
@@ -1508,14 +1507,14 @@ body.sans-panneau #commandes-scene { display: flex; }
     grid-template-rows: auto minmax(0, 1fr);
   }
   #left-col, #tf-left-col { grid-column: 1; grid-row: 1; width: auto; height: 64vh; height: 64dvh; border-right: none; }
-  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 48px; }
+  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 54px; }
   body.sans-panneau #left-col, body.sans-panneau #tf-left-col { height: auto; }
   body.sans-panneau main::after { content: ''; grid-column: 1; grid-row: 2; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
 
-  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 46.5px; border-width: 0 0 0 1px; border-radius: 0; }
+  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 52.5px; border-width: 0 0 0 1px; }
   #btn-panneau svg, #btn-deplier svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas, vers le haut */
-  #commandes-scene, #commandes-scene.en-colonne { flex-direction: row; left: 6px !important; top: auto !important; bottom: 3px; gap: 6px; }
-  #commandes-scene button { min-width: 50px; }
+  #commandes-scene, #commandes-scene.en-colonne { flex-direction: row; left: 6px !important; top: auto !important; bottom: 0; height: 52.5px; align-items: center; gap: 6px; }   /* centrées sous le filet du bandeau */
+  #commandes-scene button { min-width: 50px; border: 1px solid rgba(60,50,30,0.22); box-shadow: none; }
   #commandes-scene .cmd-lecture { width: 66px; }
 
   #panel { grid-column: 1; grid-row: 2; height: auto; min-height: 0; border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }

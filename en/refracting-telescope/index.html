@@ -36,13 +36,17 @@
     <button class="canvas-btn canvas-btn-default" id="btn-reset-view"
             type="button" title="Return to the default framing">Default</button>
 
-    <div id="drag-hint">Drag the lenses along the optical axis — scroll to change the scale, drag the background to move around</div>
+    <div id="drag-hint"><span class="geste-souris">Drag the lenses along the optical axis — scroll to change the scale, drag the background to move around</span><span class="geste-doigt">Drag the lenses along the optical axis — pinch to change the scale, drag the background to move around</span></div>
     </div>
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
-   <div id="panel-body">
-
+    <div class="panel-tete">
       <div class="panel-title">Refracting telescope</div>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
+
+   <div id="panel-body">
       <div class="panel-section">
         <div class="section-title">System</div>
         <div class="mode-tabs">
@@ -214,6 +218,7 @@
 <script src="../../lunette/js/construction.js"></script>
 <script src="../../saisie/saisie.js"></script>
 <script src="../../lunette/js/ui.js"></script>
+<script src="../../lunette/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../lunette/js/aide-contenu.js"></script>
 <script src="../../export/export.js"></script>

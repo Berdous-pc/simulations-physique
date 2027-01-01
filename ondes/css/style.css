@@ -1105,8 +1105,7 @@ main {
   z-index: 15;
   width: var(--fleche-l);
   height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);   /* hauteur de la ligne des onglets */
-  border-width: 0 0 1px 1px;
-  border-bottom-left-radius: 7px;
+  border-width: 0 0 1.5px 1px;
 }
 body.sans-panneau #btn-deplier { display: flex; }
 #btn-panneau:hover, #btn-deplier:hover { background: #ccc8c0; color: #2a6aaa; }
@@ -1215,16 +1214,16 @@ body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; borde
   }
   #left-col { height: 50vh; height: 50dvh; }
   #left-col:not(.graph-hidden) { height: 66vh; height: 66dvh; }
-  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 48px; }
+  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 54px; }
   body.sans-panneau #left-col { height: auto; }
 
   main { --fleche-l: 48px; }
   body.sans-panneau main::after { content: ''; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
-  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 46.5px; border-width: 0 0 0 1px; border-radius: 0; }
+  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 52.5px; border-width: 0 0 0 1px; }
   /* Plus de repère dans la scène : Pause et RAZ se placent dans la barre */
   body.sans-panneau #anim-area { position: static; }
-  body.sans-panneau #left-col #anim-area #commandes-scene { left: 6px; right: auto; top: auto; bottom: 3px; gap: 8px; }
-  body.sans-panneau #left-col #anim-area #commandes-scene button { height: 40px; }
+  body.sans-panneau #left-col #anim-area #commandes-scene { left: 6px; right: auto; top: auto; bottom: 0; height: 52.5px; align-items: center; gap: 6px; }   /* centrées sous le filet du bandeau */
+  body.sans-panneau #left-col #anim-area #commandes-scene button { height: 40px; border: 1px solid rgba(60,50,30,0.22); box-shadow: none; }
   body.sans-panneau #left-col #anim-area #btn-scene-pause { width: 72px; }
   body.sans-panneau #left-col #anim-area #btn-scene-raz { width: 52px; }
   body.sans-panneau #tube-top-btns { padding-right: 6px; }

@@ -43,10 +43,14 @@
       <div id="test-retour" role="status" hidden></div>
     </div>
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
-    <div id="panel-body">
-
+    <div class="panel-tete">
       <div class="panel-title">Vectors</div>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
+
+    <div id="panel-body">
 
       <div id="bloc-explorer">
         <div class="panel-section">
@@ -126,6 +130,7 @@
 <script src="../../vecteurs/js/questions.js"></script>
 <script src="../../vecteurs/js/test.js"></script>
 <script src="../../vecteurs/js/ui.js"></script>
+<script src="../../vecteurs/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../vecteurs/js/aide-contenu.js"></script>
 <script src="../../vecteurs/js/sections-repliables.js"></script>

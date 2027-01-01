@@ -399,26 +399,25 @@ main {
   touch-action: manipulation;
   transition: background 0.12s, color 0.12s;
 }
-/* Le titre du panneau ne défile pas : la flèche reste à portée */
+/* Le titre du panneau ne défile pas : la flèche reste à portée. Même dessin
+   que la barre des onglets des autres pages, avec le titre pour seul onglet */
 #panel { position: relative; }
 .panel-tete {
+  display: flex;
   flex-shrink: 0;
-  margin: 0 clamp(8px, 1vw, 12px);
-  padding: clamp(8px, 1vw, 14px) calc(var(--fleche-l) - 6px) 0;
-  border-bottom: 1.5px solid #c8c0b4;
+  min-height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);
+  border-bottom: 1.5px solid #b0a898;
 }
-.panel-tete .panel-title { margin-bottom: 0; border-bottom: none; }
+.panel-tete .panel-title {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  margin: 0;
+  padding: 6px 4px;
+  border-bottom: none;
+}
 #panel #panel-body { padding-top: clamp(8px, 1vw, 12px); }
-#btn-panneau {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 5;
-  width: var(--fleche-l);
-  height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);
-  border-width: 0 0 1px 1px;
-  border-bottom-left-radius: 7px;
-}
+#btn-panneau { flex: 0 0 var(--fleche-l); border-left-width: 1px; }
 #btn-deplier {
   display: none;
   position: absolute;
@@ -427,8 +426,7 @@ main {
   z-index: 25;
   width: var(--fleche-l);
   height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);
-  border-width: 0 0 1px 1px;
-  border-bottom-left-radius: 7px;
+  border-width: 0 0 1.5px 1px;
 }
 body.sans-panneau #btn-deplier { display: flex; }
 #btn-panneau:hover, #btn-deplier:hover { background: #ccc8c0; color: #2a6aaa; }
@@ -508,18 +506,18 @@ body.sans-panneau #commandes-scene { display: flex; }
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  #left-col { width: auto; height: 50vh; height: 50dvh; border-right: none; }
-  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 48px; }
+  #left-col { grid-column: 1; grid-row: 1; width: auto; height: 50vh; height: 50dvh; border-right: none; }
+  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 54px; }
   body.sans-panneau #left-col { height: auto; }
-  body.sans-panneau main::after { content: ''; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
+  body.sans-panneau main::after { content: ''; grid-column: 1; grid-row: 2; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
 
-  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 46.5px; border-width: 0 0 0 1px; border-radius: 0; }
+  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 52.5px; border-width: 0 0 0 1px; }
   #btn-panneau svg, #btn-deplier svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas, vers le haut */
-  #commandes-scene, #commandes-scene.en-colonne { flex-direction: row; left: 6px !important; top: auto !important; bottom: 3px; gap: 6px; }
-  #commandes-scene button { min-width: 50px; }
+  #commandes-scene, #commandes-scene.en-colonne { flex-direction: row; left: 6px !important; top: auto !important; bottom: 0; height: 52.5px; align-items: center; gap: 6px; }   /* centrées sous le filet du bandeau */
+  #commandes-scene button { min-width: 50px; border: 1px solid rgba(60,50,30,0.22); box-shadow: none; }
   #commandes-scene .cmd-lecture { width: 66px; }
 
-  #panel { height: auto; min-height: 0; border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
+  #panel { grid-column: 1; grid-row: 2; height: auto; min-height: 0; border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
   .panel-main-tab, #panel .param-row label, #panel .param-value, #panel .btn { font-size: 14px; }
   #panel input[type="range"] { min-height: 26px; }
 }

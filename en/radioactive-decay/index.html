@@ -114,11 +114,13 @@
       </div>
     </div>
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
 
     <div class="panel-main-tabs">
       <button class="panel-main-tab active" id="tab-discret" onclick="setModePrincipal('discret')">Dice</button>
       <button class="panel-main-tab"        id="tab-continu" onclick="setModePrincipal('continu')">Continuous</button>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
     </div>
 
     <div id="panel-body">
@@ -319,6 +321,8 @@
 <script src="../../radioactivite/js/sim.js"></script>
 <script src="../../radioactivite/js/draw.js"></script>
 <script src="../../radioactivite/js/ui.js"></script>
+<script src="../../radioactivite/js/doigt.js"></script>
+<script src="../../radioactivite/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../radioactivite/js/aide-contenu.js"></script>
 <script src="../../radioactivite/js/sections-repliables.js"></script>

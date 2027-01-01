@@ -41,10 +41,14 @@
       <canvas id="canvas-fusee"></canvas>
     </div>
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
-    <div id="panel-body">
-
+    <div class="panel-tete">
       <div class="panel-title">Derivative of a function</div>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
+
+    <div id="panel-body">
       <div class="panel-section">
         <div class="section-title">Function</div>
         <div class="fon-select-wrap">
@@ -214,6 +218,8 @@
 <script src="../../derivee/js/graph.js"></script>
 <script src="../../derivee/js/fusee.js"></script>
 <script src="../../derivee/js/ui.js"></script>
+<script src="../../derivee/js/doigt.js"></script>
+<script src="../../derivee/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../derivee/js/aide-contenu.js"></script>
 <script src="../../derivee/js/sections-repliables.js"></script>

@@ -236,7 +236,6 @@
           <button class="btn btn-toggle-one" id="btn-zoom-becher" onclick="toggleZoomBecher()" title="Enlarged beaker"><span class="nom-long">Enlarged beaker</span><span class="nom-court">Beaker</span></button>
           <span class="barre-afficher-sep" id="sep-especes"></span>
           <button class="btn btn-toggle-one" id="btn-toggle-especes" onclick="toggleEspeces()" title="Molecules and ions"><span class="nom-long">Molecules and ions</span><span class="nom-court">Molecules</span></button>
-          <button type="button" id="btn-panneau" onclick="basculerPanneau()" aria-expanded="true" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg></button>
         </div>
       </div>
       <div id="titrage-test-phe-msg" style="display:none;">
@@ -346,10 +345,12 @@
       </div>
     </div>
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
     <div class="panel-main-tabs">
       <button class="panel-main-tab active" id="tab-principe" onclick="setOnglet('principe')">Principle</button>
       <button class="panel-main-tab"        id="tab-titrage"  onclick="setOnglet('titrage')">Titration</button>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
     </div>
     <div id="panel-body">
       <div class="panel-main-section visible" id="section-principe">
@@ -590,6 +591,7 @@
 <script src="../../titrage/js/graph.js"></script>
 <script src="../../titrage/js/mesures.js"></script>
 <script src="../../titrage/js/ui.js"></script>
+<script src="../../titrage/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../titrage/js/aide-contenu.js"></script>
 <script src="../../titrage/js/sections-repliables.js"></script>

@@ -33,7 +33,7 @@
 
     <div id="canvas-wrap">
     <canvas id="cv"></canvas>
-    <div id="drag-hint">Drag the object, lens or screen along the optical axis — scroll to change the scale</div>
+    <div id="drag-hint"><span class="geste-souris">Drag the object, lens or screen along the optical axis — scroll to change the scale</span><span class="geste-doigt">Drag the object, lens or screen along the optical axis — pinch to change the scale</span></div>
     <button class="canvas-btn canvas-btn-collapse" id="btn-obj-collapse"
             type="button" aria-expanded="true">−</button>
     <button class="canvas-btn canvas-btn-collapse" id="btn-img-collapse"
@@ -51,10 +51,14 @@
     </table>
     </div>
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
-   <div id="panel-body">
-
+    <div class="panel-tete">
       <div class="panel-title">Thin lenses</div>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
+
+   <div id="panel-body">
       <div class="panel-section">
         <div class="section-title">Display mode</div>
         <div class="mode-tabs mode-tabs-3">
@@ -253,6 +257,7 @@
 <script src="../../lentille/js/construction.js"></script>
 <script src="../../saisie/saisie.js"></script>
 <script src="../../lentille/js/ui.js"></script>
+<script src="../../lentille/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../lentille/js/aide-contenu.js"></script>
 <script src="../../export/export.js"></script>

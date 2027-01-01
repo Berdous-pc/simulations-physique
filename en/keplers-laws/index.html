@@ -59,6 +59,7 @@
     </div>
 
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
     <div class="panel-main-tabs">
       <button class="panel-main-tab active" id="tab-premiere-loi"
@@ -67,6 +68,7 @@
               onclick="setMainTab('deuxieme-loi')">2<sup>nd</sup> law <span class="tab-sub">Areas</span></button>
       <button class="panel-main-tab" id="tab-troisieme-loi"
               onclick="setMainTab('troisieme-loi')">3<sup>rd</sup> law <span class="tab-sub">Periods</span></button>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
     </div>
     <div id="panel-body">
       <div class="panel-main-section" id="section-premiere-loi">
@@ -403,6 +405,8 @@
 <script src="../../kepler/js/orbites.js"></script>
 <script src="../../kepler/js/graph.js"></script>
 <script src="../../kepler/js/ui.js"></script>
+<script src="../../kepler/js/doigt.js"></script>
+<script src="../../kepler/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../kepler/js/aide-contenu.js"></script>
 <script src="../../kepler/js/sections-repliables.js"></script>

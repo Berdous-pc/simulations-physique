@@ -34,6 +34,7 @@
     <div id="equations" style="display:none"></div>
 
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
 
     <div class="panel-main-tabs">
@@ -41,6 +42,7 @@
               onclick="setMainTab('oxydoreduction')">Redox reactions</button>
       <button class="panel-main-tab" id="tab-pile-electrolyse"
               onclick="setMainTab('pile-electrolyse')">Cells and electrolysis</button>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
     </div>
 
     <div id="panel-body">
@@ -274,6 +276,7 @@
 <script src="../../electrochimie/js/pile.js"></script>
 <script src="../../electrochimie/js/pile-loupe.js"></script>
 <script src="../../electrochimie/js/ui.js"></script>
+<script src="../../electrochimie/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../electrochimie/js/aide-contenu.js"></script>
 <script src="../../electrochimie/js/sections-repliables.js"></script>

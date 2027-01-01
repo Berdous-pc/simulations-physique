@@ -82,10 +82,14 @@
       </div>
     </div>
   </div>
+  <button type="button" id="btn-deplier" title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
-    <div id="panel-body">
+    <div class="panel-tete">
       <div class="panel-title">Electric circuits</div>
+      <button type="button" id="btn-panneau" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 12 12"><path d="M2.5 2l4 4-4 4M6.5 2l4 4-4 4"/></svg></button>
+    </div>
 
+    <div id="panel-body">
       <div class="panel-section">
         <div class="section-title">Controls</div>
         <div class="btn-stack">
@@ -181,6 +185,7 @@
 <script src="../../circuits-continu/js/prereglages.js"></script>
 <script src="../../circuits-continu/js/ui.js"></script>
 <script src="../../circuits-continu/js/export-image.js"></script>
+<script src="../../circuits-continu/js/panneau-repliable.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../circuits-continu/js/aide-contenu.js"></script>
 <script src="../../circuits-continu/js/sections-repliables.js"></script>
