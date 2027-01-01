@@ -434,7 +434,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="1"><strong>Type d'onde</strong></p>
       <p>Changer de type d'onde arrête l'émission en cours.</p>
       <p data-fleche="2"><strong>Émettre l'onde</strong> : en Impulsion, chaque clic envoie une nouvelle perturbation. En Sinusoïdale, le bouton lance puis arrête l'émission.</p>
-      <p data-fleche="3"><strong>Fréquence</strong> : elle se règle en Sinusoïdale.</p>`
+      <p data-fleche="3"><strong>Fréquence</strong> : elle se règle en Sinusoïdale.</p>
+      <p><strong>Petit écran</strong> : le type d'onde et les curseurs se trouvent dans le bouton Source.</p>`
   },
   {
     id: 'source-corde', titre: 'Source', onglets: ['corde'],
@@ -445,7 +446,8 @@ const RUBRIQUES_AIDE = [
       <p><strong>Périodique</strong> : le vibreur répète le même motif non sinusoïdal à chaque période.</p>
       <p><strong>Libre</strong> : la corde se secoue à la main. Faire glisser verticalement son extrémité avec la souris.</p>
       <p data-fleche="2"><strong>Émettre l'onde</strong> : en Impulsion, chaque clic envoie une nouvelle perturbation. En Sinusoïdale et en Périodique, le bouton lance puis arrête l'émission.</p>
-      <p data-fleche="3"><strong>Fréquence et amplitude</strong> : la fréquence se règle en Sinusoïdale et en Périodique.</p>`
+      <p data-fleche="3"><strong>Fréquence et amplitude</strong> : la fréquence se règle en Sinusoïdale et en Périodique.</p>
+      <p><strong>Petit écran</strong> : le type d'onde et les curseurs se trouvent dans le bouton Source.</p>`
   },
   {
     id: 'source-vagues', titre: 'Source', onglets: ['vagues'],
@@ -455,7 +457,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="1"><strong>Type d'onde</strong></p>
       <p data-fleche="2"><strong>Émettre l'onde</strong> : la source S, au centre du bassin, émet des ondes circulaires. En Sinusoïdale, le bouton lance puis arrête l'émission.</p>
       <p>Les vagues déjà émises poursuivent leur route après l'arrêt de la source.</p>
-      <p data-fleche="3"><strong>Fréquence et amplitude</strong> : la fréquence se règle en Sinusoïdale.</p>`
+      <p data-fleche="3"><strong>Fréquence et amplitude</strong> : la fréquence se règle en Sinusoïdale.</p>
+      <p><strong>Petit écran</strong> : le type d'onde et les curseurs se trouvent dans le bouton Source.</p>`
   },
 
   {
@@ -466,7 +469,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="1"><strong>Démarrer, arrêter, remettre à zéro</strong></p>
       <p data-fleche="2"><strong>Lancer le chronomètre avec la source</strong> : cocher Lier. Le chronomètre démarre au clic sur Activer.</p>
       <p data-fleche="3"><strong>Durée en périodes</strong> : elle demande une source périodique.</p>
-      <p data-fleche="4"><strong>Temps mesuré</strong> : c'est le temps de la simulation. Le chronomètre s'arrête avec la pause et suit la vitesse d'animation.</p>`
+      <p data-fleche="4"><strong>Temps mesuré</strong> : c'est le temps de la simulation. Le chronomètre s'arrête avec la pause et suit la vitesse d'animation.</p>
+      <p><strong>Petit écran</strong> : toucher le temps affiché pour trouver Lier et l'unité.</p>`
   },
 
   // ── Propriétés du milieu : propres à chaque onglet ──
@@ -530,7 +534,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="3"><strong>Déplacer une balise</strong> : la faire glisser le long du tube.</p>
       <p data-fleche="4"><strong>Les deux graphes à la fois</strong></p>
       <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur +, puis survoler la courbe.</p>
-      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>`
+      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>
+      <p><strong>Petit écran</strong> : les balises se trouvent dans le bouton Outils.</p>`
   },
   {
     id: 'graphe-corde', titre: 'Graphe et balises', onglets: ['corde'],
@@ -542,7 +547,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="3"><strong>Déplacer une balise</strong> : la faire glisser le long de la corde.</p>
       <p data-fleche="4"><strong>Les deux graphes à la fois</strong></p>
       <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur +, puis survoler la courbe.</p>
-      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>`
+      <p data-fleche="6"><strong>Agrandir le graphe</strong> : faire glisser la barre de séparation.</p>
+      <p><strong>Petit écran</strong> : les balises se trouvent dans le bouton Outils.</p>`
   },
   {
     id: 'graphe-vagues', titre: 'Graphe et balises', onglets: ['vagues'],
@@ -553,7 +559,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="2"><strong>Graphe temporel</strong> : hauteur de l'eau à l'endroit de chaque balise, au cours du temps. Allumer d'abord une balise, au-dessus de l'animation.</p>
       <p data-fleche="3"><strong>Déplacer une balise</strong> : la faire glisser n'importe où dans le bassin. Près de la ligne pointillée, elle s'y accroche.</p>
       <p data-fleche="4"><strong>Les deux graphes à la fois</strong></p>
-      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur +, puis survoler la courbe.</p>`
+      <p data-fleche="5"><strong>Lire une valeur</strong> : cliquer sur +, puis survoler la courbe.</p>
+      <p><strong>Petit écran</strong> : les balises se trouvent dans le bouton Outils.</p>`
   },
 
   {
@@ -574,7 +581,8 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="1"><strong>Colorier selon la pression</strong> : les zones en surpression virent au rose, celles en dépression au jaune.</p>
       <p data-fleche="2"><strong>Sélectionner des particules</strong> : cliquer sur ce bouton, puis dans le tube. Les particules proches du clic sont mises en évidence.</p>
       <p><strong>Ajouter ou retirer des particules</strong> : <kbd>Ctrl</kbd> + clic en ajoute, <kbd>Maj</kbd> + clic en retire.</p>
-      <p>La sélection est grisée tant que le coloriage selon la pression est actif.</p>`
+      <p>La sélection est grisée tant que le coloriage selon la pression est actif.</p>
+      <p><strong>Petit écran</strong> : ces commandes se trouvent dans le bouton Outils.</p>`
   },
   {
     id: 'vue-coupe', titre: 'Vue en coupe', onglets: ['vagues'],
@@ -583,7 +591,8 @@ const RUBRIQUES_AIDE = [
     html: `
       <p data-fleche="1"><strong>Vue en coupe</strong> : le bassin pivote pour montrer la surface de l'eau le long de l'axe.</p>
       <p data-fleche="1"><strong>Retour à la vue du dessus</strong></p>
-      <p data-fleche="2"><strong>Balises en vue en coupe</strong> : seules les balises posées sur l'axe, à droite de la source, restent affichées.</p>`
+      <p data-fleche="2"><strong>Balises en vue en coupe</strong> : seules les balises posées sur l'axe, à droite de la source, restent affichées.</p>
+      <p><strong>Petit écran</strong> : ces commandes se trouvent dans le bouton Outils.</p>`
   }
 ];
 

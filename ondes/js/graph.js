@@ -858,7 +858,10 @@ function _niceStep(range, targetTicks) {
 
 // Grille et labels Y
 function _drawGridY(ctx, yMin, yMax, px, py, pW, pH) {
-    var step  = _niceStep(yMax - yMin, 5);
+    // Graphe bas : moins de graduations, pour que les nombres ne se chevauchent pas
+    var n = 5, step;
+    do { step = _niceStep(yMax - yMin, n); }
+    while (step / (yMax - yMin) * pH < _gFontTick * 1.15 && --n >= 1);
     var start = Math.ceil(yMin / step) * step;
 
     ctx.font         = _gFontTick + 'px monospace';

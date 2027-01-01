@@ -1676,6 +1676,7 @@ function init() {
     // reborner — un plancher qui tenait dans l'ancienne hauteur peut ne
     // plus tenir dans la nouvelle.
     window.addEventListener('resize', function() {
+        _applySourceScale();
         applySplitFrac(splitFrac);
         scheduleResizeTube();
     });

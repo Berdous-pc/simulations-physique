@@ -181,223 +181,83 @@ function scheduleResizeTube() {
 // ══════════════════════════════════════════════════════════════════════
 //  Échelle de la colonne source
 // ══════════════════════════════════════════════════════════════════════
-// Sur petite fenêtre, la box source et le chronomètre étaient hors de
-// proportion avec le canvas, se faisaient rogner en haut et en bas, et
-// imposaient au splitter un plancher qui bornait d'autant la zone graphe.
+// Quand la scène perd de la hauteur, la box source et le chronomètre sont
+// réduits ensemble par un `transform: scale(var(--src-s))` posé sur
+// #source-col (cf. style.css), avec une largeur de mise en page fixe : leur
+// hauteur naturelle ne dépend pas du facteur, et l'échelle se calcule en une
+// division. Elle vaut 1 dès que tout tient.
 //
-// Ils sont donc réduits par un `transform: scale(var(--src-s))` posé sur
-// #source-col (cf. style.css), avec une largeur de mise en page fixe. Deux
-// conséquences qui font tout l'intérêt de ce choix :
-//   — la hauteur naturelle de la colonne ne dépend pas du facteur, donc
-//     l'échelle qui la fait tenir se calcule exactement, en une division ;
-//   — rien ne peut être oublié : le facteur porte sur la boîte entière, et
-//     non sur chaque taille de police ou marge prise séparément.
+// La réduction reste modérée : sur petite scène, la colonne laisse la place à
+// une barre à taille normale (classe .compact, cf. scene-compacte.js).
 //
-// L'échelle se calcule sur la hauteur MESURÉE de #anim-area, jamais sur celle
-// du viewport : tirer le splitter change la première sans toucher la seconde.
-// Elle vaut exactement 1 dès que tout tient sans réduction — l'aspect grand
-// écran est alors celui d'origine au pixel près.
+// La hauteur est MESURÉE sur #anim-area, jamais sur la fenêtre : tirer le
+// splitter change la première sans toucher la seconde.
 
-var CMD_SCENE_H   = 54;     // hauteur de #commandes-scene, marges comprises (px)
-var SRC_S_MIN     = 0.50;   // échelle minimale ; en dessous, la colonne est retirée
 var SRC_S_NOTITLE = 0.85;   // sous cette échelle, le titre « Source » est masqué
 
-// Part maximale de la row 2 que la box source peut occuper. C'est le réglage
-// qui gouverne les deux symptômes à la fois : en dessous de cette part elle ne
-// peut pas être rognée, et au-delà elle rapetisse au lieu de paraître énorme
-// face au canvas. Sur grand écran la box occupe environ 35 % de la row : le
-// facteur y vaut donc 1, sans rien changer à l'aspect d'origine.
+// Part maximale de la row 2 que la box source peut occuper : au-delà, elle
+// paraîtrait énorme face au canvas.
 var SRC_MAX_FILL = 0.55;
 
-var _srcScaleCur = 1;       // dernière échelle appliquée
-var _srcGoneCur  = false;   // colonne source retirée ?
+// Hauteur d'#anim-area en dessous de laquelle le splitter escamote la scène :
+// la barre compacte, plus de quoi voir encore l'onde.
+var ANIM_MIN_H = 114;
 
-// Hauteurs naturelles (échelle 1) de la colonne source, avec et sans le titre
-// « Source », et du chronomètre marge comprise. Elles ne dépendent pas du
-// facteur — la largeur de mise en page est fixe — mais de la largeur de la
-// colonne, de l'onglet et des clamp() en vw : d'où la mémoïsation par
-// largeur + onglet + largeur de fenêtre. Lire offsetHeight force le reflow,
-// donc les valeurs correspondent bien à l'état écrit juste avant.
-var _srcNat = { key: '', full: 0, noTitle: 0, chrono: 0 };
+var _srcScaleCur = 1;       // dernière échelle appliquée
+
+// Hauteurs naturelles (échelle 1) de la box source, avec et sans le titre
+// « Source ». Elles dépendent de la largeur de la colonne, de l'onglet et des
+// clamp() en vw : d'où la mémoïsation par onglet + largeur de fenêtre.
+var _srcNat = { key: '', full: 0, noTitle: 0 };
 
 function _sourceNatural(animArea) {
     var srcCol = document.getElementById('source-col');
-    var tab    = (typeof activeTab !== 'undefined') ? activeTab : '';
-    var chrono = document.getElementById('chrono-' + (tab || 'son'));
-    if (!srcCol) return _srcNat;
+    var key    = (typeof activeTab !== 'undefined' ? activeTab : '') + '|' + window.innerWidth;
+    if (!srcCol || _srcNat.key === key) return _srcNat;
 
-    var key = Math.round(animArea.getBoundingClientRect().width) + '|' +
-              (typeof activeTab !== 'undefined' ? activeTab : '') + '|' +
-              Math.round(window.innerWidth);
-    if (_srcNat.key === key) return _srcNat;
-
-    var hadTiny   = animArea.classList.contains('src-tiny');
-    var hadHidden = animArea.classList.contains('src-hidden');
-
-    // La mesure doit impérativement se faire colonne AFFICHÉE : masquée, elle
-    // mesurerait 0, ce qui la ferait juger « tient partout » et donc réafficher
-    // — puis remasquer au calcul suivant, indéfiniment.
-    animArea.classList.remove('src-hidden');
-
+    var hadTiny = animArea.classList.contains('src-tiny');
     animArea.classList.remove('src-tiny');
     var full = srcCol.offsetHeight;
-
     animArea.classList.add('src-tiny');
     var noTitle = srcCol.offsetHeight;
+    animArea.classList.toggle('src-tiny', hadTiny);
 
-    var chronoH = 0;
-    if (chrono && chrono.offsetParent !== null) {
-        var mb  = parseFloat(getComputedStyle(chrono).marginBottom) || 0;
-        chronoH = chrono.offsetHeight + mb;
-    }
-
-    animArea.classList.toggle('src-tiny',   hadTiny);
-    animArea.classList.toggle('src-hidden', hadHidden);
-
-    _srcNat = { key: key, full: full, noTitle: noTitle, chrono: chronoH };
+    _srcNat = { key: key, full: full, noTitle: noTitle };
     return _srcNat;
 }
 
-// Échelle à retenir pour une colonne de hauteur naturelle H, dans une zone
-// d'animation de hauteur animH. Renvoie { s, gone } : l'échelle, et si la
-// colonne doit être retirée faute de tenir à cette échelle.
-//
-// La grid de #anim-area a deux rows : row1 = auto (hauteur des boutons
-// balises), row2 = 1fr. La box source est centrée dans row2 ; le chronomètre
-// est posé juste au-dessus, en absolu, et peut déborder dans row1 — côté
-// colonne 1 celle-ci ne contient que #anim-source-spacer, qui est vide.
-//
-// Deux temps, et c'est ce qui rend la règle simple à énoncer :
-//
-//   1. l'échelle voulue — proportionnée à la place (SRC_MAX_FILL), jamais
-//      au-dessus de 1, et jamais en dessous de SRC_S_MIN, qui est un vrai
-//      minimum : en dessous, la colonne n'est plus ni lisible ni cliquable ;
-//   2. tient-elle à cette échelle ? Deux conditions, sans quoi elle dépasserait
-//      de la zone et se ferait rogner :
-//        (a) box :    H·s ≤ row2H
-//        (b) chrono : B·s ≤ btnH + (row2H − H·s)/2
-//      Si non, `gone`.
-function _srcFitFor(animH, btnH, H, B) {
-    var row2H = animH - btnH;
-    if (H <= 0)     return { s: 1, gone: false };   // colonne vide : rien à faire tenir
-    if (row2H <= 0) return { s: SRC_S_MIN, gone: true };
-
-    var s    = Math.min(1, Math.max(SRC_MAX_FILL * row2H / H, SRC_S_MIN));
-    var gone = (H * s > row2H) ||
-               (B > 0 && B * s > btnH + (row2H - H * s) / 2);
-
-    return { s: s, gone: gone };
-}
-
-// Hauteur d'#anim-area à partir de laquelle la colonne source (sans son
-// titre — c'est la version qui compte près du seuil) tient encore à
-// SRC_S_MIN. Résolution analytique des deux mêmes contraintes que
-// _srcFitFor, prises à s = SRC_S_MIN : c'est la branche qui s'applique
-// effectivement au voisinage du seuil, puisque le terme de proportion
-// (SRC_MAX_FILL) y est toujours inférieur au plancher.
-function _srcMinAnimH(nat, btnH) {
-    var H = nat.noTitle, B = nat.chrono;
-    if (H <= 0) return -Infinity;   // colonne vide : elle ne fait jamais loi
-
-    var row2Min = Math.max(H * SRC_S_MIN,
-                           2 * B * SRC_S_MIN - 2 * btnH + H * SRC_S_MIN);
-    return btnH + row2Min;
-}
-
-function _srcBtnH() {
-    var topBtns = document.getElementById('tube-top-btns');
-    return topBtns ? topBtns.offsetHeight : 36;
-}
-
-// Hauteur d'#anim-area en dessous de laquelle la zone n'a plus rien
-// d'exploitable à montrer — et c'est LE SEUL seuil de toute la zone
-// d'animation : boîte et canvas s'escamotent ensemble, exactement à cette
-// hauteur, jamais l'un avant l'autre.
-//
-// C'est le point qui a fait défaut aux versions précédentes : la box source
-// avait son propre seuil (issu de _srcFitFor) et le canvas le sien (une
-// constante indépendante, la hauteur minimale du tube) — deux critères
-// distincts, donc deux hauteurs de disparition différentes, avec une bande
-// intermédiaire où l'un avait disparu et pas l'autre.
-//
-// Ici, le seuil est le plus haut des deux besoins :
-//   — le tube doit rester dessinable (rangée des boutons balises + 28 px,
-//     cf. _minUsefulAnimHeight) ;
-//   — la colonne source doit tenir à SRC_S_MIN (cf. _srcMinAnimH).
-// En pratique c'est presque toujours la colonne source qui est la plus
-// exigeante des deux ; le max garde le calcul correct même si un onglet aux
-// proportions différentes inversait un jour ce constat.
-function _animHideThreshold(animArea) {
-    var nat  = _sourceNatural(animArea);
-    var btnH = _srcBtnH();
-    return Math.max(_minUsefulAnimHeight(btnH), _srcMinAnimH(nat, btnH));
-}
-
-// Applique l'échelle correspondant à la place disponible.
+// Applique la présentation puis l'échelle correspondant à la place disponible.
 function _applySourceScale() {
     var animArea = document.getElementById('anim-area');
     if (!animArea) return;
     var h = animArea.getBoundingClientRect().height;
     if (h <= 0) return;   // zone masquée : on garde l'état courant
 
-    var nat  = _sourceNatural(animArea);
-    var btnH = _srcBtnH();
+    var change  = majModeScene();
+    var compact = animArea.classList.contains('compact');
+    var s = 1, tiny = false;
 
-    // En dessous du seuil unifié, la box est retirée avec le reste de la
-    // zone — sans même tester _srcFitFor : c'est le même critère qui a déjà
-    // décidé, en amont, de la hauteur d'#anim-area (cf. _snapAnimHeight).
-    // Le test de repli ci-dessous (fit.gone) ne couvre que le cas où
-    // #anim-area a atteint cette hauteur par un autre chemin que le snap —
-    // la répartition par défaut de clearSplitSizes, en zone très exiguë.
-    var gone = h < _animHideThreshold(animArea);
-    var s, hide;
-
-    if (gone) {
-        s = SRC_S_MIN;
-        hide = true;
-    } else {
-        // Titre visible d'abord. S'il faut descendre sous le seuil — ou si
-        // la colonne ne tient pas —, on le masque et on recalcule :
-        // récupérer sa hauteur peut suffire à faire tenir le reste, et vaut
-        // mieux que de tout retirer.
-        var fit = _srcFitFor(h, btnH, nat.full, nat.chrono);
-        hide    = (fit.gone || fit.s < SRC_S_NOTITLE) && nat.noTitle < nat.full;
-        if (hide) fit = _srcFitFor(h, btnH, nat.noTitle, nat.chrono);
-
-        s    = fit.s;
-        gone = fit.gone;   // filet de sécurité, cf. commentaire ci-dessus
+    if (!compact) {
+        var nat   = _sourceNatural(animArea);
+        var place = SRC_MAX_FILL * (h - document.getElementById('tube-top-btns').offsetHeight);
+        // Titre visible d'abord ; s'il faut trop réduire, on récupère sa hauteur
+        s    = Math.min(1, place / nat.full);
+        tiny = s < SRC_S_NOTITLE;
+        if (tiny) s = Math.min(1, place / nat.noTitle);
     }
-
     animArea.style.setProperty('--src-s', s.toFixed(3));
-    animArea.classList.toggle('src-tiny', hide && !gone);
-    animArea.classList.toggle('src-hidden', gone);
+    animArea.classList.toggle('src-tiny', tiny);
 
-    // Place sous la box source pour Pause et RAZ (#commandes-scene, panneau
-    // replié) : sans elle, ces boutons passent sur la ligne des balises.
-    // Même règle dans les trois onglets, pour qu'ils y restent au même endroit.
-    var placeSous = (h - btnH - (hide ? nat.noTitle : nat.full) * s) / 2;
-    animArea.classList.toggle('commandes-en-haut', gone || placeSous < CMD_SCENE_H);
-
-    // La largeur de la colonne source suit l'échelle, et tombe à zéro quand
-    // elle est retirée : le canvas change donc de largeur, et doit être
-    // redessiné.
-    if (Math.abs(s - _srcScaleCur) > 0.002 || gone !== _srcGoneCur) {
+    // La largeur de la colonne suit l'échelle, et la barre prend sa place au-dessus
+    // du canvas : sa taille change, il doit être redessiné.
+    if (change || Math.abs(s - _srcScaleCur) > 0.002) {
         _srcScaleCur = s;
-        _srcGoneCur  = gone;
         scheduleResizeTube();
     }
 }
 
-// Rangée des boutons balises, plus la hauteur sans laquelle le tube n'est
-// plus dessinable (cf. MIN_TUBE_CANVAS_H). Un des deux besoins combinés par
-// _animHideThreshold — voir ce commentaire pour le pourquoi de l'unification.
-function _minUsefulAnimHeight(btnH) {
-    return Math.ceil(btnH + MIN_TUBE_CANVAS_H);
-}
-
 // Hauteur retenue pour la zone d'animation : bornée par le maximum, et
-// escamotée d'un coup sous le seuil unifié (cf. _animHideThreshold) — jamais
-// la box source seule, jamais le canvas seul.
+// escamotée d'un coup sous ANIM_MIN_H.
 function _snapAnimHeight(animH, bounds) {
     if (animH < bounds.hideBelow) return 0;
     return Math.min(bounds.maxAnim, animH);
@@ -474,7 +334,6 @@ function _resetSplitFracToDefault() {
 // Renvoie null si la colonne gauche n'est pas mesurable.
 function _splitBounds() {
     var leftCol  = document.getElementById('left-col');
-    var animArea = document.getElementById('anim-area');
     if (!leftCol) return null;
 
     var totalH    = leftCol.getBoundingClientRect().height;
@@ -484,7 +343,7 @@ function _splitBounds() {
     return {
         total:     totalH,
         avail:     totalH - splitterH,   // place réellement partageable
-        hideBelow: animArea ? _animHideThreshold(animArea) : 0,
+        hideBelow: ANIM_MIN_H,
         maxAnim:   totalH - splitterH - minGraph
     };
 }

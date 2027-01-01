@@ -55,7 +55,9 @@ var COUPE_SRC_ARROW_HALF  = 4;
 function _syncCoupeLeftMargin(w) {
     var need = COUPE_LEFT_MARGIN_MIN;
     var col  = document.getElementById('source-col');
-    if (col && col.offsetParent !== null) {
+    // Petite scène : la source est dans la barre du haut, pas au bord gauche
+    var barre = document.getElementById('anim-area').classList.contains('compact');
+    if (col && !barre && col.offsetParent !== null) {
         var cs = getComputedStyle(col);
         var ml = parseFloat(cs.marginLeft)  || 0;
         var mr = parseFloat(cs.marginRight) || 0;
@@ -1075,6 +1077,9 @@ function _drawVaguesTicks(ctx, W, H, srcX, yLevel, refWidth, leftAlpha) {
             if (sign > 0 ? px > W + 1 : px < -1) break;
             _vaguesTick(ctx, px, yLevel, HALF, 4.5, 2, 0.95);
             var txt = (sign < 0 ? '\u2212' : '') + d.toFixed(decimals).replace('.', I18n.virgule);
+            // Trop près du bord, le nombre serait coupé : la graduation reste seule
+            var demi = ctx.measureText(txt).width / 2 + 2;
+            if (px - demi < 0 || px + demi > W) continue;
             ctx.strokeStyle = VAGUES_TICK_HALO;
             ctx.lineWidth   = Math.max(3, fs * 0.3);
             ctx.strokeText(txt, px, yLevel + HALF + 3);

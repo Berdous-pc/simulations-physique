@@ -157,7 +157,8 @@ function _srcClear(s) {
 // Écrit un échantillon : d = déplacement émis, cAdvance = célérité courante
 // dans l'unité de longueur de l'onglet (m/s pour la Corde, cm/s pour le Son).
 // aux / aux2 = grandeurs auxiliaires figées à l'émission, propres à l'onglet.
-// Le Son range le nombre d'onde dans aux (cf. stepSourceSon) ; les Vagues y
+// Le Son range le nombre d'onde dans aux et l'amplitude de référence de ΔP dans
+// aux2 (cf. stepSourceSon) ; les Vagues y
 // rangent la quadrature de la source et, dans aux2, l'amplitude du curseur au
 // moment de l'émission (cf. stepSourceVagues). La Corde n'en a pas l'usage.
 function _srcPush(s, t, d, cAdvance, aux, aux2) {
@@ -495,6 +496,7 @@ var sim = {
     lastEmitT : -1e9,
     srcKHi     : 0,   // plus grand k encore présent dans le tube (cf. sonFinestFeaturePx)
     srcKSmooth : 0,   // k émis, relaxé (cf. stepSourceSon) ; 0 = à recaler
+    srcEmitting      : false,  // la source son émettait au pas précédent
 
     // ── Paramètres physiques du milieu ───────────────────────────────
     freq        : 0.75,           // fréquence de la sinusoïdale (Hz)
@@ -657,9 +659,11 @@ function stepSourceSon(t) {
     // → démarre à 0, monte doucement, revient à 0 en T (enveloppe demi-cosinus).
     // Sa dérivée spatiale (= ΔP dans le graphe) est un sinus pur sur [0, 2π] :
     // compression (+) puis détente (−), exactement 1 période propre.
+    var impulsion = false;
     for (var i = 0; i < sim.impulses.length; i++) {
         var tau = t - sim.impulses[i].startTime;
         if (tau >= 0 && tau <= T_IMPULSE_SON) {
+            impulsion = true;
             d += (1 - Math.cos(2 * Math.PI * tau / T_IMPULSE_SON)) / 2;
         }
     }
@@ -696,14 +700,18 @@ function stepSourceSon(t) {
     if (!(sim.srcKSmooth > 0)) sim.srcKSmooth = kTarget;
     // Silence : on RECALE au lieu de relaxer. Sans ça, une émission reprise
     // après une pause héritait du k de la précédente et démarrait avec un gain
-    // faux le temps de la relaxation.
+    // faux le temps de la relaxation. Le premier pas d'une émission recale
+    // aussi : au repos, la cible suit le curseur f, pas la durée d'une
+    // impulsion, et le pic de celle-ci dépassait 1 sur le graphe ΔP. Le
+    // déplacement part de 0 : ce saut de k ne fait aucune marche dans u(x).
     var emitting = (sim.sonEmitMode !== null) || (d !== 0);
-    if (!emitting) {
+    if (!emitting || !sim.srcEmitting) {
         sim.srcKSmooth = kTarget;
     } else if (kTarget > 0) {
         sim.srcKSmooth += (kTarget - sim.srcKSmooth) *
                           (1 - Math.exp(-SRC_DT / SRC_K_TAU));
     }
+    sim.srcEmitting = emitting;
     var k_cm = sim.srcKSmooth;
 
     // ── Enveloppe « attaque immédiate, relâchement lent » sur k ────────
@@ -717,7 +725,14 @@ function stepSourceSon(t) {
         sim.srcKHi += (k_cm - sim.srcKHi) * (1 - Math.exp(-SRC_DT * cross));
     }
 
-    _srcPush(sim, t, d, sim.c_cms, k_cm);
+    // ── Amplitude de référence de ΔP, figée elle aussi à l'émission ────
+    // Le déplacement d'une impulsion va de 0 à 1 : son amplitude vaut 1/2, et
+    // celle d'une sinusoïde 1. La lire dans le mode courant doublait sur le
+    // graphe une sinusoïde encore dans le tube quand on lançait une impulsion
+    // derrière elle. env assure le passage si la sinusoïde finit de s'éteindre.
+    var aRef = impulsion ? (1 + env) / 2 : 1;
+
+    _srcPush(sim, t, d, sim.c_cms, k_cm, aRef);
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -1014,7 +1029,7 @@ function waveDeltaP(x_px, t_sim, sNow) {
     var k_cm = smp.a;
     if (k_cm <= 0) return 0;
 
-    var aEff = (sim.sourceMode === 'impulse') ? sim.memAmplitude / 2 : sim.memAmplitude;
+    var aEff = sim.memAmplitude * smp.b;   // amplitude de référence, figée elle aussi
     var kEff = k_cm * cmPerPx;   // rad/px
 
     // ── Pas h adaptatif ───────────────────────────────────────────────
@@ -2041,9 +2056,8 @@ var SON_DPX_PTS_MIN    = 300;
 var SON_DPX_PTS_MAX    = 4000;
 
 // Le champ ne dépend plus que de l'historique émis (srcSeq), de la géométrie
-// et de l'atténuation. La normalisation de ΔP, elle, reste calée sur les
-// réglages courants (cf. waveDeltaP) : d'où la présence de freq, K et
-// sourceMode, qui changent l'échelle du tracé sans toucher au champ.
+// et de l'atténuation. freq et sourceMode n'y figurent que pour le nombre de
+// points du tracé (cf. updateDpxData).
 function _dpxSignature() {
     var s = sim;
     return s.srcSeq + '|' + s.simTime + '|' + s.tubeLength + '|' + s.c_sim + '|' +

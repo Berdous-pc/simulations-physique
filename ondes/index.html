@@ -52,6 +52,10 @@
 
       <!-- Ligne 1 col 2 : boutons balises/sélection, alignés à droite -->
       <div id="tube-top-btns">
+        <!-- Scène étroite : les boutons se rangent dans ce menu (scene-compacte.js) -->
+        <button type="button" id="btn-outils" aria-expanded="false" aria-controls="outils-liste"
+                onclick="basculerMenuSceneOndes('outils')">Outils ▾</button>
+        <div id="outils-liste">
         <!-- Boutons Son uniquement -->
         <button class="btn-tube-top son-only"
                 id="btn-pressure-color" onclick="togglePressureColor()">
@@ -75,6 +79,7 @@
                 id="btn-beacon2" onclick="toggleBeaconActive(2)">
           Balise 2
         </button>
+        </div><!-- fin #outils-liste -->
       </div>
 
       <!-- Seconde bande, posée sous la précédente : n'apparaît qu'en onglet
@@ -100,9 +105,10 @@
              CLASSES et non des ids : elles se répètent d'une box à l'autre,
              ce qu'un id ne peut pas faire. -->
         <div class="chrono-box" id="chrono-son">
-          <div class="chrono-display">
+          <div class="chrono-display" onclick="basculerMenuSceneOndes('chrono')">
             <span class="chrono-value" id="chrono-value-son">0,00</span>
             <span class="chrono-unit-lbl" id="chrono-unit-lbl-son">s</span>
+            <button type="button" class="chrono-plus" aria-expanded="false" title="Réglages du chronomètre" aria-label="Réglages du chronomètre">▾</button>
           </div>
           <div class="chrono-ctrl">
             <button class="chrono-btn" id="btn-chrono-start-son"
@@ -111,6 +117,7 @@
                     points="3.5,2 10,6 3.5,10"/></svg></button>
             <button class="chrono-btn" id="btn-chrono-reset-son"
                     onclick="resetChrono('son')" title="Remettre le chronomètre à zéro">⟲</button>
+            <span class="chrono-options">
             <label class="chrono-link"
                    title="Lier le déclenchement du chronomètre à l'activation de la source.">
               <input type="checkbox" id="chk-chrono-link-son">Lier
@@ -123,13 +130,15 @@
                       onclick="setChronoUnit('son', 'T')"
                       title="Compter en multiples de la période T">T</button>
             </span>
+            </span>
           </div>
         </div>
 
         <div class="chrono-box" id="chrono-corde" style="display:none;">
-          <div class="chrono-display">
+          <div class="chrono-display" onclick="basculerMenuSceneOndes('chrono')">
             <span class="chrono-value" id="chrono-value-corde">0,00</span>
             <span class="chrono-unit-lbl" id="chrono-unit-lbl-corde">s</span>
+            <button type="button" class="chrono-plus" aria-expanded="false" title="Réglages du chronomètre" aria-label="Réglages du chronomètre">▾</button>
           </div>
           <div class="chrono-ctrl">
             <button class="chrono-btn" id="btn-chrono-start-corde"
@@ -138,6 +147,7 @@
                     points="3.5,2 10,6 3.5,10"/></svg></button>
             <button class="chrono-btn" id="btn-chrono-reset-corde"
                     onclick="resetChrono('corde')" title="Remettre le chronomètre à zéro">⟲</button>
+            <span class="chrono-options">
             <label class="chrono-link"
                    title="Lier le déclenchement du chronomètre à l'activation de la source.">
               <input type="checkbox" id="chk-chrono-link-corde">Lier
@@ -150,13 +160,15 @@
                       onclick="setChronoUnit('corde', 'T')"
                       title="Compter en multiples de la période T">T</button>
             </span>
+            </span>
           </div>
         </div>
 
         <div class="chrono-box" id="chrono-vagues" style="display:none;">
-          <div class="chrono-display">
+          <div class="chrono-display" onclick="basculerMenuSceneOndes('chrono')">
             <span class="chrono-value" id="chrono-value-vagues">0,00</span>
             <span class="chrono-unit-lbl" id="chrono-unit-lbl-vagues">s</span>
+            <button type="button" class="chrono-plus" aria-expanded="false" title="Réglages du chronomètre" aria-label="Réglages du chronomètre">▾</button>
           </div>
           <div class="chrono-ctrl">
             <button class="chrono-btn" id="btn-chrono-start-vagues"
@@ -165,6 +177,7 @@
                     points="3.5,2 10,6 3.5,10"/></svg></button>
             <button class="chrono-btn" id="btn-chrono-reset-vagues"
                     onclick="resetChrono('vagues')" title="Remettre le chronomètre à zéro">⟲</button>
+            <span class="chrono-options">
             <label class="chrono-link"
                    title="Lier le déclenchement du chronomètre à l'activation de la source.">
               <input type="checkbox" id="chk-chrono-link-vagues">Lier
@@ -176,6 +189,7 @@
               <button class="chrono-unit" id="btn-chrono-unit-T-vagues"
                       onclick="setChronoUnit('vagues', 'T')"
                       title="Compter en multiples de la période T">T</button>
+            </span>
             </span>
           </div>
         </div>
@@ -189,12 +203,13 @@
                     onclick="toggleSourceActiveSon()">
               Activer
             </button>
+          </div>
+          <div class="source-reglages">
             <select class="select-mode" id="sel-mode-son"
                     onchange="onSourceModeChangeSon()">
               <option value="impulse">Impulsion</option>
               <option value="sinus">Sinusoïdale</option>
             </select>
-          </div>
           <div class="param-row" id="freq-row">
             <label>
               Fréquence
@@ -209,6 +224,7 @@
                    min="0.25" max="2.5" step="0.05" value="0.75"
                    oninput="onSliderFreq(this.value)">
           </div>
+          </div><!-- fin .source-reglages -->
         </div><!-- fin #source-son -->
 
         <!-- Source Corde (visible quand tab Corde actif) -->
@@ -219,6 +235,8 @@
                     onclick="toggleSourceActiveCorde()">
               Activer
             </button>
+          </div>
+          <div class="source-reglages">
             <select class="select-mode" id="sel-mode-corde"
                     onchange="onSourceModeChangeCorde(this.value)">
               <option value="impulse">Impulsion</option>
@@ -226,7 +244,6 @@
               <option value="periodic">Périodique</option>
               <option value="free">Libre</option>
             </select>
-          </div>
           <div class="param-row" id="freq-row-corde">
             <label>
               Fréquence
@@ -245,6 +262,7 @@
                    min="1" max="5" step="0.1" value="2"
                    oninput="onSliderAmplCorde(this.value)">
           </div>
+          </div><!-- fin .source-reglages -->
         </div><!-- fin #source-corde -->
 
         <!-- Source Vagues — Impulsion sélectionnée par défaut, source à l'arrêt :
@@ -257,12 +275,13 @@
                     onclick="toggleSourceActiveVagues()">
               Activer
             </button>
+          </div>
+          <div class="source-reglages">
             <select class="select-mode" id="sel-mode-vagues"
                     onchange="onSourceModeChangeVagues()">
               <option value="impulse" selected>Impulsion</option>
               <option value="sinus">Sinusoïdale</option>
             </select>
-          </div>
           <div class="param-row" id="freq-row-vagues">
             <label>
               Fréquence
@@ -281,8 +300,12 @@
                    min="0.5" max="3.0" step="0.1" value="2.0"
                    oninput="onSliderAmplVagues(this.value)">
           </div>
+          </div><!-- fin .source-reglages -->
         </div><!-- fin #source-vagues -->
 
+        <!-- Petite scène : ouvre les réglages de la source -->
+        <button type="button" id="btn-source-menu" aria-expanded="false"
+                onclick="basculerMenuSceneOndes('source')">Source ▾</button>
       </div><!-- fin #source-box -->
 
       </div><!-- fin #source-col -->
@@ -830,10 +853,11 @@
 </main>
 
 <!-- ════════════════════════════════════════════════
-     Ordre de chargement : sim → tube → graph → ui
+     Ordre de chargement : sim → scene-compacte → tube → graph → ui
 ════════════════════════════════════════════════ -->
 <script src="../i18n/i18n.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/scene-compacte.js"></script>
 <script src="js/tube.js"></script>
 <script src="js/graph.js"></script>
 <script src="js/vagues.js"></script>

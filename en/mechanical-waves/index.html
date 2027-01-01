@@ -36,6 +36,9 @@
     <div id="anim-area">
       <div id="anim-source-spacer"></div>
       <div id="tube-top-btns">
+        <button type="button" id="btn-outils" aria-expanded="false" aria-controls="outils-liste"
+                onclick="basculerMenuSceneOndes('outils')">Tools ▾</button>
+        <div id="outils-liste">
         <button class="btn-tube-top son-only"
                 id="btn-pressure-color" onclick="togglePressureColor()">
           Colour by pressure
@@ -56,6 +59,7 @@
                 id="btn-beacon2" onclick="toggleBeaconActive(2)">
           Marker 2
         </button>
+        </div>
       </div>
       <div id="orbites-btns">
         <button class="btn-tube-top" id="btn-orbites-vagues"
@@ -66,9 +70,10 @@
       </div>
       <div id="source-col">
         <div class="chrono-box" id="chrono-son">
-          <div class="chrono-display">
+          <div class="chrono-display" onclick="basculerMenuSceneOndes('chrono')">
             <span class="chrono-value" id="chrono-value-son">0.00</span>
             <span class="chrono-unit-lbl" id="chrono-unit-lbl-son">s</span>
+            <button type="button" class="chrono-plus" aria-expanded="false" title="Stopwatch settings" aria-label="Stopwatch settings">▾</button>
           </div>
           <div class="chrono-ctrl">
             <button class="chrono-btn" id="btn-chrono-start-son"
@@ -77,6 +82,7 @@
                     points="3.5,2 10,6 3.5,10"/></svg></button>
             <button class="chrono-btn" id="btn-chrono-reset-son"
                     onclick="resetChrono('son')" title="Reset the stopwatch">⟲</button>
+            <span class="chrono-options">
             <label class="chrono-link"
                    title="Start the stopwatch together with the source.">
               <input type="checkbox" id="chk-chrono-link-son">Link
@@ -89,13 +95,15 @@
                       onclick="setChronoUnit('son', 'T')"
                       title="Measure in multiples of the period T">T</button>
             </span>
+            </span>
           </div>
         </div>
 
         <div class="chrono-box" id="chrono-corde" style="display:none;">
-          <div class="chrono-display">
+          <div class="chrono-display" onclick="basculerMenuSceneOndes('chrono')">
             <span class="chrono-value" id="chrono-value-corde">0.00</span>
             <span class="chrono-unit-lbl" id="chrono-unit-lbl-corde">s</span>
+            <button type="button" class="chrono-plus" aria-expanded="false" title="Stopwatch settings" aria-label="Stopwatch settings">▾</button>
           </div>
           <div class="chrono-ctrl">
             <button class="chrono-btn" id="btn-chrono-start-corde"
@@ -104,6 +112,7 @@
                     points="3.5,2 10,6 3.5,10"/></svg></button>
             <button class="chrono-btn" id="btn-chrono-reset-corde"
                     onclick="resetChrono('corde')" title="Reset the stopwatch">⟲</button>
+            <span class="chrono-options">
             <label class="chrono-link"
                    title="Start the stopwatch together with the source.">
               <input type="checkbox" id="chk-chrono-link-corde">Link
@@ -116,13 +125,15 @@
                       onclick="setChronoUnit('corde', 'T')"
                       title="Measure in multiples of the period T">T</button>
             </span>
+            </span>
           </div>
         </div>
 
         <div class="chrono-box" id="chrono-vagues" style="display:none;">
-          <div class="chrono-display">
+          <div class="chrono-display" onclick="basculerMenuSceneOndes('chrono')">
             <span class="chrono-value" id="chrono-value-vagues">0.00</span>
             <span class="chrono-unit-lbl" id="chrono-unit-lbl-vagues">s</span>
+            <button type="button" class="chrono-plus" aria-expanded="false" title="Stopwatch settings" aria-label="Stopwatch settings">▾</button>
           </div>
           <div class="chrono-ctrl">
             <button class="chrono-btn" id="btn-chrono-start-vagues"
@@ -131,6 +142,7 @@
                     points="3.5,2 10,6 3.5,10"/></svg></button>
             <button class="chrono-btn" id="btn-chrono-reset-vagues"
                     onclick="resetChrono('vagues')" title="Reset the stopwatch">⟲</button>
+            <span class="chrono-options">
             <label class="chrono-link"
                    title="Start the stopwatch together with the source.">
               <input type="checkbox" id="chk-chrono-link-vagues">Link
@@ -143,6 +155,7 @@
                       onclick="setChronoUnit('vagues', 'T')"
                       title="Measure in multiples of the period T">T</button>
             </span>
+            </span>
           </div>
         </div>
 
@@ -154,12 +167,13 @@
                     onclick="toggleSourceActiveSon()">
               Turn on
             </button>
+          </div>
+          <div class="source-reglages">
             <select class="select-mode" id="sel-mode-son"
                     onchange="onSourceModeChangeSon()">
               <option value="impulse">Pulse</option>
               <option value="sinus">Sinusoidal</option>
             </select>
-          </div>
           <div class="param-row" id="freq-row">
             <label>
               Frequency
@@ -169,6 +183,7 @@
                    min="0.25" max="2.5" step="0.05" value="0.75"
                    oninput="onSliderFreq(this.value)">
           </div>
+          </div>
         </div>
         <div id="source-corde" style="display:none;">
           <div class="section-title">Source</div>
@@ -177,6 +192,8 @@
                     onclick="toggleSourceActiveCorde()">
               Turn on
             </button>
+          </div>
+          <div class="source-reglages">
             <select class="select-mode" id="sel-mode-corde"
                     onchange="onSourceModeChangeCorde(this.value)">
               <option value="impulse">Pulse</option>
@@ -184,7 +201,6 @@
               <option value="periodic">Periodic</option>
               <option value="free">By hand</option>
             </select>
-          </div>
           <div class="param-row" id="freq-row-corde">
             <label>
               Frequency
@@ -203,6 +219,7 @@
                    min="1" max="5" step="0.1" value="2"
                    oninput="onSliderAmplCorde(this.value)">
           </div>
+          </div>
         </div>
         <div id="source-vagues" style="display:none;">
           <div class="section-title">Source</div>
@@ -211,12 +228,13 @@
                     onclick="toggleSourceActiveVagues()">
               Turn on
             </button>
+          </div>
+          <div class="source-reglages">
             <select class="select-mode" id="sel-mode-vagues"
                     onchange="onSourceModeChangeVagues()">
               <option value="impulse" selected>Pulse</option>
               <option value="sinus">Sinusoidal</option>
             </select>
-          </div>
           <div class="param-row" id="freq-row-vagues">
             <label>
               Frequency
@@ -235,8 +253,10 @@
                    min="0.5" max="3.0" step="0.1" value="2.0"
                    oninput="onSliderAmplVagues(this.value)">
           </div>
+          </div>
         </div>
-
+        <button type="button" id="btn-source-menu" aria-expanded="false"
+                onclick="basculerMenuSceneOndes('source')">Source ▾</button>
       </div>
 
       </div>
@@ -677,6 +697,7 @@
 <script src="../../i18n/en.js"></script>
 <script src="../../ondes/i18n/en.js"></script>
 <script src="../../ondes/js/sim.js"></script>
+<script src="../../ondes/js/scene-compacte.js"></script>
 <script src="../../ondes/js/tube.js"></script>
 <script src="../../ondes/js/graph.js"></script>
 <script src="../../ondes/js/vagues.js"></script>

@@ -105,13 +105,8 @@ dans les deux autres onglets — bord gauche, centré verticalement — pendant 
 le canvas reste en pleine largeur.
 
 Ce qui disparaît ainsi, c'est la négociation de **largeur** : la colonne ne
-prend plus rien au canvas. La contrainte de **hauteur** reste entière —
-`.src-hidden #source-col { display: none }` s'applique toujours, et
-`_applySourceScale` rapetisse puis escamote la colonne comme ailleurs. C'est
-d'ailleurs le seul endroit où `.src-hidden` et `.vagues-layout` peuvent
-coexister sur le même élément : `.src-hidden` est déclaré **avant**
-`.vagues-layout` pour que celle-ci garde la priorité à spécificité égale sur
-`grid-template-columns`.
+prend plus rien au canvas. La contrainte de **hauteur** reste entière :
+`_applySourceScale` rapetisse la colonne comme ailleurs.
 
 En vue de coupe, c'est le **contenu du canvas** qui s'écarte, pas la colonne :
 `_syncCoupeLeftMargin` (vagues.js) élargit `COUPE_LEFT_MARGIN` d'après la
@@ -128,39 +123,27 @@ subsiste n'est jamais rogné, puisque ce qui est peint est plus petit et centré
 Le facteur est posé par `_applySourceScale` (`tube.js`) d'après la hauteur
 **mesurée** de `#anim-area`, pas celle du viewport, puisque le splitter la
 change sans que la fenêtre bouge. Comme la mise en page interne ne dépend pas
-du facteur, la hauteur naturelle de la colonne est invariante : `_srcFitFor`
-calcule donc, sans rien mesurer d'autre que les hauteurs relevées une fois par
-`_sourceNatural` (mémoïsées par largeur, onglet et largeur de fenêtre) :
+du facteur, la hauteur naturelle de la colonne est invariante : elle est relevée
+une fois par `_sourceNatural` (mémoïsée par onglet et largeur de fenêtre), et
+l'échelle s'en déduit par une division. `SRC_MAX_FILL` borne la part de la row 2
+que la box peut occuper, et le facteur ne dépasse jamais 1. Le titre « Source »
+est masqué (`.src-tiny`) sous `SRC_S_NOTITLE`.
 
-1. **l'échelle voulue** — proportionnée à la place (`SRC_MAX_FILL` borne la part
-   de la row 2 que la box peut occuper, contre l'effet de disproportion), jamais
-   au-dessus de 1, jamais en dessous de `SRC_S_MIN` ;
-2. **tient-elle ?** Si la box dépasse la row 2, ou si le chrono n'a plus la
-   place au-dessus d'elle, `gone`.
+**Petite scène** (`scene-compacte.js`) : la réduction reste modérée, parce qu'en
+dessous d'une certaine place la colonne cède la sienne. `majModeScene` pose deux
+classes sur `#anim-area`, avant le calcul de l'échelle :
 
-**Le point important** : `gone` n'est **pas** ce qui décide de retirer la
-colonne (`.src-hidden`) — c'est un filet de sécurité. La vraie décision est
-prise en amont, par `_animHideThreshold`, qui combine en **un seul seuil** le
-besoin de la colonne source (`_srcMinAnimH`, résolution analytique des mêmes
-contraintes à `s = SRC_S_MIN`) et celui du tube (`_minUsefulAnimHeight`). Ce
-seuil unique pilote à la fois `_snapAnimHeight` (qui escamote toute la zone
-d'animation d'un coup en dessous) et `_applySourceScale` (qui retire la
-colonne dans le même mouvement). Avant cette unification, les deux avaient
-chacun leur propre seuil, avec une bande intermédiaire où l'un avait disparu
-et pas l'autre — colonne source absente mais canvas encore visible, ou
-l'inverse. `_srcFitFor` n'entre plus en jeu qu'au-dessus du seuil, où elle ne
-peut par construction plus renvoyer `gone` (sinon indication d'un cas où
-`#anim-area` a atteint sa hauteur par un chemin qui ne passe pas par le snap
-— cf. plus bas, `clearSplitSizes`).
+- `.compact` — fenêtre de 500 px ou moins en largeur ou en hauteur, ou scène de
+  moins de 340 px de haut. La colonne devient une barre en haut de la scène, à
+  taille normale : Activer, « Source ▾ » (type d'onde et curseurs), chronomètre
+  (« Lier » et l'unité s'ouvrent en touchant le temps). Le critère ne dépend pas
+  de l'onglet : les boutons ne changent jamais de place.
+- `.outils-menu` — toujours en compact, et dès que les boutons du haut ne
+  tiennent plus sur une ligne : ils se rangent dans « Outils ▾ ».
 
-`_sourceNatural` retire `.src-hidden` le temps de mesurer : masquée, la colonne
-mesurerait 0, serait jugée « tient partout », donc réaffichée puis remasquée
-indéfiniment.
-
-Sur grand écran la box occupe environ 35 % de la row : le facteur vaut 1 et
-l'aspect d'origine est conservé au pixel près. Seule exception à l'homothétie,
-le titre « Source » est masqué (`.src-tiny`) sous `SRC_S_NOTITLE`, ou dès que
-récupérer sa hauteur suffit à éviter le retrait complet.
+Les menus sont les classes `menu-outils`, `menu-source` et `menu-chrono`, une
+seule à la fois. Sous `ANIM_MIN_H`, le splitter escamote toute la scène
+(`_snapAnimHeight`).
 
 > Deux approches ont été essayées avant, et écartées. Une loi fonction de la
 > seule hauteur de fenêtre : elle réduisait trop peu, trop tard, et ne
@@ -255,7 +238,8 @@ Deux consommateurs :
   dimensionne les zones virtuelles de `initCols` : le domaine des particules
   est devenu insensible à f, K et ρ.
 - **`waveDeltaP`** — la normalisation `K·aEff·kEff` et le pas `h` de la
-  différence finie utilisent eux aussi le k local.
+  différence finie utilisent eux aussi le k local. `aEff` (1/2 pour une
+  impulsion, 1 pour une sinusoïde) est figé de même à l'émission, dans `srcB`.
 
 Chaque portion de l'onde conserve donc son propre gain : après un changement de
 f, les deux longueurs d'onde qui cohabitent s'affichent chacune avec un contraste
@@ -632,7 +616,7 @@ plafond au tiers de la hauteur pour que le tube reste le sujet. Symétriquement,
 `RULER_FONT_MIN` — une règle réduite à ses ticks vaut mieux qu'une rangée de
 chiffres tronqués. Le seuil de dessinabilité du tube passe de 28 à
 `MIN_TUBE_CANVAS_H` = 37 px (`0,66 h − 4 ≥ 20`), et remonte jusqu'au splitter
-via `_minUsefulAnimHeight`. Le tab **Corde** partageant le canvas, la bande et
+via `ANIM_MIN_H`. Le tab **Corde** partageant le canvas, la bande et
 les plancher de police, il avait le défaut à l'identique : `resizeCorde`,
 `_drawCordeRuler` et les positions de balises corde appliquent exactement les
 mêmes constantes.
@@ -1133,11 +1117,9 @@ point de la corde.
 
 `initSplitter` gère le drag ; les bornes viennent de `_splitBounds`. Il n'y a
 **pas de plancher** : la zone d'animation peut être réduite à zéro et le graphe
-occuper toute la colonne. `hideBelow` (`_animHideThreshold`, cf. plus haut)
-n'est pas une borne mais un seuil de bascule, en dessous duquel
-`_snapAnimHeight` escamote toute la zone d'un coup — boîte source et canvas
-ensemble, jamais l'un avant l'autre, puisque c'est le même seuil qui pilote
-les deux. Le drag et `applySplitFrac` passent tous deux par ce même
+occuper toute la colonne. `hideBelow` (`ANIM_MIN_H`) n'est pas une borne mais un
+seuil de bascule, en dessous duquel `_snapAnimHeight` escamote toute la zone
+d'un coup. Le drag et `applySplitFrac` passent tous deux par ce même
 escamotage, et une fraction de 0 est une valeur mémorisable comme une autre.
 
 **Réapparition depuis l'état escamoté** : suivre le pointeur au pixel près
@@ -1867,10 +1849,6 @@ index.html
   g ou h, ces repères ne décrivent plus que la portion la plus proche de la
   source. C'est le prix — assumé — de la fin de la réécriture rétroactive. (En
   mode Impulsion la question ne se pose pas : ils y sont verrouillés.)
-- Reste calé sur les réglages courants côté Son : `aEff` dans `waveDeltaP`
-  (facteur 1/2 en mode impulsion). Il ne change qu'au basculement de
-  `sourceMode`, jamais au glissement d'un curseur, et ce basculement n'a lieu
-  qu'une fois l'impulsion sortie du tube — donc sans effet visible.
 - **Valeurs de μ peu réalistes** (jusqu'à 4 kg/m sur 5 m). C'est un compromis
   assumé : une corde de laboratoire (μ ≈ 1 g/m, T ≈ 5 N) donnerait c ≈ 70 m/s,
   soit une traversée en 0,07 s — inobservable. Les valeurs actuelles restent

@@ -79,28 +79,13 @@ main {
   --src-s: 1;
   flex: 3;
   display: grid;
-  grid-template-columns: calc(clamp(132px, 15vw, 212px) * var(--src-s)) 1fr;
+  /* minmax(0, …) : des boutons trop larges ne doivent pas élargir la scène */
+  grid-template-columns: calc(clamp(132px, 15vw, 212px) * var(--src-s)) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
   background: #fdf8f0;
   border-right: 1px solid #c8c0b4;
-}
-
-/* ── Colonne source retirée ──────────────────────────────────────────
-   En dessous de SRC_S_MIN (cf. tube.js), la colonne ne serait plus ni lisible
-   ni cliquable : plutôt que de la laisser rapetisser jusqu'à l'inutile, on la
-   retire — et la colonne de grille avec elle, si bien que le canvas occupe
-   toute la largeur. C'est le comportement voulu d'une zone d'animation réduite
-   à une bande : une corde pleine largeur, et les contrôles retrouvés dès qu'on
-   redonne de la hauteur à la zone.
-   Déclaré AVANT .vagues-layout, qui redéfinit la grille pour son propre compte
-   et doit garder la priorité à spécificité égale. ─────────────────────────── */
-#anim-area.src-hidden {
-  grid-template-columns: 0 1fr;
-}
-#anim-area.src-hidden #source-col {
-  display: none;
 }
 
 /* Cellule vide ligne 1 / col 1 (au-dessus de la source) */
@@ -356,7 +341,7 @@ main {
 
 /* ── Mode vagues : canvas plein espace, boutons en overlay ─────────── */
 #anim-area.vagues-layout {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr;
   position: relative;
 }
@@ -372,8 +357,7 @@ main {
 
    Ce qui disparaît en Vagues, c'est la négociation de LARGEUR : la colonne ne
    prend plus de place au canvas. La contrainte de HAUTEUR reste entière —
-   `.src-hidden #source-col { display: none }` continue de s'appliquer, et
-   _applySourceScale rapetissse puis escamote la colonne comme ailleurs.
+   _applySourceScale rapetisse la colonne comme ailleurs.
 
    En vue de coupe, c'est le CONTENU du canvas qui s'écarte : vagues.js
    élargit COUPE_LEFT_MARGIN d'après la largeur peinte de cette colonne, si
@@ -448,11 +432,7 @@ main {
   height: 100%;
 }
 
-.source-btns {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
+.source-reglages > .select-mode { margin-top: 5px; }
 
 #freq-row {
   margin-bottom: 0;
@@ -1122,8 +1102,8 @@ body.sans-panneau #btn-deplier { display: flex; }
 body.sans-panneau main   { grid-template-columns: minmax(0, 1fr); }
 body.sans-panneau #panel { display: none; }
 /* Les boutons du haut laissent le coin à la flèche */
-body.sans-panneau #tube-top-btns { flex-wrap: wrap; padding-right: calc(var(--fleche-l) + 6px); }
-body.sans-panneau #anim-area.vagues-layout #tube-top-btns { right: calc(var(--fleche-l) + 6px); padding-right: 4px; }
+body.sans-panneau #tube-top-btns { padding-right: calc(var(--fleche-l) + 6px); }
+body.sans-panneau #anim-area.vagues-layout:not(.compact) #tube-top-btns { right: calc(var(--fleche-l) + 6px); padding-right: 4px; }
 body.sans-panneau #orbites-btns { right: calc(var(--fleche-l) + 6px); }
 body.sans-panneau .anim-collapsed #graph-ctrl { padding-right: calc(var(--fleche-l) + 6px); }
 
@@ -1167,23 +1147,6 @@ body.sans-panneau #commandes-scene { display: flex; }
   #commandes-scene button { width: 40px; }
   #commandes-scene #btn-scene-pause { width: 50px; }
 }
-/* Zone d'animation trop basse (téléphone couché, graphe ouvert) : plus de place
-   sous la box source, les boutons passent sur la ligne des balises
-   (classe posée par _applySourceScale, tube.js) */
-#anim-area.commandes-en-haut #commandes-scene {
-  bottom: auto;
-  top: 2px;
-  left: calc(clamp(132px, 15vw, 212px) * var(--src-s) + 4px);
-}
-#anim-area.commandes-en-haut.src-hidden #commandes-scene { left: 4px; }
-#anim-area.commandes-en-haut #commandes-scene button { height: 32px; }
-/* Petit téléphone couché : Pause, RAZ et les quatre boutons du Son sur la même ligne */
-@media (min-width: 501px) and (max-width: 720px) {
-  body.sans-panneau #anim-area.commandes-en-haut #tube-top-btns { gap: 3px; }
-  body.sans-panneau #anim-area.commandes-en-haut .btn-tube-top { padding: 6px 5px; font-size: 11px; }
-  #anim-area.commandes-en-haut #commandes-scene button,
-  #anim-area.commandes-en-haut #commandes-scene #btn-scene-pause { width: 38px; }
-}
 /* Scène escamotée par le splitter (graphe seul) : les boutons se posent sur la
    barre du graphe */
 body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; border-right: none; }
@@ -1201,6 +1164,146 @@ body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; borde
 #btn-scene-pause .ico-lecture,
 #btn-scene-pause.en-pause .ico-pause { display: none; }
 #btn-scene-pause.en-pause .ico-lecture { display: inline; }
+
+/* ══════════════════════════════════════════════════════════════════
+   PETITE SCÈNE (classes posées par scene-compacte.js)
+   .outils-menu : les boutons du haut se rangent dans le menu « Outils ».
+   .compact     : la colonne de gauche devient une barre en haut de la scène,
+                  Activer, Source, chronomètre, à la même place dans les trois
+                  onglets. Le reste s'ouvre en menu.
+══════════════════════════════════════════════════════════════════ */
+#outils-liste { display: contents; }
+#btn-outils, #btn-source-menu, .chrono-plus { display: none; }
+
+#btn-outils, #btn-source-menu {
+  height: 32px;
+  padding: 0 9px;
+  border: 1.5px solid #c8c0b4;
+  border-radius: 6px;
+  background: #ece8e0;
+  color: #5a6a78;
+  font: 700 13px 'Segoe UI', Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#btn-outils:hover, #btn-source-menu:hover { background: #dedad2; }
+/* Un outil est allumé dans le menu fermé */
+#tube-top-btns:has(.btn-tube-top.active) #btn-outils { background: #fde8c8; color: #7a3a10; border-color: #d0a060; }
+#btn-outils[aria-expanded="true"], #btn-source-menu[aria-expanded="true"] { border-color: #2a6aaa; color: #2a6aaa; }
+
+.outils-menu #btn-outils { display: block; }
+.outils-menu #tube-top-btns { position: relative; z-index: 14; }
+.outils-menu #outils-liste { display: none; }
+.outils-menu.menu-outils #outils-liste,
+.compact.menu-source .source-reglages,
+.compact.menu-chrono .chrono-options {
+  position: absolute;
+  top: calc(100% + 2px);
+  display: flex;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #b0a898;
+  border-radius: 8px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.25);
+}
+.outils-menu.menu-outils #outils-liste { right: 6px; flex-direction: column; gap: 6px; padding: 7px; }
+body.sans-panneau .outils-menu #outils-liste { right: calc(var(--fleche-l) + 6px); }
+.outils-menu #outils-liste .btn-tube-top { padding: 7px 12px; font-size: 13px; }
+
+/* ── Barre compacte ── */
+#anim-area.compact {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: visible;        /* les menus peuvent descendre sur le graphe */
+}
+/* Un menu ouvert passe devant le séparateur et le graphe */
+#anim-area:is(.menu-outils, .menu-source, .menu-chrono) { z-index: 21; }
+#anim-area.compact #anim-source-spacer { display: none; }
+#anim-area.compact #tube-canvas-wrap { grid-column: 1 / -1; grid-row: 2; }
+/* Graphe affiché : la place de ses nombres, pour que son 0 tombe sous celui du
+   tube ou de la corde */
+#left-col:not(.graph-hidden) .compact:not(.vagues-layout) #tube-canvas-wrap { margin-left: 36px; }
+#anim-area.compact.vagues-layout #tube-canvas-wrap { grid-row: 1 / -1; }   /* le bassin passe sous la barre */
+#anim-area.compact #source-col {
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  margin: 0;
+  padding: 5px 0 5px 6px;
+  transform: none;
+}
+#anim-area.compact #tube-top-btns,
+#anim-area.compact.vagues-layout #tube-top-btns {
+  position: relative;
+  top: auto;
+  right: auto;
+  grid-column: 3;
+  grid-row: 1;
+  align-items: center;
+  padding: 5px 6px 5px 5px;
+  background: none;
+}
+body.sans-panneau #anim-area.compact #tube-top-btns { padding-right: calc(var(--fleche-l) + 6px); }
+/* Même habillage que dans les deux autres onglets : le menu est sur fond blanc */
+#anim-area.compact.vagues-layout #outils-liste .btn-tube-top:not(.active) {
+  background: #ece8e0;
+  color: #5a6a78;
+  border-color: #c8c0b4;
+}
+
+.compact #source-box { order: -1; flex-direction: row; gap: 5px; padding: 0; background: none; border: none; box-shadow: none; }
+.compact #source-box .section-title { display: none; }
+.compact #btn-source-menu { display: block; }
+.compact .source-btns .btn { width: auto; height: 32px; padding: 0 9px; font-size: 13px; white-space: nowrap; }
+.compact .source-reglages { display: none; }
+.compact.menu-source .source-reglages { left: 6px; flex-direction: column; gap: 8px; width: 210px; padding: 9px 11px; }
+.compact .source-reglages > .select-mode { margin: 0; height: 36px; padding: 0 6px; font-size: 14px; }   /* hauteur fixe : pas de marge interne, elle couperait le texte */
+.compact .source-reglages .param-row { margin: 0; }
+.compact .source-reglages .param-row label { font-size: 13px; }
+.compact .source-reglages input[type="range"] { height: 22px; }
+
+.compact .chrono-box { position: relative; bottom: auto; flex-direction: row; align-items: center; gap: 4px; height: 32px; margin: 0; padding: 0 3px; box-sizing: border-box; border-radius: 6px; }
+.compact .chrono-display { align-items: center; gap: 2px; height: 24px; padding: 0 0 0 5px; box-sizing: border-box; cursor: pointer; }
+.compact .chrono-value { font-size: 16px; }
+.compact .chrono-unit-lbl { font-size: 13px; }
+.compact .chrono-plus { display: block; height: 100%; padding: 0 4px 0 1px; border: none; background: none; color: #55636e; font-size: 12px; cursor: pointer; }
+.compact .chrono-ctrl { gap: 3px; }
+.compact .chrono-btn { width: 28px; height: 26px; font-size: 14px; }
+.compact .chrono-ico { width: 12px; height: 12px; }
+.chrono-options { display: contents; }
+.compact .chrono-options { display: none; }
+.compact.menu-chrono .chrono-options { right: 0; align-items: center; gap: 14px; padding: 7px 10px; }
+.compact .chrono-link { gap: 6px; font-size: 14px; color: #2c3e50; }
+.compact .chrono-link input { width: 18px; height: 18px; }
+.compact .chrono-unit { min-width: 36px; height: 30px; font-size: 14px; color: #2c3e50; background: #ece8e0; }
+.compact .chrono-unit:hover:not(:disabled):not(.active) { background: #dedad2; }
+.compact .chrono-unit.active { background: #2a6aaa; color: #fff; }
+
+/* Petit téléphone : la barre tient encore quand le chronomètre dépasse 100 s */
+@media (max-width: 600px) {
+  #anim-area.compact #source-col { gap: 3px; padding-left: 4px; }
+  .compact #source-box { gap: 3px; }
+  .compact #btn-outils, .compact #btn-source-menu, .compact .source-btns .btn { padding: 0 6px; font-size: 12px; }
+  #anim-area.compact #tube-top-btns { padding-left: 3px; padding-right: 4px; }
+}
+@media (max-width: 350px) {
+  .compact .chrono-value { font-size: 14px; }
+  .compact .chrono-unit-lbl { font-size: 11px; }
+  .compact .chrono-box { padding: 0 1px; gap: 2px; }
+  .compact .chrono-ctrl { gap: 1px; }
+  .compact .chrono-btn { width: 24px; }
+  .compact #btn-outils, .compact #btn-source-menu, .compact .source-btns .btn { padding: 0 4px; }
+}
+
+/* Panneau replié, téléphone couché : Pause et RAZ à la suite, dans la barre */
+@media (min-width: 501px) {
+  #left-col:not(.anim-collapsed) .compact #commandes-scene { position: static; grid-column: 2; grid-row: 1; z-index: 13; align-items: center; gap: 4px; padding-left: 5px; }
+  #left-col:not(.anim-collapsed) .compact #commandes-scene button { height: 32px; border-width: 1px; border-color: #c8c0b4; border-radius: 6px; box-shadow: none; }
+}
 
 /* ══════════════════════════════════════════════════════════════════
    TÉLÉPHONE TENU DROIT
@@ -1226,20 +1329,13 @@ body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; borde
   body.sans-panneau #left-col #anim-area #commandes-scene button { height: 40px; border: 1px solid rgba(60,50,30,0.22); box-shadow: none; }
   body.sans-panneau #left-col #anim-area #btn-scene-pause { width: 72px; }
   body.sans-panneau #left-col #anim-area #btn-scene-raz { width: 52px; }
-  body.sans-panneau #tube-top-btns { padding-right: 6px; }
-  body.sans-panneau #anim-area.vagues-layout #tube-top-btns,
+  body.sans-panneau #anim-area.compact #tube-top-btns { padding-right: 4px; }
   body.sans-panneau #orbites-btns { right: 8px; }
   body.sans-panneau .anim-collapsed #graph-ctrl { padding-right: 6px; }
 
   #btn-panneau svg, #btn-deplier svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas */
 
   #anim-area { border-right: none; }
-  #anim-area:not(.vagues-layout) { grid-template-columns: calc(132px * var(--src-s)) minmax(0, 1fr); }
-  #anim-area.src-hidden:not(.vagues-layout) { grid-template-columns: 0 minmax(0, 1fr); }
-
-  /* Boutons du haut : toute la largeur, sur deux lignes dans Son */
-  #anim-area:not(.vagues-layout) #tube-top-btns { grid-column: 1 / -1; flex-wrap: wrap; }
-  .btn-tube-top { padding: 5px 8px; }
 
   #panel { height: auto; min-height: 0; border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
   .panel-main-tab, #panel .param-row label, #panel .param-value,
