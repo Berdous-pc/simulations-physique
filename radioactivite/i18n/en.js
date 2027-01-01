@@ -233,6 +233,6 @@ I18n.ajouter({
   "Réduire le panneau": "Collapse the panel",
   "Rouvrir le panneau": "Open the panel",
   "Lancer tous": "Roll all",
-  "Lancer les gris": "Roll the gray ones",
+  "Lancer les gris": "Roll the grey ones",
   "Simuler": "Simulate"
 });

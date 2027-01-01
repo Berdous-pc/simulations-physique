@@ -683,3 +683,7 @@ body.sans-panneau #commandes-scene { display: flex; }
   .panel-main-tab, #panel .param-row label, #panel .param-value, #panel .btn { font-size: 14px; }
   #panel input[type="range"] { min-height: 26px; }
 }
+
+/* ── Réglages propres à cette page ── */
+/* La flèche prend un peu de place : titres des onglets gardés sur une ligne */
+@media (min-width: 1000px) { .panel-main-tab { padding-left: 1px; padding-right: 1px; font-size: clamp(12px, 1.1vw, 14.5px); letter-spacing: -0.1px; } }
