@@ -2072,10 +2072,10 @@ body.sans-panneau #commandes-scene { display: flex; }
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  #sim-area, #sim-area-titrage { width: auto; height: 50vh; height: 50dvh; border-right: none; }
+  #sim-area, #sim-area-titrage { grid-column: 1; grid-row: 1; width: auto; height: 50vh; height: 50dvh; border-right: none; }
   body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 48px; }
   body.sans-panneau #sim-area, body.sans-panneau #sim-area-titrage { height: auto; }
-  body.sans-panneau main::after { content: ''; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
+  body.sans-panneau main::after { content: ''; grid-column: 1; grid-row: 2; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
 
   #btn-deplier { top: auto; bottom: 0; width: 64px; height: 46.5px; border-width: 0 0 0 1px; border-radius: 0; }
   #btn-panneau svg, #btn-deplier svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas, vers le haut */
@@ -2083,7 +2083,7 @@ body.sans-panneau #commandes-scene { display: flex; }
   #commandes-scene button { min-width: 50px; }
   #commandes-scene .cmd-lecture { width: 66px; }
 
-  #panel { height: auto; min-height: 0; border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
+  #panel { grid-column: 1; grid-row: 2; height: auto; min-height: 0; border-left: none; border-top: 1.5px solid #c8c0b4; font-size: 14px; }
   .panel-main-tab, #panel .param-row label, #panel .param-value, #panel .btn { font-size: 14px; }
   #panel input[type="range"] { min-height: 26px; }
 }
@@ -2100,4 +2100,12 @@ body:has(#btn-test-mode.btn-quitter-test) #btn-panneau { display: none; }
   #sim-area, #sim-area-titrage { height: auto; }
   body.sans-panneau main { display: grid; overflow: hidden; }
   body.sans-panneau #sim-area, body.sans-panneau #sim-area-titrage { min-height: 0; overflow-x: hidden; overflow-y: auto; }
+}
+/* Pendant « Se tester », les réponses se donnent dans le panneau : il reste ouvert */
+body.test-titrage #btn-panneau { visibility: hidden; }
+@media (max-height: 480px) {
+  .prepa-choix { padding: 3px 6px; font-size: 13px; }
+  .prepa-choix .formule { font-size: 11px; }
+  .test-modal:has(.prepa-rangee) { gap: 5px; padding: 8px 14px; }
+  .test-modal:has(.prepa-rangee) h2 { font-size: 16px; }
 }

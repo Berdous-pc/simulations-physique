@@ -412,6 +412,21 @@
       padding-left: clamp(16px, 2.5vw, 28px);
     }
 
+    /* Téléphone vertical : filtres en lignes au-dessus des cartes, qui prennent
+       toute la largeur */
+    @media (max-width: 500px) {
+      .page-body { flex-direction: column; align-items: stretch; }
+      #filter-panel { position: static; width: auto; gap: 12px; }
+      .filter-group { flex-flow: row wrap; gap: 2px 14px; }
+      .filter-group-title { flex: 1 0 100%; margin-bottom: 2px; }
+      .filter-label { min-width: 0; min-height: 32px; font-size: 13px; }
+      #about-section > * { min-width: 0; }
+    }
+    /* Téléphone couché : les filtres défilent dans leur cadre */
+    @media (max-height: 560px) and (min-width: 501px) {
+      #filter-panel { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+    }
+
     @media (max-width: 640px) {
       #about-section .about-contact {
         border-left: none;
