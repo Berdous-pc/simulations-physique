@@ -3723,7 +3723,8 @@ function _drawBeaconsCoupeVagues(ctx, W, H, srcX, yLevel, ampPx) {
 (function initVaguesMouse() {
     var dragTarget    = null; // null | 'beacon1' | 'beacon2' | 'lambda'
     var lambdaGrabDx  = 0;    // décalage souris ↔ extrémité gauche de la flèche, saisi au clic
-    var DRAG_RADIUS_B = 14;  // px autour d'une balise pour le drag (vue du dessus)
+    var AU_DOIGT      = window.matchMedia('(pointer: coarse)').matches;
+    var DRAG_RADIUS_B = AU_DOIGT ? 24 : 14;  // px autour d'une balise pour le drag (vue du dessus)
 
     // En vue coupe, la balise ne se déplace que sur l'axe des x : la saisie
     // est bien plus facile si on ne demande pas de tomber pile sur le point
@@ -3789,7 +3790,7 @@ function _drawBeaconsCoupeVagues(ctx, W, H, srcX, yLevel, ampPx) {
 
         var x1 = simVagues.lambdaX, x2 = x1 + lambdaPx;
         var sy = simVagues.sourceY;
-        return mx >= x1 - 10 && mx <= x2 + 10 && Math.abs(my - sy) <= 12;
+        return mx >= x1 - 10 && mx <= x2 + 10 && Math.abs(my - sy) <= (AU_DOIGT ? 20 : 12);
     }
 
     // Balise sous le curseur (ou null), tous modes de vue confondus — sert

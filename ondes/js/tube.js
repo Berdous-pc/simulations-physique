@@ -374,9 +374,8 @@ function _applySourceScale() {
 
     // Place sous la box source pour Pause et RAZ (#commandes-scene, panneau
     // replié) : sans elle, ces boutons passent sur la ligne des balises.
-    // En Vagues, la ligne des balises flotte : elle ne prend pas de hauteur.
-    var ligneH    = animArea.classList.contains('vagues-layout') ? 0 : btnH;
-    var placeSous = (h - ligneH - (hide ? nat.noTitle : nat.full) * s) / 2;
+    // Même règle dans les trois onglets, pour qu'ils y restent au même endroit.
+    var placeSous = (h - btnH - (hide ? nat.noTitle : nat.full) * s) / 2;
     animArea.classList.toggle('commandes-en-haut', gone || placeSous < CMD_SCENE_H);
 
     // La largeur de la colonne source suit l'échelle, et tombe à zéro quand
@@ -2237,8 +2236,11 @@ function _drawSonLambdaArrow(ctx) {
 
 (function initTubeInteractions() {
     // Hit-test : est-on proche d'une balise ?
+    // Au doigt, les zones de saisie sont plus larges qu'à la souris.
+    var AU_DOIGT = window.matchMedia('(pointer: coarse)').matches;
+
     function nearBeacon(x, beacon) {
-        return beacon.active && Math.abs(x - beacon.x) < 14;
+        return beacon.active && Math.abs(x - beacon.x) < (AU_DOIGT ? 22 : 14);
     }
 
     // Le graphe temporel enregistre la valeur mesurée À une position donnée :
@@ -2273,7 +2275,7 @@ function _drawSonLambdaArrow(ctx) {
         var zeroY  = isCorde ? simCorde.cordeMiddleY
                               : Math.round((sim.tubeTop + sim.tubeBottom) / 2);
         return x >= x1 - 8 && x <= x2 + 8 &&
-               y >= arrowY - 10 && y <= zeroY;
+               y >= arrowY - (AU_DOIGT ? 22 : 10) && y <= zeroY;
     }
 
     // Hit-test : est-on sur la boule du mode Libre ? Zone de saisie élargie

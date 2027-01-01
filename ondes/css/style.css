@@ -1081,6 +1081,7 @@ main {
   position: relative;                      /* repère de #btn-deplier */
 }
 #anim-area { position: relative; }   /* repère de #commandes-scene */
+#tube-canvas { touch-action: none; }   /* au doigt, glisser une balise ne fait pas défiler la page */
 
 #btn-panneau, #btn-deplier {
   display: flex;
@@ -1148,16 +1149,16 @@ body.sans-panneau #commandes-scene { display: flex; }
   border: 2px solid #fff;
   border-radius: 9px;
   box-shadow: 0 1px 5px rgba(0,0,0,0.4);
-  background: #2a6aaa;
-  color: #fff;
+  background: #dedad2;   /* RAZ : beige comme dans le panneau, c'est Pause qui attire l'œil */
+  color: #5a6a78;
   cursor: pointer;
   touch-action: manipulation;
   transition: background 0.15s, transform 0.1s;
 }
-#commandes-scene button:hover  { background: #1a5a9a; }
+#commandes-scene button:hover  { background: #d0ccc4; color: #2c3e50; }
 #commandes-scene button:active { transform: scale(0.94); }
 #commandes-scene button:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 1px; }
-#commandes-scene #btn-scene-pause               { width: 56px; background: #c08020; }
+#commandes-scene #btn-scene-pause               { width: 56px; background: #c08020; color: #fff; }
 #commandes-scene #btn-scene-pause:hover         { background: #a06010; }
 #commandes-scene #btn-scene-pause.en-pause       { background: #2a8a50; }
 #commandes-scene #btn-scene-pause.en-pause:hover { background: #1a6a38; }
