@@ -374,7 +374,9 @@ function _applySourceScale() {
 
     // Place sous la box source pour Pause et RAZ (#commandes-scene, panneau
     // replié) : sans elle, ces boutons passent sur la ligne des balises.
-    var placeSous = (h - btnH - (hide ? nat.noTitle : nat.full) * s) / 2;
+    // En Vagues, la ligne des balises flotte : elle ne prend pas de hauteur.
+    var ligneH    = animArea.classList.contains('vagues-layout') ? 0 : btnH;
+    var placeSous = (h - ligneH - (hide ? nat.noTitle : nat.full) * s) / 2;
     animArea.classList.toggle('commandes-en-haut', gone || placeSous < CMD_SCENE_H);
 
     // La largeur de la colonne source suit l'échelle, et tombe à zéro quand

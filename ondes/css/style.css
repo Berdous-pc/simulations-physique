@@ -1123,8 +1123,7 @@ body.sans-panneau #panel { display: none; }
 body.sans-panneau #btn-panneau { right: 0; }
 
 /* ── Pause et RAZ dans la scène, panneau replié ──────
-   Corde et Son : sous la box source, hors du canvas.
-   Vagues : en bas à droite, la source étant posée sur le bassin. */
+   Au même endroit dans les trois onglets : sous la box source. */
 #commandes-scene {
   display: none;
   gap: 6px;
@@ -1134,7 +1133,6 @@ body.sans-panneau #btn-panneau { right: 0; }
   z-index: 13;
 }
 body.sans-panneau #commandes-scene { display: flex; }
-#anim-area.vagues-layout #commandes-scene { left: auto; right: 20px; }   /* à l'écart de la languette */
 /* Mêmes couleurs que dans le panneau : Pause en orange, Reprendre en vert */
 #commandes-scene button {
   display: flex;
@@ -1162,13 +1160,13 @@ body.sans-panneau #commandes-scene { display: flex; }
 /* Zone d'animation trop basse (téléphone couché, graphe ouvert) : plus de place
    sous la box source, les boutons passent sur la ligne des balises
    (classe posée par _applySourceScale, tube.js) */
-#anim-area.commandes-en-haut:not(.vagues-layout) #commandes-scene {
+#anim-area.commandes-en-haut #commandes-scene {
   bottom: auto;
   top: 2px;
   left: calc(clamp(132px, 15vw, 212px) * var(--src-s) + 4px);
 }
-#anim-area.commandes-en-haut.src-hidden:not(.vagues-layout) #commandes-scene { left: 4px; }
-#anim-area.commandes-en-haut:not(.vagues-layout) #commandes-scene button { height: 32px; }
+#anim-area.commandes-en-haut.src-hidden #commandes-scene { left: 4px; }
+#anim-area.commandes-en-haut #commandes-scene button { height: 32px; }
 #commandes-scene svg { width: 20px; height: 20px; fill: currentColor; }
 #commandes-scene .ico-raz {
   fill: none;
