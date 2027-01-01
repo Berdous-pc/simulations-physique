@@ -59,7 +59,7 @@ function reglerTitrageAide(r) {
   setOnglet('titrage');
   reinitialiserTitrage();                    // arrête aussi l'écoulement
   _zoomReset();
-  choisirAide('sel-type-titrage', r.type, onTypeTitrageChange);
+  onTypeTitrageChange(r.type);
   choisirAide('sel-rxn-titrage', r.rxn, onTitrageRxnChange);
   document.getElementById('sel-v1').value = 20;
   document.getElementById('sel-veau').value = r.eau || 0;

@@ -325,19 +325,109 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   gap: 4px;
   margin-bottom: 10px;
 }
-.becher-indicator-row {
-  margin-top: 2px;
-  margin-bottom: 8px;
+/* Nom à gauche, valeur à droite */
+.param-ligne {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-bottom: 6px;
 }
-.becher-indicator {
-  font-size: clamp(12px, 1.25vw, 15px);
-  font-weight: 600;
-  color: #2c3e50;
-  background: #eef2f7;
-  border: 1px solid #c8d4e0;
+.param-ligne:last-child { margin-bottom: 0; }
+.param-ligne .titrage-select { width: auto; min-width: 92px; }
+.param-ligne small { font-size: 0.82em; font-weight: 400; color: #5a6a78; }
+.btn-row { display: flex; gap: 6px; }
+.btn-row .btn { flex: 1; }
+
+/* Boutons segmentés : un seul choix actif */
+.btn-group { display: flex; }
+.btn-group .btn { width: auto; flex: 1 1 auto; border-radius: 0; margin-left: -1px; padding: 7px 4px; }
+.btn-group .btn:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.btn-group .btn:last-child  { border-radius: 0 6px 6px 0; }
+.btn-group .btn.active { position: relative; z-index: 1; }
+
+/* Une carte par solution : liseré terracotta (bécher) ou bleu (burette) */
+.carte-solution {
+  background: #f5f2ec;
+  border: 1px solid #c8c0b4;
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 7px 8px 8px;
+  container-type: inline-size;
+  container-name: carte;
+}
+/* Taille du texte : baisse avec la largeur de la carte pour que chaque réglage
+   tienne sur une ligne (15 px à 252 px de large, 12 px à 210 px). En dessous,
+   la concentration passe sur deux lignes et le texte reprend une taille normale. */
+.carte-solution > * { --texte: clamp(11.5px, calc(7.14cqi - 3px), 15px); }
+@container carte (max-width: 203px) {
+  .carte-solution > * { --texte: clamp(11.5px, 6.8cqi, 13px); }
+}
+.carte-solution .param-row label,
+.carte-solution .titrage-select,
+.carte-solution .conc-times,
+.carte-solution .conc-mantisse,
+.carte-solution .conc-exp-sel,
+.carte-solution .liste-nom,
+.carte-solution #titrant-label { font-size: var(--texte); }
+.carte-solution label { white-space: nowrap; }
+/* Boutons de la carte : un peu plus petits que le texte des réglages */
+.carte-solution .btn { font-size: calc(var(--texte) - 1px); font-weight: 600; padding: 4px 6px; min-height: 30px; }
+.carte-solution .conc-mantisse { width: 3.9em; }
+.carte-solution .param-ligne .titrage-select { min-width: 84px; padding-left: 4px; }
+.carte-becher  { border-left-color: #c05020; }
+.carte-burette { border-left-color: #2a6aaa; }
+.carte-solution .section-title {
+  font-size: clamp(11px, 1.05vw, 13px);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.carte-becher  .section-title { color: #a8431a; }
+.carte-burette .section-title { color: #2a6aaa; }
+/* Nom de la solution titrée, sur autant de lignes qu'il faut ; la vraie liste
+   est par-dessus, transparente (cf. index.html) */
+.liste-nom {
+  position: relative;
+  padding: 6px 22px 6px 7px;
+  border: 1px solid #c8c0b4;
   border-radius: 4px;
-  padding: 2px 8px;
-  display: inline-block;
+  background: #faf9f6;
+  color: #2c3e50;
+  font-size: clamp(12px, 1.25vw, 15px);
+  line-height: 1.35;
+}
+.formule { white-space: nowrap; }
+.liste-nom::after {            /* chevron de la liste */
+  content: ''; position: absolute; right: 10px; top: 50%;
+  width: 6px; height: 6px; border-right: 2px solid #2c3e50; border-bottom: 2px solid #2c3e50;
+  transform: translateY(-70%) rotate(45deg);
+}
+.liste-nom select {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%;
+  opacity: 0 !important;       /* même verrouillée par .titrage-test-locked */
+  cursor: pointer;
+  font: inherit;
+}
+.liste-nom:focus-within { border-color: #2a6aaa; }
+.liste-nom:has(.titrage-test-locked) { opacity: 0.45; }
+
+/* La valeur garde toujours sa place. Quand elle ne tient plus à côté du mot
+   « Concentration », elle passe dessous. */
+.param-conc { flex-wrap: wrap; }
+.param-conc label { flex: 1 1 min-content; line-height: 1.15; white-space: normal; }
+.param-conc .conc-row { flex: none; }
+@container carte (max-width: 203px) {
+  .param-conc label { flex-basis: 100%; }
+}
+
+/* Contenance écrite sur le verre du bécher */
+#becher-indicator {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 5.2px;
+  font-weight: 600;
+  fill: #4a5a68;
+  pointer-events: none;
 }
 .param-row label {
   font-size: clamp(12px, 1.25vw, 15px);
@@ -350,17 +440,12 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   font-style: italic;
 }
 
-/* Label solution titrante — encadré beige style panel */
+/* Nom de la solution titrante */
 #titrant-label {
-  font-size: clamp(12px, 1.25vw, 15px);
-  font-weight: 400;
-  font-style: normal;
-  color: #3a3a3a;
-  background: #fdf3e3;
-  border: 1.5px solid #d4b896;
-  border-radius: 6px;
-  padding: 4px 9px;
-  line-height: 1.5;
+  font-size: clamp(12px, 1.2vw, 14px);
+  color: #2c3e50;
+  line-height: 1.35;
+  margin-bottom: 6px;
 }
 #titrant-label b {
   font-weight: 700;
@@ -1009,7 +1094,6 @@ body.titrage-cond #conductimetre-svg {
 #titrage-conc-mask {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   z-index: 10;
   background: rgb(254, 240, 228);
   border: 2px solid #c07830;
@@ -1047,21 +1131,14 @@ body.titrage-cond #conductimetre-svg {
 }
 .titrage-select:focus { outline: none; border-color: #2a6aaa; }
 
-/* ── Ligne de concentration C = X × 10^n mol/L ── */
-/* flex-wrap: wrap — la ligne « C = X × 10ⁿ mol/L » a une largeur mini
-   (~230px) supérieure au panneau à sa largeur mini (clamp(200px, …) moins
-   le padding). En nowrap elle débordait, et #panel-body — dont l'overflow-y
-   auto force l'axe X en auto — affichait une barre de défilement horizontale
-   qu'aucune autre page n'a. En wrap, la ligne passe sur deux lignes au lieu
-   de déborder. */
+/* ── Ligne de concentration X × 10^n ── */
 .conc-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  margin-top: 4px;
+  gap: 4px;
+  min-width: 0;
 }
-.conc-prefix, .conc-times, .conc-unit {
+.conc-times {
   font-size: clamp(12px, 1.25vw, 15px);
   color: #2c3e50;
   white-space: nowrap;
@@ -1069,10 +1146,9 @@ body.titrage-cond #conductimetre-svg {
 .conc-mantisse {
   /* min-width: 0 — sans ça la largeur mini intrinsèque du champ (bien plus
      large que 64px) l'empêche de rétrécir et rouvre le débordement. */
-  width: 64px;
-  min-width: 0;
-  flex: 0 1 64px;
-  padding: 5px 6px;
+  width: 58px;
+  flex: none;
+  padding: 5px 3px;
   font-size: clamp(12px, 1.25vw, 15px);
   border: 1px solid #c8c0b4;
   border-radius: 4px;
@@ -1082,7 +1158,7 @@ body.titrage-cond #conductimetre-svg {
   font-weight: 600;
 }
 .conc-exp-sel {
-  min-width: 0;
+  flex: none;
   padding: 5px 4px;
   font-size: clamp(12px, 1.25vw, 15px);
   border: 1px solid #c8c0b4;
@@ -1094,10 +1170,25 @@ body.titrage-cond #conductimetre-svg {
   cursor: pointer;
 }
 
-/* Marge entre le widget de concentration titrée et le bouton Aléatoire */
 #conc-titre-maskable {
   position: relative;          /* ancre du masque #titrage-conc-mask */
-  margin-bottom: 8px;
+  margin: 7px 0 6px;
+}
+#row-conc-titre { position: relative; margin-bottom: 7px; }
+/* « Au hasard » change aussi l'autre solution : dit quelques secondes après le clic */
+#msg-alea-titre {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 6px 9px;
+  background: #2c3e50;
+  color: #fff;
+  border-radius: 6px;
+  font-size: clamp(11px, 1.1vw, 13px);
+  line-height: 1.3;
+  pointer-events: none;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

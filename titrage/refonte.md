@@ -1,0 +1,278 @@
+# Refonte de la page Titrage
+
+Auteur : Mathieu Berdous. Document de travail, commencé le 1er janvier 2027.
+
+**Objectif** : une page intuitive et la plus facile possible à utiliser, **sans perdre de fonctionnalités**. Surtout l'onglet Titrage, un peu l'onglet Principe.
+
+**État** : plan entièrement validé le 1er janvier 2027, réalisation commencée. Avancement dans la partie 9.
+
+Repères : **[validé]** = accepté par l'auteur ; **[proposé]** = à confirmer ; **[à trancher]** = question ouverte.
+
+---
+
+## 1. Points ajoutés par l'auteur
+
+Chaque point est discuté, validé, puis écrit ici avant de passer au suivant. Le code ne commence qu'une fois les trois terminés.
+
+1. **Graphes** : ce qu'il faut améliorer dans l'affichage, la clarté et l'utilisation. **[validé]**, voir la partie 5 bis.
+2. **Écran tactile** : être sûr que toute la page s'y utilise. **[validé]**, voir la partie 7 bis.
+3. **Mode Test** : les élèves remplissent eux-mêmes un tableau de valeurs pour construire la courbe de pH ou de conductivité, au lieu que le logiciel la trace pour eux. **[validé]**, voir la partie 7 ter.
+
+---
+
+## 2. Panneau de droite [validé]
+
+Tout est visible : aucune section repliable. La section « Options » disparaît, ses commandes vont là où elles servent (parties 3, 4 et 5). Une ligne par réglage : nom à gauche, valeur à droite.
+
+1. **Type de suivi** : trois boutons côte à côte à la place de la liste. Colorimétrique / pH-métrique / Conductimétrique si la largeur le permet, sinon Couleur / pH / Conductivité.
+2. **Carte « Dans le bécher : solution titrée »**, liseré terracotta `#c05020` :
+   - choix de la solution ;
+   - Concentration (mol/L) sur une ligne, mantisse × 10 exposant, unité écrite une seule fois ;
+   - « Au hasard » et « Cacher » (qui devient « Montrer ») côte à côte ;
+   - Volume ;
+   - Eau ajoutée.
+3. **Carte « Dans la burette : solution titrante »**, liseré bleu `#2a6aaa` : nom de la solution, Concentration.
+4. **Mode Test**, en bas.
+
+Détails :
+- « Au hasard » change aussi la concentration titrante, pour que l'équivalence tienne dans la burette : court message affiché après le clic (une infobulle serait invisible au doigt).
+- « Bécher utilisé : n mL » sort du panneau et s'écrit près du bécher.
+- Panneau étroit (environ 225 px à 1024 px de large) : la ligne de concentration se resserre ou passe sur deux lignes.
+- Objectif : pas de défilement à 1440 × 780. À 1366 × 650, un léger défilement est sans doute inévitable.
+
+## 3. Barre « Afficher » [validé]
+
+Sous l'équation, au-dessus de la zone centrale. Boutons indépendants :
+
+**Courbe de pH** ou **Courbe de conductivité** (absente en colorimétrie) · **Quantités de matière** · **Bécher agrandi** · | · **Molécules et ions**
+
+- À l'ouverture : bécher agrandi en colorimétrie, courbe en pH et en conductimétrie.
+- Quantités de matière toujours éteintes au départ : elles révèlent l'équivalence.
+- Noms fixes ; la couleur indique l'état (fini « Fermer le zoom »).
+- Graphes toujours incrustés à droite du bécher agrandi, comme aujourd'hui.
+- Tout éteint : courte phrase « Choisir ce qu'il faut afficher ».
+- Mode Test : les boutons interdits sont cachés, pas grisés.
+- Hauteur d'environ 45 px, reprise sur le bandeau de l'équation (95 px aujourd'hui).
+- Trois paliers selon la largeur de la **zone centrale**, pas de la fenêtre :
+  - large : noms longs, avec « Afficher » ;
+  - moyenne (environ 490 px) : pH (ou Conductivité) · Quantités · Bécher · Molécules ;
+  - très étroite : noms courts serrés, puis passage sur deux lignes.
+- Jamais de « … » ni de menu « Afficher ▾ ». Nom complet en infobulle.
+
+## 4. Encadré Burette [validé]
+
+De haut en bas :
+1. Verser : « + 0,5 mL », « + 1 mL », puis « Vidage automatique » ;
+2. Vitesse d'écoulement, plus compacte ;
+3. « Un point tous les [1 mL] » (pH et conductimétrie seulement), venu du panneau ;
+4. Remise à zéro, en bas.
+
+On garde l'indication « Appuyer sur le robinet » et la légende des espèces.
+
+- **Vidage automatique en colorimétrie** : arrêt à l'équivalence, sauf si la concentration est cachée ; il continue alors 5 mL plus loin. En pH et en conductimétrie, toujours 10 mL après l'équivalence.
+- **Changer un réglage en cours de titrage** : message « Courbe effacée » avec un bouton **Annuler** qui rétablit les réglages et la courbe.
+
+Gagner de la place :
+- vitesse sur une seule ligne ;
+- légende des espèces sur deux colonnes, sur une seule si l'encadré est trop étroit (il descend à environ 160 px) ;
+- quand le montage passe au-dessus du graphe, légende à côté des commandes.
+
+Constat : l'encadré ne recouvre ni la zone centrale ni le montage (sept tailles vérifiées, en suivi pH). Son défaut est la hauteur : avec la légende, il manque 40 px à 1366 × 650, 63 px à 900 × 600 et 120 px à 1000 × 450.
+
+## 5. Outils du graphe [validé]
+
+| Nom actuel | Nouveau nom |
+|---|---|
+| + | Réticule |
+| Modéliser la courbe | Modéliser la courbe (inchangé : l'outil trace bien un modèle, pas des segments entre les points) |
+| Courbe dérivée | Dérivée |
+| Méthode des tangentes | Tangentes |
+| Indicateur coloré | Zone de virage |
+| Tracer des droites | Droites |
+
+- Noms entiers si la place le permet, sinon tout passe dans le menu « Outils ▾ », qui existe déjà avec le bécher agrandi. Plus de nom coupé (c'est le cas aujourd'hui dès 1440 px).
+- Dérivée et Tangentes toujours disponibles, hors test comme en test : elles travaillent sur la partie de la courbe déjà tracée. Aucun message ne doit trahir l'équivalence.
+- « Zone de virage » sans indicateur choisi : ouvre le tableau des indicateurs, puis colorie le graphe.
+- Consigne écrite sur le graphe pendant un tracé : « Cliquer sur la courbe pour placer la première tangente », puis « Placer la seconde tangente ». Même principe pour les droites.
+
+## 5 bis. Affichage et utilisation des graphes [validé]
+
+**Erreurs à corriger**
+- Décimales avec une virgule en français (axes, étiquettes au survol, réticule) ; point en anglais.
+- Premier point (V = 0) dessiné en entier, aujourd'hui coupé par l'axe.
+- Bornes de la zone de virage visibles : elles sont écrites hors de la zone affichée.
+- Première tangente impossible à placer au-delà du volume versé.
+- Construction des tangentes : rien ne doit déborder du cadre quand le graphe est zoomé (petits carrés d'angle droit, marques d'égalité).
+- « Réinitialiser le zoom » ne doit pas recouvrir le titre de l'axe.
+
+**Clarté**
+- Quantités de matière : l'étiquette au survol nomme l'espèce, par exemple « n(Fe²⁺) = 0,75 × 10⁻³ mol ».
+- Axe des quantités calé sur le maximum réellement atteint, au lieu du double de la quantité initiale.
+- Même couleur pour une espèce dans l'équation et sur sa courbe ; couleurs bien différentes pour la dérivée et les tangentes.
+- Marge droite réduite (environ 60 px à récupérer).
+- Deux graphes affichés : axes des volumes alignés, textes de taille comparable, et **repère vertical commun au survol**.
+
+**Utilisation**
+- Droites : rien ne s'affiche avant le premier clic ; chaque droite se corrige dès qu'elle est tracée.
+- Tangentes : déplaçables après coup, comme les droites.
+
+**Dérivée avec son signe** (décision de l'auteur) : dpH/dV, et non plus |dpH/dV|, hors test comme en mode Test.
+- Acide titré par une base : pic vers le haut. Base titrée par un acide : pic vers le bas.
+- Ligne du zéro en pointillé, marquée « 0 », de la couleur de la dérivée : près du bas du graphe si le pic monte, près du haut s'il descend. Elle reste toujours visible.
+- L'étiquette devient « dpH/dV ».
+
+**Décision de l'auteur** : ne jamais marquer le résultat d'une construction (ni point d'intersection, ni pointillé vers l'axe). C'est à l'élève de savoir où regarder.
+
+## 6. Onglet Principe [validé]
+
+- « Comparaison » : trois choix visibles (Non / Brute / Avec coefficients) au lieu d'un bouton qui change à chaque clic.
+- L'action principale (augmenter l'avancement) remonte dans le panneau.
+- Le reste ne change pas.
+
+## 7. Agencement selon la fenêtre [validé]
+
+Constat, en suivi pH : sur petite fenêtre, **la zone centrale encaisse toute la perte de largeur**, car le montage garde au moins 280 px et le panneau 200 px. La hauteur manque aussi dès 1366 × 650.
+
+| Fenêtre | Disposition |
+|---|---|
+| Large | Trois colonnes, comme aujourd'hui |
+| Étroite et haute (demi-écran, tablette verticale) | Montage au-dessus de la zone centrale, panneau à droite |
+| Étroite et basse (petit portable, téléphone horizontal) | Trois colonnes, avec le bouton pour masquer le panneau |
+| Moins de 500 px (téléphone vertical) | Tout empilé : montage, zone centrale, panneau |
+
+- **Seuil** : on quitte les trois colonnes quand la zone centrale passerait sous environ 500 px. Limite entre fenêtre haute et basse à régler à l'écran.
+- **Bouton pour masquer le panneau** : sur son bord, présent à toutes les tailles (utile en projection), panneau ouvert au départ. La largeur libérée va à la zone centrale, sans agrandir le montage.
+- **Téléphone vertical** : encadré Burette à droite du montage, sur toute sa hauteur ; montage et graphe visibles ensemble ; panneau en faisant défiler la page. Même seuil que `champ_uniforme/` ; seuls les champs de saisie passent en 16 px (voir la partie 7 bis).
+- **Fenêtre basse (moins de 700 px environ)** : bandeau de l'équation plus fin, espacements resserrés. Les deux graphes se partagent la hauteur ; le défilement ne revient que s'ils deviennent illisibles.
+- **Écarté** : afficher soit le montage, soit le graphe. Voir la courbe se construire pendant qu'on verse est l'intérêt de la page.
+
+Largeur de la zone centrale :
+
+| Fenêtre | Aujourd'hui | Estimée après |
+|---|---|---|
+| 768 × 1024 | 287 px | 570 px |
+| 800 × 900 | 320 px (calculé) | 600 px |
+| 960 × 950 | 463 px | 750 px |
+| 900 × 600 | 420 px (calculé) | 620 px, panneau masqué |
+| 1024 × 700 | 495 px (calculé) | 720 px, panneau masqué |
+
+Défilement mesuré, sections actuelles dépliées :
+
+| Fenêtre | Panneau caché | Les deux graphes |
+|---|---|---|
+| 1920 × 950 | 203 px | 0 |
+| 1440 × 780 | 373 px | 75 px |
+| 1366 × 650 | 502 px | 205 px |
+| 1280 × 560 | 630 px | 295 px |
+
+## 7 bis. Écran tactile [validé]
+
+Essayé avec des gestes simulés dans Chrome (1180 × 820, 820 × 1180, 390 × 844). Marchent déjà : verser, placer les droites et les tangentes, lire un point, zoomer à deux doigts.
+
+**À corriger**
+- **Robinet** : il peut rester ouvert quand l'appui est interrompu (notification, geste du système). Il doit se fermer dans tous les cas (`touchcancel`, perte de la fenêtre), dans le montage et dans le bécher agrandi.
+- **Droites** : impossible de déplacer un point au doigt, le code n'écoute que la souris.
+- **Réticule** : il doit suivre le doigt ; aujourd'hui il saute à l'endroit touché.
+- **Fenêtre Résultats du mode Test** : elle se bloque après quelques pixels. Réglé par sa suppression (partie 7 ter).
+
+**À faire**
+- Réticule, droites et tangentes se glissent au doigt. Le point visé s'affiche un peu au-dessus du doigt, sinon le doigt le cache.
+- Zone sensible du robinet élargie à 44 px (10 px aujourd'hui), sans changer le dessin. Zone sensible du curseur de vitesse un peu plus haute, sans grossir la barre.
+- « Molette : zoom » devient « Deux doigts : zoom ».
+- Aucune information seulement dans une infobulle : elles n'apparaissent pas au doigt.
+- Pas de zoom accidentel de la page quand on tape vite sur « + 1 mL ».
+- Champs de saisie en 16 px sur téléphone, sinon l'iPhone zoome sur la page.
+
+**Décision de l'auteur** : ne pas grossir les boutons (30 px suffisent), même sur téléphone.
+
+À essayer par l'auteur sur une vraie tablette, si possible un iPad.
+
+## 7 ter. Mode Test de l'onglet Titrage [validé]
+
+**Principe** : en pH et en conductimétrie, l'élève construit lui-même la courbe à partir d'un tableau de valeurs. Cela remplace le tracé automatique en mode Test ; celui-ci reste disponible hors test, avec la concentration cachée.
+
+**Panneau de droite pendant le test**, à la place des réglages verrouillés :
+1. Données : solutions, volume titré, concentration titrante.
+2. Tableau V (mL) | pH ou σ (mS/cm) à remplir (pas en colorimétrie).
+3. Réponses : volume équivalent, concentration, Valider, sortir du test.
+
+La fenêtre flottante « Résultats » disparaît.
+
+**Tableau**
+- L'élève verse, lit le volume et l'appareil, puis tape ses valeurs. Il choisit ses volumes : « Un point tous les… » est caché.
+- Entrée passe à la case suivante ; une ligne se corrige ou se supprime. Virgule et point acceptés.
+- Chaque ligne remplie place aussitôt un point sur le graphe, vide au départ.
+- Une valeur fausse n'est pas signalée pendant le travail. Après validation, les points faux sont entourés en rouge.
+- « Remise à zéro » remplit la burette et garde le tableau ; un bouton à part vide le tableau.
+
+**Outils** : Réticule, Dérivée, Tangentes et Droites, **sur les deux graphes et toujours disponibles**. C'est à l'élève de choisir la bonne méthode.
+- Ils ne connaissent que les points du tableau, jamais la formule exacte. Aujourd'hui, Dérivée et Tangentes s'activent 5 mL après l'équivalence, ce qui trahit la réponse.
+- Moins de trois points : un message dit qu'il en faut davantage.
+- **Dérivée** : pente entre deux points voisins, placée au milieu, avec son signe. En conductimétrie (dσ/dV), elle montre une marche à l'équivalence. La ligne du zéro se place pour que toute la dérivée soit visible.
+- **Tangentes** : une courbe lisse passant par tous les points, sans bosse ni creux inventés, apparaît avec l'outil et disparaît avec lui.
+- **Droites** : tracées à la main, sans ajustement par le logiciel.
+- Cachés pendant le test : « Modéliser la courbe » et « Zone de virage ».
+- Hors test, les outils de chaque graphe ne changent pas.
+
+**Correction**
+- Première erreur : dire ce qui est faux sans donner la réponse, avec « Corriger » ou « Voir la réponse ».
+- Volume faux mais calcul de la concentration juste : le dire à l'élève.
+- Tolérances en pH et en conductimétrie : ± 0,3 mL sur le volume équivalent, 5 % sur la concentration. Elles récompensent ceux qui resserrent leurs mesures : avec un point tous les 1 mL, le pic de la dérivée peut être décalé de 0,5 mL ; tous les 0,5 mL, d'environ 0,25 mL.
+- Les deux tests colorimétriques gardent leurs tolérances actuelles.
+
+**Tirages** (1 000 tirages simulés en pH)
+- Retirer le phénol et l'éthanoate de sodium du test en pH : presque tous les sauts inférieurs à 1 unité de pH (15 % des tirages) viennent d'eux.
+- Volume équivalent limité à 18 mL en pH et en conductimétrie, pour garder des points après lui. Aujourd'hui, 1 tirage sur 5 laisse moins de 5 mL.
+
+**Technique** : courbe lisse par interpolation cubique monotone ; points triés par volume ; deux lignes au même volume à gérer.
+
+## 8. Défauts relevés
+
+- **[fait, non commité]** Mode Test : « Valeur aléatoire » restait utilisable et changeait les concentrations sans changer la réponse attendue. Le bouton y est maintenant bloqué (`setTitrageTestUI`).
+- **[à faire avec le panneau]** Mode Test colorimétrique acide-base : le type affiché était « pH-métrique ». Le sélecteur doit montrer Colorimétrique, et la barre « Afficher » cacher la courbe de pH.
+- **[validé]** Adapter les concentrations par défaut à chaque changement de réaction. Aujourd'hui elles ne conviennent pas à toutes les réactions colorimétriques : l'équivalence tombe à 2 mL pour les ions fer(II), 4 mL pour l'eau oxygénée, l'acide oxalique et les ions nitrite, et à 50 mL pour permanganate / fer(II), soit deux burettes. En conductimétrie, 40 mL pour le chlorure de magnésium.
+- **[validé]** Au retour en colorimétrie après le suivi pH, remettre les concentrations de la réaction affichée. Aujourd'hui, celles du pH restent (1,00 × 10⁻² pour les deux solutions).
+- **[validé]** En sortant du mode Test, rétablir les réglages d'avant le test. Aujourd'hui, la réaction et les concentrations tirées au hasard restent en place.
+
+## 9. Ordre de réalisation
+
+Chaque étape est essayée à l'écran avant la suivante.
+
+1. Panneau bécher / burette (partie 2) et réglages validés de la partie 8 — **fait le 1er janvier 2027, à valider par l'auteur**
+   - Concentrations par défaut : titrante 2,00 × 10⁻² mol/L, titrée calculée pour une équivalence à 10 mL (`_concentrationsParDefaut`), à chaque changement de réaction ou de type de suivi.
+   - Section « Affichage » provisoire en bas du panneau, à vider aux étapes 2 et 3. Elle seule fait encore défiler le panneau en pH et conductivité à 1440 × 780.
+2. Barre « Afficher » (partie 3)
+3. Encadré Burette (partie 4), outils et affichage des graphes (parties 5 et 5 bis)
+4. Agencement selon la fenêtre et écran tactile (parties 7 et 7 bis). Les blocs des étapes 1 à 3 sont conçus dès le départ pour ces quatre dispositions.
+5. Onglet Principe (partie 6)
+6. Mode Test du titrage (partie 7 ter)
+7. Vérification complète (partie 10)
+8. **Tout à la fin, ensemble, une fois les modifications validées** : aide et ses images, notions à explorer, page anglaise, `ARCHITECTURE.md`, `CONTEXTE_PROJET.md`, plan du site, aperçu de l'accueil
+
+À corriger avec les textes, à l'étape 8 (le français sert de clé de traduction) : le gras de la solution titrante doit désigner l'espèce qui réagit. Il est sur Cl⁻ au lieu de H₃O⁺ (acide chlorhydrique), sur NO₃⁻ au lieu de Ag⁺ et sur Cl⁻ au lieu de Ba²⁺. [à confirmer]
+
+Ne pas publier avant l'étape 8 : l'aide et la version anglaise ne correspondraient plus à la page.
+
+## 10. Vérifications
+
+- Les trois suivis, chacun avec toutes les combinaisons de la barre « Afficher ».
+- Les modes Test des deux onglets, entrée et sortie.
+- Mode Test : tableau incomplet, valeur fausse, volumes en désordre ou en double, moins de trois points, les quatre outils sur les deux graphes.
+- Tailles : 1920 × 950, 1440 × 780, 1366 × 650, 1280 × 560, 1024 × 700, 960 × 950, 900 × 600, 800 × 900, 768 × 1024, 375 × 700 et téléphone horizontal.
+- À chaque taille : aucun recouvrement, aucun nom coupé, encadré Burette complet avec la légende, zone centrale lisible.
+- Changement de taille en plein titrage : rien ne s'efface.
+- Annuler après un changement de réglage : réglages et courbe retrouvés.
+- Au doigt : robinet, droites, tangentes, zoom des graphes.
+- À la fin, les mêmes largeurs en anglais ; console sans erreur.
+
+## 11. Précautions techniques
+
+- **Identifiants** : les garder autant que possible. L'aide (`js/aide-contenu.js`) et ses captures (`aide-captures.js`) pilotent la page par ces identifiants et par des fonctions comme `onTypeTitrageChange`, `cycleComparaison`, `toggleZoomBecher`, `toggleCacherTitreTitrage`.
+- **Sections** : les notions et les captures citent « Options » et « Paramètres » ; à reprendre à l'étape 8. Ne jamais changer l'`id` d'une notion.
+- **Encadré Burette** : placé par calcul d'après le dessin (`_updateBuretteBoxPosition`), à revoir pour les dispositions empilées.
+- **Annuler** : sauvegarder les réglages, le volume versé, l'indicateur, l'amidon et les points des courbes.
+- **Zone centrale** : paliers réglés en CSS sur sa propre largeur (container queries).
+- **Graphes** : hauteur minimale de 380 px imposée par le CSS, à assouplir ; `_updateGraphBtnsSize` coupe les noms, à remplacer par le passage au menu « Outils ▾ ».
+- **Page anglaise** : `en/titration/` est fabriquée, ne jamais la modifier à la main. Tout nouveau texte passe par `trad()`.
+- **Pages indépendantes** : copier dans la page plutôt que modifier un fichier partagé.
+- `git fetch` avant de commencer.

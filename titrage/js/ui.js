@@ -322,8 +322,8 @@ const _TITRAGE_VIEWBOX = {
 
 function onTypeTitrageChange(val) {
   if (!_TITRAGE_VIEWBOX[val]) val = 'colorimetrique';
-  const previous = state.titrageType;
   state.titrageType = val;
+  _syncBtnsType(val);
 
   // Bascule des classes globales qui pilotent l'affichage CSS des éléments
   // pH / conducti (potence + électrode + boîtier "pH-mètre" réutilisé)
@@ -340,15 +340,7 @@ function onTypeTitrageChange(val) {
   // (pH-métrique : HCl + CH₃COOH ; conductimétrique : HCl ; sinon : colorimétrique).
   populateTitrageRxnSelect();
 
-  // Au passage en pH-métrique OU conductimétrique, imposer des valeurs par
-  // défaut pédagogiques : C_titrante = C_titrée = 1,00 × 10⁻² mol/L
-  // → Veq = 20 mL avec V1 = 20 mL, courbes exploitables.
-  if ((val === 'phmetrique'      && previous !== 'phmetrique') ||
-      (val === 'conductimetrique' && previous !== 'conductimetrique')) {
-    _setConcInputs(1.00, -2, 1.00, -2);
-  }
-
-  // Resynchroniser l'état depuis les inputs (qui ont pu être modifiés ci-dessus)
+  // Resynchroniser l'état depuis les inputs
   if (typeof _syncPanelToState === 'function') _syncPanelToState();
 
   // Réinitialiser la réaction et le graphe pour le nouveau mode
@@ -374,6 +366,16 @@ function onTypeTitrageChange(val) {
   if (typeof _updateBtnsPosition   === 'function') _updateBtnsPosition();
   if (typeof _updateAmidonPosition === 'function') _updateAmidonPosition();
   if (typeof _updateIndicateurBtn  === 'function') _updateIndicateurBtn();
+}
+
+/** Allume le bouton du type de suivi affiché. */
+function _syncBtnsType(type) {
+  ['colorimetrique', 'phmetrique', 'conductimetrique'].forEach(t => {
+    const b = document.getElementById('btn-type-' + t);
+    if (!b) return;
+    b.classList.toggle('active', t === type);
+    b.setAttribute('aria-pressed', String(t === type));
+  });
 }
 
 /**
@@ -462,32 +464,82 @@ function _setConcInputs(mantTitrante, expTitrante, mantTitree, expTitree) {
   if (elRE) elRE.value = String(expTitree);
 }
 
+/**
+ * Écrit le nom d'une solution (formule d'un seul tenant) et l'ajuste à la carte.
+ * `html` : texte des données, avec <br> ou une espace avant la parenthèse.
+ */
+function _ecrireNomSolution(id, html) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const m = html.match(/^(.*?)(?:<br>| )(\(.*\))$/);
+  el.innerHTML = m ? `${m[1]} <span class="formule">${m[2]}</span>` : html;
+  _ajusterNomSolution(el);
+}
+
+/** Noms des deux solutions de la réaction courante (mode Test compris). */
+function _ecrireNomsSolutions() {
+  const entry = _getRxnEntry();
+  if (!entry) return;
+  _ecrireNomSolution('nom-titree', entry.label);
+  _ecrireNomSolution('titrant-label', entry.labelTitrante);
+}
+
+/** Réduit la police pour tenir sur une ligne ; sous 11,5 px, garde la taille
+ *  normale et laisse la formule passer à la ligne. */
+function _ajusterNomSolution(el) {
+  const MINI = 11.5;
+  el.style.fontSize = '';
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  el.style.whiteSpace = 'nowrap';
+  const dispo = el.clientWidth;
+  let taille = base;
+  while (dispo && el.scrollWidth > dispo && taille > MINI) {
+    taille = Math.max(MINI, taille - 0.25);
+    el.style.fontSize = taille + 'px';
+  }
+  if (el.scrollWidth > dispo) el.style.fontSize = '';
+  el.style.whiteSpace = '';
+}
+
+/**
+ * Concentrations par défaut de la réaction courante : solution titrante à
+ * 2,00 × 10⁻² mol/L, solution titrée calculée pour que l'équivalence soit à
+ * 10 mL, quels que soient les coefficients et le volume titré. Il reste ainsi
+ * 15 mL dans la burette pour aller au-delà.
+ */
+function _concentrationsParDefaut() {
+  const VEQ = 10, C_TITRANTE = 2e-2;
+  const { coeffTitree, coeffTitrante } = _coeffsTitrageCourants();
+  const v1 = parseFloat(document.getElementById('sel-v1').value) || 20;
+  const cTitree = C_TITRANTE * VEQ / v1 * coeffTitree / coeffTitrante;
+  const [m, e] = cTitree.toExponential(2).split('e').map(Number);
+  _setConcInputs(2, -2, m, e);
+  _syncPanelToState();
+}
+
 /** Appelé au changement de réactif titré dans le sélecteur du mode titrage */
 function onTitrageRxnChange(val) {
   const idx = parseInt(val);
-  const lbl = document.getElementById('titrant-label');
 
   if (state.titrageType === 'phmetrique') {
     // ── Mode pH-métrique : TITRAGE_PH_REACTIONS ──
     const entry = TITRAGE_PH_REACTIONS[idx];
     if (!entry) return;
     state.titragePhRxnIdx = idx;
-    if (lbl) lbl.innerHTML = entry.labelTitrante || entry.titrant.formula;
   } else if (state.titrageType === 'conductimetrique') {
     // ── Mode conductimétrique : TITRAGE_COND_REACTIONS ──
     const entry = TITRAGE_COND_REACTIONS[idx];
     if (!entry) return;
     state.titrageCondRxnIdx = idx;
-    if (lbl) lbl.innerHTML = entry.labelTitrante || entry.titrant.formula;
   } else {
     // ── Mode colorimétrique : TITRAGE_MODE_REACTIONS ──
     const entry = TITRAGE_MODE_REACTIONS[idx];
     if (!entry) return;
-    const rxn = TITRAGE_REACTIONS[entry.rxnIdx];
     state.titrageRxnModeIdx = idx;
-    if (lbl && rxn) lbl.innerHTML = entry.labelTitrante || rxn.titrant.formula;
   }
 
+  _ecrireNomsSolutions();
+  _concentrationsParDefaut();
   renderTitrageEquation();
   reinitialiserTitrage();   // met à jour _chartEspeces via initChartData
   buildChartLegende();      // lit les nouvelles _chartEspeces
@@ -588,6 +640,17 @@ function titrageConcAlea() {
   // Mettre à jour state et rafraîchir les couleurs/graphe
   _syncPanelToState();
   reinitialiserTitrage();
+  _annoncerConcAlea();
+}
+
+/** Signale quelques secondes que la concentration titrante a changé aussi. */
+let _msgAleaTimer = null;
+function _annoncerConcAlea() {
+  const msg = document.getElementById('msg-alea-titre');
+  if (!msg) return;
+  msg.style.display = 'block';
+  clearTimeout(_msgAleaTimer);
+  _msgAleaTimer = setTimeout(() => { msg.style.display = 'none'; }, 3500);
 }
 
 /** Bascule le masque "réactif titré caché" dans le mode Titrage */
@@ -597,6 +660,9 @@ function toggleCacherTitreTitrage() {
   if (!btn || !mask) return;
 
   const hidden = btn.classList.toggle('active');
+  btn.textContent = hidden ? trad('Montrer') : trad('Cacher');
+  // Champs cachés hors d'atteinte du clavier aussi
+  document.querySelector('#conc-titre-maskable .param-conc').inert = hidden;
 
   if (hidden) {
     mask.style.display = 'flex';
@@ -2380,9 +2446,9 @@ function _startFilet() {
 function _choisirBecher() {
   const vMax = state.titrageV1 + state.titrageVeau + BURETTE.MAX_ML;
   state.titrageBecherNominal = BECHERS_STD.find(v => v >= vMax * 1.2) ?? 600;
-  // Mettre à jour l'indicateur dans le panel
+  // Contenance écrite sur le verre du bécher
   const ind = document.getElementById('becher-indicator');
-  if (ind) ind.textContent = trad('Bécher utilisé : {n} mL', { n: state.titrageBecherNominal });
+  if (ind) ind.textContent = state.titrageBecherNominal + ' mL';
 }
 
 /** Réinitialise le titrage. */
@@ -2906,13 +2972,14 @@ function _initPanelListeners() {
     el.addEventListener('change', () => { _syncPanelToState(); reinitialiserTitrage(); });
   });
 
-  // Sélecteur "Type de titrage" : pilote l'affichage des éléments pH-mètre
-  const selType = document.getElementById('sel-type-titrage');
-  if (selType) {
-    selType.addEventListener('change', e => onTypeTitrageChange(e.target.value));
-    // Synchronisation initiale (au cas où la valeur sélectionnée diffère du défaut)
-    onTypeTitrageChange(selType.value);
-  }
+  // Mise en place du montage pour le type de suivi d'ouverture
+  onTypeTitrageChange(state.titrageType);
+
+  // Noms des solutions : réajustés quand la largeur de leur carte change
+  const obs = new ResizeObserver(() =>
+    ['nom-titree', 'titrant-label'].forEach(id => _ajusterNomSolution(document.getElementById(id))));
+  obs.observe(document.querySelector('.carte-becher'));
+  document.fonts?.ready.then(() => ['nom-titree', 'titrant-label'].forEach(id => _ajusterNomSolution(document.getElementById(id))));
 
   // Reformatage à 2 décimales sur les mantisses (au blur)
   ['conc-titrante-mantisse', 'conc-titre-mantisse'].forEach(id => {
@@ -4755,8 +4822,37 @@ const titrageTestState = {
   actif: false,
   veqCorrecte: null,
   concTitreeCorrecte: null,
-  lastType: 'colorimetrique'
+  lastType: 'colorimetrique',
+  reglagesAvant: null        // réglages de l'utilisateur, rendus à la sortie du test
 };
+
+const _CHAMPS_TITRAGE = ['sel-v1', 'sel-veau', 'conc-titre-mantisse', 'conc-titre-exp',
+                         'conc-titrante-mantisse', 'conc-titrante-exp'];
+
+/** Photographie les réglages du titrage (type, réaction, champs, affichages). */
+function _lireReglagesTitrage() {
+  return {
+    type: state.titrageType,
+    rxn: document.getElementById('sel-rxn-titrage').value,
+    champs: _CHAMPS_TITRAGE.map(id => document.getElementById(id).value),
+    cache: document.getElementById('btn-cacher-titre').classList.contains('active'),
+    graphN: state.titrageShowGraphN,
+    especes: state.titrageShowEspeces,
+  };
+}
+
+/** Remet en place des réglages photographiés, burette pleine. */
+function _rendreReglagesTitrage(r) {
+  onTypeTitrageChange(r.type);
+  document.getElementById('sel-rxn-titrage').value = r.rxn;
+  onTitrageRxnChange(r.rxn);
+  _CHAMPS_TITRAGE.forEach((id, i) => { document.getElementById(id).value = r.champs[i]; });
+  _syncPanelToState();
+  reinitialiserTitrage();
+  if (document.getElementById('btn-cacher-titre').classList.contains('active') !== r.cache) toggleCacherTitreTitrage();
+  if (state.titrageShowGraphN  !== r.graphN)  toggleGraphN();
+  if (state.titrageShowEspeces !== r.especes) toggleEspeces();
+}
 
 // ── Ouverture de la modal de choix du type de titrage ──────────────────────
 function ouvrirModalTestTitrage() {
@@ -4787,14 +4883,17 @@ function lancerModeTitrageTest(type) {
   // _calcVeq, calcPH) mais le dispositif et le sélecteur affichent "colorimétrique".
   const typeMoteur = (type === 'colorimetrique-ac') ? 'phmetrique' : type;
 
+  // Réglages à rendre en sortant (gardés si l'on enchaîne plusieurs titrages)
+  if (!titrageTestState.reglagesAvant) titrageTestState.reglagesAvant = _lireReglagesTitrage();
+
   // 1. Basculer sur l'onglet Titrage et initialiser le moteur
   setOnglet('titrage');
-  const selType = document.getElementById('sel-type-titrage');
-  if (selType) { selType.value = typeMoteur; onTypeTitrageChange(typeMoteur); }
+  onTypeTitrageChange(typeMoteur);
 
   // Pour colorimetrique-ac : retirer la classe CSS titrage-ph (pas de sonde/pH-mètre)
   if (type === 'colorimetrique-ac') {
     document.body.classList.remove('titrage-ph');
+    _syncBtnsType('colorimetrique');
   }
 
   // 2. Tirer un V1 aléatoire parmi les valeurs du sélecteur
@@ -4881,23 +4980,9 @@ function _titrageTestTirerReaction(type) {
     }
   }
 
-  // Mettre à jour le label titrant et l'équation de réaction
+  // Mettre à jour les noms des solutions et l'équation de réaction
   // sans appeler reinitialiserTitrage (le lancement du test le fait ensuite)
-  const finalIdx = state[stateKey];
-  const lbl = document.getElementById('titrant-label');
-  if (type === 'phmetrique' || type === 'colorimetrique-ac') {
-    const entry = TITRAGE_PH_REACTIONS[finalIdx];
-    if (entry && lbl) lbl.innerHTML = entry.labelTitrante || entry.titrant.formula;
-  } else if (type === 'conductimetrique') {
-    const entry = TITRAGE_COND_REACTIONS[finalIdx];
-    if (entry && lbl) lbl.innerHTML = entry.labelTitrante || entry.titrant.formula;
-  } else {
-    const entry = TITRAGE_MODE_REACTIONS[finalIdx];
-    if (entry && lbl) {
-      const rxn = TITRAGE_REACTIONS[entry.rxnIdx];
-      if (rxn) lbl.innerHTML = entry.labelTitrante || rxn.titrant.formula;
-    }
-  }
+  _ecrireNomsSolutions();
   renderTitrageEquation();
   buildChartLegende();
   _updateAmidonPosition();
@@ -4975,13 +5060,16 @@ function setTitrageTestUI(actif) {
 
   // Éléments toujours verrouillés en mode test
   const ids = [
-    'sel-type-titrage',
+    'btn-type-colorimetrique',
+    'btn-type-phmetrique',
+    'btn-type-conductimetrique',
     'sel-rxn-titrage',
     'sel-v1',
     'btn-toggle-graph-n',
     'btn-toggle-especes',
     'btn-vidage-auto',
     'btn-cacher-titre',
+    'btn-alea-titre',          // changerait les concentrations sans changer la réponse attendue
     'conc-titrante-mantisse',
     'conc-titrante-exp',
   ];
@@ -5340,8 +5428,6 @@ function _masquerPheMsg() {
 
 // ── Sortir du mode test ───────────────────────────────────────────────────
 function quitterModeTestTitrage() {
-  const wasColorimetriqueAc = titrageTestState.lastType === 'colorimetrique-ac';
-
   titrageTestState.actif = false;
   titrageTestState.veqCorrecte = null;
   titrageTestState.concTitreeCorrecte = null;
@@ -5370,12 +5456,10 @@ function quitterModeTestTitrage() {
   // Déverrouiller l'UI (restaure btn-toggle-graph-ph avant onTypeTitrageChange)
   setTitrageTestUI(false);
 
-  // Si on était en colorimetrique-ac : remettre le dispositif pH-métrique complet
-  if (wasColorimetriqueAc) {
-    const selType = document.getElementById('sel-type-titrage');
-    if (selType) { selType.value = 'phmetrique'; }
-    onTypeTitrageChange('phmetrique');
-  }
+  // Rendre à l'utilisateur ses réglages d'avant le test
+  const avant = titrageTestState.reglagesAvant;
+  titrageTestState.reglagesAvant = null;
+  if (avant) _rendreReglagesTitrage(avant);
 }
 
 init();

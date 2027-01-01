@@ -44,7 +44,7 @@ var CAPTURES_AIDE = [
   { id: 'test-p', preparer() { principe(0); }, panneau: ['#btn-test-mode'], fleches: [[1, '#btn-test-mode', 'gauche']] },
   // ── Onglet Titrage ──
   { id: 'choix', preparer() { reglerTitrageAide(PH); }, panneau: ['Choix du titrage'],
-    fleches: [[1, '#sel-type-titrage', 'gauche'], [2, '#sel-rxn-titrage', 'gauche'], [3, '#titrant-label', 'gauche']] },
+    fleches: [[1, '#grp-type-titrage', 'gauche'], [2, '#sel-rxn-titrage', 'gauche'], [3, '#titrant-label', 'gauche']] },
   { id: 'parametres', preparer() { reglerTitrageAide(PH); }, panneau: ['Paramètres'],
     fleches: [[1, '#conc-titrante-mantisse', 'gauche'], [2, '#conc-titre-mantisse', 'gauche'], [3, '#btn-alea-titre', 'gauche'], [4, '#sel-v1', 'gauche'], [5, '#sel-veau', 'gauche']] },
   { id: 'options-t', preparer() { reglerTitrageAide(PH); }, panneau: ['Options'],

@@ -233,6 +233,8 @@
               <text xml:space="preserve" x="45.427" y="835.627"><tspan x="45.427" y="835.627">25</tspan></text>
             </g>
           </g>
+          <!-- Contenance du bécher, écrite sur le verre (mise à jour par _choisirBecher) -->
+          <text id="becher-indicator" x="79.6" y="231.2">100 mL</text>
       </svg>
       <!-- Boutons flottants ancrés sur le SVG (position:absolute) — restent dans #svg-stage -->
       <div id="robinet-cliquable" title="Maintenir pour ouvrir le robinet" style="position:absolute;cursor:pointer;"></div>
@@ -510,79 +512,51 @@
       <!-- ═══ Section Titrage ═══ -->
       <div class="panel-main-section" id="section-titrage">
 
-        <!-- ── 1. Choix du titrage ── -->
+        <!-- ── 1. Type de suivi ── -->
         <div class="panel-section">
-          <div class="section-title">Choix du titrage</div>
-
-          <div class="param-row">
-            <label for="sel-type-titrage">Type de titrage</label>
-            <select id="sel-type-titrage" class="titrage-select">
-              <option value="colorimetrique" selected>Colorimétrique</option>
-              <option value="phmetrique">pH-métrique</option>
-              <option value="conductimetrique">Conductimétrique</option>
-            </select>
-          </div>
-
-          <div class="param-row">
-            <label for="sel-rxn-titrage">Solution titrée</label>
-            <select id="sel-rxn-titrage" class="titrage-select" onchange="onTitrageRxnChange(this.value)"></select>
-          </div>
-
-          <div class="param-row">
-            <label>Solution titrante</label>
-            <span id="titrant-label">—</span>
+          <div class="section-title">Type de suivi</div>
+          <div class="btn-group" id="grp-type-titrage">
+            <button class="btn btn-toggle-one active" id="btn-type-colorimetrique"   onclick="onTypeTitrageChange('colorimetrique')">Couleur</button>
+            <button class="btn btn-toggle-one"        id="btn-type-phmetrique"       onclick="onTypeTitrageChange('phmetrique')">pH</button>
+            <button class="btn btn-toggle-one"        id="btn-type-conductimetrique" onclick="onTypeTitrageChange('conductimetrique')">Conductivité</button>
           </div>
         </div>
 
-        <div class="sep"></div>
-
-        <!-- ── 2. Paramètres du titrage ── -->
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Paramètres</div>
-
-          <!-- Concentration titrante -->
-          <div class="param-row">
-            <label data-trad>C<sub>titrante</sub> (mol/L)</label>
-            <div class="conc-row">
-              <span class="conc-prefix">C =</span>
-                <input type="number" id="conc-titrante-mantisse" class="conc-mantisse" min="1" max="9.9" step="0.1" value="2.00">
-              <span class="conc-times">× 10</span>
-              <select id="conc-titrante-exp" class="conc-exp-sel">
-                <option value="-1">⁻¹</option>
-                <option value="-2" selected>⁻²</option>
-                <option value="-3">⁻³</option>
-                <option value="-4">⁻⁴</option>
-                <option value="-5">⁻⁵</option>
-              </select>
-              <span class="conc-unit">mol/L</span>
-            </div>
+        <!-- ── 2. Bécher : solution titrée ── -->
+        <div class="panel-section carte-solution carte-becher">
+          <div class="section-title">Dans le bécher : solution titrée</div>
+          <!-- Une liste native ne sait pas passer à la ligne : le nom est écrit dans
+               #nom-titree, la liste est posée dessus, transparente. -->
+          <div class="liste-nom">
+            <div id="nom-titree" aria-hidden="true"></div>
+            <select id="sel-rxn-titrage" aria-label="Solution titrée" onchange="onTitrageRxnChange(this.value)"></select>
           </div>
 
-          <!-- Concentration titrée -->
-          <div class="param-row" id="conc-titre-row">
-            <div id="conc-titre-maskable">
-              <label data-trad>C<sub>titrée</sub> (mol/L)</label>
+          <div id="conc-titre-maskable">
+            <div class="param-row param-ligne param-conc">
+              <label for="conc-titre-mantisse">Concentration <small>(mol/L)</small></label>
               <div class="conc-row">
-                <span class="conc-prefix">C =</span>
-                <input type="number" id="conc-titre-mantisse" class="conc-mantisse" min="1" max="9.9" step="0.1" value="1.00">
+                <input type="number" id="conc-titre-mantisse" class="conc-mantisse" min="1" max="9.99" step="0.1" value="5.00">
                 <span class="conc-times">× 10</span>
                 <select id="conc-titre-exp" class="conc-exp-sel">
                   <option value="-1">⁻¹</option>
-                  <option value="-2" selected>⁻²</option>
-                  <option value="-3">⁻³</option>
+                  <option value="-2">⁻²</option>
+                  <option value="-3" selected>⁻³</option>
                   <option value="-4">⁻⁴</option>
                   <option value="-5">⁻⁵</option>
                 </select>
-                <span class="conc-unit">mol/L</span>
               </div>
-              <div id="titrage-conc-mask" style="display:none;"></div>
             </div>
-            <button class="btn btn-toggle-one" id="btn-alea-titre" onclick="titrageConcAlea()">Valeur aléatoire</button>
+            <div id="titrage-conc-mask" style="display:none;"></div>
+          </div>
+          <div class="btn-row" id="row-conc-titre">
+            <button class="btn btn-toggle-one" id="btn-alea-titre" onclick="titrageConcAlea()">Au hasard</button>
+            <button class="btn btn-toggle-one" id="btn-cacher-titre" onclick="toggleCacherTitreTitrage()">Cacher</button>
+            <div id="msg-alea-titre" role="status" style="display:none;">La concentration titrante a été adaptée aussi.</div>
           </div>
 
-          <!-- Volumes -->
-          <div class="param-row">
-            <label for="sel-v1">V<sub>1</sub> — solution titrée</label>
+          <div class="param-row param-ligne">
+            <label for="sel-v1">Volume</label>
             <select id="sel-v1" class="titrage-select">
               <option value="5">5,00 mL</option>
               <option value="10">10,0 mL</option>
@@ -591,9 +565,8 @@
               <option value="50">50,0 mL</option>
             </select>
           </div>
-
-          <div class="param-row">
-            <label for="sel-veau" data-trad>V<sub>eau</sub> — eau distillée</label>
+          <div class="param-row param-ligne">
+            <label for="sel-veau">Eau ajoutée</label>
             <select id="sel-veau" class="titrage-select">
               <option value="0" selected>0 mL</option>
               <option value="10">10 mL</option>
@@ -603,20 +576,34 @@
               <option value="250">250 mL</option>
             </select>
           </div>
-          <div class="param-row becher-indicator-row">
-            <span id="becher-indicator" class="becher-indicator">Bécher utilisé : 100 mL</span>
-          </div>
         </div>
 
-        <div class="sep"></div>
+        <!-- ── 3. Burette : solution titrante ── -->
+        <div class="panel-section carte-solution carte-burette">
+          <div class="section-title">Dans la burette : solution titrante</div>
+          <div id="titrant-label">—</div>
+            <div class="param-row param-ligne param-conc">
+              <label for="conc-titrante-mantisse">Concentration <small>(mol/L)</small></label>
+              <div class="conc-row">
+                <input type="number" id="conc-titrante-mantisse" class="conc-mantisse" min="1" max="9.99" step="0.1" value="2.00">
+                <span class="conc-times">× 10</span>
+                <select id="conc-titrante-exp" class="conc-exp-sel">
+                  <option value="-1">⁻¹</option>
+                  <option value="-2" selected>⁻²</option>
+                  <option value="-3">⁻³</option>
+                  <option value="-4">⁻⁴</option>
+                  <option value="-5">⁻⁵</option>
+                </select>
+              </div>
+            </div>
+        </div>
 
-        <!-- ── 3. Options ── -->
+        <!-- Affichage : provisoire. Ces commandes passent dans la barre « Afficher »
+             (refonte.md, partie 3) et dans l'encadré Burette (partie 4). -->
         <div class="panel-section">
-          <div class="section-title" data-repliable>Options</div>
-          <!-- Pas d'acquisition : visible uniquement en pH-métrique / conductimétrique
-               (géré par JS via #row-pas-acquisition.style.display) -->
-          <div class="param-row" id="row-pas-acquisition" style="display:none;">
-            <label for="sel-pas-acquisition">Pas d'acquisition</label>
+          <div class="section-title">Affichage</div>
+          <div class="param-row param-ligne" id="row-pas-acquisition" style="display:none;">
+            <label for="sel-pas-acquisition">Un point tous les</label>
             <select id="sel-pas-acquisition" class="titrage-select" onchange="onPasAcquisitionChange(this.value)">
               <option value="0.1">0,1 mL</option>
               <option value="0.5">0,5 mL</option>
@@ -629,11 +616,8 @@
             <button class="btn btn-toggle-one active" id="btn-toggle-graph-ph" onclick="toggleGraphPH()" style="display:none;">Afficher l'évolution du pH</button>
             <button class="btn btn-toggle-one" id="btn-zoom-becher" onclick="toggleZoomBecher()">Zoom bécher</button>
             <button class="btn btn-toggle-one" id="btn-toggle-especes" onclick="toggleEspeces()">Représenter les espèces chimiques</button>
-            <button class="btn btn-toggle-one" id="btn-cacher-titre" onclick="toggleCacherTitreTitrage()">Cacher la concentration de la solution titrée</button>
           </div>
         </div>
-
-        <div class="sep"></div>
 
         <!-- Mode Test : section sans titre, jamais repliable -->
         <div class="panel-section">
