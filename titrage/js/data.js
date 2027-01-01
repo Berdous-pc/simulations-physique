@@ -340,6 +340,7 @@ const TITRAGE_MODE_REACTIONS = [
   {
     // MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O  (MnO₄⁻ est le titré ici)
     label:   trad('Ion permanganate / fer(II)'),
+    nomTitree: trad('Permanganate de potassium (MnO₄⁻ ; K⁺)'),   // préparation du mode Test
     labelTitrante: trad('Sulfate de fer(II)<br>(<b>Fe²⁺</b> ; SO₄²⁻)'),
     rxnIdx:  9,
     especes: [

@@ -373,48 +373,20 @@
         </div>
       </div>
 
+      <!-- Mode Test : ce qu'il faut faire en arrivant sur le montage -->
+      <div id="consigne-test" role="status" style="display:none;">
+        <strong>À faire</strong>
+        <ol id="consigne-test-etapes"></ol>
+        <button class="btn" onclick="fermerConsigneTest()">Compris</button>
+      </div>
+      <svg id="fleche-consigne" aria-hidden="true" style="display:none;"><path class="trait"/><path class="pointe"/></svg>
+
       <!-- Réglage changé en cours de titrage : proposer de revenir en arrière -->
       <div id="msg-annuler" role="status" style="display:none;">
         <span id="msg-annuler-texte"></span>
         <button class="btn" onclick="annulerChangement()">Annuler</button>
       </div>
 
-      <!-- ═══ Fenêtre flottante mode test titrage ═══ -->
-      <div id="titrage-test-panel" style="display:none;">
-        <div id="titrage-test-panel-header">
-          <span id="titrage-test-panel-title">&#128203; Résultats</span>
-          <span id="titrage-test-panel-minimize" title="Réduire / Agrandir">&#8722;</span>
-        </div>
-        <div id="titrage-test-panel-body">
-          <div class="titrage-test-row">
-            <label for="test-titrage-veq">Volume équivalent (mL)</label>
-            <input type="number" id="test-titrage-veq" step="0.1" min="0" placeholder="ex : 12,5" />
-          </div>
-          <div class="titrage-test-row">
-            <label>Concentration solution titrée</label>
-            <div class="titrage-test-conc-row">
-              <span class="titrage-test-c">C =</span>
-              <input type="number" id="test-titrage-mantisse" step="0.1" min="0.1" max="9.9" placeholder="1,0" />
-              <span class="titrage-test-times">× 10</span>
-              <select id="test-titrage-exp">
-                <option value="-1">⁻¹</option>
-                <option value="-2" selected>⁻²</option>
-                <option value="-3">⁻³</option>
-                <option value="-4">⁻⁴</option>
-                <option value="-5">⁻⁵</option>
-              </select>
-              <span class="titrage-test-unit">mol/L</span>
-            </div>
-          </div>
-          <button class="titrage-test-btn-valider" onclick="validerReponseTestTitrage()">Valider</button>
-          <div id="titrage-test-feedback"></div>
-          <div id="titrage-test-actions" style="display:none;">
-            <button class="titrage-test-btn-action btn-test-oui"   onclick="reessayerTestTitrage()">&#8635; Réessayer</button>
-            <button class="titrage-test-btn-action btn-test-oui"   onclick="autreTitrageTest()">&#9881; Autre titrage</button>
-            <button class="titrage-test-btn-action btn-test-non"   onclick="quitterModeTestTitrage()">✕ Sortir</button>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -634,8 +606,73 @@
             </div>
         </div>
 
+        <!-- ── Pendant un test : remplace les réglages ci-dessus ── -->
+        <div id="panneau-test" style="display:none;">
+          <div class="panel-section">
+            <div class="section-title">Données</div>
+            <div class="test-solution test-titree">
+              <div class="test-nom" id="test-nom-titree"></div>
+              <div id="test-val-titree"></div>
+            </div>
+            <div class="test-solution test-titrante">
+              <div class="test-nom" id="test-nom-titrante"></div>
+              <div id="test-val-titrante"></div>
+            </div>
+            <div class="param-row param-ligne">
+              <label for="test-veau">Eau ajoutée</label>
+              <select id="test-veau" class="titrage-select" onchange="changerEauTest(this.value)"></select>
+            </div>
+          </div>
+
+          <!-- Tableau de valeurs : pH et conductivité seulement (mesures.js) -->
+          <div class="panel-section" id="test-tableau">
+            <div class="section-title">Mesures
+              <span class="mes-actions">
+                <button type="button" id="btn-trier-mesures" onclick="trierMesures()" title="Ranger les mesures par volume croissant">Trier</button>
+                <button type="button" id="btn-vider-mesures" onclick="viderMesures()">Vider</button>
+              </span>
+            </div>
+            <div class="mes-entete"><span>V (mL)</span><span id="mes-entete-y">pH</span></div>
+            <div id="mes-lignes" onkeydown="toucheMesures(event)"></div>
+          </div>
+
+          <div class="panel-section" id="test-reponses">
+            <div class="section-title">Réponses</div>
+            <div class="test-champs">
+              <div class="param-row param-ligne">
+                <label for="test-titrage-veq">V<sub>éq</sub> <small>(mL)</small></label>
+                <input type="text" inputmode="decimal" autocomplete="off" id="test-titrage-veq" placeholder="ex : 12,5">
+              </div>
+              <div class="param-row param-ligne">
+                <label for="test-titrage-mantisse">C <small>(mol/L)</small></label>
+                <div class="conc-row">
+                  <input type="text" inputmode="decimal" autocomplete="off" id="test-titrage-mantisse" class="conc-mantisse" placeholder="1,0">
+                  <span class="conc-times">× 10</span>
+                  <select id="test-titrage-exp" class="conc-exp-sel" aria-label="Puissance de dix">
+                    <option value="-1">⁻¹</option>
+                    <option value="-2" selected>⁻²</option>
+                    <option value="-3">⁻³</option>
+                    <option value="-4">⁻⁴</option>
+                    <option value="-5">⁻⁵</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="titrage-test-feedback" role="status"></div>
+            <button class="btn btn-primary" id="btn-test-valider" onclick="validerReponseTestTitrage()">Valider</button>
+            <div class="btn-row" id="test-apres-erreur" style="display:none;">
+              <button class="btn btn-toggle-one" onclick="corrigerTestTitrage()">Corriger</button>
+              <button class="btn btn-toggle-one" onclick="voirReponseTestTitrage()">Voir la réponse</button>
+            </div>
+            <div class="btn-row" id="titrage-test-actions" style="display:none;">
+              <button class="btn btn-toggle-one" onclick="reessayerTestTitrage()">&#8635; Réessayer</button>
+              <button class="btn btn-toggle-one" onclick="autreTitrageTest()">&#9881; Autre titrage</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Mode Test : section sans titre, jamais repliable -->
-        <div class="panel-section">
+        <div class="panel-section garde-test">
           <button class="btn btn-test-mode" id="btn-test-titrage" onclick="ouvrirModalTestTitrage()">&#9881; Mode Test</button>
         </div>
 
@@ -658,6 +695,7 @@
 <script src="js/sim.js"></script>
 <script src="js/zoom.js"></script>
 <script src="js/graph.js"></script>
+<script src="js/mesures.js"></script>
 <script src="js/ui.js"></script>
 <script src="../aide/aide.js"></script>
 <script src="js/aide-contenu.js"></script>

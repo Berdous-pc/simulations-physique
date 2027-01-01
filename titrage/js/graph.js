@@ -439,7 +439,7 @@ function drawTitrageSigmaGraph() {
   const H   = canvas.clientHeight;
 
   // ── Court-circuit : électrode non immergée ──
-  if (typeof _electrodeImmergee === 'function' && !_electrodeImmergee()) {
+  if (!_electrodeImmergee() && !modeEleve()) {   // en test, à l'élève de comprendre
     ctx.clearRect(0, 0, W, H);
     const dim = Math.min(W, H);
     const fsMsg = Math.max(12, Math.round(dim * 0.055));
@@ -453,9 +453,7 @@ function drawTitrageSigmaGraph() {
 
   // ── Plages ──
   const vVerse = state.titrageVverse ?? 0;
-  let xFull = BURETTE.MAX_ML;
-  if (vVerse > xFull) xFull = vVerse;
-  xFull = Math.ceil(xFull / 5) * 5;
+  const xFull = _axeVolumes(vVerse);
   // Fenêtre de vue (zoom molette) : x0..x1 ; sans zoom, tout l'axe [0, xFull]
   const view  = _zoomView(xFull);
   const x0 = view.x0, x1 = view.x1, xSpan = x1 - x0;
@@ -463,7 +461,7 @@ function drawTitrageSigmaGraph() {
   // Échantillonnage de la courbe + détermination de yMax pour autoscale.
   // On échantillonne aussi sur toute la burette (pas seulement [0, vVerse])
   // pour que l'axe Y soit stable et ne saute pas à chaque mL versé.
-  const pts = _sampleSigmaCurve(vVerse);
+  const pts = modeEleve() ? _pointsLisses('sigma') : _sampleSigmaCurve(vVerse);
   // Pour stabiliser yMax, on prend le max de la courbe complète sur [0, xMax]
   // (sans la dessiner) au début, puis on agrandit si nécessaire avec les
   // points effectivement tracés. La conductivité étant monotone par morceaux,
@@ -471,7 +469,7 @@ function drawTitrageSigmaGraph() {
   const sigma0  = calcSigmaAtVolume(0);
   const sigmaXM = calcSigmaAtVolume(xFull);
   let yMaxRaw = Math.max(sigma0, sigmaXM, 0.01);
-  pts.forEach(p => { if (p.sigma > yMaxRaw) yMaxRaw = p.sigma; });
+  (modeEleve() ? _sigmaExpPoints : pts).forEach(p => { if (p.sigma > yMaxRaw) yMaxRaw = p.sigma; });
   yMaxRaw *= 1.10;  // marge 10 % en haut
   const niceY = _niceYRange(yMaxRaw);
   let yStep = niceY.step;
@@ -506,7 +504,7 @@ function drawTitrageSigmaGraph() {
   _drawAxes(ctx, cadre, gw, gh, vw, xStep, yStep, y => _nb(y, decY));
 
   // ── Courbe modélisée σ (optionnelle) ──
-  if (_phShowModelCourbe && pts.length >= 2) {
+  if ((_phShowModelCourbe || _lisseAffichee()) && pts.length >= 2) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(pad.l, pad.t, gw, gh);
@@ -555,6 +553,15 @@ function drawTitrageSigmaGraph() {
           const label = `${_nb(vSnap, 2)} mL  |  σ = ${_nb(sigmaSnap, 2)} mS/cm`;
           _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, '#2a8a50', W, H);
         }
+      } else if (_lisseAffichee() && pts.length) {
+        // Courbe lisse de l'élève : son point le plus proche du curseur
+        const px = pts.map(p => _condDataToPx(p.v, p.sigma, pad, gw, gh, vw));
+        const d  = px.map(q => Math.hypot(mx - q.x, my - q.y));
+        const i  = d.indexOf(Math.min(...d));
+        if (d[i] <= 24 && _dansCadre(pad, gw, gh, px[i].x, px[i].y)) {
+          _drawHoverTooltip(ctx, pad, gw, gh, vw, px[i].x, px[i].y,
+            `${_nb(pts[i].v, 2)} mL  |  σ = ${_nb(pts[i].sigma, 2)} mS/cm`, '#2a8a50', W, H);
+        }
       } else if (_sigmaExpPoints && _sigmaExpPoints.length > 0) {
         // Mode points expérimentaux : point le plus proche (≤ 24 px)
         let best = null, bestDist = Infinity;
@@ -574,6 +581,10 @@ function drawTitrageSigmaGraph() {
       }
     }
   }
+
+  // ── Outils sur les points de l'élève (mode Test) ──
+  if (_phShowDerivee)   _drawDeriveeEleve(ctx, pad, gw, gh, vw, fs, 'dσ/dV');
+  if (_phShowTangentes) _drawTangentesMethode(ctx, pad, gw, gh, vw, fs);
 
   // ── Réticule libre ──
   _drawReticule(ctx, pad, gw, gh, vw, W, H, 'σ (mS/cm)');
@@ -797,13 +808,13 @@ function _poignees() {
     const p = _condDataToPx(v, y, l.pad, l.gw, l.gh, l.vw);
     if (_dansCadre(l.pad, l.gw, l.gh, p.x, p.y)) liste.push({ x: p.x, y: p.y, deplacer });
   };
-  if (state.titrageType === 'conductimetrique' && _condLinesActive) {
+  if (_condLinesActive) {
     _condLinesCtx.lines.forEach(line => {
       if (!line.p2) return;
       ['p1', 'p2'].forEach(cle => ajouter(line[cle].v, line[cle].sigma,
         (mx, my, l) => { line[cle] = _condPxToData(mx, my, l.pad, l.gw, l.gh, l.vw); }));
     });
-  } else if (state.titrageType === 'phmetrique' && _phShowTangentes) {
+  } else if (_phShowTangentes) {
     const { t1, t2 } = _phTanCtx;
     if (t1) ajouter(t1.v, t1.ph, (mx, my) => _phPoserTangente1(mx, my));
     if (t2) ajouter(t2.v, t2.ph, (mx, my, l) => {
@@ -827,7 +838,7 @@ function _poigneeSous(mx, my, e) {
 /** Un tracé (droite ou tangente) est-il en cours de placement ou de correction ? */
 function _outilEnTrace() {
   if (_poigneeTenue) return true;
-  if (state.titrageType === 'conductimetrique') return _condLinesActive && _condLinesCtx.phase >= 1 && _condLinesCtx.phase <= 4;
+  if (_condLinesActive) return _condLinesCtx.phase >= 1 && _condLinesCtx.phase <= 4;
   return _phShowTangentes && (_phTanCtx.phase === 1 || _phTanCtx.phase === 2);
 }
 
@@ -844,9 +855,13 @@ function _curseurOutil() {
 function toggleTracerDroites() {
   _condLinesActive = !_condLinesActive;
   _condLinesCtx    = _condLinesInitCtx();
-  if (_condLinesActive) { _condLinesCtx.phase = 1; _fermerMenusGraphe(); }
+  if (_condLinesActive) {
+    _condLinesCtx.phase = 1;
+    if (_phShowTangentes) toggleMethodeTangentes();   // un seul tracé au clic à la fois
+    _fermerMenusGraphe();
+  }
   _syncOutils();
-  drawTitrageSigmaGraph();
+  _drawMainGraph();
 }
 
 /**
@@ -873,6 +888,7 @@ function _recordExpPointIfNeeded(vPrec, vNew) {
   const kPrec = Math.floor((vPrec + EPS) / pas);
   const kNew  = Math.floor((vNew  + EPS) / pas);
   if (kNew <= kPrec) return;
+  if (modeEleve()) return;      // ses points viennent de son tableau (mesures.js)
   const arr = (mode === 'phmetrique') ? _phExpPoints : _sigmaExpPoints;
   for (let k = kPrec + 1; k <= kNew; k++) {
     const v = +(k * pas).toFixed(6);
@@ -891,9 +907,14 @@ function _recordExpPointIfNeeded(vPrec, vNew) {
  * `reinitialiserTitrage`.
  */
 function _resetExpPoints() {
+  _phSampledPts = [];
+  if (modeEleve()) {
+    _phExpPoints    = _ptsEleve.map(p => ({ v: p.v, ph:    p.y, faux: p.faux }));
+    _sigmaExpPoints = _ptsEleve.map(p => ({ v: p.v, sigma: p.y, faux: p.faux }));
+    return;
+  }
   _phExpPoints    = [{ v: 0, ph:    calcPHAtVolume(0)    }];
   _sigmaExpPoints = [{ v: 0, sigma: calcSigmaAtVolume(0) }];
-  _phSampledPts   = [];
 }
 
 /**
@@ -902,6 +923,7 @@ function _resetExpPoints() {
  * d'un versement déclenché par bouton (+0,5 / +1 mL).
  */
 function pushExpPoint(v) {
+  if (modeEleve()) return;
   const mode = state.titrageType;
   if (mode === 'phmetrique') {
     _phExpPoints.push({ v, ph: calcPHAtVolume(v) });
@@ -945,12 +967,20 @@ function _drawExpCross(ctx, cx, cy, r, color, lw) {
  */
 function _drawMesures(ctx, pad, gw, gh, vw, mesures, champ, color, W, H) {
   // Demi-longueur : 5 px, moins si les mesures sont serrées, pour que les croix ne se touchent pas
-  const ecart = mesures.length > 1 ? (mesures[1].v - mesures[0].v) * gw / (vw.x1 - vw.x0) : 99;
+  const ecart = mesures.length > 1 && !modeEleve() ? (mesures[1].v - mesures[0].v) * gw / (vw.x1 - vw.x0) : 99;
   const r  = Math.max(2, Math.min(Math.min(W, H) < 260 ? 4 : 5, ecart * 0.42));
   const lw = r < 3 ? 1.3 : 1.8;
   for (const p of mesures) {
     const { x, y } = _condDataToPx(p.v, p[champ], pad, gw, gh, vw);
-    if (_dansCadre(pad, gw, gh, x, y)) _drawExpCross(ctx, x, y, r, color, lw);
+    if (!_dansCadre(pad, gw, gh, x, y)) continue;
+    _drawExpCross(ctx, x, y, r, color, lw);
+    if (p.faux) {                      // correction du test : mesure fausse
+      ctx.save();
+      ctx.strokeStyle = '#d02020';
+      ctx.lineWidth   = 2;
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
   }
 }
 
@@ -1060,6 +1090,16 @@ function _samplePhCurve(vMax) {
   _phCourbeCache = { cle, pts: sorted.map(v => ({ v, ph: calcPHAtVolume(v) })) };
   return _phCourbeCache.pts;
 }
+
+/** Fin de l'axe des volumes : une burette, ou plus si l'on a versé davantage. */
+function _axeVolumes(vVerse) {
+  let x = Math.max(BURETTE.MAX_ML, vVerse);
+  if (modeEleve()) _ptsEleve.forEach(p => { if (p.v <= 100) x = Math.max(x, p.v); });
+  return Math.ceil(x / 5) * 5;
+}
+
+/** Courbe lisse de l'élève : elle accompagne l'outil « Tangentes ». */
+function _lisseAffichee() { return modeEleve() && _phShowTangentes; }
 
 /** Points liés : effacés tant qu'aucun point n'est lu ; avec le réticule, ils suivent le pointeur. */
 function _drawSurvolLibre(pad, gw, gh, vw) {
@@ -1181,7 +1221,7 @@ function drawTitragePhGraph() {
   // ── Court-circuit : électrode non immergée ──
   // Le pH-mètre affiche `--` (cf. _updatePhDisplay) ; le graphe affiche un
   // message centré et n'est pas tracé tant que le bulbe n'est pas dans le liquide.
-  if (typeof _electrodeImmergee === 'function' && !_electrodeImmergee()) {
+  if (!_electrodeImmergee() && !modeEleve()) {   // en test, à l'élève de comprendre
     ctx.clearRect(0, 0, W, H);
     const dim = Math.min(W, H);
     const fsMsg = Math.max(12, Math.round(dim * 0.055));
@@ -1195,16 +1235,14 @@ function drawTitragePhGraph() {
 
   // ── Plages ──
   const vVerse = state.titrageVverse ?? 0;
-  let xFull = BURETTE.MAX_ML;
-  if (vVerse > xFull) xFull = vVerse;
-  xFull = Math.ceil(xFull / 5) * 5;
+  const xFull = _axeVolumes(vVerse);
   // Fenêtre de vue (zoom molette) : x0..x1 ; sans zoom, tout l'axe [0, xFull]
   const view  = _zoomView(xFull);
   const x0 = view.x0, x1 = view.x1, xSpan = x1 - x0;
 
   // Échantillonnage dense de la courbe (à la volée, non stocké) :
   // grille de base + grille fine autour de l'équivalence et au tout début.
-  const pts = _samplePhCurve(vVerse);
+  const pts = modeEleve() ? _pointsLisses('ph') : _samplePhCurve(vVerse);
   _phSampledPts = pts;  // mémoriser pour le hover (recherche du point le plus proche)
 
   // Axe Y : fixe 0 à 14 (échelle pédagogique standard) sans zoom ;
@@ -1334,7 +1372,7 @@ function drawTitragePhGraph() {
 
   // ── Courbe modélisée (optionnelle, activée par "Modéliser la courbe") ──
   // Tracée sous les croix expérimentales pour ne pas les masquer.
-  if (_phShowModelCourbe && pts.length >= 2) {
+  if ((_phShowModelCourbe || _lisseAffichee()) && pts.length >= 2) {
     ctx.save();
     ctx.beginPath();
     ctx.rect(pad.l, pad.t, gw, gh);
@@ -1371,7 +1409,7 @@ function drawTitragePhGraph() {
     if (mx >= pad.l - 10 && mx <= pad.l + gw + 10 &&
         my >= pad.t  - 10 && my <= pad.t  + gh + 10) {
 
-      if (_phShowModelCourbe) {
+      if (_phShowModelCourbe || (_lisseAffichee() && pts.length)) {
         // Mode courbe modélisée : point de la courbe échantillonnée le plus proche en pixels.
         // On utilise _phSampledPts (dense autour de Veq) plutôt qu'un snap à 0.10 mL fixe,
         // ce qui assure un comportement correct dans la zone du saut de pH (courbe quasi verticale).
@@ -1407,10 +1445,16 @@ function drawTitragePhGraph() {
     }
   }
 
-  if (_phShowDerivee) _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse);
+  if (_phShowDerivee) {
+    if (modeEleve()) _drawDeriveeEleve(ctx, pad, gw, gh, vw, fs, 'dpH/dV');
+    else             _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse);
+  }
 
   // ── Méthode des tangentes ──
   if (_phShowTangentes) _drawTangentesMethode(ctx, pad, gw, gh, vw, fs);
+
+  // ── Droites (mode Test : les outils sont les mêmes sur les deux graphes) ──
+  if (_condLinesActive) _drawCondLines(ctx, pad, gw, gh, vw, fs);
 
   // ── Réticule libre ──
   _drawReticule(ctx, pad, gw, gh, vw, W, H, 'pH');
@@ -1490,13 +1534,9 @@ function initPhChartCanvas() {
 
   // Pose d'un point de droite ou de tangente à l'endroit visé
   const poser = (mx, my) => {
-    if (state.titrageType === 'conductimetrique') {
-      if (!_condLinesActive || !_sigmaLayout) return;
-      _condLinesHandleClick(mx, my, _sigmaLayout);
-    } else {
-      if (!_phShowTangentes) return;
-      _phHandleTangenteClick(mx, my);
-    }
+    if (_condLinesActive && _phLayout) _condLinesHandleClick(mx, my, _phLayout);
+    else if (_phShowTangentes)         _phHandleTangenteClick(mx, my);
+    else return;
     _drawMainGraph();
   };
 
@@ -1585,8 +1625,27 @@ function _phPxToVPh(mx, my) {
   return { v, ph };
 }
 
-/** Pente de la courbe pH = f(V) en v, sans sortir de la partie tracée. */
+/** Courbe suivie par les tangentes : la partie tracée, ou la courbe lisse de l'élève. */
+function _courbeSuivie(v) { return modeEleve() ? _lisseEn(v).y : calcPHAtVolume(v); }
+function _bornesSuivies() {
+  if (!modeEleve()) return [0, state.titrageVverse];
+  const c = _courbeLisse();
+  return c ? [c.p[0].v, c.p[c.p.length - 1].v] : [0, 0];
+}
+
+/** Tableau modifié : la première tangente reste sur la courbe, ou s'efface avec elle. */
+function _phSuivreCourbe() {
+  const t1 = _phTanCtx.t1;
+  if (!t1) return;
+  const [a, b] = _bornesSuivies();
+  if (t1.v < a || t1.v > b || a === b) { _phTanCtx = { phase: 1, slope: 0, t1: null, t2: null }; return; }
+  t1.ph = _courbeSuivie(t1.v);
+  _phTanCtx.slope = _phPente(t1.v);
+}
+
+/** Pente de cette courbe en v, sans sortir de la partie tracée. */
 function _phPente(v) {
+  if (modeEleve()) return _lisseEn(v).pente;
   const a = Math.max(0, v - 0.02), b = Math.min(state.titrageVverse, v + 0.02);
   return b > a ? (calcPHAtVolume(b) - calcPHAtVolume(a)) / (b - a) : 0;
 }
@@ -1599,10 +1658,11 @@ function _phPente(v) {
  */
 function _phVProche(mx, my) {
   const { pad, gw, gh, vw } = _phLayout;
-  const vLo = Math.max(0, vw.x0), vHi = Math.min(vw.x1, state.titrageVverse);
+  const [vMin, vMax] = _bornesSuivies();
+  const vLo = Math.max(vMin, vw.x0), vHi = Math.min(vw.x1, vMax);
   if (!(vHi > vLo)) return null;
   const d = v => {
-    const p = _condDataToPx(v, calcPHAtVolume(v), pad, gw, gh, vw);
+    const p = _condDataToPx(v, _courbeSuivie(v), pad, gw, gh, vw);
     return Math.hypot(p.x - mx, p.y - my);
   };
   const N = 600, pas = (vHi - vLo) / N;
@@ -1624,7 +1684,7 @@ function _phVProche(mx, my) {
 function _phPoserTangente1(mx, my) {
   const v = _phVProche(mx, my);
   if (v === null) return false;
-  _phTanCtx.t1    = { v, ph: calcPHAtVolume(v) };
+  _phTanCtx.t1    = { v, ph: _courbeSuivie(v) };
   _phTanCtx.slope = _phPente(v);
   return true;
 }
@@ -2024,16 +2084,19 @@ function updatePhAnalysisBtns() {
 function toggleCourbeDerivee() {
   _phShowDerivee = !_phShowDerivee;
   _syncOutils();
-  drawTitragePhGraph();
+  _drawMainGraph();
 }
 
 /** Active ou coupe la méthode des tangentes (efface la construction). */
 function toggleMethodeTangentes() {
   _phShowTangentes = !_phShowTangentes;
   _phTanCtx = { phase: _phShowTangentes ? 1 : 0, slope: 0, t1: null, t2: null };
-  if (_phShowTangentes) _fermerMenusGraphe();
+  if (_phShowTangentes) {
+    if (_condLinesActive) toggleTracerDroites();      // un seul tracé au clic à la fois
+    _fermerMenusGraphe();
+  }
   _syncOutils();
-  drawTitragePhGraph();
+  _drawMainGraph();
 }
 
 /** Bascule le réticule (lecture libre des coordonnées). */
@@ -2068,18 +2131,7 @@ function _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse) {
   ctx.save();
   ctx.strokeStyle = ctx.fillStyle = _COUL_DERIVEE;
 
-  // Ligne du zéro, marquée dans la marge, et nom de la courbe
-  ctx.lineWidth = 1;
-  ctx.setLineDash([5, 4]);
-  ctx.beginPath(); ctx.moveTo(pad.l, yZero); ctx.lineTo(pad.l + gw, yZero); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.font         = `bold ${Math.max(11, fs)}px 'Segoe UI', Arial, sans-serif`;
-  ctx.textAlign    = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('0', pad.l + gw + 4, yZero);
-  ctx.textAlign    = 'right';
-  ctx.textBaseline = base ? 'top' : 'bottom';
-  ctx.fillText('dpH/dV', pad.l + gw - 5, yZero + (base ? 5 : -4));
+  _drawZeroDerivee(ctx, pad, gw, fs, yZero, 'dpH/dV', !base);
 
   const dSigma = Math.max(1e-4, xSpan * 0.02);
   const dDelta = dSigma / 4;
@@ -2103,6 +2155,49 @@ function _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse) {
     ctx.stroke();
   }
   ctx.restore();
+}
+
+/**
+ * Dérivée des points de l'élève : pente entre deux points voisins, placée au milieu,
+ * avec son signe. La ligne du zéro se place pour que toute la dérivée soit visible.
+ */
+function _drawDeriveeEleve(ctx, pad, gw, gh, vw, fs, nom) {
+  const pentes = _penteEntrePoints();
+  if (!pentes.length) {
+    if (!_outilEnTrace()) _drawConsigne(ctx, pad, gw, fs, trad('Il faut au moins trois points'));
+    return;
+  }
+  const haut = Math.max(0, ...pentes.map(p => p.d)), creux = Math.min(0, ...pentes.map(p => p.d));
+  const ech  = gh * 0.45 / ((haut - creux) || 1);
+  const versLeHaut = haut >= -creux;
+  const yZero = pad.t + (versLeHaut ? gh * 0.93 + creux * ech : gh * 0.07 + haut * ech);
+  const X = v => pad.l + ((v - vw.x0) / (vw.x1 - vw.x0)) * gw;
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = _COUL_DERIVEE;
+  _drawZeroDerivee(ctx, pad, gw, fs, yZero, nom, versLeHaut);
+  ctx.beginPath(); ctx.rect(pad.l, pad.t, gw, gh); ctx.clip();
+  ctx.lineWidth = 2;
+  ctx.lineJoin  = 'round';
+  ctx.beginPath();
+  pentes.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p.v), yZero - p.d * ech));
+  ctx.stroke();
+  pentes.forEach(p => { ctx.beginPath(); ctx.arc(X(p.v), yZero - p.d * ech, 3, 0, Math.PI * 2); ctx.fill(); });
+  ctx.restore();
+}
+
+/** Ligne du zéro d'une dérivée, marquée dans la marge, et nom de la courbe. */
+function _drawZeroDerivee(ctx, pad, gw, fs, yZero, nom, versLeHaut) {
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(pad.l, yZero); ctx.lineTo(pad.l + gw, yZero); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font         = `bold ${Math.max(11, fs)}px 'Segoe UI', Arial, sans-serif`;
+  ctx.textAlign    = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('0', pad.l + gw + 4, yZero);
+  ctx.textAlign    = 'right';
+  ctx.textBaseline = versLeHaut ? 'bottom' : 'top';
+  ctx.fillText(nom, pad.l + gw - 5, yZero + (versLeHaut ? -4 : 5));
 }
 
 /**
@@ -2172,7 +2267,8 @@ function _drawTangentesMethode(ctx, pad, gw, gh, vw, fs) {
   const phase = _phTanCtx.phase;
   if (phase === 1 || phase === 2) {
     _drawConsigne(ctx, pad, gw, fs,
-      !(state.titrageVverse > 0) ? trad('Verser d\'abord de la solution titrante') :
+      modeEleve() && !_courbeLisse() ? trad('Il faut au moins trois points') :
+      !modeEleve() && !(state.titrageVverse > 0) ? trad('Verser d\'abord de la solution titrante') :
       phase === 1 ? trad('Cliquer sur la courbe pour placer la première tangente')
                   : trad('Placer la seconde tangente'));
   }
@@ -2216,7 +2312,7 @@ function _drawTangentesMethode(ctx, pad, gw, gh, vw, fs) {
     const v = _phChartHover && _dansCadre(pad, gw, gh, _phChartHover.mx, _phChartHover.my)
       ? _phVProche(_phChartHover.mx, _phChartHover.my) : null;
     if (v === null) return;
-    const ph = calcPHAtVolume(v), sl = _phPente(v);
+    const ph = _courbeSuivie(v), sl = _phPente(v);
     drawLineMath(sl, ph - sl * v, 'rgba(192, 80, 32, 0.55)', [5, 4], 1.5);
     ctx.save();
     ctx.fillStyle = 'rgba(192, 80, 32, 0.85)';

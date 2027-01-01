@@ -191,6 +191,17 @@ Essayé avec des gestes simulés dans Chrome (1180 × 820, 820 × 1180, 390 × 8
 
 **Principe** : en pH et en conductimétrie, l'élève construit lui-même la courbe à partir d'un tableau de valeurs. Cela remplace le tracé automatique en mode Test ; celui-ci reste disponible hors test, avec la concentration cachée.
 
+**Préparation du montage** (demande de l'auteur, 1er janvier 2027), pour les quatre tests, avant d'arriver sur le dispositif :
+- Une fenêtre annonce le titrage : « On souhaite réaliser le titrage d'une solution de… par une solution de…, suivi par… ». L'élève choisit la solution du bécher et celle de la burette ; les deux sont affichées dans un ordre tiré au hasard. Placer l'une place l'autre.
+- Erreur : rappel (la titrée va dans le bécher, la titrante dans la burette), puis l'élève recommence. Aucun placement automatique.
+- Derrière la fenêtre, le montage est vide : ni solutions, ni mesure, ni données avant la bonne réponse (le fond uni a été écarté par l'auteur). « Réessayer » garde la même réaction et ne repasse pas par cette fenêtre.
+
+**Consigne d'arrivée** (demande de l'auteur) : un petit message « À faire » liste les étapes du titrage, et une flèche part du message vers ce par quoi commencer, entouré en violet (tableau, bouton de l'indicateur ou encadré Burette). Pas de flèche si l'élément est hors de l'écran (tableau, sur téléphone vertical). Fermé par « Compris », ou dès la première mesure, le choix de l'indicateur ou une réponse. Il ne dit rien de la sonde à sec ni de l'eau ; en pH et en conductimétrie, il donne le but (remplir le tableau pour tracer la courbe) et non « verser », qui ferait croire qu'il n'y a rien à faire avant.
+
+**Sonde à sec** : possible au départ (environ un tirage sur cinq). L'appareil affiche « -- » et aucun message ne le dit : à l'élève de comprendre qu'il faut ajouter de l'eau distillée.
+
+**Eau ajoutée en cours de titrage** : le volume versé et le tableau restent. C'est à l'élève de comprendre que ses mesures ne vont plus ensemble. Un point juste avec l'eau du moment où il a été pris n'est pas compté faux.
+
 **Panneau de droite pendant le test**, à la place des réglages verrouillés :
 1. Données : solutions, volume titré, concentration titrante.
 2. Tableau V (mL) | pH ou σ (mS/cm) à remplir (pas en colorimétrie).
@@ -203,7 +214,7 @@ La fenêtre flottante « Résultats » disparaît.
 - Entrée passe à la case suivante ; une ligne se corrige ou se supprime. Virgule et point acceptés.
 - Chaque ligne remplie place aussitôt un point sur le graphe, vide au départ.
 - Une valeur fausse n'est pas signalée pendant le travail. Après validation, les points faux sont entourés en rouge.
-- « Remise à zéro » remplit la burette et garde le tableau ; un bouton à part vide le tableau.
+- « Remise à zéro » remplit la burette et garde le tableau ; un bouton à part vide le tableau. « Trier » range les mesures par volume croissant.
 
 **Outils** : Réticule, Dérivée, Tangentes et Droites, **sur les deux graphes et toujours disponibles**. C'est à l'élève de choisir la bonne méthode.
 - Ils ne connaissent que les points du tableau, jamais la formule exacte. Aujourd'hui, Dérivée et Tangentes s'activent 5 mL après l'équivalence, ce qui trahit la réponse.
@@ -217,12 +228,14 @@ La fenêtre flottante « Résultats » disparaît.
 **Correction**
 - Première erreur : dire ce qui est faux sans donner la réponse, avec « Corriger » ou « Voir la réponse ».
 - Volume faux mais calcul de la concentration juste : le dire à l'élève.
+- Conductimétrie, à la première erreur sur le volume, s'il y a trop peu d'eau : « Indice : les portions de la courbe sont-elles bien droites ? ».
 - Tolérances en pH et en conductimétrie : ± 0,3 mL sur le volume équivalent, 5 % sur la concentration. Elles récompensent ceux qui resserrent leurs mesures : avec un point tous les 1 mL, le pic de la dérivée peut être décalé de 0,5 mL ; tous les 0,5 mL, d'environ 0,25 mL.
 - Les deux tests colorimétriques gardent leurs tolérances actuelles.
 
 **Tirages** (1 000 tirages simulés en pH)
 - Retirer le phénol et l'éthanoate de sodium du test en pH : presque tous les sauts inférieurs à 1 unité de pH (15 % des tirages) viennent d'eux.
 - Volume équivalent limité à 18 mL en pH et en conductimétrie, pour garder des points après lui. Aujourd'hui, 1 tirage sur 5 laisse moins de 5 mL.
+- Le titrage doit rester faisable avec le maximum d'eau (250 mL) et un appareil à deux décimales : en pH, saut d'au moins 1,2 unité sur 1 mL ; en conductimétrie, deux droites qui se coupent à moins de 0,15 mL de l'équivalence (`_titrageTestFaisable`).
 
 **Technique** : courbe lisse par interpolation cubique monotone ; points triés par volume ; deux lignes au même volume à gérer.
 
@@ -243,7 +256,7 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Le texte des cartes rétrécit avec la largeur du panneau avant de passer sur deux lignes (11,5 px au minimum).
 2. Barre « Affichage » (partie 3) — **fait et validé le 1er janvier 2027**
    - Entre pH et conductimétrie, la vue en cours est gardée ; la vue d'ouverture ne revient qu'en passant par la couleur, ou en lançant un test.
-   - Bécher agrandi seul, en couleur : centré dans la zone (sauf en test, à cause de la fenêtre Résultats, à revoir à l'étape 6).
+   - Bécher agrandi seul, en couleur : centré dans la zone.
 3. Encadré Burette (partie 4), outils et affichage des graphes (parties 5 et 5 bis) — **fait et validé le 1er janvier 2027**
    - « Annuler » reste proposé 15 secondes, ou jusqu'au versement suivant (`_changerReglage`, `annulerChangement`). Sans courbe affichée, le message est « Titrage remis à zéro ». Le bouton « Remise à zéro » ne le propose pas.
    - Outils : en barre si leurs noms tiennent, sinon dans le menu « Outils ▾ » (`_rangerTete`).
@@ -258,7 +271,6 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Au doigt : toucher vise l'endroit touché, glisser vise 40 px au-dessus du doigt.
    - Reste connu : la légende des espèces défile encore dans l'encadré sur téléphone horizontal (844 × 390), et un peu à 1000 × 450.
    - Pour l'étape 5 : sur téléphone vertical, les colonnes du tableau de l'onglet Principe sont trop étroites, les mots y sont coupés.
-   - Pour l'étape 6 : sur petit écran, la fenêtre Résultats couvre le graphe (elle sera supprimée).
    - Textes nouveaux à traduire : « Réduire le panneau », « Rouvrir le panneau », « Deux doigts : zoom ».
    - À essayer par l'auteur sur une vraie tablette : essayé seulement avec des gestes simulés dans Chrome.
 4 bis. Graphes redessinés, à la demande de l'auteur — **fait, à valider**
@@ -275,9 +287,14 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Panneau : Réaction, Actions (avancement, en gros bouton sur deux lignes, et RAZ à côté ; vitesse d'animation), Quantité (« Au hasard » et « Cacher » / « Montrer » côte à côte, comme dans Titrage), Options (toujours dépliée : comparaison en trois boutons, coefficients 1), Mode Test. Nom de la réaction écrit en entier, sur deux lignes au besoin.
    - Tableau : colonne de gauche proportionnelle à la largeur ; sur tableau étroit, réactifs élargis, case des molécules plus haute et molécules plus serrées. « = 4 mol » ne se coupe jamais.
    - Mode Test de Principe : score au-dessus de l'équation (il s'écrivait par-dessus) ; question sur toute la largeur sur téléphone vertical.
-   - Reste connu : « Valider » avec une réponse vide bloque la question (`reponduCette` est posé avant le contrôle), défaut ancien, non corrigé. Téléphone horizontal : formules longues, la quantité passe sous son nom.
+   - « Valider » avec une réponse vide ne bloque plus la question (corrigé à l'étape 6). Reste connu : téléphone horizontal : formules longues, la quantité passe sous son nom.
    - Étape 8 : textes à traduire « Brute », « Avec coefficients » ; « Comparaison brute » et « Comparaison avec coeff. stœch. » ne servent plus ; fiche d'aide « Comparaison des quantités » (elle décrit les trois clics) et images de l'onglet à refaire.
-6. Mode Test du titrage (partie 7 ter)
+6. Mode Test du titrage (partie 7 ter) — **fait, à valider**
+   - Tableau, courbe lisse et correction des points dans un fichier à part, `js/mesures.js` ; les outils des graphes y prennent leurs points dès que `modeEleve()` est vrai.
+   - Essayé de 1920 × 950 à 360 × 640 : aucun texte coupé. Le tableau prend la hauteur libre du panneau et défile seul.
+   - Droites et Tangentes ne s'utilisent pas en même temps : allumer l'une éteint l'autre.
+   - Reste connu : sur téléphone vertical, le tableau est sous le montage et le graphe ; il faut défiler entre la lecture et la saisie. Une fenêtre très basse (moins de 500 px) fait défiler la préparation et le panneau.
+   - Étape 8 : textes à traduire de la préparation, du panneau du test et des messages ; `nomTitree` dans `data.js` ; fiche d'aide « Mode Test » (`test-t`) et ses images à refaire (`aide/captures.py` cite l'ancienne fenêtre Résultats).
 7. Vérification complète (partie 10)
 8. **Tout à la fin, ensemble, une fois les modifications validées** : aide et ses images, notions à explorer, page anglaise, `ARCHITECTURE.md`, `CONTEXTE_PROJET.md`, plan du site, aperçu de l'accueil
 

@@ -741,8 +741,7 @@ function _applyChartsLayout() {
   const showN    = state.titrageShowGraphN;
 
   // Bécher agrandi seul, sans appareil de mesure ni graphe à sa droite : centré
-  // (sauf en test, où la fenêtre Résultats occupe la droite)
-  const seul = !showN && state.titrageType === 'colorimetrique' && !titrageTestState.actif;
+  const seul = !showN && state.titrageType === 'colorimetrique';
   const svgZoom = document.getElementById('zoom-becher-svg');
   svgZoom.setAttribute('viewBox', seul ? '29 169 135 110' : '68 169 135 110');
   svgZoom.setAttribute('preserveAspectRatio', seul ? 'xMidYMax meet' : 'xMinYMax meet');
@@ -763,12 +762,17 @@ function _applyChartsLayout() {
   const btnTracerDroites = document.getElementById('btn-tracer-droites');
   const btnIndicateur   = document.getElementById('btn-ph-indicateur');
   const isCond = (state.titrageType === 'conductimetrique');
-  if (btnDerivee)       btnDerivee.style.display       = isCond ? 'none' : '';
-  if (btnTangentes)     btnTangentes.style.display      = isCond ? 'none' : '';
-  if (btnTracerDroites) btnTracerDroites.style.display  = isCond ? '' : 'none';
+  // En test, tous les outils sur les deux graphes, sauf ceux qui connaissent la
+  // courbe exacte : à l'élève de choisir la bonne méthode.
+  const eleve  = modeEleve();
+  if (btnDerivee)       btnDerivee.style.display       = isCond && !eleve ? 'none' : '';
+  if (btnTangentes)     btnTangentes.style.display      = isCond && !eleve ? 'none' : '';
+  if (btnTracerDroites) btnTracerDroites.style.display  = isCond || eleve ? '' : 'none';
+  btnDerivee.title = isCond ? trad('Courbe dérivée dσ/dV') : trad('Courbe dérivée dpH/dV');
+  document.getElementById('btn-modeliser-courbe').style.display = eleve ? 'none' : '';
   // « Zone de virage » colorie le graphe pH=f(V) : sans objet en conductimétrie
   // (le canvas est partagé, un clic y repeindrait la courbe pH par-dessus σ).
-  if (btnIndicateur)    btnIndicateur.style.display     = isCond ? 'none' : '';
+  if (btnIndicateur)    btnIndicateur.style.display     = isCond || eleve ? 'none' : '';
   // Masquer tout le panneau en mode colorimétrique (pas de graphe principal)
   const btnsAnalyse = document.getElementById('ph-analysis-btns');
   if (btnsAnalyse) {
@@ -1496,6 +1500,7 @@ function afficherOverlay(html) {
 }
 function fermerOverlay() {
   document.getElementById('test-overlay').classList.remove('visible');
+  document.body.classList.remove('test-prepa');
   document.getElementById('test-modal-content').innerHTML = '';
 }
 
@@ -1664,11 +1669,11 @@ function _afficherPopupSaisie(rxn) {
 
 function validerReponseTest() {
   if (testState.reponduCette) return;
-  testState.reponduCette = true;
 
   const inp = document.getElementById('test-input-qty');
   const valSaisie = inp ? Math.round(parseFloat(inp.value)) : null;
-  if (valSaisie === null || isNaN(valSaisie)) return;
+  if (valSaisie === null || isNaN(valSaisie)) { if (inp) inp.focus(); return; }   // rien de saisi
+  testState.reponduCette = true;
 
   const bonne = state.niTitre;
   const ok = valSaisie === bonne;
@@ -2470,7 +2475,7 @@ function reinitialiserTitrage() {
   // Réinitialiser l'indicateur coloré (one-way comme l'amidon)
   // On conserve l'indicateur choisi mais sa couleur sera recalculée via updateLiquides()
   _updateIndicateurBtn();
-  _eteindreOutils();
+  if (!modeEleve()) _eteindreOutils();      // en test, le tableau et les tracés restent
   initChartData();
   drawTitrageGraph();
   if (typeof _drawMainGraph === 'function') _drawMainGraph();
@@ -3285,6 +3290,7 @@ function _indicCellCouleur(coul, label) {
 
 /** Sélectionne l'indicateur d'index `idx` et ferme la modal. */
 function choisirIndicateur(idx) {
+  fermerConsigneTest();
   state.titrageIndicateur = idx;
   if (_colorierApresChoix) _allumerZoneVirage(true);
   fermerModalIndicateur();
@@ -4838,6 +4844,7 @@ const titrageTestState = {
   veqCorrecte: null,
   concTitreeCorrecte: null,
   lastType: 'colorimetrique',
+  erreurs: 0,                // réponses fausses déjà validées
   reglagesAvant: null        // réglages de l'utilisateur, rendus à la sortie du test
 };
 
@@ -4950,6 +4957,11 @@ function ouvrirModalTestTitrage() {
     quitterModeTestTitrage();
     return;
   }
+  _choisirTypeTest('fermerOverlay()');
+}
+
+/** Choix du type de titrage du test ; `annuler` : ce que fait le bouton Annuler. */
+function _choisirTypeTest(annuler) {
   afficherOverlay(`
     <h2>${trad('Mode Test — Titrage')}</h2>
     <p>${trad('Choisissez le type de titrage à pratiquer :')}</p>
@@ -4960,7 +4972,7 @@ function ouvrirModalTestTitrage() {
       <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('conductimetrique')">${trad('Conductimétrique')}</button>
     </div>
     <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay()">${trad('Annuler')}</button>
+      <button class="btn-test-confirm btn-test-non" onclick="${annuler}">${trad('Annuler')}</button>
     </div>`);
 }
 
@@ -4985,20 +4997,13 @@ function lancerModeTitrageTest(type) {
     _syncBtnsType('colorimetrique');
   }
 
-  // 2. Tirer un V1 aléatoire parmi les valeurs du sélecteur
-  const selV1 = document.getElementById('sel-v1');
-  if (selV1) {
-    const opts = Array.from(selV1.options);
-    const picked = opts[Math.floor(Math.random() * opts.length)];
-    selV1.value = picked.value;
-    state.titrageV1 = parseFloat(picked.value) || 20;
-  }
+  // Chaque test part sans eau ajoutée ; l'élève peut en ajouter
+  document.getElementById('sel-veau').value = '0';
+  state.titrageVeau = 0;
 
-  // 3. Tirer une réaction aléatoire (APRÈS onTypeTitrageChange qui peuple le select)
-  _titrageTestTirerReaction(type);
-
-  // 4. Tirer des concentrations aléatoires
-  _titrageTestTirerConcentrations(type);
+  // 2 à 4. Tirer une réaction, un volume et des concentrations (APRÈS
+  // onTypeTitrageChange qui peuple la liste)
+  _tirerTitrageTest(type, true);
 
   // 5. Réinitialiser le titrage avec les nouveaux paramètres
   // (pas de _syncPanelToState ici : _titrageTestTirerConcentrations a déjà
@@ -5029,7 +5034,7 @@ function lancerModeTitrageTest(type) {
   // 10. Verrouiller l'UI
   setTitrageTestUI(true);
 
-  // 11. Afficher le panel flottant
+  // 11. Remplir le panneau du test
   _afficherPanelTestTitrage();
 
   // 12. Pour colorimetrique-ac : afficher le pH à l'équivalence
@@ -5038,13 +5043,225 @@ function lancerModeTitrageTest(type) {
   } else {
     _masquerPheMsg();
   }
+
+  // 13. L'élève prépare d'abord le montage
+  _ouvrirPreparation();
+}
+
+// ── Préparation du montage : quelle solution dans le bécher, dans la burette ? ──
+let _prepa = null;    // { ordre: rôles affichés à gauche et à droite, choix: rôle placé dans le bécher }
+
+/** « d'acide chlorhydrique », « de diiode » : nom de solution au milieu d'une phrase. */
+function _deSolution(nom) {
+  const n = nom.charAt(0).toLowerCase() + nom.slice(1);
+  return (/^[aeiouyhéèê]/i.test(n) ? trad("d'") : trad('de ')) + n;
+}
+
+function _ouvrirPreparation() {
+  const entry = _getRxnEntry();
+  // Nom seul, et formule sans gras (le gras désigne l'espèce titrante : ce serait la réponse)
+  const decouper = html => {
+    const m = html.replace(/<br>/g, ' ').replace(/<\/?b>/g, '').match(/^(.*?) (\(.*\))$/);
+    return m ? { nom: m[1], formule: m[2] } : { nom: html, formule: '' };
+  };
+  const sol = { titree: decouper(entry.label), titrante: decouper(entry.labelTitrante) };
+  if (entry.nomTitree) sol.titree = decouper(entry.nomTitree);
+  const suivi = {
+    'colorimetrique':    trad('suivi par changement de couleur'),
+    'colorimetrique-ac': trad('suivi avec un indicateur coloré'),
+    'phmetrique':        trad('suivi par pH-métrie'),
+    'conductimetrique':  trad('suivi par conductimétrie'),
+  }[titrageTestState.lastType];
+  _prepa = { ordre: Math.random() < 0.5 ? ['titree', 'titrante'] : ['titrante', 'titree'], choix: null };
+
+  const rangee = (lieu, titre) => `
+    <div class="prepa-rangee" role="group" aria-label="${titre}">
+      <div class="prepa-lieu">${titre}</div>
+      ${_prepa.ordre.map(r => `<button class="prepa-choix" data-lieu="${lieu}" data-role="${r}" aria-pressed="false"
+        onclick="choisirPrepa('${lieu}', '${r}')">${sol[r].nom}<span class="formule">${sol[r].formule}</span></button>`).join('')}
+    </div>`;
+  // Derrière la fenêtre : le montage, encore vide (cf. style.css)
+  document.body.classList.add('test-prepa');
+  afficherOverlay(`
+    <h2>${trad('Préparer le titrage')}</h2>
+    <p>${trad('On souhaite réaliser le titrage d\'une solution {a} par une solution {b}, {suivi}.')
+        .replace('{a}', `<strong>${_deSolution(sol.titree.nom)}</strong>`)
+        .replace('{b}', `<strong>${_deSolution(sol.titrante.nom)}</strong>`)
+        .replace('{suivi}', suivi)}</p>
+    <p>${trad('Où faut-il mettre chaque solution ?')}</p>
+    ${rangee('becher', trad('Dans le bécher'))}
+    ${rangee('burette', trad('Dans la burette'))}
+    <div id="prepa-message" role="alert" style="display:none;"></div>
+    <div class="test-modal-btns">
+      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay(); quitterModeTestTitrage()">${trad('Annuler')}</button>
+      <button class="btn-test-confirm btn-test-oui" id="btn-prepa-valider" onclick="validerPrepa()" disabled>${trad('Valider')}</button>
+    </div>`);
+}
+
+/** Placer une solution place l'autre : il n'y en a que deux. */
+function choisirPrepa(lieu, role) {
+  const autre = role === 'titree' ? 'titrante' : 'titree';
+  _prepa.choix = lieu === 'becher' ? role : autre;
+  _majPrepa();
+  document.getElementById('prepa-message').style.display = 'none';
+}
+
+function _majPrepa() {
+  document.querySelectorAll('.prepa-choix').forEach(b => {
+    const pris = _prepa.choix !== null && (b.dataset.lieu === 'becher') === (b.dataset.role === _prepa.choix);
+    b.classList.toggle('active', pris);
+    b.setAttribute('aria-pressed', pris);
+  });
+  document.getElementById('btn-prepa-valider').disabled = _prepa.choix === null;
+}
+
+function validerPrepa() {
+  if (_prepa.choix === 'titree') { fermerOverlay(); _ouvrirConsigneTest(); return; }
+  _prepa.choix = null;                  // à l'élève de recommencer
+  _majPrepa();
+  const msg = document.getElementById('prepa-message');
+  msg.innerHTML = trad('Ce n\'est pas le bon montage. La solution <strong>titrée</strong>, dont on cherche la concentration, va dans le <strong>bécher</strong>. La solution <strong>titrante</strong>, de concentration connue, va dans la <strong>burette</strong>.');
+  msg.style.display = '';
+  msg.scrollIntoView({ block: 'nearest' });
+}
+
+// ── Consigne à l'arrivée sur le montage ───────────────────────────────────
+/** Étapes du titrage, et contour autour de l'élément par lequel commencer. */
+function _ouvrirConsigneTest() {
+  const calculer = trad('Calculer la concentration de la solution titrée.');
+  const [cible, etapes] = {
+    'colorimetrique': ['burette-box', [
+      trad('Verser la solution titrante jusqu\'au changement de couleur.'),
+      trad('Relever le volume équivalent.'), calculer]],
+    'colorimetrique-ac': ['btn-indicateur-colore', [
+      trad('Choisir un indicateur coloré adapté au pH à l\'équivalence.'),
+      trad('Verser la solution titrante jusqu\'au changement de couleur.'),
+      trad('Relever le volume équivalent.'), calculer]],
+    'phmetrique': ['test-tableau', [
+      trad('Remplir le tableau de mesures pour tracer la courbe du pH en fonction du volume versé.'),
+      trad('Exploiter cette courbe pour trouver le volume équivalent.'), calculer]],
+    'conductimetrique': ['test-tableau', [
+      trad('Remplir le tableau de mesures pour tracer la courbe de la conductivité en fonction du volume versé.'),
+      trad('Exploiter cette courbe pour trouver le volume équivalent.'), calculer]],
+  }[titrageTestState.lastType];
+  document.getElementById('consigne-test-etapes').innerHTML = etapes.map(e => `<li>${e}</li>`).join('');
+  document.getElementById('consigne-test').style.display = '';
+  document.getElementById(cible).classList.add('a-commencer');
+  _suivreFlecheConsigne();
+}
+
+/** Flèche de la consigne vers l'élément entouré. Redessinée tant que la consigne est
+ *  ouverte : elle suit la fenêtre, le défilement et le panneau. */
+function _suivreFlecheConsigne() {
+  const cible = document.querySelector('.a-commencer');
+  const svg   = document.getElementById('fleche-consigne');
+  const trace = cible && _traceFleche(document.getElementById('consigne-test').getBoundingClientRect(),
+                                      cible.getBoundingClientRect());
+  svg.style.display = trace ? '' : 'none';
+  if (trace && svg.dataset.trace !== trace.trait) {
+    svg.dataset.trace = trace.trait;
+    svg.querySelector('.trait').setAttribute('d', trace.trait);
+    svg.querySelector('.pointe').setAttribute('d', trace.pointe);
+  }
+  if (cible) requestAnimationFrame(_suivreFlecheConsigne);
+}
+
+/** Chemins de la flèche du cadre a au cadre b ; null si b est hors de vue ou trop près. */
+function _traceFleche(a, b) {
+  const borner = (x, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, x));
+  const M = 18, JEU = 8;                 // retrait des coins ; espace avant le contour
+  const bas = Math.min(b.bottom, innerHeight), droite = Math.min(b.right, innerWidth);
+  if (b.top > innerHeight - M || bas < M) return null;
+  let x1, y1, x2, y2;
+  const cote = b.left >= a.right ? 1 : b.right <= a.left ? -1 : 0;
+  if (cote) {
+    x1 = cote > 0 ? a.right : a.left;
+    x2 = cote > 0 ? b.left - JEU : b.right + JEU;
+    y2 = borner((a.top + a.bottom) / 2, b.top + M, bas - M);
+    y1 = borner(y2, a.top + M, a.bottom - M);
+  } else {
+    const sens = b.top >= a.bottom ? 1 : bas <= a.top ? -1 : 0;
+    if (!sens) return null;
+    y1 = sens > 0 ? a.bottom : a.top;
+    y2 = sens > 0 ? b.top - JEU : bas + JEU;
+    x2 = borner((a.left + a.right) / 2, b.left + M, droite - M);
+    x1 = borner(x2, a.left + M, a.right - M);
+  }
+  const L = Math.hypot(x2 - x1, y2 - y1);
+  if (L < 12 || (cote ? (x2 - x1) * cote : (y2 - y1) * (b.top >= a.bottom ? 1 : -1)) <= 0) return null;
+  // Légère courbure ; la pointe suit la fin de la courbe
+  const courbe = Math.min(22, L * 0.12);
+  const cx = (x1 + x2) / 2 + (y2 - y1) / L * courbe, cy = (y1 + y2) / 2 - Math.abs(x2 - x1) / L * courbe;
+  const ang = Math.atan2(y2 - cy, x2 - cx), T = Math.min(14, L * 0.6);
+  const coin = e => `${(x2 - T * Math.cos(ang + e)).toFixed(1)} ${(y2 - T * Math.sin(ang + e)).toFixed(1)}`;
+  const fin  = `${(x2 - T * 0.7 * Math.cos(ang)).toFixed(1)} ${(y2 - T * 0.7 * Math.sin(ang)).toFixed(1)}`;
+  return {
+    trait:  `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${fin}`,
+    pointe: `M${x2.toFixed(1)} ${y2.toFixed(1)}L${coin(0.45)}L${coin(-0.45)}Z`,
+  };
+}
+
+/** Fermée par l'élève, ou dès qu'il a commencé (mesure, indicateur, réponse). */
+function fermerConsigneTest() {
+  document.getElementById('consigne-test').style.display = 'none';
+  document.getElementById('fleche-consigne').style.display = 'none';
+  document.querySelectorAll('.a-commencer').forEach(e => e.classList.remove('a-commencer'));
+}
+
+/** pH et conductivité : le graphe tracé par l'élève doit permettre de répondre. */
+const VEQ_MAX_ELEVE = 18;    // mL : il reste des points à prendre après l'équivalence
+const EAU_MAX_TEST  = 250;   // mL : le plus grand ajout proposé par « Eau ajoutée »
+
+/** Tire la réaction (si demandé), le volume et les concentrations d'un test. */
+function _tirerTitrageTest(type, avecReaction) {
+  const selV1 = document.getElementById('sel-v1');
+  const mesure = type === 'phmetrique' || type === 'conductimetrique';
+  for (let essai = 0; essai < 2000; essai++) {
+    // Au bout de 40 tirages refusés, changer de réaction
+    if (avecReaction && essai % 40 === 0) _titrageTestTirerReaction(type);
+    selV1.selectedIndex = Math.floor(Math.random() * selV1.options.length);
+    state.titrageV1 = parseFloat(selV1.value);
+    _titrageTestTirerConcentrations(type);
+    if (!mesure || _titrageTestFaisable(type, EAU_MAX_TEST)) return;
+  }
+}
+
+/**
+ * Le titrage tiré donne-t-il un résultat exploitable avec un appareil à deux
+ * décimales, avec `eau` mL d'eau ajoutée ? En pH, un saut d'au moins 1,2 unité sur
+ * 1 mL. En conductivité, deux droites tracées sur des mesures arrondies qui se coupent
+ * à l'équivalence. Le tirage l'exige avec le maximum d'eau : la sonde peut être à sec
+ * au départ, et l'élève doit pouvoir en ajouter autant qu'il veut.
+ * `ecartMax` : écart toléré entre l'intersection des droites et l'équivalence (mL).
+ */
+function _titrageTestFaisable(type, eau, ecartMax = 0.15) {
+  const avant = state.titrageVeau;
+  state.titrageVeau = eau;
+  const ok = _mesuresExploitables(type, _calcVeq(), ecartMax);
+  state.titrageVeau = avant;
+  return ok;
+}
+
+function _mesuresExploitables(type, veq, ecartMax) {
+  if (veq > VEQ_MAX_ELEVE) return false;
+  if (type === 'phmetrique') return Math.abs(calcPHAtVolume(veq + 0.5) - calcPHAtVolume(veq - 0.5)) >= 1.2;
+  // Droite des moindres carrés sur les mesures au mL de ]a, b[
+  const droite = (a, b) => {
+    const p = [];
+    for (let v = Math.ceil(a); v <= b; v++) p.push([v, Math.round(calcSigmaAtVolume(v) * 100) / 100]);
+    const mx = p.reduce((s, q) => s + q[0], 0) / p.length, my = p.reduce((s, q) => s + q[1], 0) / p.length;
+    const k = p.reduce((s, q) => s + (q[0] - mx) * (q[1] - my), 0) / p.reduce((s, q) => s + (q[0] - mx) ** 2, 0);
+    return { k, o: my - k * mx };
+  };
+  const d1 = droite(veq * 0.3, veq - 0.5), d2 = droite(veq + 0.5, BURETTE.MAX_ML);
+  return Math.abs(d1.k - d2.k) >= 0.02 && Math.abs((d2.o - d1.o) / (d1.k - d2.k) - veq) <= ecartMax;
 }
 
 // ── Tire une réaction aléatoire selon le type ─────────────────────────────
 function _titrageTestTirerReaction(type) {
   let source, stateKey;
   if (type === 'phmetrique' || type === 'colorimetrique-ac') {
-    source = TITRAGE_PH_REACTIONS.filter(e => !e.precipitationOnly);
+    source = TITRAGE_PH_REACTIONS;
     stateKey = 'titragePhRxnIdx';
   } else if (type === 'conductimetrique') {
     source = TITRAGE_COND_REACTIONS;
@@ -5054,7 +5271,11 @@ function _titrageTestTirerReaction(type) {
     stateKey = 'titrageRxnModeIdx';
   }
   if (!source || source.length === 0) return;
-  const idx = Math.floor(Math.random() * source.length);
+  // En pH, ni précipitations, ni saut trop faible (phénol, éthanoate de sodium)
+  const indices = source.map((e, i) => i).filter(i =>
+    !(source === TITRAGE_PH_REACTIONS && source[i].precipitationOnly) &&
+    !(type === 'phmetrique' && ['C₆H₅OH', 'CH₃COO⁻'].includes(source[i].titre.formula)));
+  const idx = indices[Math.floor(Math.random() * indices.length)];
   state[stateKey] = idx;
   const selRxn = document.getElementById('sel-rxn-titrage');
   if (selRxn) {
@@ -5088,7 +5309,8 @@ function _titrageTestTirerConcentrations(type) {
 
   const V1 = (parseFloat(document.getElementById('sel-v1').value) || 20) * 1e-3;
   const C_MAX = 9.5e-1;
-  const VEQ_MIN = 7e-3, VEQ_MAX = 23e-3;
+  const mesure  = type === 'phmetrique' || type === 'conductimetrique';
+  const VEQ_MIN = 7e-3, VEQ_MAX = mesure ? VEQ_MAX_ELEVE * 1e-3 : 23e-3;
 
   // En colorimetrique-ac avec acide/base faible : C_titrée ≥ 1e-2 mol/L
   let C_MIN = 1e-5;
@@ -5101,7 +5323,7 @@ function _titrageTestTirerConcentrations(type) {
   let exp, mantisse, cTitre, veqLo, veqHi;
   let attempts = 0;
   do {
-    exp      = -(Math.floor(Math.random() * 5) + 1);
+    exp      = -(Math.floor(Math.random() * (type === 'conductimetrique' ? 3 : 5)) + 1);
     mantisse = +(Math.random() * 8.9 + 1.0).toFixed(2);
     cTitre   = mantisse * Math.pow(10, exp);
     const k  = cTitre * V1 * coeffTitrante / coeffTitree;
@@ -5139,6 +5361,7 @@ function _titrageTestTirerConcentrations(type) {
 
 // ── Verrouillage / déverrouillage de l'UI en mode test ───────────────────
 function setTitrageTestUI(actif) {
+  fermerConsigneTest();
   // En entrant en mode test : forcer la désactivation des quantités de
   // matière et de la représentation des espèces si elles étaient actives,
   // pour ne pas les laisser affichées alors que leurs boutons sont cachés.
@@ -5148,6 +5371,11 @@ function setTitrageTestUI(actif) {
     _vueParDefaut(titrageTestState.lastType.startsWith('colorimetrique'));
     _syncZoomElectrode();
   }
+
+  // Le panneau du test remplace les réglages (cf. style.css)
+  document.body.classList.toggle('test-titrage', actif);
+  document.body.classList.toggle('test-eleve', modeEleve());
+  document.getElementById('panneau-test').style.display = actif ? '' : 'none';
 
   // Éléments toujours verrouillés en mode test
   const ids = [
@@ -5200,177 +5428,151 @@ function setTitrageTestUI(actif) {
   }
 }
 
-// ── Affichage / position du panel flottant ────────────────────────────────
+// ── Panneau du test : données, tableau de valeurs, réponses ───────────────
 function _afficherPanelTestTitrage() {
-  const panel = document.getElementById('titrage-test-panel');
-  if (!panel) return;
+  const $ = id => document.getElementById(id);
+  const conc = c => {
+    const { mantisse, exp } = _getMantisseExp(c);
+    return `${_nb(mantisse, 2)} × 10<sup>${exp < 0 ? '−' + -exp : exp}</sup> mol/L`;
+  };
+  $('test-nom-titree').innerHTML   = _getRxnEntry().nomTitree || $('nom-titree').innerHTML;
+  $('test-nom-titrante').innerHTML = $('titrant-label').innerHTML;
+  $('test-val-titree').textContent = `V = ${$('sel-v1').selectedOptions[0].textContent}  ;  C = ?`;
+  $('test-val-titrante').innerHTML = 'C = ' + conc(state.titrageConcTitrante);
+  $('test-veau').replaceChildren(...[...$('sel-veau').options].map(o => o.cloneNode(true)));
+  $('test-veau').value = $('sel-veau').value;
 
-  // Position initiale : en bas à droite pour ne pas masquer le message pH_E
-  const zone = document.getElementById('titrage-graph-zone');
-  if (zone) {
-    const zw = zone.offsetWidth  || 600;
-    const zh = zone.offsetHeight || 400;
-    panel.style.top  = Math.max(0, zh - 260) + 'px';
-    panel.style.left = Math.max(0, zw - 330) + 'px';
-  } else {
-    panel.style.top  = '200px';
-    panel.style.left = '300px';
-  }
-  panel.style.display = 'block';
+  $('test-titrage-veq').value      = '';
+  $('test-titrage-mantisse').value = '';
+  $('test-titrage-exp').value      = '-2';
+  titrageTestState.erreurs = 0;
+  _etapeReponse('saisie');
+  if (modeEleve()) { _eteindreOutils(); initMesures(); }
+  $('panel-body').scrollTop = 0;
+}
 
-  // Réinitialiser les champs de saisie et le feedback
-  const inpVeq  = document.getElementById('test-titrage-veq');
-  const inpMant = document.getElementById('test-titrage-mantisse');
-  const inpExp  = document.getElementById('test-titrage-exp');
-  if (inpVeq)  inpVeq.value  = '';
-  if (inpMant) inpMant.value = '';
-  if (inpExp)  inpExp.value  = '-2';
+/**
+ * Eau ajoutée pendant le test. Le titrage continue : le volume versé et le tableau
+ * restent, c'est à l'élève de comprendre ce que cela change à ses mesures.
+ */
+function changerEauTest(val) {
+  const { titrageVverse, titrageAmidon } = state;
+  document.getElementById('sel-veau').value = val;
+  state.titrageVeau = parseFloat(val) || 0;
+  reinitialiserTitrage();
+  if (titrageTestState.lastType === 'colorimetrique-ac') document.body.classList.remove('titrage-ph');
+  state.titrageVverse = titrageVverse;
+  state.titrageAmidon = titrageAmidon;
+  document.getElementById('btn-amidon').disabled = titrageAmidon;
+  updateLiquides();
+  _updateLabelVolume();
+  _updatePhDisplay();
+  _updateIndicateurBtn();
+  drawTitrageGraph();
+  _drawMainGraph();
+  noterEauTest();
+}
+
+/**
+ * Étape des réponses : 'saisie' (Valider), 'erreur' (Corriger / Voir la réponse)
+ * ou 'fin' (Réessayer / Autre titrage). Le message n'est vidé qu'à la saisie.
+ */
+function _etapeReponse(etape) {
+  const montrer = (id, oui) => { document.getElementById(id).style.display = oui ? '' : 'none'; };
+  montrer('btn-test-valider',     etape === 'saisie');
+  montrer('test-apres-erreur',    etape === 'erreur');
+  montrer('titrage-test-actions', etape === 'fin');
+  ['test-titrage-veq', 'test-titrage-mantisse', 'test-titrage-exp']
+    .forEach(id => { document.getElementById(id).disabled = etape !== 'saisie'; });
+  if (etape === 'saisie') _messageTest('', '');
+}
+
+function _messageTest(html, classe) {
   const fb = document.getElementById('titrage-test-feedback');
-  if (fb) { fb.textContent = ''; fb.className = ''; }
-
-  // Réinitialiser les boutons : masquer les actions, montrer Valider
-  const actions = document.getElementById('titrage-test-actions');
-  if (actions) actions.style.display = 'none';
-  const btnValider = document.querySelector('.titrage-test-btn-valider');
-  if (btnValider) btnValider.style.display = '';
-
-  // Activer le drag
-  _initDragTestPanel();
-
-  // Bouton minimize : état initial non-réduit
-  const minBtn = document.getElementById('titrage-test-panel-minimize');
-  if (minBtn) { minBtn.textContent = '−'; panel.classList.remove('minimized'); }
+  fb.innerHTML = html;
+  fb.className = classe;
+  if (html) requestAnimationFrame(() => fb.parentElement.scrollIntoView({ block: 'nearest' }));
 }
-
-// ── Drag & drop du panel (confiné dans #titrage-graph-zone) ──────────────
-function _initDragTestPanel() {
-  const panel  = document.getElementById('titrage-test-panel');
-  const header = document.getElementById('titrage-test-panel-header');
-  if (!panel || !header) return;
-
-  let dragging = false;
-  let offX = 0, offY = 0;
-
-  // Éviter les doubles bindings
-  header._dragBound && header.removeEventListener('pointerdown', header._dragBound);
-
-  header._dragBound = function(e) {
-    // Ne pas déclencher si clic sur le bouton minimize
-    if (e.target.id === 'titrage-test-panel-minimize') return;
-    dragging = true;
-    const rect = panel.getBoundingClientRect();
-    offX = e.clientX - rect.left;
-    offY = e.clientY - rect.top;
-    header.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  };
-
-  header._moveBound && document.removeEventListener('pointermove', header._moveBound);
-  header._upBound   && document.removeEventListener('pointerup',   header._upBound);
-
-  header._moveBound = function(e) {
-    if (!dragging) return;
-    const zone = document.getElementById('titrage-graph-zone');
-    if (!zone) return;
-    const zRect = zone.getBoundingClientRect();
-    const pW = panel.offsetWidth;
-    const pH = panel.offsetHeight;
-
-    let newLeft = e.clientX - offX - zRect.left;
-    let newTop  = e.clientY - offY - zRect.top;
-
-    // Confinement
-    newLeft = Math.max(0, Math.min(newLeft, zRect.width  - pW));
-    newTop  = Math.max(0, Math.min(newTop,  zRect.height - pH));
-
-    panel.style.left = newLeft + 'px';
-    panel.style.top  = newTop  + 'px';
-  };
-
-  header._upBound = function() { dragging = false; };
-
-  header.addEventListener('pointerdown', header._dragBound);
-  document.addEventListener('pointermove', header._moveBound);
-  document.addEventListener('pointerup',   header._upBound);
-}
-
-// ── Minimize / agrandir ───────────────────────────────────────────────────
-document.addEventListener('click', function(e) {
-  if (e.target.id === 'titrage-test-panel-minimize') {
-    const panel = document.getElementById('titrage-test-panel');
-    if (!panel) return;
-    const minimized = panel.classList.toggle('minimized');
-    e.target.textContent = minimized ? '+' : '−';
-  }
-});
 
 // ── Validation des réponses ───────────────────────────────────────────────
 function validerReponseTestTitrage() {
   if (!titrageTestState.actif) return;
 
-  const veqSaisie      = parseFloat(document.getElementById('test-titrage-veq').value);
-  const mantisseSaisie = parseFloat(document.getElementById('test-titrage-mantisse').value);
-  const expSaisi       = parseInt(document.getElementById('test-titrage-exp').value);
-
-  const fb = document.getElementById('titrage-test-feedback');
-  if (!fb) return;
-
-  // Validation des entrées
-  if (isNaN(veqSaisie) || isNaN(mantisseSaisie) || isNaN(expSaisi)) {
-    fb.textContent = trad('Veuillez remplir tous les champs.');
-    fb.className = 'nok';
+  const veqSaisi = lireNombre(document.getElementById('test-titrage-veq').value);
+  const mantisse = lireNombre(document.getElementById('test-titrage-mantisse').value);
+  const exp      = parseInt(document.getElementById('test-titrage-exp').value);
+  if (veqSaisi === null || mantisse === null) {
+    _messageTest(trad('Veuillez remplir tous les champs.'), 'nok');
     return;
   }
 
-  const veqCorr  = titrageTestState.veqCorrecte;
-  const concCorr = titrageTestState.concTitreeCorrecte;
+  fermerConsigneTest();
+  const type   = titrageTestState.lastType;
+  const mesure = modeEleve();
+  const veq    = titrageTestState.veqCorrecte;
+  const conc   = titrageTestState.concTitreeCorrecte;
+  const saisie = mantisse * Math.pow(10, exp);
 
-  // Vérification Veq (± 0,10 mL, ou ± 0,50 mL en colorimetrique-ac)
-  const tolVeq = (titrageTestState.lastType === 'colorimetrique-ac') ? 0.50 : 0.10;
-  const okVeq = (veqCorr !== null) && Math.abs(veqSaisie - veqCorr) <= tolVeq;
+  // Volume équivalent : ± 0,3 mL sur un graphe, ± 0,5 avec un indicateur, ± 0,1 sinon
+  const tolVeq = mesure ? 0.3 : type === 'colorimetrique-ac' ? 0.5 : 0.1;
+  const okVeq  = Math.abs(veqSaisi - veq) <= tolVeq + 1e-9;
 
-  // Vérification concentration (exposant exact + mantisse ± 0,1, ou ± 0,5 en colorimetrique-ac)
-  const tolConc = (titrageTestState.lastType === 'colorimetrique-ac') ? 0.5 : 0.1;
-  const corrExp = _getMantisseExp(concCorr);
-  const okConc  = (expSaisi === corrExp.exp) && (Math.abs(mantisseSaisie - corrExp.mantisse) <= tolConc);
+  // Concentration : 5 % sur un graphe ; sinon exposant exact et mantisse à 0,1 (0,5) près
+  const corr = _getMantisseExp(conc);
+  const okConc = mesure
+    ? Math.abs(saisie / conc - 1) <= 0.05 + 1e-9
+    : exp === corr.exp && Math.abs(mantisse - corr.mantisse) <= (type === 'colorimetrique-ac' ? 0.5 : 0.1) + 1e-9;
 
-  // Construire le message de feedback
-  const veqCorrStr  = veqCorr !== null ? veqCorr.toFixed(2) + ' mL' : '?';
-  const concCorrStr = concCorr !== null
-    ? corrExp.mantisse.toFixed(1) + ' × 10<sup>' + corrExp.exp + '</sup> mol/L'
-    : '?';
-
-  let msg, cssClass;
+  const faux = mesure ? marquerMesuresFausses() : 0;
   if (okVeq && okConc) {
-    msg      = trad('✓ Bravo ! Les deux réponses sont correctes.') + '<br>'
-             + trad('V<sub>éq</sub>') + ' = ' + veqCorrStr
-             + ' &nbsp;|&nbsp; C = ' + concCorrStr;
-    cssClass = 'ok';
-  } else if (okVeq && !okConc) {
-    msg      = trad('✓ Volume équivalent correct.') + '<br>'
-             + trad('✗ Concentration incorrecte.') + '<br>'
-             + 'C = ' + concCorrStr;
-    cssClass = 'ok-partial';
-  } else if (!okVeq && okConc) {
-    msg      = trad('✗ Volume équivalent incorrect.') + '<br>'
-             + trad('V<sub>éq</sub>') + ' = ' + veqCorrStr + '<br>'
-             + trad('✓ Concentration correcte.');
-    cssClass = 'ok-partial';
-  } else {
-    msg      = trad('✗ Les deux réponses sont incorrectes.') + '<br>'
-             + trad('V<sub>éq</sub>') + ' = ' + veqCorrStr
-             + ' &nbsp;|&nbsp; C = ' + concCorrStr;
-    cssClass = 'nok';
+    _messageTest(trad('✓ Bravo ! Les deux réponses sont correctes.') + '<br>' + _texteReponse(), 'ok');
+    _etapeReponse('fin');
+    return;
   }
 
-  fb.innerHTML  = msg;
-  fb.className  = cssClass;
+  // Calcul juste à partir d'un volume équivalent faux ?
+  const { coeffTitree, coeffTitrante } = _coeffsTitrageCourants();
+  const concCalculee = veqSaisi * state.titrageConcTitrante * coeffTitree / (coeffTitrante * state.titrageV1);
+  const calculJuste  = !okVeq && !okConc && concCalculee > 0 && Math.abs(saisie / concCalculee - 1) <= 0.03;
 
-  // Afficher les boutons post-validation et masquer le bouton Valider
-  const actions = document.getElementById('titrage-test-actions');
-  if (actions) actions.style.display = 'flex';
-  const btnValider = document.querySelector('.titrage-test-btn-valider');
-  if (btnValider) btnValider.style.display = 'none';
+  const lignes = [
+    okVeq  ? trad('✓ Volume équivalent correct.') : trad('✗ Volume équivalent incorrect.'),
+    okConc ? trad('✓ Concentration correcte.')
+           : calculJuste ? trad('✓ Calcul de la concentration juste, mais avec ce volume faux.')
+                         : trad('✗ Concentration incorrecte.'),
+  ];
+  if (faux) lignes.push(trad('Points faux entourés en rouge sur le graphe.'));
+  const classe = okVeq || okConc || calculJuste ? 'ok-partial' : 'nok';
+  titrageTestState.erreurs++;
+  // Trop peu d'eau : la dilution courbe les portions de droite
+  if (titrageTestState.erreurs === 1 && !okVeq && type === 'conductimetrique' &&
+      !_titrageTestFaisable(type, state.titrageVeau, tolVeq)) {
+    lignes.push(trad('Indice : les portions de la courbe sont-elles bien droites\u00a0?'));
+  }
+  if (titrageTestState.erreurs > 1) {        // deuxième erreur : la réponse
+    _messageTest(lignes.concat(_texteReponse()).join('<br>'), classe);
+    _etapeReponse('fin');
+  } else {
+    _messageTest(lignes.join('<br>'), classe);
+    _etapeReponse('erreur');
+  }
+}
+
+/** « Véq = 12,35 mL ; C = 1,2 × 10⁻² mol/L » */
+function _texteReponse() {
+  const { mantisse, exp } = _getMantisseExp(titrageTestState.concTitreeCorrecte);
+  return `<span class="test-reponse">${trad('V<sub>éq</sub>')} = ${_nb(titrageTestState.veqCorrecte, 2)} mL</span> ; `
+       + `<span class="test-reponse">C = ${_nb(mantisse, 2)} × 10<sup>−${-exp}</sup> mol/L</span>`;
+}
+
+function corrigerTestTitrage() {
+  _etapeReponse('saisie');
+  document.getElementById('test-titrage-veq').focus();
+}
+
+function voirReponseTestTitrage() {
+  _messageTest(_texteReponse(), 'ok-partial');
+  _etapeReponse('fin');
 }
 
 // ── Utilitaire : extraire mantisse + exposant normalisé d'une concentration
@@ -5385,17 +5587,10 @@ function _getMantisseExp(val) {
 function reessayerTestTitrage() {
   const type = titrageTestState.lastType;
 
-  // 1. Nouveau V1 aléatoire
-  const selV1 = document.getElementById('sel-v1');
-  if (selV1) {
-    const opts = Array.from(selV1.options);
-    const picked = opts[Math.floor(Math.random() * opts.length)];
-    selV1.value = picked.value;
-    state.titrageV1 = parseFloat(picked.value) || 20;
-  }
-
-  // 2. Nouvelles concentrations (réaction inchangée)
-  _titrageTestTirerConcentrations(type);
+  // 1 et 2. Nouveaux volume et concentrations, sans eau ajoutée (réaction inchangée)
+  document.getElementById('sel-veau').value = '0';
+  state.titrageVeau = 0;
+  _tirerTitrageTest(type, false);
 
   // 3. Réinitialiser
   reinitialiserTitrage();
@@ -5422,21 +5617,8 @@ function reessayerTestTitrage() {
 function autreTitrageTest() {
   titrageTestState.actif = false;
   setTitrageTestUI(false);
-  const panel = document.getElementById('titrage-test-panel');
-  if (panel) panel.style.display = 'none';
   _masquerPheMsg();
-  afficherOverlay(`
-    <h2>${trad('Mode Test — Titrage')}</h2>
-    <p>${trad('Choisissez le type de titrage à pratiquer :')}</p>
-    <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique')">${trad('Colorimétrique')}</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique-ac')">${trad('Colorimétrique (indicateur coloré)')}</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('phmetrique')">${trad('pH-métrique')}</button>
-      <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('conductimetrique')">${trad('Conductimétrique')}</button>
-    </div>
-    <div class="test-modal-btns">
-      <button class="btn-test-confirm btn-test-non" onclick="fermerOverlay(); quitterModeTestTitrage()">${trad('Annuler')}</button>
-    </div>`);
+  _choisirTypeTest('fermerOverlay(); quitterModeTestTitrage()');
 }
 
 // ── Calcul du pH à l'équivalence (mode colorimétrique-ac) ────────────────
@@ -5482,7 +5664,7 @@ function _afficherPheMsg() {
   const val = document.getElementById('titrage-test-phe-val');
   if (!msg || !val) return;
   const phe = _calcPheEquivalence();
-  val.textContent = phe !== null ? phe.toFixed(2) : '—';
+  val.textContent = phe !== null ? _nb(phe, 2) : '—';
   msg.style.display = 'block';
 }
 
@@ -5498,9 +5680,7 @@ function quitterModeTestTitrage() {
   titrageTestState.concTitreeCorrecte = null;
   titrageTestState.lastType = null;
 
-  // Cacher le panel et le message pH_E
-  const panel = document.getElementById('titrage-test-panel');
-  if (panel) panel.style.display = 'none';
+  // Cacher le message pH_E
   _masquerPheMsg();
 
   // Retirer l'indicateur coloré s'il y en a un
