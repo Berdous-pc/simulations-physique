@@ -14,8 +14,7 @@
 //  - RUBRIQUES : le mode d'emploi, pour tous. Écrit « But : phrases courtes ».
 //
 //  Choix des valeurs : volume équivalent de 10 ou 12 mL, pour garder une
-//  dizaine de mL dans la burette de 25 mL après l'équivalence. Avec les
-//  concentrations d'ouverture, il est de 20 mL (2 mL pour le fer(II)).
+//  dizaine de mL dans la burette de 25 mL après l'équivalence.
 // ═══════════════════════════════════════════════════════════════════════
 
 // Pousse un bouton à bascule jusqu'à l'état voulu
@@ -98,7 +97,6 @@ const NOTIONS_AIDE = [
       'Comparaison des quantités, avec les coefficients',
       'Avancement nul, équivalence en 5 clics'
     ],
-    sections: ['Options'],
     illustrer() { reglerPrincipeAide({ rxn: 1, n: 5, comparaison: 2 }); }
   },
   // ── Onglet Titrage ──
@@ -115,10 +113,10 @@ const NOTIONS_AIDE = [
       'Diiode : 20 mL à 5,0×10⁻³ mol/L',
       'Thiosulfate de sodium à 2,0×10⁻² mol/L',
       'Volume équivalent : 10 mL',
-      'Zoom sur le bécher, seuls les réactifs sont représentés'
+      'Bécher agrandi, seuls les réactifs sont représentés'
     ],
     note: 'Le vidage automatique s\'arrête à l\'équivalence. Pour voir le thiosulfate s\'accumuler, utiliser le robinet ou + 1 mL.',
-    sections: ['Options'], panneauEnHaut: true,
+    panneauEnHaut: true,
     illustrer() { reglerTitrageAide({ type: 'colorimetrique', rxn: 0, titrante: [2, -2], titree: [5, -3], especes: true, sansProduits: true, zoom: true }); }
   },
   {
@@ -135,7 +133,7 @@ const NOTIONS_AIDE = [
       'Graphe des quantités de matière affiché'
     ],
     note: 'Le vidage automatique s\'arrête à l\'équivalence. Pour aller au-delà, utiliser le robinet ou + 1 mL.',
-    sections: ['Paramètres'], panneauEnHaut: true,
+    panneauEnHaut: true,
     illustrer() { reglerTitrageAide({ type: 'colorimetrique', rxn: 1, titrante: [2, -2], titree: [5, -2], n: true }); }
   },
   {
@@ -150,8 +148,7 @@ const NOTIONS_AIDE = [
       'Volume équivalent : 12 mL',
       'Un point tous les 0,5 mL'
     ],
-    note: 'Les boutons Courbe dérivée et Méthode des tangentes s\'activent 5 mL après l\'équivalence.',
-    sections: ['Paramètres'], panneauEnHaut: true,
+    panneauEnHaut: true,
     illustrer() { reglerTitrageAide({ type: 'phmetrique', rxn: 1, titrante: [1, -2], titree: [6, -3], pas: 0.5 }); }
   },
   {
@@ -163,11 +160,11 @@ const NOTIONS_AIDE = [
     reglages: [
       'Acide éthanoïque titré par la soude',
       'Volume équivalent : 12 mL',
-      'Zoom sur le bécher, avec la courbe de pH',
+      'Bécher agrandi, avec la courbe de pH',
       'Aucun indicateur choisi'
     ],
-    note: 'Cliquer sur Ajouter un indicateur coloré, à côté du bécher. Le menu Outils du graphe permet ensuite de colorier la zone de virage.',
-    sections: [], panneauEnHaut: true,
+    note: 'Cliquer sur Ajouter un indicateur coloré, à côté du bécher. L\'outil Zone de virage colorie ensuite le graphe.',
+    panneauEnHaut: true,
     illustrer() { reglerTitrageAide({ type: 'phmetrique', rxn: 1, titrante: [1, -2], titree: [6, -3], pas: 0.5, zoom: true }); }
   },
   {
@@ -184,8 +181,8 @@ const NOTIONS_AIDE = [
       'Eau distillée : 250 mL, pour négliger la dilution',
       'Volume équivalent : 12 mL'
     ],
-    note: 'Pour voir les ions dans le bécher, cliquer sur Représenter les espèces chimiques dans les Options.',
-    sections: ['Paramètres', 'Options'], panneauEnHaut: true,
+    note: 'Pour voir les ions dans le bécher, cliquer sur Molécules et ions dans la barre Affichage.',
+    panneauEnHaut: true,
     illustrer() { reglerTitrageAide({ type: 'conductimetrique', rxn: 0, titrante: [1, -2], titree: [6, -3], eau: 250, spectateurs: true }); }
   }
 ];

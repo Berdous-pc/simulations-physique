@@ -303,7 +303,7 @@ Chaque étape est essayée à l'écran avant la suivante.
 8. **Tout à la fin, ensemble, une fois les modifications validées** : aide et ses images, notions à explorer, page anglaise, `ARCHITECTURE.md`, `CONTEXTE_PROJET.md`, plan du site, aperçu de l'accueil
    - 8.1 Gras de la solution titrante — **fait, confirmé par l'auteur**
    - 8.2 Aide : fiches réécrites et toutes les images refaites (`aide-captures.js`) — **fait, à valider**. Nouvelles fiches « Affichage » et « Mesures et réponses du test ». L'aide ne dit ni d'ajouter de l'eau quand la sonde est à sec, ni à quel volume s'arrête le vidage automatique quand la concentration est cachée : les élèves peuvent l'ouvrir pendant un test.
-   - 8.3 Notions (à faire) : textes qui citent encore la section Options ou les 5 mL, `sections` sans effet (plus aucune section repliable)
+   - 8.3 Notions : réglages conservés, textes accordés à la barre « Affichage », note des 5 mL retirée — **fait, à valider**
    - 8.4 Anglais (à faire), avec les images d'aide anglaises
    - 8.5 Documents du site, aperçu, publication (à faire)
 
