@@ -40,7 +40,7 @@ Détails :
 - Panneau étroit (environ 225 px à 1024 px de large) : la ligne de concentration se resserre ou passe sur deux lignes.
 - Objectif : pas de défilement à 1440 × 780. À 1366 × 650, un léger défilement est sans doute inévitable.
 
-## 3. Barre « Afficher » [validé]
+## 3. Barre « Affichage » [validé]
 
 Sous l'équation, au-dessus de la zone centrale. Boutons indépendants :
 
@@ -52,10 +52,10 @@ Sous l'équation, au-dessus de la zone centrale. Boutons indépendants :
 - Graphes toujours incrustés à droite du bécher agrandi, comme aujourd'hui.
 - Tout éteint : courte phrase « Choisir ce qu'il faut afficher ».
 - Mode Test : les boutons interdits sont cachés, pas grisés.
-- Hauteur d'environ 45 px, reprise sur le bandeau de l'équation (95 px aujourd'hui).
+- Demande de l'auteur : ne pas l'intégrer au bandeau de l'équation, et la garder discrète. Elle est posée sur le cadre de la zone centrale, alignée à son bord gauche, même fond ; 28 px de haut, boutons de 26 px.
 - Trois paliers selon la largeur de la **zone centrale**, pas de la fenêtre :
   - large : noms longs, avec « Afficher » ;
-  - moyenne (environ 490 px) : pH (ou Conductivité) · Quantités · Bécher · Molécules ;
+  - moyenne (moins de 530 px) : pH (ou Conductivité) · Quantités · Bécher · Molécules ;
   - très étroite : noms courts serrés, puis passage sur deux lignes.
 - Jamais de « … » ni de menu « Afficher ▾ ». Nom complet en infobulle.
 
@@ -238,12 +238,15 @@ La fenêtre flottante « Résultats » disparaît.
 
 Chaque étape est essayée à l'écran avant la suivante.
 
-1. Panneau bécher / burette (partie 2) et réglages validés de la partie 8 — **fait le 1er janvier 2027, à valider par l'auteur**
+1. Panneau bécher / burette (partie 2) et réglages validés de la partie 8 — **fait et validé le 1er janvier 2027**
    - Concentrations par défaut : titrante 2,00 × 10⁻² mol/L, titrée calculée pour une équivalence à 10 mL (`_concentrationsParDefaut`), à chaque changement de réaction ou de type de suivi.
-   - Section « Affichage » provisoire en bas du panneau, à vider aux étapes 2 et 3. Elle seule fait encore défiler le panneau en pH et conductivité à 1440 × 780.
-2. Barre « Afficher » (partie 3)
+   - Le texte des cartes rétrécit avec la largeur du panneau avant de passer sur deux lignes (11,5 px au minimum).
+2. Barre « Affichage » (partie 3) — **fait et validé le 1er janvier 2027**
+   - Entre pH et conductimétrie, la vue en cours est gardée ; la vue d'ouverture ne revient qu'en passant par la couleur, ou en lançant un test.
+   - Bécher agrandi seul, en couleur : centré dans la zone (sauf en test, à cause de la fenêtre Résultats, à revoir à l'étape 6).
+   - « Un point tous les… » reste provisoirement dans le panneau, jusqu'à l'étape 3.
 3. Encadré Burette (partie 4), outils et affichage des graphes (parties 5 et 5 bis)
-4. Agencement selon la fenêtre et écran tactile (parties 7 et 7 bis). Les blocs des étapes 1 à 3 sont conçus dès le départ pour ces quatre dispositions.
+4. Agencement selon la fenêtre et écran tactile (parties 7 et 7 bis). À traiter aussi : en couleur à 768 × 1024, l'encadré Burette et le bouton de l'empois d'amidon sont coupés par la zone centrale. Les blocs des étapes 1 à 3 sont conçus dès le départ pour ces quatre dispositions.
 5. Onglet Principe (partie 6)
 6. Mode Test du titrage (partie 7 ter)
 7. Vérification complète (partie 10)

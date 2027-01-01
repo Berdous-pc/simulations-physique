@@ -282,12 +282,25 @@
       <div id="titrage-equation-zone">
         <div id="titrage-equation-display"></div>
       </div>
+      <!-- Barre « Affichage » : ce que montre la zone centrale. Chaque bouton porte
+           un nom long et un nom court, choisis en CSS selon la largeur. -->
+      <div id="barre-afficher">
+        <div class="barre-afficher-rang">
+          <span class="barre-afficher-titre">Affichage</span>
+          <button class="btn btn-toggle-one" id="btn-toggle-graph-ph" onclick="toggleGraphPH()" style="display:none;"><span class="nom-long">Courbe de pH</span><span class="nom-court">pH</span></button>
+          <button class="btn btn-toggle-one" id="btn-toggle-graph-n" onclick="toggleGraphN()" title="Quantités de matière"><span class="nom-long">Quantités de matière</span><span class="nom-court">Quantités</span></button>
+          <button class="btn btn-toggle-one" id="btn-zoom-becher" onclick="toggleZoomBecher()" title="Bécher agrandi"><span class="nom-long">Bécher agrandi</span><span class="nom-court">Bécher</span></button>
+          <span class="barre-afficher-sep" id="sep-especes"></span>
+          <button class="btn btn-toggle-one" id="btn-toggle-especes" onclick="toggleEspeces()" title="Molécules et ions"><span class="nom-long">Molécules et ions</span><span class="nom-court">Molécules</span></button>
+        </div>
+      </div>
       <!-- Message pH à l'équivalence (mode test colorimétrique indicateur coloré) -->
       <div id="titrage-test-phe-msg" style="display:none;">
         pH à l'équivalence&nbsp;: pH<sub>E</sub>&nbsp;=&nbsp;<span id="titrage-test-phe-val">—</span>
       </div>
       <!-- Zone graphiques (vide par défaut, remplie par les graphes actifs) -->
       <div id="titrage-charts-zone">
+        <p id="titrage-rien" style="display:none;">Choisir ce qu'il faut afficher</p>
         <!-- Graphique pH=f(V) — visible uniquement en mode pH-métrique -->
         <div id="titrage-chart-ph-panel" class="chart-panel" style="display:none;">
           <!-- Menu « Outils » : visible seulement en incrustation sur le zoom bécher,
@@ -598,11 +611,9 @@
             </div>
         </div>
 
-        <!-- Affichage : provisoire. Ces commandes passent dans la barre « Afficher »
-             (refonte.md, partie 3) et dans l'encadré Burette (partie 4). -->
-        <div class="panel-section">
-          <div class="section-title">Affichage</div>
-          <div class="param-row param-ligne" id="row-pas-acquisition" style="display:none;">
+        <!-- Provisoire : ce réglage passe dans l'encadré Burette (refonte.md, partie 4) -->
+        <div class="panel-section" id="row-pas-acquisition" style="display:none;">
+          <div class="param-row param-ligne">
             <label for="sel-pas-acquisition">Un point tous les</label>
             <select id="sel-pas-acquisition" class="titrage-select" onchange="onPasAcquisitionChange(this.value)">
               <option value="0.1">0,1 mL</option>
@@ -610,12 +621,6 @@
               <option value="1.0" selected>1,0 mL</option>
               <option value="2.0">2,0 mL</option>
             </select>
-          </div>
-          <div class="btn-stack">
-            <button class="btn btn-toggle-one" id="btn-toggle-graph-n" onclick="toggleGraphN()">Afficher les quantités de matière</button>
-            <button class="btn btn-toggle-one active" id="btn-toggle-graph-ph" onclick="toggleGraphPH()" style="display:none;">Afficher l'évolution du pH</button>
-            <button class="btn btn-toggle-one" id="btn-zoom-becher" onclick="toggleZoomBecher()">Zoom bécher</button>
-            <button class="btn btn-toggle-one" id="btn-toggle-especes" onclick="toggleEspeces()">Représenter les espèces chimiques</button>
           </div>
         </div>
 

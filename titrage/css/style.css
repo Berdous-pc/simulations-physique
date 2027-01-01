@@ -839,7 +839,7 @@ body.titrage-cond #conductimetre-svg {
 /* Équation support du titrage */
 #titrage-equation-zone {
   flex: 0 0 auto;
-  padding: 12px 20px 10px;
+  padding: 5px 20px;
   border-bottom: 1px solid #e0dcd4;
   background: #f7f3ec;
   display: flex;
@@ -852,7 +852,7 @@ body.titrage-cond #conductimetre-svg {
   font-weight: 600;
   color: #2c3e50;
   text-align: center;
-  line-height: 1.8;
+  line-height: 1.35;
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -866,6 +866,41 @@ body.titrage-cond #conductimetre-svg {
 #titrage-equation-display .mol-coeff-fixed { font-size: inherit; font-weight: 700; color: #c03010; }
 #titrage-equation-display .eq-arrow   { color: #7a8a96; font-weight: 300; padding: 0 6px; font-size: inherit; }
 #titrage-equation-display .eq-plus    { color: #7a8a96; font-weight: 300; padding: 0 2px; font-size: inherit; }
+
+/* ── Barre « Affichage » : posée sur le cadre qu'elle commande, même fond que
+   lui et même bord gauche, pour ne pas se confondre avec l'équation ── */
+#barre-afficher {
+  flex: 0 0 auto;
+  container-type: inline-size;
+  container-name: barre;
+}
+.barre-afficher-rang {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px;
+  padding: 7px 12px 0;
+  margin-bottom: -5px;         /* rapproche du cadre, qui a 12 px de marge */
+}
+#barre-afficher .btn {
+  width: auto; padding: 3px 9px;
+  font-size: 12.5px; font-weight: 600; line-height: 18px; white-space: nowrap;
+  border-radius: 5px;
+}
+#barre-afficher .btn:not(.active) { background: transparent; border-color: #cfc8bc; }
+#barre-afficher .btn:not(.active):hover { background: #ece8e0; }
+.barre-afficher-titre { font-size: 12.5px; color: #7a8a96; margin-right: 3px; }
+.barre-afficher-sep { width: 1px; height: 16px; background: #c8c0b4; margin: 0 4px; }
+#barre-afficher .nom-court { display: none; }
+@container barre (max-width: 630px) { .barre-afficher-titre { display: none; } }
+@container barre (max-width: 530px) {      /* noms courts */
+  #barre-afficher .nom-long { display: none; }
+  #barre-afficher .nom-court { display: inline; }
+}
+@container barre (max-width: 340px) {      /* noms courts serrés, puis deux lignes */
+  .barre-afficher-rang { gap: 3px; }
+  #barre-afficher .btn { padding: 3px 5px; font-size: 12px; }
+  .barre-afficher-sep { display: none; }
+}
+#titrage-rien { margin: auto; padding: 20px; color: #7a8a96; font-size: 15px; text-align: center; }
 
 /* Zone graphique : prend tout l'espace restant */
 /* ── Zone graphiques (sous l'équation, à droite du schéma) ── */

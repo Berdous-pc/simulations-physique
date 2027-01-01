@@ -320,9 +320,25 @@ const _TITRAGE_VIEWBOX = {
   conductimetrique:  '42.02 -1.37 157.98 303.5',  // élargi à droite pour englober le conductimètre
 };
 
+let _vueFamille = null;   // 'couleur' ou 'courbe' : famille du dernier suivi affiché
+
+/** Bécher agrandi (colorimétrie) ou courbe de mesure seule (pH, conductimétrie). */
+function _vueParDefaut(couleur) {
+  state.titrageShowGraphPH = state.titrageShowGraphSigma = true;
+  if (state.titrageZoomBecher !== couleur) toggleZoomBecher();
+  else _applyChartsLayout();
+}
+
 function onTypeTitrageChange(val) {
   if (!_TITRAGE_VIEWBOX[val]) val = 'colorimetrique';
   state.titrageType = val;
+  // Vue d'ouverture : bécher agrandi en colorimétrie, courbe en pH et en
+  // conductimétrie. Entre pH et conductimétrie, on garde la vue en cours.
+  const famille = (val === 'colorimetrique') ? 'couleur' : 'courbe';
+  if (famille !== _vueFamille) {
+    _vueFamille = famille;
+    _vueParDefaut(famille === 'couleur');
+  }
   _syncBtnsType(val);
 
   // Bascule des classes globales qui pilotent l'affichage CSS des éléments
@@ -350,9 +366,6 @@ function onTypeTitrageChange(val) {
   // Adapter le layout des graphes (pH ou σ actif par défaut selon le mode)
   if (typeof _applyChartsLayout === 'function') _applyChartsLayout();
 
-  // Afficher / masquer et adapter le label du bouton du graphe principal
-  _syncBtnGraphPrincipal();
-
   // Afficher le sélecteur "Pas d'acquisition" uniquement en pH-métrique / conducti
   const rowPas = document.getElementById('row-pas-acquisition');
   if (rowPas) {
@@ -378,31 +391,48 @@ function _syncBtnsType(type) {
   });
 }
 
+/** Test colorimétrique avec indicateur coloré : moteur pH, mais montage et
+ *  affichage colorimétriques (ni sonde, ni pH-mètre, ni courbe de pH). */
+function _testIndicateur() {
+  return titrageTestState.actif && titrageTestState.lastType === 'colorimetrique-ac';
+}
+
+/** La courbe de mesure (pH ou σ) est-elle affichée ? */
+function _courbeMesureVisible() {
+  if (_testIndicateur()) return false;
+  return (state.titrageType === 'phmetrique'       && state.titrageShowGraphPH)
+      || (state.titrageType === 'conductimetrique' && state.titrageShowGraphSigma);
+}
+
 /**
- * Affiche/masque et libelle le bouton « Afficher l'évolution du pH / de la
- * conductivité » d'après `state.titrageType` :
- *   pH-métrique       → visible, libellé pH
- *   conductimétrique  → visible, libellé conductivité
- *   colorimétrique    → masqué (pas de graphe principal dans ce mode)
- *
- * Point d'entrée unique : appelé au changement de type ET à la sortie du mode
- * test, qui restaurait auparavant `display = ''` sans condition — le bouton pH
- * restait alors affiché en colorimétrique.
+ * Barre « Affichage » : boutons présents, nom de la courbe, boutons allumés et
+ * message quand tout est éteint. Seul point d'écriture, appelé par
+ * _applyChartsLayout() et par toggleEspeces().
+ * Pendant un test, les boutons qui donneraient la réponse sont cachés.
  */
-function _syncBtnGraphPrincipal() {
-  const btnPh = document.getElementById('btn-toggle-graph-ph');
-  if (!btnPh) return;
-  if (state.titrageType === 'phmetrique') {
-    btnPh.style.display = '';
-    btnPh.textContent = trad("Afficher l'évolution du pH");
-    btnPh.classList.toggle('active', !!state.titrageShowGraphPH);
-  } else if (state.titrageType === 'conductimetrique') {
-    btnPh.style.display = '';
-    btnPh.textContent = trad("Afficher l'évolution de la conductivité");
-    btnPh.classList.toggle('active', !!state.titrageShowGraphSigma);
-  } else {
-    btnPh.style.display = 'none';
-  }
+function _syncBarreAfficher() {
+  const $ = id => document.getElementById(id);
+  const test  = titrageTestState.actif;
+  const sigma = state.titrageType === 'conductimetrique';
+  const courbe = $('btn-toggle-graph-ph');
+  const nom = sigma ? trad('Courbe de conductivité') : trad('Courbe de pH');
+  courbe.querySelector('.nom-long').textContent  = nom;
+  courbe.querySelector('.nom-court').textContent = sigma ? trad('Conductivité') : trad('pH');
+  courbe.title = nom;
+  const montrer = (id, oui) => { $(id).style.display = oui ? '' : 'none'; };
+  montrer('btn-toggle-graph-ph', state.titrageType !== 'colorimetrique' && !_testIndicateur());
+  montrer('btn-toggle-graph-n', !test);
+  montrer('btn-toggle-especes', !test);
+  montrer('sep-especes', !test);
+  const allumer = (id, oui) => {
+    $(id).classList.toggle('active', oui);
+    $(id).setAttribute('aria-pressed', String(oui));
+  };
+  allumer('btn-toggle-graph-ph', _courbeMesureVisible());
+  allumer('btn-toggle-graph-n', state.titrageShowGraphN);
+  allumer('btn-zoom-becher', state.titrageZoomBecher);
+  allumer('btn-toggle-especes', state.titrageShowEspeces);
+  montrer('titrage-rien', !_courbeMesureVisible() && !state.titrageShowGraphN && !state.titrageZoomBecher);
 }
 
 /**
@@ -679,23 +709,13 @@ function toggleCacherTitreTitrage() {
 
 function toggleGraphN() {
   state.titrageShowGraphN = !state.titrageShowGraphN;
-  const btn = document.getElementById('btn-toggle-graph-n');
-  if (btn) btn.classList.toggle('active', state.titrageShowGraphN);
   _applyChartsLayout();
 }
 
-/** Bouton "Afficher l'évolution du pH / de la conductivité".
- *  Pilote `titrageShowGraphPH` en mode pH-métrique et `titrageShowGraphSigma`
- *  en mode conductimétrique. */
+/** Courbe de mesure : pH en pH-métrie, conductivité en conductimétrie. */
 function toggleGraphPH() {
-  const btn = document.getElementById('btn-toggle-graph-ph');
-  if (state.titrageType === 'conductimetrique') {
-    state.titrageShowGraphSigma = !state.titrageShowGraphSigma;
-    if (btn) btn.classList.toggle('active', state.titrageShowGraphSigma);
-  } else {
-    state.titrageShowGraphPH = !state.titrageShowGraphPH;
-    if (btn) btn.classList.toggle('active', state.titrageShowGraphPH);
-  }
+  if (state.titrageType === 'conductimetrique') state.titrageShowGraphSigma = !state.titrageShowGraphSigma;
+  else                                          state.titrageShowGraphPH    = !state.titrageShowGraphPH;
   _applyChartsLayout();
 }
 
@@ -717,10 +737,15 @@ function _applyChartsLayout() {
   const nPanel  = document.getElementById('titrage-chart-panel');
   if (!phPanel || !nPanel) return;
 
-  const showMain = (state.titrageType === 'phmetrique'      && state.titrageShowGraphPH)
-                 || (state.titrageType === 'conductimetrique' && state.titrageShowGraphSigma);
+  const showMain = _courbeMesureVisible();
   const showN    = state.titrageShowGraphN;
 
+  // Bécher agrandi seul, sans appareil de mesure ni graphe à sa droite : centré
+  // (sauf en test, où la fenêtre Résultats occupe la droite)
+  const seul = !showN && state.titrageType === 'colorimetrique' && !titrageTestState.actif;
+  document.getElementById('zoom-becher-svg').setAttribute('viewBox', seul ? '29 169 135 110' : '68 169 135 110');
+
+  _syncBarreAfficher();
   phPanel.style.display = showMain ? 'flex' : 'none';
   nPanel.style.display  = showN    ? 'flex' : 'none';
 
@@ -2976,10 +3001,15 @@ function _initPanelListeners() {
   onTypeTitrageChange(state.titrageType);
 
   // Noms des solutions : réajustés quand la largeur de leur carte change
-  const obs = new ResizeObserver(() =>
-    ['nom-titree', 'titrant-label'].forEach(id => _ajusterNomSolution(document.getElementById(id))));
-  obs.observe(document.querySelector('.carte-becher'));
-  document.fonts?.ready.then(() => ['nom-titree', 'titrant-label'].forEach(id => _ajusterNomSolution(document.getElementById(id))));
+  const ajuster = () => ['nom-titree', 'titrant-label'].forEach(id => _ajusterNomSolution(document.getElementById(id)));
+  const carte = document.querySelector('.carte-becher');
+  let largeurCarte = 0;
+  new ResizeObserver(() => {
+    if (carte.clientWidth === largeurCarte) return;   // l'ajustement change la hauteur
+    largeurCarte = carte.clientWidth;
+    requestAnimationFrame(ajuster);
+  }).observe(carte);
+  document.fonts?.ready.then(ajuster);
 
   // Reformatage à 2 décimales sur les mantisses (au blur)
   ['conc-titrante-mantisse', 'conc-titre-mantisse'].forEach(id => {
@@ -3070,7 +3100,7 @@ function _fitTitrageEquation() {
   if (!zone || !display) return;
   const maxW = zone.clientWidth - 40; // 40px de padding total
   if (maxW <= 0) return;
-  let lo = 8, hi = 40, best = 8;
+  let lo = 8, hi = 34, best = 8;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     display.style.fontSize = mid + 'px';
@@ -3084,7 +3114,13 @@ function _fitTitrageEquation() {
 (function _initEquationResize() {
   const zone = document.getElementById('titrage-equation-zone');
   if (!zone) return;
-  new ResizeObserver(() => _fitTitrageEquation()).observe(zone);
+  // Seule la largeur compte : l'ajustement change lui-même la hauteur
+  let largeur = 0;
+  new ResizeObserver(() => {
+    if (zone.clientWidth === largeur) return;
+    largeur = zone.clientWidth;
+    _fitTitrageEquation();
+  }).observe(zone);
 })();
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -4589,7 +4625,7 @@ function _syncZoomElectrode() {
   if (destSonde) destSonde.innerHTML = '';
   if (destCond)  destCond.innerHTML  = '';
   const type = state.titrageType;
-  if (type !== 'phmetrique' && type !== 'conductimetrique') return;
+  if (_testIndicateur() || (type !== 'phmetrique' && type !== 'conductimetrique')) return;
 
   if (type === 'phmetrique') {
     // Clone électrode pH
@@ -4659,38 +4695,16 @@ function _syncZoomElectrode() {
  * Montre/masque les groupes SVG et la légende, (re)génère les sphères,
  * démarre/arrête la boucle d'animation.
  */
-/** Met à jour l'état visuel (classe active) des boutons graphes n / pH-σ. */
-function _syncGraphButtonsActiveState() {
-  const btnN  = document.getElementById('btn-toggle-graph-n');
-  const btnPh = document.getElementById('btn-toggle-graph-ph');
-  if (btnN) btnN.classList.toggle('active', state.titrageShowGraphN);
-  if (btnPh) {
-    const active = state.titrageType === 'conductimetrique'
-      ? state.titrageShowGraphSigma
-      : state.titrageShowGraphPH;
-    btnPh.classList.toggle('active', active);
-  }
-}
-
-/**
- * Ferme le zoom bécher sans restaurer l'état des graphes mémorisé à
- * l'activation : utilisé quand l'utilisateur ré-active lui-même un des
- * boutons graphes pendant que le zoom est actif (son input prime).
- */
+/** Bécher agrandi : les graphes affichés passent en incrustation à sa droite. */
 function toggleZoomBecher() {
   state.titrageZoomBecher = !state.titrageZoomBecher;
   const panel = document.getElementById('zoom-becher-panel');
-  const btn   = document.getElementById('btn-zoom-becher');
   const zone  = document.getElementById('titrage-charts-zone');
 
   // Le zoom reste indépendant des graphes : ceux-ci passent simplement en
   // incrustation (coin haut droit) grâce à la classe .avec-zoom.
   if (panel) panel.style.display = state.titrageZoomBecher ? '' : 'none';
   if (zone)  zone.classList.toggle('avec-zoom', state.titrageZoomBecher);
-  if (btn) {
-    btn.classList.toggle('active', state.titrageZoomBecher);
-    btn.innerHTML = state.titrageZoomBecher ? trad('Fermer le zoom') : trad('Zoom bécher');
-  }
   _fermerMenusGraphe();
   _syncZoomOverlayVars();
   _initZoomOverlayObserver();
@@ -4763,8 +4777,7 @@ document.addEventListener('click', e => {
 
 function toggleEspeces() {
   state.titrageShowEspeces = !state.titrageShowEspeces;
-  const btn = document.getElementById('btn-toggle-especes');
-  if (btn) btn.classList.toggle('active', state.titrageShowEspeces);
+  _syncBarreAfficher();
   const gBur = document.getElementById('especes-burette');
   const gBec = document.getElementById('especes-becher');
   const leg  = document.getElementById('especes-legende-section');
@@ -4836,6 +4849,9 @@ function _lireReglagesTitrage() {
     rxn: document.getElementById('sel-rxn-titrage').value,
     champs: _CHAMPS_TITRAGE.map(id => document.getElementById(id).value),
     cache: document.getElementById('btn-cacher-titre').classList.contains('active'),
+    zoom: state.titrageZoomBecher,
+    graphPH: state.titrageShowGraphPH,
+    graphSigma: state.titrageShowGraphSigma,
     graphN: state.titrageShowGraphN,
     especes: state.titrageShowEspeces,
   };
@@ -4850,7 +4866,11 @@ function _rendreReglagesTitrage(r) {
   _syncPanelToState();
   reinitialiserTitrage();
   if (document.getElementById('btn-cacher-titre').classList.contains('active') !== r.cache) toggleCacherTitreTitrage();
-  if (state.titrageShowGraphN  !== r.graphN)  toggleGraphN();
+  state.titrageShowGraphPH    = r.graphPH;
+  state.titrageShowGraphSigma = r.graphSigma;
+  state.titrageShowGraphN     = r.graphN;
+  if (state.titrageZoomBecher !== r.zoom) toggleZoomBecher();
+  else _applyChartsLayout();
   if (state.titrageShowEspeces !== r.especes) toggleEspeces();
 }
 
@@ -5052,10 +5072,12 @@ function _titrageTestTirerConcentrations(type) {
 function setTitrageTestUI(actif) {
   // En entrant en mode test : forcer la désactivation des quantités de
   // matière et de la représentation des espèces si elles étaient actives,
-  // pour ne pas les laisser affichées alors que leurs boutons sont verrouillés.
+  // pour ne pas les laisser affichées alors que leurs boutons sont cachés.
   if (actif) {
-    if (state.titrageShowGraphN) toggleGraphN();
+    state.titrageShowGraphN = false;
     if (state.titrageShowEspeces) toggleEspeces();
+    _vueParDefaut(titrageTestState.lastType.startsWith('colorimetrique'));
+    _syncZoomElectrode();
   }
 
   // Éléments toujours verrouillés en mode test
@@ -5065,16 +5087,12 @@ function setTitrageTestUI(actif) {
     'btn-type-conductimetrique',
     'sel-rxn-titrage',
     'sel-v1',
-    'btn-toggle-graph-n',
-    'btn-toggle-especes',
     'btn-vidage-auto',
     'btn-cacher-titre',
     'btn-alea-titre',          // changerait les concentrations sans changer la réponse attendue
     'conc-titrante-mantisse',
     'conc-titrante-exp',
   ];
-
-  // En mode colorimetrique-ac : le toggle pH est masqué (géré séparément ci-dessous)
 
   ids.forEach(id => {
     const el = document.getElementById(id);
@@ -5087,28 +5105,6 @@ function setTitrageTestUI(actif) {
       el.classList.remove('titrage-test-locked');
     }
   });
-
-  // btn-toggle-graph-ph : masquer en mode colorimetrique-ac (le dispositif
-  // affiché est colorimétrique), sinon s'aligner sur le mode courant.
-  if (actif && titrageTestState.lastType === 'colorimetrique-ac') {
-    const btnTogglePh = document.getElementById('btn-toggle-graph-ph');
-    if (btnTogglePh) btnTogglePh.style.display = 'none';
-  } else {
-    _syncBtnGraphPrincipal();
-  }
-  // Graphe pH : forcer masqué en mode colorimetrique-ac
-  const chartPh = document.getElementById('titrage-chart-ph-panel');
-  if (chartPh && actif && titrageTestState.lastType === 'colorimetrique-ac') {
-    chartPh.style.display = 'none';
-  }
-
-  // Déverrouiller btn-toggle-graph-ph si on sort du mode (au cas où il avait été lock).
-  // La visibilité est gérée par _syncBtnGraphPrincipal() ci-dessus : ne pas
-  // forcer display='' ici, sinon le bouton pH réapparaît en colorimétrique.
-  if (!actif) {
-    const btnPh = document.getElementById('btn-toggle-graph-ph');
-    if (btnPh) { btnPh.disabled = false; btnPh.classList.remove('titrage-test-locked'); }
-  }
 
   // Onglet Principe
   const tabPrincipe = document.getElementById('tab-principe');
@@ -5453,7 +5449,7 @@ function quitterModeTestTitrage() {
     toggleCacherTitreTitrage();
   }
 
-  // Déverrouiller l'UI (restaure btn-toggle-graph-ph avant onTypeTitrageChange)
+  // Déverrouiller l'UI
   setTitrageTestUI(false);
 
   // Rendre à l'utilisateur ses réglages d'avant le test
