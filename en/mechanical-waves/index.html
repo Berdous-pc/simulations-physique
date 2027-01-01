@@ -248,8 +248,6 @@
                 title="Pause" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ico-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/><path class="ico-lecture" d="M4 2l9.5 6L4 14z"/></svg></button>
         <button type="button" id="btn-scene-raz" onclick="razScene()"
                 title="Reset the animation" aria-label="Reset the animation"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ico-raz" d="M3.2 5.2A5.5 5.5 0 1 1 2.5 8.6M3 1.8v3.6h3.6"/></svg></button>
-        <button type="button" id="btn-scene-panneau" onclick="basculerPanneau()"
-                title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ico-reglages" d="M1.5 4h6.2M12.3 4h2.2M1.5 12h2.2M8.3 12h6.2"/><circle class="ico-reglages" cx="10" cy="4" r="2.2"/><circle class="ico-reglages" cx="6" cy="12" r="2.2"/></svg></button>
       </div>
 
     </div>
@@ -283,6 +281,8 @@
     </div>
 
   </div>
+  <button type="button" id="btn-deplier" onclick="basculerPanneau()"
+          title="Open the panel" aria-label="Open the panel"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9.5 2l-4 4 4 4M5.5 2l-4 4 4 4"/></svg></button>
   <div id="panel">
     <div class="panel-main-tabs">
       <button class="panel-main-tab" id="tab-corde"  onclick="setMainTab('corde')">String</button>

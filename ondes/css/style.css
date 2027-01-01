@@ -1071,30 +1071,45 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 
 /* ══════════════════════════════════════════════════════════════════
    PANNEAU REPLIABLE
-   Un bouton au bout de la ligne des onglets replie le panneau. La scène
-   prend toute la largeur, et trois boutons y apparaissent : Pause, RAZ et
-   celui qui rouvre le panneau.
+   Une flèche au bout de la ligne des onglets replie le panneau ; la flèche
+   inverse, au même endroit, le rouvre. Replié, il laisse toute la largeur à
+   la scène, où apparaissent Pause et RAZ.
 ══════════════════════════════════════════════════════════════════ */
 
+main {
+  --fleche-l: clamp(26px, 2.4vw, 34px);   /* largeur des deux flèches */
+  position: relative;                      /* repère de #btn-deplier */
+}
 #anim-area { position: relative; }   /* repère de #commandes-scene */
 
-#btn-panneau {
-  flex: 0 0 clamp(26px, 2.4vw, 34px);
+#btn-panneau, #btn-deplier {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: none;
-  border-left: 1px solid #b0a898;
+  border: 0 solid #b0a898;
   background: #d4d0c8;
   color: #5a6a78;
   cursor: pointer;
   touch-action: manipulation;
   transition: background 0.12s, color 0.12s;
 }
-#btn-panneau:hover { background: #ccc8c0; color: #2a6aaa; }
-#btn-panneau:focus-visible { outline: 2px solid #2a6aaa; outline-offset: -3px; }
-#btn-panneau svg {
+#btn-panneau { flex: 0 0 var(--fleche-l); border-left-width: 1px; }
+#btn-deplier {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 15;
+  width: var(--fleche-l);
+  height: calc(20px + clamp(12px, 1.2vw, 15px) * 1.33);   /* hauteur de la ligne des onglets */
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 7px;
+}
+body.sans-panneau #btn-deplier { display: flex; }
+#btn-panneau:hover, #btn-deplier:hover { background: #ccc8c0; color: #2a6aaa; }
+#btn-panneau:focus-visible, #btn-deplier:focus-visible { outline: 2px solid #2a6aaa; outline-offset: -3px; }
+#btn-panneau svg, #btn-deplier svg {
   width: 12px;
   height: 12px;
   fill: none;
@@ -1105,6 +1120,11 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 }
 body.sans-panneau main   { grid-template-columns: minmax(0, 1fr); }
 body.sans-panneau #panel { display: none; }
+/* Les boutons du haut laissent le coin à la flèche */
+body.sans-panneau #tube-top-btns { flex-wrap: wrap; padding-right: calc(var(--fleche-l) + 6px); }
+body.sans-panneau #anim-area.vagues-layout #tube-top-btns { right: calc(var(--fleche-l) + 6px); padding-right: 4px; }
+body.sans-panneau #orbites-btns { right: calc(var(--fleche-l) + 6px); }
+body.sans-panneau .anim-collapsed #graph-ctrl { padding-right: calc(var(--fleche-l) + 6px); }
 
 /* ── Commandes dans la scène, panneau replié ──────
    Au même endroit dans les trois onglets : sous la box source. */
@@ -1141,13 +1161,10 @@ body.sans-panneau #commandes-scene { display: flex; }
 #commandes-scene #btn-scene-pause:hover         { background: #a06010; }
 #commandes-scene #btn-scene-pause.en-pause       { background: #2a8a50; }
 #commandes-scene #btn-scene-pause.en-pause:hover { background: #1a6a38; }
-/* Rouvrir le panneau : clair, pour laisser la couleur aux commandes de l'animation */
-#commandes-scene #btn-scene-panneau       { background: #fff; border-color: #a8c4e0; color: #2a6aaa; }
-#commandes-scene #btn-scene-panneau:hover { background: #e4eef8; }
-/* Petit écran : les trois boutons tiennent sous la box source */
 @media (max-width: 900px) {
   #commandes-scene { gap: 3px; left: 4px; }
-  #commandes-scene button, #commandes-scene #btn-scene-pause { width: 38px; }
+  #commandes-scene button { width: 40px; }
+  #commandes-scene #btn-scene-pause { width: 50px; }
 }
 /* Zone d'animation trop basse (téléphone couché, graphe ouvert) : plus de place
    sous la box source, les boutons passent sur la ligne des balises
@@ -1159,14 +1176,21 @@ body.sans-panneau #commandes-scene { display: flex; }
 }
 #anim-area.commandes-en-haut.src-hidden #commandes-scene { left: 4px; }
 #anim-area.commandes-en-haut #commandes-scene button { height: 32px; }
+/* Petit téléphone couché : Pause, RAZ et les quatre boutons du Son sur la même ligne */
+@media (min-width: 501px) and (max-width: 720px) {
+  body.sans-panneau #anim-area.commandes-en-haut #tube-top-btns { gap: 3px; }
+  body.sans-panneau #anim-area.commandes-en-haut .btn-tube-top { padding: 6px 5px; font-size: 11px; }
+  #anim-area.commandes-en-haut #commandes-scene button,
+  #anim-area.commandes-en-haut #commandes-scene #btn-scene-pause { width: 38px; }
+}
 /* Scène escamotée par le splitter (graphe seul) : les boutons se posent sur la
-   barre du graphe, pour que le panneau puisse toujours être rouvert */
+   barre du graphe */
 body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; border-right: none; }
 #left-col.anim-collapsed #anim-area > :not(#commandes-scene) { display: none; }
-#left-col.anim-collapsed #anim-area #commandes-scene { left: auto; right: 56px; top: 8px; bottom: auto; }
+#left-col.anim-collapsed #anim-area #commandes-scene { left: auto; right: calc(var(--fleche-l) + 50px); top: 8px; bottom: auto; }
 #left-col.anim-collapsed #anim-area #commandes-scene button { height: 30px; }
 #commandes-scene svg { width: 20px; height: 20px; fill: currentColor; }
-#commandes-scene .ico-raz, #commandes-scene .ico-reglages {
+#commandes-scene .ico-raz {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -1180,7 +1204,7 @@ body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; borde
 /* ══════════════════════════════════════════════════════════════════
    TÉLÉPHONE TENU DROIT
    La scène en haut, le panneau en dessous sur toute la largeur.
-   Panneau replié, la scène prend tout l'écran.
+   Panneau replié, il n'en reste qu'une barre en bas : Pause, RAZ et la flèche.
 ══════════════════════════════════════════════════════════════════ */
 @media (max-width: 500px) {
   main {
@@ -1189,15 +1213,26 @@ body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; borde
   }
   #left-col { height: 50vh; height: 50dvh; }
   #left-col:not(.graph-hidden) { height: 66vh; height: 66dvh; }
-  body.sans-panneau main { grid-template-rows: minmax(0, 1fr); }
+  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 48px; }
   body.sans-panneau #left-col { height: auto; }
 
-  #btn-panneau { flex-basis: 48px; }
-  #btn-panneau svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas */
+  main { --fleche-l: 48px; }
+  body.sans-panneau main::after { content: ''; background: #e8e4de; border-top: 1.5px solid #c8c0b4; }
+  #btn-deplier { top: auto; bottom: 0; width: 64px; height: 46.5px; border-width: 0 0 0 1px; border-radius: 0; }
+  /* Plus de repère dans la scène : Pause et RAZ se placent dans la barre */
+  body.sans-panneau #anim-area { position: static; }
+  body.sans-panneau #left-col #anim-area #commandes-scene { left: 6px; right: auto; top: auto; bottom: 3px; gap: 8px; }
+  body.sans-panneau #left-col #anim-area #commandes-scene button { height: 40px; }
+  body.sans-panneau #left-col #anim-area #btn-scene-pause { width: 72px; }
+  body.sans-panneau #left-col #anim-area #btn-scene-raz { width: 52px; }
+  body.sans-panneau #tube-top-btns { padding-right: 6px; }
+  body.sans-panneau #anim-area.vagues-layout #tube-top-btns,
+  body.sans-panneau #orbites-btns { right: 8px; }
+  body.sans-panneau .anim-collapsed #graph-ctrl { padding-right: 6px; }
+
+  #btn-panneau svg, #btn-deplier svg { width: 15px; height: 15px; transform: rotate(90deg); }   /* vers le bas */
 
   #anim-area { border-right: none; }
-  #left-col.anim-collapsed #commandes-scene :is(#btn-scene-pause, #btn-scene-raz) { display: none; }   /* barre du graphe pleine */
-  #left-col.anim-collapsed #anim-area #commandes-scene { right: 36px; }
   #anim-area:not(.vagues-layout) { grid-template-columns: calc(132px * var(--src-s)) minmax(0, 1fr); }
   #anim-area.src-hidden:not(.vagues-layout) { grid-template-columns: 0 minmax(0, 1fr); }
 
