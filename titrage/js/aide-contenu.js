@@ -228,11 +228,11 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="2"><strong>Coefficients égaux à 1</strong></p>`
   },
   {
-    id: 'test-p', onglets: ['principe'], titre: 'Mode Test',
-    motsCles: 'exercice quiz evaluation score niveau',
+    id: 'test-p', onglets: ['principe'], titre: 'Se tester',
+    motsCles: 'mode test exercice quiz evaluation score niveau',
     image: 'images/aide/test-p.webp',
     html: `
-      <p data-fleche="1"><strong>Mode Test</strong> : la quantité titrée est cachée. Il faut la trouver en ajoutant du titrant jusqu'à l'équivalence, puis valider la réponse. Un score s'affiche à la fin de la série.</p>`
+      <p data-fleche="1"><strong>Se tester</strong> : la quantité titrée est cachée. Il faut la trouver en ajoutant du titrant jusqu'à l'équivalence, puis valider la réponse. Un score s'affiche à la fin de la série.</p>`
   },
   // ═══ Onglet Titrage ═══
   {
@@ -335,11 +335,11 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="2"><strong>Graphe entier</strong></p>`
   },
   {
-    id: 'test-t', onglets: ['titrage'], titre: 'Mode Test',
-    motsCles: 'exercice evaluation volume equivalent concentration inconnue preparer montage',
+    id: 'test-t', onglets: ['titrage'], titre: 'Se tester',
+    motsCles: 'mode test exercice evaluation volume equivalent concentration inconnue preparer montage',
     image: ['images/aide/test-t.webp', 'images/aide/test-preparation.webp'],
     html: `
-      <p data-fleche="1"><strong>Mode Test</strong> : un titrage est tiré au hasard et la concentration titrée est cachée. Il faut trouver le volume équivalent et cette concentration.</p>
+      <p data-fleche="1"><strong>Se tester</strong> : un titrage est tiré au hasard et la concentration titrée est cachée. Il faut trouver le volume équivalent et cette concentration.</p>
       <p>Les réglages précédents reviennent à la sortie du test.</p>
       <hr>
       <p data-fleche="2"><strong>Préparer le montage</strong> : choisir la solution du bécher. L'autre va dans la burette.</p>`

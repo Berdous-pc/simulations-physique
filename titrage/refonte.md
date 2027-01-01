@@ -304,6 +304,7 @@ Chaque étape est essayée à l'écran avant la suivante.
    - 8.1 Gras de la solution titrante — **fait, confirmé par l'auteur**
    - 8.2 Aide : fiches réécrites et toutes les images refaites (`aide-captures.js`) — **fait, à valider**. Nouvelles fiches « Affichage » et « Mesures et réponses du test ». L'aide ne dit ni d'ajouter de l'eau quand la sonde est à sec, ni à quel volume s'arrête le vidage automatique quand la concentration est cachée : les élèves peuvent l'ouvrir pendant un test.
    - 8.3 Notions : réglages conservés, textes accordés à la barre « Affichage », note des 5 mL retirée — **fait, à valider**
+   - Bouton « Mode Test » renommé **« Se tester »** dans les deux onglets, ainsi que les fenêtres et les fiches d'aide (demande de l'auteur). À porter ensuite aux autres pages du site.
    - 8.4 Anglais (à faire), avec les images d'aide anglaises
    - 8.5 Documents du site, aperçu, publication (à faire)
 

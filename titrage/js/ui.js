@@ -1564,15 +1564,15 @@ function setTestUI(actif) {
   // Bouton mode test → sortir
   const btnTest = document.getElementById('btn-test-mode');
   if (actif) {
-    if (btnTest) { btnTest.textContent = trad('✕ Sortir du mode test'); btnTest.className = 'btn btn-quitter-test'; btnTest.onclick = quitterModeTest; }
+    if (btnTest) { btnTest.textContent = trad('✕ Quitter le test'); btnTest.className = 'btn btn-quitter-test'; btnTest.onclick = quitterModeTest; }
   } else {
-    if (btnTest) { btnTest.innerHTML = trad('⚙ Mode Test'); btnTest.className = 'btn btn-test-mode'; btnTest.onclick = ouvrirConfirmTest; }
+    if (btnTest) { btnTest.innerHTML = trad('⚙ Se tester'); btnTest.className = 'btn btn-test-mode'; btnTest.onclick = ouvrirConfirmTest; }
   }
 }
 
 function ouvrirConfirmTest() {
   afficherOverlay(`
-    <h2>${trad('Mode Test')}</h2>
+    <h2>${trad('Se tester')}</h2>
     <p>${trad('Choisissez un niveau :')}</p>
     <div class="test-modal-btns">
       <button class="btn-test-confirm btn-test-oui" onclick="lancerTest(1)">${trad('Niveau 1')}</button>
@@ -4963,7 +4963,7 @@ function ouvrirModalTestTitrage() {
 /** Choix du type de titrage du test ; `annuler` : ce que fait le bouton Annuler. */
 function _choisirTypeTest(annuler) {
   afficherOverlay(`
-    <h2>${trad('Mode Test — Titrage')}</h2>
+    <h2>${trad('Se tester — Titrage')}</h2>
     <p>${trad('Choisissez le type de titrage à pratiquer :')}</p>
     <div class="test-modal-btns">
       <button class="btn-test-confirm btn-test-oui" onclick="lancerModeTitrageTest('colorimetrique')">${trad('Colorimétrique')}</button>
@@ -5419,10 +5419,10 @@ function setTitrageTestUI(actif) {
   const btnTest = document.getElementById('btn-test-titrage');
   if (btnTest) {
     if (actif) {
-      btnTest.innerHTML = trad('✕ Sortir du mode test');
+      btnTest.innerHTML = trad('✕ Quitter le test');
       btnTest.className = 'btn btn-quitter-test';
     } else {
-      btnTest.innerHTML = trad('⚙ Mode Test');
+      btnTest.innerHTML = trad('⚙ Se tester');
       btnTest.className = 'btn btn-test-mode';
     }
   }
