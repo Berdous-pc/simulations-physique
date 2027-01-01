@@ -141,8 +141,8 @@ Constat, en suivi pH : sur petite fenêtre, **la zone centrale encaisse toute la
 | Moins de 500 px (téléphone vertical) | Tout empilé : montage, zone centrale, panneau |
 
 - **Seuil** : on quitte les trois colonnes quand la zone centrale passerait sous environ 500 px. Limite entre fenêtre haute et basse à régler à l'écran.
-- **Bouton pour masquer le panneau** : sur son bord, présent à toutes les tailles (utile en projection), panneau ouvert au départ. La largeur libérée va à la zone centrale, sans agrandir le montage.
-- **Téléphone vertical** : encadré Burette à droite du montage, sur toute sa hauteur ; montage et graphe visibles ensemble ; panneau en faisant défiler la page. Même seuil que `champ_uniforme/` ; seuls les champs de saisie passent en 16 px (voir la partie 7 bis).
+- **Bouton pour masquer le panneau** : au bout de la barre « Affichage », présent à toutes les tailles (utile en projection), panneau ouvert au départ. La largeur libérée va à la zone centrale, sans agrandir le montage.
+- **Téléphone vertical** : montage sur toute la largeur, encadré Burette à droite du tube ; graphe dessous ; panneau en faisant défiler la page. Même seuil que `champ_uniforme/` ; seuls les champs de saisie passent en 16 px (voir la partie 7 bis).
 - **Fenêtre basse (moins de 700 px environ)** : bandeau de l'équation plus fin, espacements resserrés. Les deux graphes se partagent la hauteur ; le défilement ne revient que s'ils deviennent illisibles.
 - **Écarté** : afficher soit le montage, soit le graphe. Voir la courbe se construire pendant qu'on verse est l'intérêt de la page.
 
@@ -248,9 +248,19 @@ Chaque étape est essayée à l'écran avant la suivante.
    - « Annuler » reste proposé 15 secondes, ou jusqu'au versement suivant (`_changerReglage`, `annulerChangement`). Sans courbe affichée, le message est « Titrage remis à zéro ». Le bouton « Remise à zéro » ne le propose pas.
    - Outils : en barre si leurs noms tiennent, sinon dans le menu « Outils ▾ » (`_rangerOutils`).
    - Droites et tangentes se corrigent par leurs points, avec le même code (`_poignees`).
-   - Encadré Burette resserré à la demande de l'auteur : 215 px de large, complet avec la légende pour toutes les réactions, de 1920 × 950 à 900 × 600. À 1000 × 450 (non remesuré depuis) : étape 4. Indication raccourcie en « Appuyer sur le robinet pour verser. »
-   - La hauteur minimale de 380 px d'un graphe est laissée à l'étape 4.
-4. Agencement selon la fenêtre et écran tactile (parties 7 et 7 bis). À traiter aussi : en couleur à 768 × 1024, l'encadré Burette et le bouton de l'empois d'amidon sont coupés par la zone centrale. Les blocs des étapes 1 à 3 sont conçus dès le départ pour ces quatre dispositions.
+   - Encadré Burette resserré à la demande de l'auteur : 215 px de large, complet avec la légende pour toutes les réactions, de 1920 × 950 à 900 × 600. Indication raccourcie en « Appuyer sur le robinet pour verser. »
+4. Agencement selon la fenêtre et écran tactile (parties 7 et 7 bis) — **fait et validé le 1er janvier 2027**
+   - Seuils (fin de `style.css`) : montage au-dessus de la zone centrale à 1033 px de large et moins si la hauteur dépasse 700 px ; tout empilé à 500 px et moins ; affichage resserré à 700 px de haut et moins.
+   - Panneau : languette étroite (14 px) à une flèche, sans texte (`#btn-panneau`), au bout de la barre « Affichage » et accolée au panneau. Onglet Titrage seulement : dans Principe, tout se fait depuis le panneau, qui reste visible. Écartés par l'auteur : la poignée à mi-hauteur, qui débordait sur le graphe, le bouton au bout des onglets, le bouton nommé « Réglages ». Absente sur téléphone vertical.
+   - Panneau sans vide sous le dernier bouton et resserré à 640 px de haut et moins : la barre de défilement n'apparaît que vers 500 à 560 px de haut.
+   - Téléphone vertical : montage sur toute la largeur, encadré à droite du tube comme sur grand écran (demande de l'auteur : le montage était minuscule). Le graphe vient dessous ; en faisant défiler, robinet, bécher, appareil et graphe se voient ensemble.
+   - Un graphe garde au moins 170 px de haut et des graduations de 12 px ; en dessous, la zone défile.
+   - Au doigt : toucher vise l'endroit touché, glisser vise 40 px au-dessus du doigt.
+   - Reste connu : la légende des espèces défile encore dans l'encadré sur téléphone horizontal (844 × 390), et un peu à 1000 × 450.
+   - Pour l'étape 5 : sur téléphone vertical, les colonnes du tableau de l'onglet Principe sont trop étroites, les mots y sont coupés.
+   - Pour l'étape 6 : sur petit écran, la fenêtre Résultats couvre le graphe (elle sera supprimée).
+   - Textes nouveaux à traduire : « Réduire le panneau », « Rouvrir le panneau », « Deux doigts : zoom ».
+   - À essayer par l'auteur sur une vraie tablette : essayé seulement avec des gestes simulés dans Chrome.
 5. Onglet Principe (partie 6)
 6. Mode Test du titrage (partie 7 ter)
 7. Vérification complète (partie 10)

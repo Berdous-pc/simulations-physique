@@ -773,15 +773,9 @@ function _applyChartsLayout() {
     btnsAnalyse.style.display = (state.titrageType === 'colorimetrique') ? 'none' : '';
   }
 
-  // Si les deux sont actifs : split 50/50 chacun avec min-height pour le scroll.
-  // Si un seul actif : il prend toute la place (flex:1).
-  if (showMain && showN) {
-    phPanel.style.flex = '1 1 50%';
-    nPanel.style.flex  = '1 1 50%';
-  } else {
-    phPanel.style.flex = '1 1 auto';
-    nPanel.style.flex  = '1 1 auto';
-  }
+  // Chacun part de sa hauteur minimale (canvas lisible + légende) et reçoit la
+  // même part du reste : deux graphes ont donc la même hauteur.
+  phPanel.style.flex = nPanel.style.flex = '1 1 auto';
 
   // Initialiser les canvas si nouvellement visibles
   if (showMain) {
@@ -2361,33 +2355,35 @@ function _updateRobinetPosition() {
   const y = svgYtoPx(SVG_Y);
   const x2 = svgXtoPx(SVG_X + SVG_W);
   const y2 = svgYtoPx(SVG_Y + SVG_H);
-  div.style.left   = `${x}px`;
-  div.style.top    = `${y}px`;
-  div.style.width  = `${x2 - x}px`;
-  div.style.height = `${y2 - y}px`;
+  // Zone sensible d'au moins 44 px, centrée sur le dessin
+  const w = Math.max(44, x2 - x), h = Math.max(44, y2 - y);
+  div.style.left   = `${(x + x2 - w) / 2}px`;
+  div.style.top    = `${(y + y2 - h) / 2}px`;
+  div.style.width  = `${w}px`;
+  div.style.height = `${h}px`;
 }
 
-/** Branche les événements mousedown/mouseup/mouseleave sur le robinet SVG (une seule fois). */
+/**
+ * Robinet du montage et robinet du bécher agrandi : ouverts tant qu'on appuie.
+ * Ils se ferment aussi quand l'appui est interrompu (notification, geste du
+ * système, perte de la fenêtre). Branché une seule fois.
+ */
 let _robinetInited = false;
 function _initRobinet() {
   if (_robinetInited) return;
-  const r = document.getElementById('robinet-cliquable');
-  if (!r) return;
+  if (!document.getElementById('robinet-cliquable')) return;
   _robinetInited = true;
-  r.addEventListener('mousedown',  (e) => { e.preventDefault(); ouvrirRobinet(); });
-  r.addEventListener('mouseup',    fermerRobinet);
-  r.addEventListener('mouseleave', fermerRobinet);
-  r.addEventListener('touchstart', (e) => { e.preventDefault(); ouvrirRobinet(); }, { passive: false });
-  r.addEventListener('touchend',   fermerRobinet);
-  // Robinet dans le zoom bécher (même comportement)
-  const rZoom = document.getElementById('zoom-robinet-cliquable');
-  if (rZoom) {
-    rZoom.addEventListener('mousedown',  (e) => { e.preventDefault(); ouvrirRobinet(); });
-    rZoom.addEventListener('mouseup',    fermerRobinet);
-    rZoom.addEventListener('mouseleave', fermerRobinet);
-    rZoom.addEventListener('touchstart', (e) => { e.preventDefault(); ouvrirRobinet(); }, { passive: false });
-    rZoom.addEventListener('touchend',   fermerRobinet);
-  }
+  const ouvrir = e => { if (e.type === 'mousedown' && e.button !== 0) return; e.preventDefault(); ouvrirRobinet(); };
+  const fermer = () => { if (_robinetInterval) fermerRobinet(); };
+  ['robinet-cliquable', 'zoom-robinet-cliquable'].forEach(id => {
+    const r = document.getElementById(id);
+    r.addEventListener('mousedown',  ouvrir);
+    r.addEventListener('touchstart', ouvrir, { passive: false });
+    ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(t => r.addEventListener(t, fermer));
+    r.addEventListener('contextmenu', e => e.preventDefault());   // appui long
+  });
+  window.addEventListener('blur', fermer);
+  document.addEventListener('visibilitychange', fermer);
   _initDebitSlider();
 }
 
@@ -2694,6 +2690,25 @@ function _updateBuretteBoxPosition() {
   const zoneRight  = wW - MARGIN_RIGHT;
   const zoneWidth  = zoneRight - leftLimit;
 
+  // Montage au-dessus de la zone centrale : l'encadré passe à droite de tout le
+  // dessin (appareil et boutons compris), sur toute la hauteur.
+  const aCote = getComputedStyle(document.getElementById('titrage-schema-zone')).getPropertyValue('--encadre-a-cote').trim() === '1';
+  box.classList.toggle('a-cote', aCote);
+  if (aCote) {
+    let bord = document.getElementById('svg-dispositif').getBoundingClientRect().right;
+    ['btn-amidon', 'btn-indicateur-colore'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b.offsetParent) bord = Math.max(bord, b.getBoundingClientRect().right);
+    });
+    const gauche = Math.round(bord - wRect.left) + 8;
+    const place  = wW - 8 - gauche;
+    const l = Math.max(MIN_WIDTH, Math.min(PREF_WIDTH, place));
+    box.style.width = `${l}px`;
+    box.style.left  = `${Math.min(gauche + Math.max(0, (place - l) / 2), wW - 4 - l)}px`;
+    box.style.right = box.style.top = box.style.bottom = box.style.maxHeight = '';
+    return;
+  }
+
   // Largeur préférée, clampée selon l'espace disponible
   let width = Math.min(MAX_WIDTH, PREF_WIDTH);
   if (zoneWidth < width) {
@@ -2747,6 +2762,7 @@ function _updateAmidonPosition() {
     const becherMidY   = svgYtoPx((BECHER.CLIP_TOP + BECHER.CLIP_BOT) / 2);
     btn.style.left = `${becherRight + 8}px`;
     btn.style.top  = `${becherMidY - btn.offsetHeight / 2}px`;
+    _updateBuretteBoxPosition();   // l'encadré peut se placer à droite de ce bouton
   });
 }
 
@@ -3090,7 +3106,7 @@ function _fitTitrageEquation() {
   if (!zone || !display) return;
   const maxW = zone.clientWidth - 40; // 40px de padding total
   if (maxW <= 0) return;
-  let lo = 8, hi = 34, best = 8;
+  let lo = 8, hi = parseInt(getComputedStyle(zone).getPropertyValue('--eq-max')) || 34, best = 8;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
     display.style.fontSize = mid + 'px';
@@ -3111,6 +3127,8 @@ function _fitTitrageEquation() {
     largeur = zone.clientWidth;
     _fitTitrageEquation();
   }).observe(zone);
+  // La taille maximale change avec la hauteur de la fenêtre
+  window.matchMedia('(max-height: 700px)').addEventListener('change', _fitTitrageEquation);
 })();
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -4725,6 +4743,15 @@ function _syncZoomOverlayVars() {
   zone.style.setProperty('--zy', (sr.top  - zr.top)  + 'px');
   zone.style.setProperty('--zw', sr.width  + 'px');
   zone.style.setProperty('--zh', sr.height + 'px');
+}
+
+/** Masque ou rouvre le panneau de commande (languette au bout de la barre « Affichage »). */
+function basculerPanneau() {
+  const masque = document.body.classList.toggle('sans-panneau');
+  const b = document.getElementById('btn-panneau');
+  b.title = masque ? trad('Rouvrir le panneau') : trad('Réduire le panneau');
+  b.setAttribute('aria-label', b.title);
+  b.setAttribute('aria-expanded', String(!masque));
 }
 
 let _zoomOverlayObserver = null;

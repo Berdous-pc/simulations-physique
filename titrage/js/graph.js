@@ -63,8 +63,8 @@ function _cadreGraphe(canvas) {
     const autre = document.getElementById(estN ? 'titrage-chart-ph' : 'titrage-chart');
     if (autre.clientHeight) dim = (dim + Math.min(autre.clientWidth, autre.clientHeight)) / 2;
   }
-  const fs  = cpt ? _compactFs(dim) : Math.max(9,  Math.round(dim * 0.040));   // graduations
-  const fst = cpt ? fs + 1          : Math.max(10, Math.round(dim * 0.044));   // titres
+  const fs  = cpt ? _compactFs(dim) : Math.max(12, Math.round(dim * 0.040));   // graduations
+  const fst = cpt ? fs + 1          : Math.max(13, Math.round(dim * 0.044));   // titres
   const etiq = Math.round(fs * car);
   const pad = cpt ? _compactPads(fs, fst, etiq, estN ? 'btn-legende-n' : 'btn-outils-ph') : {
     // Titre de l'axe Y sur deux lignes ; au-dessus de pH et σ, les outils (8 + 30 px)
@@ -765,6 +765,11 @@ function _condLinesHandleClick(mx, my, { pad, gw, gh, vw }) {
    POINTS DÉPLAÇABLES — extrémités des droites, points des tangentes
    Une droite ou une tangente se corrige dès qu'elle est tracée.
 ══════════════════════════════════════════════════════════════════════════ */
+const _DECALAGE_DOIGT = 40;    // px : le point visé s'affiche au-dessus du doigt, qui le cacherait
+/** Geste au doigt ou au stylet (et non à la souris) ? */
+function _auDoigt(e) { return !!e && !!e.pointerType && e.pointerType !== 'mouse'; }
+/** Un outil suit-il le doigt sur le graphe de mesure ? (sinon, glisser déplace la vue) */
+function _outilSuitDoigt() { return _phCursorActive || _outilEnTrace(); }
 const _RAYON_PRISE = 14;      // px : distance de saisie
 let _poigneeTenue  = null;    // point en cours de déplacement, { deplacer(mx, my, layout) }
 let _clicDePrise   = false;   // le clic qui suit une saisie ne place rien
@@ -795,8 +800,8 @@ function _poignees() {
 }
 
 /** Point déplaçable le plus proche de (mx, my), à portée de saisie, ou null. */
-function _poigneeSous(mx, my) {
-  let choix = null, dMin = _RAYON_PRISE;
+function _poigneeSous(mx, my, e) {
+  let choix = null, dMin = _auDoigt(e) ? 2 * _RAYON_PRISE : _RAYON_PRISE;
   _poignees().forEach(p => {
     const d = Math.hypot(mx - p.x, my - p.y);
     if (d <= dMin) { dMin = d; choix = p; }
@@ -1121,7 +1126,9 @@ function _drawReticule(ctx, pad, gw, gh, vw, W, H, unitLabel) {
       const canvRect = canvas.getBoundingClientRect();
       const scX = canvRect.width  / canvas.clientWidth;
       const scY = canvRect.height / canvas.clientHeight;
-      tooltip.style.left = (canvRect.left + mx * scX + 14) + 'px';
+      // À droite du point, ou à gauche s'il n'y a plus la place
+      const xBulle = canvRect.left + mx * scX;
+      tooltip.style.left = (xBulle + 14 + tooltip.offsetWidth > canvRect.right ? xBulle - 14 - tooltip.offsetWidth : xBulle + 14) + 'px';
       tooltip.style.top  = (canvRect.top  + my * scY - 10) + 'px';
     } else {
       tooltip.style.display = 'none';
@@ -1605,8 +1612,9 @@ function initPhChartCanvas() {
 
   // Zoom molette / pincement + glisser pour se déplacer. Doit être branché AVANT
   // les autres listeners : son `click` en capture annule le faux clic d'un glisser.
-  _zoomAttach(canvas, () => _phLayout, (mx, my) => !!_poigneeSous(mx, my),
-              () => state.titrageType === 'conductimetrique' ? 'sigma' : 'ph');
+  _zoomAttach(canvas, () => _phLayout, (mx, my, e) => !!_poigneeSous(mx, my, e),
+              () => state.titrageType === 'conductimetrique' ? 'sigma' : 'ph',
+              _outilSuitDoigt);
 
   // Position du pointeur en px canvas
   const pos = e => {
@@ -1627,30 +1635,8 @@ function initPhChartCanvas() {
     if (_deuxGraphes()) drawTitrageGraph();
   });
 
-  // Saisir et déplacer un point d'une droite ou d'une tangente
-  canvas.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    const { mx, my } = pos(e);
-    _poigneeTenue = _poigneeSous(mx, my);
-    _clicDePrise  = !!_poigneeTenue;
-    if (_poigneeTenue) canvas.setPointerCapture(e.pointerId);   // suivi même hors du canvas
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (!_poigneeTenue) return;
-    const { mx, my } = pos(e), l = _phLayout;
-    _poigneeTenue.deplacer(Math.max(l.pad.l, Math.min(l.pad.l + l.gw, mx)),
-                           Math.max(l.pad.t, Math.min(l.pad.t + l.gh, my)), l);
-    _drawMainGraph();
-  });
-  ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => {
-    if (!_poigneeTenue) return;
-    _poigneeTenue = null;
-    _drawMainGraph();
-  }));
-
-  canvas.addEventListener('click', e => {
-    if (_clicDePrise) { _clicDePrise = false; return; }
-    const { mx, my } = pos(e);
+  // Pose d'un point de droite ou de tangente à l'endroit visé
+  const poser = (mx, my) => {
     if (state.titrageType === 'conductimetrique') {
       if (!_condLinesActive || !_sigmaLayout) return;
       _condLinesHandleClick(mx, my, _sigmaLayout);
@@ -1659,6 +1645,61 @@ function initPhChartCanvas() {
       _phHandleTangenteClick(mx, my);
     }
     _drawMainGraph();
+  };
+
+  // Au doigt : toucher vise l'endroit touché ; glisser vise un peu au-dessus du doigt.
+  let doigt = null;                 // { id, mx, my (départ), glisse }
+  const viser = e => {
+    const p = pos(e);
+    if (!doigt || doigt.id !== e.pointerId) return p;
+    if (Math.hypot(p.mx - doigt.mx, p.my - doigt.my) > 8) doigt.glisse = true;
+    return doigt.glisse ? { mx: p.mx, my: p.my - _DECALAGE_DOIGT } : p;
+  };
+
+  // Saisir et déplacer un point d'une droite ou d'une tangente
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (_auDoigt(e) && !e.isPrimary) {       // deuxième doigt : pincement, l'outil lâche prise
+      doigt = null;
+      _poigneeTenue = null;
+      return;
+    }
+    const { mx, my } = pos(e);
+    _poigneeTenue = _poigneeSous(mx, my, e);
+    _clicDePrise  = !!_poigneeTenue;
+    doigt = _auDoigt(e) ? { id: e.pointerId, mx, my, glisse: false } : null;
+    if (_poigneeTenue) canvas.setPointerCapture(e.pointerId);   // suivi même hors du canvas
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (_auDoigt(e) && !doigt) return;
+    if (_poigneeTenue) {
+      const { mx, my } = viser(e), l = _phLayout;
+      if (doigt && !doigt.glisse) return;    // simple toucher : le point ne bouge pas
+      _poigneeTenue.deplacer(Math.max(l.pad.l, Math.min(l.pad.l + l.gw, mx)),
+                             Math.max(l.pad.t, Math.min(l.pad.t + l.gh, my)), l);
+      _drawMainGraph();
+    } else if (doigt && _outilSuitDoigt()) {
+      _phChartHover = viser(e);
+      if (doigt.glisse) _clicDePrise = true;   // le lâcher pose le point, pas le clic
+      _drawMainGraph();
+    }
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (!doigt || _poigneeTenue || !doigt.glisse || !_outilEnTrace()) return;
+    const { mx, my } = viser(e);
+    poser(mx, my);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => {
+    doigt = null;
+    if (!_poigneeTenue) return;
+    _poigneeTenue = null;
+    _drawMainGraph();
+  }));
+
+  canvas.addEventListener('click', e => {
+    if (_clicDePrise) { _clicDePrise = false; return; }
+    const { mx, my } = pos(e);
+    poser(mx, my);
   });
 
   if (!_phResizeObserver && panel) {

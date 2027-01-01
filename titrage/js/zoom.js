@@ -147,6 +147,8 @@ function _zoomBadgeFor(canvas) {
   return b;
 }
 
+const _ecranTactile = window.matchMedia('(pointer: coarse)');
+
 function _fmtFactor(f) { return f >= 10 ? f.toFixed(0) : f.toFixed(1).replace('.', I18n.virgule); }
 
 /**
@@ -173,13 +175,15 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
   const curseur = canvas.id === 'titrage-chart-ph' && !_zoomPanning ? _curseurOutil() : null;
   if (curseur) canvas.style.cursor = curseur;
   // Hors zoom on laisse le défilement vertical de la page ; zoomé, le glisser est à nous.
-  canvas.style.touchAction = zoomed ? 'none' : 'pan-y';
+  // Un outil en cours ou un point à saisir prend aussi le glisser.
+  const outil = canvas.id === 'titrage-chart-ph' && (_outilSuitDoigt() || _poignees().length > 0);
+  canvas.style.touchAction = zoomed || outil ? 'none' : 'pan-y';
   canvas.title = trad('Molette ou pincement : zoomer · Maj + molette : zoom vertical seul · Glisser : se déplacer');
 
   const b = _zoomBadgeFor(canvas);
   if (!b) return;
   // Place à droite du titre de l'axe X, centré sur la même ligne. Un texte qui n'y
-  // tient pas est raccourci ; l'indice « Molette : zoom » disparaît. En incrustation
+  // tient pas est raccourci ; l'indice de zoom disparaît. En incrustation
   // sur le bécher agrandi : toujours court.
   const ctx = canvas.getContext('2d');
   const large = (txt, font) => { ctx.save(); ctx.font = font; const w = ctx.measureText(txt).width; ctx.restore(); return w; };
@@ -194,7 +198,7 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
     b.title = trad('Réinitialiser le zoom');
     b.classList.remove('zoom-badge--hint');
   } else {
-    b.textContent = trad('Molette : zoom');
+    b.textContent = _ecranTactile.matches ? trad('Deux doigts : zoom') : trad('Molette : zoom');
     b.classList.add('zoom-badge--hint');
   }
   b.style.display = (!zoomed && !tient(b.textContent)) ? 'none' : '';
@@ -212,8 +216,10 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
  * @param {(mx:number,my:number) => boolean} [grabbed] vrai si un autre outil
  *        (ex. point de contrôle d'une droite) doit recevoir le pointeur
  * @param {() => string} getYKey  clé de l'état Y du graphe affiché ('ph'|'sigma'|'n')
+ * @param {() => boolean} [suitDoigt] vrai si un outil suit le doigt : un seul doigt ne
+ *        déplace alors pas la vue, deux doigts zooment toujours
  */
-function _zoomAttach(canvas, getLayout, grabbed, getYKey) {
+function _zoomAttach(canvas, getLayout, grabbed, getYKey, suitDoigt) {
   const toCanvas = e => {
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) * (canvas.clientWidth  / r.width),
@@ -289,7 +295,7 @@ function _zoomAttach(canvas, getLayout, grabbed, getYKey) {
     if (!L) return;
     const m = toCanvas(e);
     if (!inPlot(L, m)) return;
-    if (ptrs.size === 0 && grabbed && grabbed(m.x, m.y)) return;
+    if (ptrs.size === 0 && grabbed && grabbed(m.x, m.y, e)) return;
     ptrs.set(e.pointerId, m);
     if (ptrs.size === 1) { moved = false; startPan(m, L); }
     else if (ptrs.size === 2) { moved = true; startPinch(L); }
@@ -305,7 +311,7 @@ function _zoomAttach(canvas, getLayout, grabbed, getYKey) {
       const [p, q] = [...ptrs.values()];
       const d = Math.max(1, Math.hypot(p.x - q.x, p.y - q.y));
       applyGesture(L, { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, gesture.d0 / d);
-    } else if (gesture.type === 'pan' && gesture.zoomed) {
+    } else if (gesture.type === 'pan' && gesture.zoomed && !(_auDoigt(e) && suitDoigt && suitDoigt())) {
       if (!moved && Math.hypot(m.x - gesture.sx, m.y - gesture.sy) > 4) {
         moved = true;
         _zoomPanning = true;
