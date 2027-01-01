@@ -91,6 +91,8 @@
 
   /* Nouvel atome : les cases de la configuration viennent d'être recréées */
   window.preparerPaveTest = function () {
+    var el = getElement(state.Z);
+    $('atom-za').innerHTML = '<b>Z = ' + el.Z + '</b> <b>A = ' + el.A + '</b>';
     toutesLesSaisiesTest().forEach(regleClavier);
     if (estTel()) choisir(cases()[0]);
   };

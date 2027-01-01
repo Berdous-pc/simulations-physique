@@ -336,7 +336,10 @@ pop-up de correction, score final, 2 essais (1 pt puis 0,5 pt).
   (`#test-pave`) les remplit. « s » et « p » n'y sont actifs que pour la couche
   de valence, « + » et « − » que pour la charge. La disposition est une grille
   sans défilement : ligne du haut (`#test-tete`), schéma, réponses, pavé ;
-  téléphone couché, le schéma passe à gauche. `majTestTelephone()` **déplace**
+  téléphone couché, le schéma passe à gauche sur toute la hauteur ; fenêtre
+  presque carrée, les réponses vont à la ligne et le pavé passe à cinq colonnes.
+  Z et A quittent le canvas (`infoH = 0` dans `draw.js`) pour `#atom-za`, à côté
+  du nom, sauf en comparaison. `majTestTelephone()` **déplace**
   la progression, « Comparer », son sélecteur et la pop-up de correction (qui
   prend la place du pavé), et les remet en sortant ou en changeant de taille.
   Le tableau périodique s'ouvre par-dessus (`body.test-tableau`).

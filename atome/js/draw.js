@@ -896,6 +896,10 @@ function renderAtome(Z, x0, w, freezeKey) {
   /* Une bande est réservée en bas de la zone (de chaque demi-zone en
      comparaison) pour le rappel Z/A et la configuration électronique. */
   var infoH = Math.max(34, _h * 0.16);
+  /* Test sur petit écran : Z et A sont écrits à côté du nom, tout le canvas
+     revient au schéma — sauf en comparaison, où chaque atome garde les siens. */
+  var testTel = document.body.classList.contains('test-tel');
+  if (testTel) infoH = state.compare ? Math.max(48, infoH) : 0;
 
   var cx = x0 + w / 2, cy = (_h - infoH) / 2;
   var minDim = Math.min(w, _h - infoH);
@@ -1153,6 +1157,7 @@ function drawBadgeStabilite(Z, ionQ, cx, cy, minDim, infoH) {
    aux couleurs des sous-couches, préfixée du symbole.
 ───────────────────────────────────────────────── */
 function drawInfosAtome(el, cx, infoH, nE, ionQ) {
+  if (!infoH) return;   /* test sur petit écran : Z et A sont à côté du nom */
   if (nE === undefined) nE = el.Z;
   if (ionQ === undefined) ionQ = 0;
   var fs = Math.max(11, Math.min(_vw * 0.05, infoH * 0.32));
@@ -1161,7 +1166,9 @@ function drawInfosAtome(el, cx, infoH, nE, ionQ) {
 
   _ctx.textAlign = 'center';
   _ctx.textBaseline = 'alphabetic';
-  _ctx.font = '700 ' + (fs * 0.82) + 'px monospace';
+  var fsZA = fs * 0.82;
+  if (document.body.classList.contains('test-tel')) fsZA = Math.max(fsZA, Math.min(18, _vw * 0.1));
+  _ctx.font = '700 ' + fsZA + 'px monospace';
   _ctx.fillStyle = '#7a8a96';
   _ctx.fillText('Z = ' + el.Z + '   A = ' + el.A, cx, yZA);
 
