@@ -502,3 +502,9 @@ input[type=range] { width: 100%; accent-color: #4a7aaa; cursor: pointer; }
   color: #7a8a96;
   white-space: nowrap;
 }
+
+/* ── Écran tactile : séparateur plus facile à saisir (trait inchangé) ── */
+@media (pointer: coarse) {
+  #left-splitter { position: relative; z-index: 12; }
+  #left-splitter::before { content: ''; position: absolute; inset: -14px 0; }
+}

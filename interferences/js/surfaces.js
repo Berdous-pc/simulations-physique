@@ -2167,6 +2167,8 @@ function _surfPointerPos(canvas, evt) {
 }
 
 function initSurfDrag() {
+    // Au doigt, les zones de saisie sont plus larges qu'à la souris.
+    var auDoigt = window.matchMedia('(pointer: coarse)').matches;
     var canvas = document.getElementById('surf-canvas');
     if (!canvas) return;
 
@@ -2184,14 +2186,14 @@ function initSurfDrag() {
             var theta0 = simSurf.tiltDeg * Math.PI / 180;
             var p0 = simSurf.point;
             var pProj = _surf3DProjectPoint(p0.x, p0.y, theta0);
-            if (Math.hypot(pos.x - pProj.x, pos.y - pProj.y) <= 18) {
+            if (Math.hypot(pos.x - pProj.x, pos.y - pProj.y) <= (auDoigt ? 30 : 18)) {
                 simSurf.dragging = true;
                 canvas.style.cursor = 'grabbing';
                 evt.preventDefault();
                 return;
             }
             if (simSurf.showGraph && _surfAmpYActive() &&
-                Math.abs(pos.x - simSurf.cut.x) <= 10) {
+                Math.abs(pos.x - simSurf.cut.x) <= (auDoigt ? 22 : 10)) {
                 simSurf.cut.dragging = true;
                 canvas.style.cursor = 'ew-resize';
                 evt.preventDefault();
@@ -2214,21 +2216,21 @@ function initSurfDrag() {
 
         var p = simSurf.point;
         var d = Math.hypot(pos.x - p.x, pos.y - p.y);
-        if (d <= 18) {
+        if (d <= (auDoigt ? 30 : 18)) {
             simSurf.dragging = true;
             canvas.style.cursor = 'grabbing';
             evt.preventDefault();
             return;
         }
         if (simSurf.showGraph && _surfAmpYActive() &&
-            Math.abs(pos.x - simSurf.cut.x) <= 10) {
+            Math.abs(pos.x - simSurf.cut.x) <= (auDoigt ? 22 : 10)) {
             simSurf.cut.dragging = true;
             canvas.style.cursor = 'ew-resize';
             evt.preventDefault();
             return;
         }
         if (simSurf.showGraph && _surfAmpXActive() &&
-            Math.abs(pos.y - simSurf.cutH.y) <= 10) {
+            Math.abs(pos.y - simSurf.cutH.y) <= (auDoigt ? 22 : 10)) {
             simSurf.cutH.dragging = true;
             canvas.style.cursor = 'ns-resize';
             evt.preventDefault();

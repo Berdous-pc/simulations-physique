@@ -1081,7 +1081,8 @@ main {
   position: relative;                      /* repère de #btn-deplier */
 }
 #anim-area { position: relative; }   /* repère de #commandes-scene */
-#tube-canvas { touch-action: none; }   /* au doigt, glisser une balise ne fait pas défiler la page */
+/* Au doigt, glisser une balise ou le séparateur ne fait pas défiler la page */
+#tube-canvas, #graph-canvas, #left-splitter { touch-action: none; }
 
 #btn-panneau, #btn-deplier {
   display: flex;

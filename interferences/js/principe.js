@@ -3244,11 +3244,14 @@ function _prinPointerPos(canvas, e) {
 //
 //  Le clavier reste inchangé : M se déplace toujours aux flèches, quel que
 //  soit le mode, donc rien n'est perdu en accessibilité.
+// Au doigt, les zones de saisie sont plus larges qu'à la souris.
+var AU_DOIGT = window.matchMedia('(pointer: coarse)').matches;
+
 function _prinHit(px, py) {
     var s = simPrin;
     if (!s.rows.length) return null;
     var strict = _prinSelActive();
-    var tolSrc = strict ? Math.max(8, _prinCaisseW()) : _prinGrabTol();
+    var tolSrc = strict ? Math.max(AU_DOIGT ? 20 : 8, _prinCaisseW()) : _prinGrabTol();
     var geo    = strict ? _prinMicGeo() : null;
 
     for (var r = 0; r < 3; r++) {

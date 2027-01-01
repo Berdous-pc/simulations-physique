@@ -869,3 +869,9 @@ input[type=range]:disabled { accent-color: #b0aca4; cursor: not-allowed; }
   text-align: right;
   white-space: nowrap;
 }
+
+/* ── Écran tactile : séparateur plus facile à saisir (trait inchangé) ── */
+@media (pointer: coarse) {
+  #left-splitter, #surf-splitter { position: relative; z-index: 12; }
+  #left-splitter::before, #surf-splitter::before { content: ''; position: absolute; inset: -14px 0; }
+}

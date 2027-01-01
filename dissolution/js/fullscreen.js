@@ -55,11 +55,12 @@ window.addEventListener('DOMContentLoaded', () => {
   const controls = document.getElementById('fs-controls');
   const canvas = document.getElementById('anim-canvas');
 
-  wrap.addEventListener('mousemove', () => {
+  // Souris qui bouge ou doigt qui touche : les commandes réapparaissent
+  ['pointermove', 'pointerdown'].forEach(type => wrap.addEventListener(type, () => {
     if (document.fullscreenElement !== wrap) return;
     _fsShowControls();
     _fsArmFadeTimer();
-  });
+  }));
 
   /* Tant que la souris survole la barre elle-même, elle reste affichée —
      seul le déplacement hors de la barre relance le compte à rebours. */

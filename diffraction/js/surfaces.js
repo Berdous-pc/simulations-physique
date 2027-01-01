@@ -1530,6 +1530,8 @@ function _surfPointerPos(canvas, evt) {
 }
 
 function initSurfDrag() {
+    // Au doigt, les zones de saisie sont plus larges qu'à la souris.
+    var auDoigt = window.matchMedia('(pointer: coarse)').matches;
     var canvas = document.getElementById('surf-canvas');
     if (!canvas) return;
 
@@ -1537,7 +1539,7 @@ function initSurfDrag() {
         var pos = _surfPointerPos(canvas, evt);
         var p = simSurf.point;
         var d = Math.hypot(pos.x - p.x, pos.y - p.y);
-        if (d <= 18) {
+        if (d <= (auDoigt ? 30 : 18)) {
             simSurf.dragging = true;
             canvas.style.cursor = 'grabbing';
             evt.preventDefault();
@@ -1546,7 +1548,7 @@ function initSurfDrag() {
         // Axe de coupe : n'accroche que si le graphe Amplitude(y) est actif —
         // tolérance horizontale sur toute la hauteur (trait vertical).
         if (simSurf.showGraph && _surfAmpYActive() &&
-            Math.abs(pos.x - simSurf.cut.x) <= 10) {
+            Math.abs(pos.x - simSurf.cut.x) <= (auDoigt ? 22 : 10)) {
             simSurf.cut.dragging = true;
             canvas.style.cursor = 'ew-resize';
             evt.preventDefault();

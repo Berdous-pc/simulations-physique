@@ -562,3 +562,9 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; justify-content: center;
   max-width: 100%;
 }
+
+/* ── Écran tactile : séparateur plus facile à saisir (trait inchangé) ── */
+@media (pointer: coarse) {
+  #left-splitter { position: relative; z-index: 12; }
+  #left-splitter::before { content: ''; position: absolute; inset: -14px 0; }
+}

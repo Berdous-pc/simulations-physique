@@ -785,13 +785,16 @@ function _dansTriangle(p, s) {
   return true;
 }
 
+// Au doigt, les zones de saisie sont plus larges qu'à la souris.
+var MARGE_PR = window.matchMedia('(pointer: coarse)').matches ? 16 : 6;
+
 // p : position écran
 function _cibleSousPR(p) {
   if (vuePR.z > 1) return 'vue';
   var L = layoutPrisme(cvPrisme.clientWidth, cvPrisme.clientHeight);
   var g0 = _geoSource(L);
-  if (Math.hypot(p.x - g0.K.x, p.y - g0.K.y) < L.rb + 6) return 'srcRot';
-  if (_distSegment(p, g0.S, g0.B) < L.wid * 0.7 + 4) return 'srcMove';
+  if (Math.hypot(p.x - g0.K.x, p.y - g0.K.y) < L.rb + MARGE_PR) return 'srcRot';
+  if (_distSegment(p, g0.S, g0.B) < L.wid * 0.7 + MARGE_PR - 2) return 'srcMove';
   var s = sommetsPrisme(L.G, PR_COTE * L.m, simPR.A, simPR.rot).map(_versEcran);
   if (_dansTriangle(p, s)) return 'prisme';
   for (var k = 0; k < 3; k++) {

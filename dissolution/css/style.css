@@ -596,6 +596,7 @@ body.dev-frame-edit #zoom-frame-handle { display: block; pointer-events: auto; }
   container-type: size;
 }
 #diss-canvas {
+  touch-action: none;   /* au doigt, glisser un grain ne fait pas défiler la page */
   display: block;
   position: absolute;
   bottom: 0;

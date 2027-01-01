@@ -721,6 +721,9 @@ function initDessus() {
              y: borner((p.y - g.h / 2) / g.s, -hy, hy) };
   }
 
+  // Au doigt, les zones de saisie sont plus larges qu'à la souris.
+  var auDoigt = window.matchMedia('(pointer: coarse)').matches;
+
   // Ce qui se trouve sous le pointeur : une pointe de flèche d'abord, puis un objet
   function viser(p) {
     if (!_vdGeo) return null;
@@ -736,7 +739,7 @@ function initDessus() {
       // Automatique en lecture : seul un objet immobile (v = 0) se replace
       if (simV.mode === 'auto' && simV.lecture && o.v > 0) continue;
       d = Math.sqrt(Math.pow(p.x - o.x * g.s, 2) + Math.pow(p.y - (g.h / 2 + o.y * g.s), 2));
-      if (d < g.r + 10) return { o: o, type: 'objet', dx: o.x * g.s - p.x, dy: g.h / 2 + o.y * g.s - p.y };
+      if (d < g.r + (auDoigt ? 22 : 10)) return { o: o, type: 'objet', dx: o.x * g.s - p.x, dy: g.h / 2 + o.y * g.s - p.y };
     }
     return null;
   }

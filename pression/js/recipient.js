@@ -241,7 +241,7 @@ function _drawPiston(x1, x2, pistonY, boxTop) {
 // Défini ici, à côté de _drawPiston(), pour que la zone saisissable reste
 // exactement celle qui est dessinée. (x, y) sont en px CSS, repère canvas.
 // La tolérance rattrape l'imprécision du pointeur, à la souris comme au doigt.
-var PISTON_GRAB_TOL = 7;  // px
+var PISTON_GRAB_TOL = window.matchMedia('(pointer: coarse)').matches ? 20 : 7;  // px
 
 function isOnPiston(x, y) {
   var py = sim.pistonY;
