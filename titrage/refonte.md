@@ -301,8 +301,13 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Reste connu : téléphone horizontal (844 × 390), la légende des espèces défile dans l'encadré Burette et la quantité passe sous son nom pour trois réactions de Principe. Avertissement « ResizeObserver loop » vu une seule fois au redimensionnement, sans effet, non reproduit.
    - À essayer par l'auteur : vraie tablette, si possible un iPad.
 8. **Tout à la fin, ensemble, une fois les modifications validées** : aide et ses images, notions à explorer, page anglaise, `ARCHITECTURE.md`, `CONTEXTE_PROJET.md`, plan du site, aperçu de l'accueil
+   - 8.1 Gras de la solution titrante — **fait, confirmé par l'auteur**
+   - 8.2 Aide : fiches réécrites et toutes les images refaites (`aide-captures.js`) — **fait, à valider**. Nouvelles fiches « Affichage » et « Mesures et réponses du test ». L'aide ne dit ni d'ajouter de l'eau quand la sonde est à sec, ni à quel volume s'arrête le vidage automatique quand la concentration est cachée : les élèves peuvent l'ouvrir pendant un test.
+   - 8.3 Notions (à faire) : textes qui citent encore la section Options ou les 5 mL, `sections` sans effet (plus aucune section repliable)
+   - 8.4 Anglais (à faire), avec les images d'aide anglaises
+   - 8.5 Documents du site, aperçu, publication (à faire)
 
-À corriger avec les textes, à l'étape 8 (le français sert de clé de traduction) : le gras de la solution titrante doit désigner l'espèce qui réagit. Il est sur Cl⁻ au lieu de H₃O⁺ (acide chlorhydrique), sur NO₃⁻ au lieu de Ag⁺ et sur Cl⁻ au lieu de Ba²⁺. [à confirmer]
+Gras de la solution titrante : corrigé, il désigne l'espèce qui réagit (H₃O⁺, Ag⁺, Ba²⁺, confirmé par l'auteur), en français et dans les clés de `i18n/en.js`.
 
 Ne pas publier avant l'étape 8 : l'aide et la version anglaise ne correspondraient plus à la page.
 

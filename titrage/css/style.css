@@ -1492,13 +1492,11 @@ body:not(.titrage-ph):not(.titrage-cond) #row-pas-acquisition { display: none; }
   padding: 7px 10px;
   text-align: center;
   white-space: normal;        /* autorise le retour à la ligne si nom long */
-  word-break: break-word;
+  min-width: min-content;     /* « Phénolphtaléine » tient sur une ligne */
   line-height: 1.25;
   transition: background .15s, transform .1s;
   z-index: 10;
 }
-/* « Phenolphthalein » tient sur une ligne */
-:lang(en) #btn-indicateur-colore { word-break: normal; min-width: min-content; }
 #btn-indicateur-colore:hover  { background: #b0d8bc; }
 #btn-indicateur-colore:active { transform: scale(.97); }
 #btn-indicateur-colore.has-indicateur {

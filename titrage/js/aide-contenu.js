@@ -205,30 +205,30 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'reaction', onglets: ['principe'], titre: 'Réaction et quantité',
-    motsCles: 'choisir reaction quantite solution titree aleatoire',
+    motsCles: 'choisir reaction quantite solution titree aleatoire hasard cacher montrer',
     image: 'images/aide/reaction.webp',
     html: `
       <p data-fleche="1"><strong>Choix de la réaction</strong> : les premières sont des modèles, avec A, B, C et D. Les autres sont de vrais titrages.</p>
       <p data-fleche="2"><strong>Quantité titrée</strong> : de 1 à 30 mol.</p>
-      <p data-fleche="3"><strong>Quantité au hasard</strong></p>`
+      <p data-fleche="3"><strong>Quantité au hasard</strong></p>
+      <p data-fleche="4"><strong>Cacher la quantité titrée</strong> : la comparaison des quantités est alors bloquée.</p>`
   },
   {
-    id: 'avancement', onglets: ['principe'], titre: 'Avancement et vitesse',
-    motsCles: 'avancer raz verser vitesse animation instantane',
+    id: 'avancement', onglets: ['principe'], titre: 'Actions',
+    motsCles: 'avancer avancement raz verser vitesse animation instantane',
     image: 'images/aide/avancement.webp',
     html: `
-      <p data-fleche="1"><strong>Vitesse</strong> : sur Instantané, le résultat s'affiche sans animation.</p>
-      <p data-fleche="2"><strong>Ajouter du titrant</strong></p>
-      <p data-fleche="3"><strong>Remise à zéro</strong> : la réaction et la quantité titrée sont conservées.</p>`
+      <p data-fleche="1"><strong>Ajouter du titrant</strong></p>
+      <p data-fleche="2"><strong>Remise à zéro</strong> : la réaction et la quantité titrée sont conservées.</p>
+      <p data-fleche="3"><strong>Vitesse</strong> : sur Instantané, le résultat s'affiche sans animation.</p>`
   },
   {
     id: 'options-p', onglets: ['principe'], titre: 'Options',
-    motsCles: 'cacher comparaison coefficients prediction',
+    motsCles: 'comparaison brute coefficients stoechiometriques',
     image: 'images/aide/options-p.webp',
     html: `
-      <p data-fleche="1"><strong>Cacher la quantité titrée</strong></p>
-      <p data-fleche="2"><strong>Comparaison des quantités</strong> : le premier clic compare les quantités seules. Le deuxième les divise par leur coefficient. Le troisième masque la comparaison.</p>
-      <p data-fleche="3"><strong>Coefficients égaux à 1</strong></p>`
+      <p data-fleche="1"><strong>Comparaison des quantités</strong> : Brute les compare telles quelles. Avec coefficients divise chacune par son coefficient.</p>
+      <p data-fleche="2"><strong>Coefficients égaux à 1</strong></p>`
   },
   {
     id: 'test-p', onglets: ['principe'], titre: 'Mode Test',
@@ -248,40 +248,41 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="3"><strong>Solution titrante</strong> : elle est choisie automatiquement.</p>`
   },
   {
-    id: 'parametres', onglets: ['titrage'], titre: 'Paramètres',
-    motsCles: 'concentration volume eau distillee becher aleatoire',
+    id: 'parametres', onglets: ['titrage'], titre: 'Concentrations et volumes',
+    motsCles: 'parametres reglages concentration volume eau distillee ajoutee becher burette aleatoire hasard cacher annuler',
     image: 'images/aide/parametres.webp',
     html: `
-      <p data-fleche="1"><strong>Concentration titrante</strong></p>
-      <p data-fleche="2"><strong>Concentration titrée</strong></p>
-      <p data-fleche="3"><strong>Titrage au hasard</strong> : la concentration titrante est ajustée pour que l'équivalence tienne dans la burette.</p>
+      <p data-fleche="1"><strong>Concentration titrée</strong></p>
+      <p data-fleche="2"><strong>Concentration au hasard</strong> : la concentration titrante est ajustée pour que l'équivalence tienne dans la burette.</p>
+      <p data-fleche="3"><strong>Cacher la concentration titrée</strong></p>
       <p data-fleche="4"><strong>Volume titré</strong></p>
       <p data-fleche="5"><strong>Eau distillée</strong> : la taille du bécher s'adapte.</p>
-      <p><strong>Remise à zéro automatique</strong> : changer un paramètre remplit la burette et efface les courbes.</p>`
+      <p data-fleche="6"><strong>Concentration titrante</strong></p>
+      <p><strong>Remise à zéro automatique</strong> : changer un réglage remplit la burette et efface les courbes. Le bouton Annuler apparaît quelques secondes pour les retrouver.</p>`
   },
   {
-    id: 'options-t', onglets: ['titrage'], titre: 'Options',
-    motsCles: 'pas acquisition quantites de matiere ph conductivite zoom becher especes cacher concentration',
-    image: 'images/aide/options-t.webp',
+    id: 'affichage', onglets: ['titrage'], titre: 'Affichage',
+    motsCles: 'barre graphe courbe quantites de matiere ph conductivite zoom becher agrandi molecules ions cacher panneau',
+    image: 'images/aide/affichage.webp',
     html: `
-      <p data-fleche="1"><strong>Pas d'acquisition</strong> : c'est l'écart entre deux mesures. Il n'existe qu'en suivi pH-métrique ou conductimétrique.</p>
-      <p data-fleche="2"><strong>Graphe des quantités de matière</strong> : il se place sous celui du pH ou de la conductivité.</p>
-      <p data-fleche="3"><strong>Masquer la courbe de mesure</strong></p>
-      <p data-fleche="4"><strong>Agrandir le bécher</strong> : les graphes passent en petit, dans un coin.</p>
-      <p data-fleche="5"><strong>Molécules et ions</strong></p>
-      <p data-fleche="6"><strong>Cacher la concentration titrée</strong></p>`
+      <p data-fleche="1"><strong>Courbe de pH ou de conductivité</strong> : elle n'existe pas en suivi colorimétrique.</p>
+      <p data-fleche="2"><strong>Graphe des quantités de matière</strong></p>
+      <p data-fleche="3"><strong>Bécher agrandi</strong> : les graphes passent en petit, à côté.</p>
+      <p data-fleche="4"><strong>Molécules et ions</strong></p>
+      <p data-fleche="5"><strong>Cacher le panneau de droite</strong> : un second clic le fait revenir.</p>`
   },
   {
     id: 'burette', onglets: ['titrage'], titre: 'Burette',
-    motsCles: 'verser robinet volume ecoulement vidage automatique remise a zero debit',
+    motsCles: 'verser robinet volume ecoulement vidage automatique remise a zero raz vitesse debit pas acquisition point mesure',
     image: 'images/aide/burette.webp',
     html: `
-      <p data-fleche="1"><strong>Verser à la main</strong> : maintenir le clic sur le robinet. L'écoulement s'arrête quand on relâche.</p>
+      <p data-fleche="1"><strong>Verser à la main</strong> : maintenir l'appui sur le robinet. L'écoulement s'arrête quand on relâche.</p>
       <p data-fleche="2"><strong>Volume versé</strong></p>
-      <p data-fleche="3"><strong>Remise à zéro</strong> : la burette est de nouveau pleine et les réglages sont conservés.</p>
-      <p data-fleche="4"><strong>Débit</strong></p>
-      <p data-fleche="5"><strong>Verser un volume précis</strong></p>
-      <p data-fleche="6"><strong>Vidage automatique</strong> : il s'arrête à l'équivalence en suivi colorimétrique, et 10 mL plus loin pour les deux autres suivis.</p>`
+      <p data-fleche="3"><strong>Verser un volume précis</strong></p>
+      <p data-fleche="4"><strong>Vidage automatique</strong> : il s'arrête à l'équivalence en suivi colorimétrique, sauf si la concentration titrée est cachée. Il va plus loin pour les deux autres suivis.</p>
+      <p data-fleche="5"><strong>Remise à zéro</strong> : la burette est de nouveau pleine et les réglages sont conservés.</p>
+      <p data-fleche="6"><strong>Vitesse d'écoulement</strong></p>
+      <p data-fleche="7"><strong>Écart entre deux mesures</strong> : ce réglage n'existe qu'en suivi pH-métrique ou conductimétrique.</p>`
   },
   {
     id: 'suivi-couleur', onglets: ['titrage'], titre: 'Suivi colorimétrique',
@@ -290,43 +291,42 @@ const RUBRIQUES_AIDE = [
     html: `
       <p data-fleche="1"><strong>Couleur du bécher</strong></p>
       <p data-fleche="2"><strong>Ajouter de l'empois d'amidon</strong> : ce bouton n'apparaît que pour les titrages avec du diiode.</p>
-      <p data-fleche="3"><strong>Graphe des quantités de matière</strong> : il s'ouvre depuis la section Options.</p>
-      <p data-fleche="4"><strong>Courbes affichées</strong></p>`
+      <p data-fleche="3"><strong>Graphe des quantités de matière</strong> : il s'ouvre depuis la barre Affichage.</p>
+      <p data-fleche="4"><strong>Courbes affichées</strong> : un clic sur une espèce montre ou cache sa courbe.</p>`
   },
   {
     id: 'suivi-ph', onglets: ['titrage'], titre: 'Suivi pH-métrique',
     motsCles: 'ph tangentes derivee modeliser reticule indicateur colore zone de virage equivalence electrode',
     image: 'images/aide/suivi-ph.webp',
     html: `
-      <p data-fleche="1"><strong>pH-mètre</strong> : l'électrode doit tremper dans la solution. Ajouter de l'eau distillée si elle est trop haute.</p>
+      <p data-fleche="1"><strong>pH-mètre</strong> : il affiche deux tirets quand l'électrode ne trempe pas dans la solution.</p>
       <p data-fleche="2"><strong>Indicateur coloré</strong> : il se choisit dans un tableau. Le bécher prend sa teinte.</p>
-      <p data-fleche="3"><strong>Lire un point quelconque</strong> : un réticule suit la souris.</p>
+      <p data-fleche="3"><strong>Lire un point quelconque</strong> : un réticule suit la souris, ou le doigt.</p>
       <p data-fleche="4"><strong>Zone de virage</strong> : le graphe prend les teintes de l'indicateur choisi.</p>
-      <p data-fleche="5"><strong>Relier les points</strong></p>
-      <p data-fleche="6"><strong>Courbe dérivée</strong></p>
-      <p data-fleche="7"><strong>Méthode des tangentes</strong> : placer la première tangente d'un clic, puis la seconde.</p>
-      <p>Ces deux méthodes se débloquent 5 mL après l'équivalence.</p>`
+      <p data-fleche="5"><strong>Modéliser la courbe</strong> : la courbe théorique s'ajoute aux points.</p>
+      <p data-fleche="6"><strong>Courbe dérivée</strong> : elle est tracée avec son signe.</p>
+      <p data-fleche="7"><strong>Méthode des tangentes</strong> : placer la première tangente d'un clic, puis la seconde.</p>`
   },
   {
     id: 'suivi-conducti', onglets: ['titrage'], titre: 'Suivi conductimétrique',
     motsCles: 'conductivite droites modeliser reticule equivalence cellule conductimetre',
     image: 'images/aide/suivi-conducti.webp',
     html: `
-      <p data-fleche="1"><strong>Conductimètre</strong> : la sonde doit tremper dans la solution. Ajouter de l'eau distillée si elle est trop haute.</p>
-      <p data-fleche="2"><strong>Lire un point quelconque</strong> : un réticule suit la souris.</p>
-      <p data-fleche="3"><strong>Relier les points</strong></p>
+      <p data-fleche="1"><strong>Conductimètre</strong> : il affiche deux tirets quand la sonde ne trempe pas dans la solution.</p>
+      <p data-fleche="2"><strong>Lire un point quelconque</strong> : un réticule suit la souris, ou le doigt.</p>
+      <p data-fleche="3"><strong>Modéliser la courbe</strong> : la courbe théorique s'ajoute aux points.</p>
       <p data-fleche="4"><strong>Tracer des droites</strong> : chaque droite se place en deux clics.</p>
       <p data-fleche="5"><strong>Corriger une droite</strong> : faire glisser un de ses points.</p>`
   },
   {
-    id: 'especes', onglets: ['titrage'], titre: 'Espèces chimiques et zoom',
-    motsCles: 'molecules ions spectateurs legende microscopique zoom becher robinet outils',
+    id: 'especes', onglets: ['titrage'], titre: 'Molécules et bécher agrandi',
+    motsCles: 'especes chimiques molecules ions spectateurs legende microscopique zoom becher robinet outils',
     image: 'images/aide/especes.webp',
     html: `
-      <p data-fleche="1"><strong>Représenter les espèces chimiques</strong> : elles apparaissent dans la burette et dans le bécher.</p>
+      <p data-fleche="1"><strong>Molécules et ions</strong> : ils apparaissent dans la burette et dans le bécher.</p>
       <p data-fleche="2"><strong>Espèces affichées</strong> : les ions spectateurs sont masqués au départ.</p>
-      <p data-fleche="3"><strong>Zoom bécher</strong> : le robinet agrandi permet aussi de verser.</p>
-      <p data-fleche="4"><strong>Graphes en petit</strong> : leurs boutons sont réunis dans le menu Outils, ou Légende pour les quantités de matière.</p>`
+      <p data-fleche="3"><strong>Bécher agrandi</strong> : son robinet permet aussi de verser.</p>
+      <p data-fleche="4"><strong>Graphes en petit</strong> : quand la place manque, leurs boutons sont réunis dans le menu Outils ou Légende.</p>`
   },
   {
     id: 'navigation', onglets: ['titrage'], titre: 'Se déplacer dans un graphe',
@@ -339,12 +339,26 @@ const RUBRIQUES_AIDE = [
   },
   {
     id: 'test-t', onglets: ['titrage'], titre: 'Mode Test',
-    motsCles: 'exercice evaluation volume equivalent concentration inconnue',
-    image: 'images/aide/test-t.webp',
+    motsCles: 'exercice evaluation volume equivalent concentration inconnue preparer montage',
+    image: ['images/aide/test-t.webp', 'images/aide/test-preparation.webp'],
     html: `
-      <p data-fleche="1"><strong>Mode Test</strong> : un titrage est tiré au hasard et la concentration titrée est cachée.</p>
-      <p><strong>Répondre</strong> : réaliser le titrage, puis écrire le volume équivalent et la concentration dans la fenêtre Résultats. Cette fenêtre se déplace et se réduit.</p>
-      <p>Le bouton Sortir du mode test prend la place du bouton Mode Test.</p>`
+      <p data-fleche="1"><strong>Mode Test</strong> : un titrage est tiré au hasard et la concentration titrée est cachée. Il faut trouver le volume équivalent et cette concentration.</p>
+      <p>Les réglages précédents reviennent à la sortie du test.</p>
+      <hr>
+      <p data-fleche="2"><strong>Préparer le montage</strong> : choisir la solution du bécher. L'autre va dans la burette.</p>`
+  },
+  {
+    id: 'mesures', onglets: ['titrage'], titre: 'Mesures et réponses du test',
+    motsCles: 'mode test tableau de valeurs mesures trier vider retablir supprimer volume equivalent concentration valider corriger',
+    image: 'images/aide/mesures.webp',
+    html: `
+      <p data-fleche="1"><strong>Tableau de mesures</strong> : verser, puis écrire le volume et la valeur lue sur l'appareil. Le point se place aussitôt sur le graphe. La touche Entrée passe à la case suivante.</p>
+      <p>Ce tableau n'existe qu'en suivi pH-métrique ou conductimétrique. La remise à zéro de la burette ne l'efface pas.</p>
+      <p data-fleche="2"><strong>Ranger les mesures par volume croissant</strong></p>
+      <p data-fleche="3"><strong>Vider le tableau</strong> : un second clic rétablit les mesures.</p>
+      <p data-fleche="4"><strong>Supprimer une mesure</strong></p>
+      <p data-fleche="5"><strong>Réponses</strong> : après une erreur, choisir entre corriger et voir la réponse.</p>
+      <p><strong>Outils du graphe</strong> : ils n'utilisent que les points du tableau. Il en faut au moins trois pour la dérivée et les tangentes.</p>`
   }
 ];
 

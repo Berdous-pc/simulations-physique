@@ -666,7 +666,7 @@ const TITRAGE_PH_REACTIONS = [
     // NaOH (base forte) titré par HCl (acide fort)
     // HO⁻ + H₃O⁺ → 2 H₂O   (réaction nette)
     label:         trad('Hydroxyde de sodium (Na⁺ ; HO⁻)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_forte',   formula: 'HO⁻'  },
     titrant: { type: 'acide_fort',   formula: 'H₃O⁺' },
     fullEquation: [
@@ -688,7 +688,7 @@ const TITRAGE_PH_REACTIONS = [
     // Ammoniaque (NH₃, base faible, pKa(NH₄⁺) = 9,25) titrée par HCl
     // NH₃ + H₃O⁺ → NH₄⁺ + H₂O
     label:         trad('Ammoniaque (NH₃)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_faible', formula: 'NH₃', pKa: 9.25 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -712,7 +712,7 @@ const TITRAGE_PH_REACTIONS = [
     // Éthanoate de sodium (CH₃COO⁻, base faible, pKa(CH₃COOH) = 4,76) titré par HCl
     // CH₃COO⁻ + H₃O⁺ → CH₃COOH + H₂O
     label:         trad('Éthanoate de sodium (CH₃COO⁻ ; Na⁺)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_faible', formula: 'CH₃COO⁻', pKa: 4.76 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -737,7 +737,7 @@ const TITRAGE_PH_REACTIONS = [
     // Méthylamine (CH₃NH₂, base faible, pKa(CH₃NH₃⁺) = 10,64) titrée par HCl
     // CH₃NH₂ + H₃O⁺ → CH₃NH₃⁺ + H₂O
     label:         trad('Méthylamine (CH₃NH₂)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_faible', formula: 'CH₃NH₂', pKa: 10.64 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -988,7 +988,7 @@ const TITRAGE_COND_REACTIONS = [
   {
     // NaOH (base forte) titré par HCl (acide fort)
     label:         trad('Hydroxyde de sodium (Na⁺ ; HO⁻)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_forte',   formula: 'HO⁻'  },
     titrant: { type: 'acide_fort',   formula: 'H₃O⁺' },
     fullEquation: [
@@ -1009,7 +1009,7 @@ const TITRAGE_COND_REACTIONS = [
   {
     // NH₃ (base faible) titrée par HCl
     label:         trad('Ammoniaque (NH₃)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_faible', formula: 'NH₃', pKa: 9.25 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -1032,7 +1032,7 @@ const TITRAGE_COND_REACTIONS = [
   {
     // CH₃COO⁻ (base faible) titrée par HCl
     label:         trad('Éthanoate de sodium (CH₃COO⁻ ; Na⁺)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_faible', formula: 'CH₃COO⁻', pKa: 4.76 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -1056,7 +1056,7 @@ const TITRAGE_COND_REACTIONS = [
   {
     // CH₃NH₂ (base faible) titrée par HCl
     label:         trad('Méthylamine (CH₃NH₂)'),
-    labelTitrante: trad('Acide chlorhydrique<br>(H₃O⁺ ; <b>Cl⁻</b>)'),
+    labelTitrante: trad('Acide chlorhydrique<br>(<b>H₃O⁺</b> ; Cl⁻)'),
     titre:   { type: 'base_faible', formula: 'CH₃NH₂', pKa: 10.64 },
     titrant: { type: 'acide_fort',  formula: 'H₃O⁺' },
     fullEquation: [
@@ -1121,7 +1121,7 @@ const TITRAGE_COND_REACTIONS = [
     // Ag⁺ + Cl⁻ → AgCl↓  (précipité blanc)
     // Spectateurs : Na⁺ (apporté par NaCl), NO₃⁻ (apporté par AgNO₃)
     label:            trad('Chlorure de sodium (Na⁺ ; Cl⁻)'),
-    labelTitrante:    trad('Nitrate d\'argent<br>(Ag⁺ ; <b>NO₃⁻</b>)'),
+    labelTitrante:    trad('Nitrate d\'argent<br>(<b>Ag⁺</b> ; NO₃⁻)'),
     precipitationOnly: true,
     titre:   { type: 'precipitation', formula: 'Cl⁻' },
     titrant: { type: 'precipitation', formula: 'Ag⁺' },
@@ -1151,7 +1151,7 @@ const TITRAGE_COND_REACTIONS = [
     // Ba²⁺ + SO₄²⁻ → BaSO₄↓  (précipité blanc)
     // Spectateurs : 2 Na⁺ (apportés par Na₂SO₄), 2 Cl⁻ (apportés par BaCl₂)
     label:            trad('Sulfate de sodium (2 Na⁺ ; SO₄²⁻)'),
-    labelTitrante:    trad('Chlorure de baryum<br>(Ba²⁺ ; <b>2 Cl⁻</b>)'),
+    labelTitrante:    trad('Chlorure de baryum<br>(<b>Ba²⁺</b> ; 2 Cl⁻)'),
     precipitationOnly: true,
     titre:   { type: 'precipitation', formula: 'SO₄²⁻' },
     titrant: { type: 'precipitation', formula: 'Ba²⁺'  },
