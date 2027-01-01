@@ -4,7 +4,7 @@ Auteur : Mathieu Berdous. Document de travail, commencé le 1er janvier 2027.
 
 **Objectif** : une page intuitive et la plus facile possible à utiliser, **sans perdre de fonctionnalités**. Surtout l'onglet Titrage, un peu l'onglet Principe.
 
-**État** : plan entièrement validé le 1er janvier 2027, réalisation commencée. Avancement dans la partie 9.
+**État** : refonte terminée et publiée le 1er janvier 2027. Ce document garde les décisions de l'auteur.
 
 Repères : **[validé]** = accepté par l'auteur ; **[proposé]** = à confirmer ; **[à trancher]** = question ouverte.
 
@@ -306,11 +306,10 @@ Chaque étape est essayée à l'écran avant la suivante.
    - 8.3 Notions : réglages conservés, textes accordés à la barre « Affichage », note des 5 mL retirée — **fait, à valider**
    - Bouton « Mode Test » renommé **« Se tester »** dans les deux onglets, ainsi que les fenêtres et les fiches d'aide (demande de l'auteur). À porter ensuite aux autres pages du site.
    - 8.4 Anglais : 130 textes traduits, 80 textes inutiles retirés, page et images d'aide refaites — **fait, à valider**. Vérifié aux onze tailles (affichages, tests des deux onglets, « Annuler »). « Se tester » = *Test yourself*, « Quitter le test » = *Leave the test*, « Modéliser la courbe » = *Theoretical curve*.
-   - 8.5 Documents du site, aperçu, publication (à faire)
+   - 8.5 Documents du site (`ARCHITECTURE.md`, `CONTEXTE_PROJET.md`, `sitemap.xml`) et aperçus de l'accueil, français et anglais — **fait, à valider**
+   - 8.6 Publication, le 1er janvier 2027 — **fait**
 
 Gras de la solution titrante : corrigé, il désigne l'espèce qui réagit (H₃O⁺, Ag⁺, Ba²⁺, confirmé par l'auteur), en français et dans les clés de `i18n/en.js`.
-
-Ne pas publier avant l'étape 8 : l'aide et la version anglaise ne correspondraient plus à la page.
 
 ## 10. Vérifications
 

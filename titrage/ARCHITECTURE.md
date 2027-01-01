@@ -12,6 +12,7 @@ titrage/
 ├── index.html       ← HTML + SVG inline du dispositif
 ├── i18n/en.js       ← textes anglais ; `../i18n/i18n.js` est le premier script de la page, `en/titration/` est fabriquée par `../i18n/generer.py`
 ├── ARCHITECTURE.md  ← ce fichier
+├── refonte.md       ← refonte de janvier 2027 : décisions de l'auteur, à relire avant de retoucher la page
 ├── aide-captures.js ← description des images fléchées de l'aide (non chargé par la page)
 ├── images/aide/     ← ces images, fabriquées par `../aide/captures.py`
 ├── css/
@@ -20,15 +21,17 @@ titrage/
     ├── data.js      ← réactions, couleurs, indicateurs colorés (chargé en premier)
     ├── sim.js       ← state global, calculs pH/σ, canvas molécules
     ├── zoom.js      ← caméra 2D des graphes : zoom molette / pincement + glisser
-    ├── graph.js     ← graphes n=f(V), pH=f(V), σ=f(V), hover, points expérimentaux
-    ├── ui.js        ← interface complète : modes Principe & Titrage, mode test
+    ├── graph.js     ← graphes n=f(V), pH=f(V), σ=f(V), hover, points expérimentaux, outils
+    ├── mesures.js   ← « Se tester » : tableau de valeurs de l'élève, courbe lisse, correction
+    ├── ui.js        ← interface complète : modes Principe & Titrage, « Se tester »
     └── aide-contenu.js ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
 ```
 
 Ordre de chargement critique (scope global, pas de modules ES) :
-`data.js` → `sim.js` → `zoom.js` → `graph.js` → `ui.js` → `../aide/aide.js` →
+`data.js` → `sim.js` → `zoom.js` → `graph.js` → `mesures.js` → `ui.js` → `../aide/aide.js` →
 `aide-contenu.js` → `sections-repliables.js`
 (`ui.js` se termine par l'appel à `init()`, tout doit être défini avant.)
+Aucune section du panneau n'est repliable : `sections-repliables.js` est chargé mais sans effet.
 
 ---
 
@@ -40,8 +43,8 @@ Interface pédagogique de stœchiométrie. Accessible via l'onglet **"Principe"*
 - Équation de réaction colorée (`buildEquationUI`) avec coefficients ajustables (`showCoeffOne`).
 - Table stœchiométrique (`buildTable`, `buildThead`, `buildTbody`, `buildTfoot`) affichant l'état initial, l'avancement et l'état final.
 - Canvas 2D (`#mol-canvas`) animé (`requestAnimationFrame`) montrant la progression molécule par molécule.
-- Modes **comparaison** (0 = Non / 1 = brute / 2 = avec coefficients stœchiométriques) via `cycleComparaison`.
-- Mode **prédiction** : masque la quantité du réactif titré, l'élève saisit sa prédiction (`togglePrediction`).
+- Modes **comparaison** (0 = Non / 1 = brute / 2 = avec coefficients stœchiométriques) via trois boutons (`choisirComparaison(mode)`).
+- Mode **prédiction** : bouton « Cacher » / « Montrer », masque la quantité du réactif titré et bloque la comparaison (`togglePrediction`).
 - Masque `#titre-mask` : cache la ligne "titré" du tableau en mode prédiction.
 - Quantité de réactif titré réglable (1–30, widget `#qty-titre-wrap`) avec valeur aléatoire (`randomQteTitre`).
 
@@ -51,16 +54,34 @@ Interface de simulation du dispositif de titrage. Accessible via l'onglet **"Tit
 - SVG inline `#svg-dispositif` : burette + bécher + agitateur magnétique + potence.
 - Trois sous-modes : `colorimetrique` | `phmetrique` | `conductimetrique`.
 - Robinet interactif (`ouvrirRobinet` / `fermerRobinet`), maintien = versement continu, slider débit 1–5×.
-- Vidage automatique jusqu'à Veq (colorimétrique) ou Veq+10 mL (pH/conducti).
+- Vidage automatique jusqu'à Veq (colorimétrique ; Veq + 5 mL si la concentration est cachée) ou Veq + 10 mL (pH/conducti).
 - Graphes en temps réel dans `#titrage-charts-zone`.
-- Mode test (quiz) intégré.
+- « Se tester » : quatre titrages au hasard, voir la section dédiée.
+
+**Panneau de droite** : type de suivi, carte « Dans le bécher » (terracotta), carte
+« Dans la burette » (bleue), « Se tester ». Ce qui concerne l'écoulement est dans
+`#burette-box`, ce qui concerne l'affichage dans la barre « Affichage ».
+
+**Barre « Affichage »** (`#barre-afficher`) : courbe de mesure, quantités, bécher agrandi,
+molécules, et languette `#btn-panneau` qui masque le panneau (`basculerPanneau`).
+`_syncBarreAfficher()` est le **seul point d'écriture** de son état. Noms longs ou courts
+selon la largeur de la barre (`@container barre`). `_vueParDefaut(couleur)` : bécher
+agrandi en colorimétrie, courbe seule sinon ; la vue est gardée entre pH et conductimétrie.
+
+**Concentrations par défaut** (`_concentrationsParDefaut`) : titrante à 2,00 × 10⁻² mol/L,
+titrée calculée pour une équivalence à 10 mL, à chaque changement de réaction ou de suivi.
+
+**Annuler** : tout réglage changé par l'utilisateur passe par `_changerReglage(fn)`. S'il
+efface un titrage commencé, `_proposerAnnuler(photo)` affiche `#msg-annuler` pendant 15 s ;
+`annulerChangement()` rétablit réglages, volume, courbes, zoom et outils (`_photoTitrage`,
+`_lireGraphes` / `_rendreGraphes`).
 
 ---
 
 ## Menu d'aide (`js/aide-contenu.js`)
 
 Règles : `CONTEXTE_PROJET.md` §10. Une aide par onglet : une notion et cinq rubriques
-pour Principe, cinq notions et dix rubriques pour Titrage.
+pour Principe, cinq notions et onze rubriques pour Titrage.
 
 - `reglerPrincipeAide(r)` et `reglerTitrageAide(r)` quittent d'abord un mode test en
   cours, puis remettent les options, le zoom et l'indicateur à plat.
@@ -70,6 +91,8 @@ pour Principe, cinq notions et dix rubriques pour Titrage.
   sphères se voient le mieux dans la burette. Produits masqués, pour ne pas surcharger.
 - Conductimétrie : 250 mL d'eau distillée. La pente avant l'équivalence ne varie plus
   que de 6 %, contre 51 % sans eau. Espèces cachées au départ, spectateurs déjà cochés.
+- Les élèves peuvent ouvrir l'aide pendant un test : elle ne dit ni d'ajouter de l'eau quand
+  la sonde est à sec, ni de combien le vidage automatique dépasse l'équivalence.
 - Pause : seul le vidage automatique est arrêté à l'ouverture de l'aide, puis repris.
 
 ---
@@ -272,7 +295,7 @@ Sélectionné par `state.titrageIndicateur` (index ou `null`).
 | `buildThead()` / `buildTbody()` / `buildTfoot()` | Parties individuelles du tableau. |
 | `updateTableFoot()` | Met à jour les valeurs du pied de tableau. |
 | `rebuildCmpRow()` | Reconstruit la ligne de comparaison stœchiométrique. |
-| `cycleComparaison()` | Fait défiler les modes comparaison (0→1→2). |
+| `choisirComparaison(mode)` | Comparaison : 0 = non, 1 = brute, 2 = avec coefficients. |
 | `buildEquationUI()` | Construit le rendu HTML coloré de l'équation. |
 | `setOnglet(o)` | Bascule entre les onglets `'principe'` et `'titrage'`. |
 | `onReactionChange(val)` | Changement de réaction en mode Principe : met à jour state, équation, table. |
@@ -297,7 +320,10 @@ Sélectionné par `state.titrageIndicateur` (index ou `null`).
 | `populateTitrageRxnSelect()` | Repeuple `#sel-rxn-titrage` selon le type de titrage courant. |
 | `onPasAcquisitionChange(val)` | Met à jour le pas d'acquisition, **régénère toute la série de points** depuis V=0 (`_rebuildExpPoints`) et redessine. |
 | `_coeffsTitrageCourants()` | Coeffs stœchio titré/titrant du mode courant (les 3 modes + précipitation). |
-| `_syncBtnGraphPrincipal()` | Affiche/masque et libelle le bouton du graphe pH ou σ selon `titrageType`. |
+| `_syncBarreAfficher()` | Barre « Affichage » : boutons présents, nom de la courbe (pH ou σ), boutons allumés. |
+| `choisirTypeTitrage(val)` | Clic sur un bouton de type de suivi ; celui déjà affiché ne change rien. |
+| `_ecrireNomSolution(id, html)` / `_ajusterNomSolution(el)` | Nom d'une solution dans sa carte : police réduite jusqu'à 11,5 px, puis formule à la ligne. |
+| `basculerPanneau()` | Masque ou rouvre le panneau de droite. |
 | `titrageConcAlea()` | Tire des concentrations aléatoires avec Veq ∈ [7,23] mL, C_titrante ∈ [1e-5, 0.95]. |
 | `reinitialiserTitrage()` | Remet à zéro volume, amidon, graphe, liquides, filet. |
 | `ajouterTitrant(mL)` | Ajoute du volume, met à jour graphe et liquides. |
@@ -328,7 +354,7 @@ Couleur "incolore" (eau distillée) = `fill: #b8d4f0, opacity: 0.65`.
 | `_arreterVidageAuto()` | Arrête l'intervalle et remet le bouton à l'état initial. |
 | `_calcVeq()` | Calcule Veq (mL) selon le type de titrage et la stœchiométrie courante. |
 
-Cible du vidage : Veq (colorimétrique) ou Veq + 10 mL (pH-métrique / conductimétrique).
+Cible du vidage : Veq en colorimétrie (Veq + 5 mL si la concentration est cachée, pour ne pas donner la réponse), Veq + 10 mL en pH-métrie et en conductimétrie.
 
 ### Indicateurs colorés
 
@@ -353,7 +379,7 @@ Simulation de la rotation vue de face : largeur du rect = `2 × max(R, L_MAX × 
 | `stopBarreau()` | Arrête l'animation. |
 | `_animBarreau(ts)` | Callback RAF : incrémente θ, met à jour `width` et `x` du `<rect id="barreau-rect">`. |
 
-### Mode test (quiz)
+### « Se tester » — onglet Principe (quiz)
 
 Objet `testState` : `{ actif, niveau, rxnList, rxnListIdx, score, reponduCette }`.
 Constante `TEST_REACTIONS` : `{ 1: [indices niveau 1], 2: [indices niveau 2] }`.
@@ -374,6 +400,32 @@ Constante `TEST_REACTIONS` : `{ 1: [indices niveau 1], 2: [indices niveau 2] }`.
 | `afficherOverlay(html)` / `fermerOverlay()` | Modale plein-écran (choix niveau, bilan). |
 | `afficherPopupTest(...)` / `fermerPopupTest()` | Popup bas d'écran (feedback réponse). |
 | `updatePopupSpacer()` | Ajuste `#popup-spacer` pour éviter que le popup masque le contenu. |
+
+### « Se tester » — onglet Titrage
+
+`titrageTestState` : `{ actif, veqCorrecte, concTitreeCorrecte, lastType, erreurs, reglagesAvant }`.
+Types : `colorimetrique`, `colorimetrique-ac` (indicateur coloré : moteur pH, montage et
+affichage colorimétriques, cf. `_testIndicateur()`), `phmetrique`, `conductimetrique`.
+
+Déroulé : choix du type → préparation (quelle solution dans le bécher, dans la burette ;
+montage vide derrière, classe `body.test-prepa`) → consigne « À faire » avec sa flèche →
+mesures → réponses. Les réglages d'avant reviennent à la sortie.
+
+| Fonction | Rôle |
+|---|---|
+| `ouvrirModalTestTitrage()` / `lancerModeTitrageTest(type)` | Choix du type, lancement. |
+| `_tirerTitrageTest(type, avecReaction)` | Tire réaction, volume et concentrations. |
+| `_titrageTestFaisable(type, eau, ecartMax)` | Le tirage est-il exploitable avec un appareil à deux décimales ? Exigé avec le maximum d'eau. |
+| `_ouvrirPreparation()` / `choisirPrepa(lieu, role)` / `validerPrepa()` | Préparation du montage. |
+| `_ouvrirConsigneTest()` / `fermerConsigneTest()` | Consigne d'arrivée ; `_suivreFlecheConsigne()` redessine la flèche tant qu'elle est ouverte. |
+| `setTitrageTestUI(actif)` | Remplace les réglages par `#panneau-test`, verrouille le reste. |
+| `changerEauTest(val)` | Ajoute de l'eau **sans** vider le tableau ni remettre la burette à zéro. |
+| `validerReponseTestTitrage()` / `_etapeReponse(etape)` | Correction ; étapes `saisie`, `erreur`, `fin`. |
+| `reessayerTestTitrage()` / `autreTitrageTest()` / `quitterModeTestTitrage()` | Même réaction, autre type, sortie. |
+
+> ⚠ Choix de l'auteur : la sonde peut être à sec au départ, l'appareil affiche « -- » et
+> rien ne l'explique. Aucun message ne doit trahir l'équivalence ni signaler une mesure
+> fausse avant la validation. Le détail est dans `refonte.md`, partie 7 ter.
 
 ### Layout & positions
 
@@ -416,6 +468,27 @@ Constante `TEST_REACTIONS` : `{ 1: [indices niveau 1], 2: [indices niveau 2] }`.
 | `FILET_X` | 88.668 − FILET_W/2 | Position x du filet de liquide |
 | `FILET_W` | 2.0 | Largeur du filet |
 
+
+---
+
+## `mesures.js` — Tableau de valeurs de l'élève
+
+En pH et en conductimétrie, pendant un test, l'élève construit sa courbe. `modeEleve()`
+aiguille `graph.js` : graphe, réticule, dérivée, tangentes et droites n'utilisent alors
+que les points du tableau, jamais la formule exacte. « Modéliser la courbe » et « Zone de
+virage » sont cachés.
+
+| Fonction | Rôle |
+|---|---|
+| `initMesures()` / `_ecrireLignes(lignes)` | Tableau vide, ou rempli avec ces lignes `{ v, y, faux }`. |
+| `lireNombre(texte)` | Nombre avec virgule ou point ; `null` s'il est illisible. |
+| `_majMesures()` | À appeler après toute modification : points, constructions, graphe. |
+| `trierMesures()` / `viderMesures()` | « Trier » ; « Vider », puis « Rétablir ». Toujours visibles, grisés si inutiles. |
+| `_ptsDistincts()` | Un point par volume (moyenne des valeurs). |
+| `_courbeLisse()` / `_lisseEn(v)` | Interpolation cubique monotone (Fritsch-Carlson), sans bosse inventée ; `null` sous trois points. |
+| `_penteEntrePoints()` | Dérivée : pente entre deux voisins, placée au milieu. |
+| `noterEauTest()` / `marquerMesuresFausses()` | Points faux entourés en rouge après validation (0,06 mL ; 0,02 sur l'appareil). Un point juste avec l'eau du moment reste juste. |
+
 ---
 
 ## `zoom.js` — Zoom des graphes
@@ -429,9 +502,9 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 - **API** : `_zoomView(xFull)` → `{x0, x1, zoomed}` ; `_zoomYView(key, yFull)` → `{lo, hi, zoomed, factor}` ; `_zoomSetRange` / `_zoomYSet(…, anchorData, anchorFrac, …)` (zoom centré curseur = déplacement) ; `_zoomReset()` (appelé par `initChartData`) ; `_zoomAttach(canvas, getLayout, grabbed, getYKey)` ; `_zoomAfterDraw(…, yFactor)` (curseur, `touch-action`, badge). Chaque layout (`_phLayout`, `_sigmaLayout`, `_chartLayout`) expose `{pad, gw, gh, xFull, yFull, vw}`.
 - Largeur des étiquettes Y **constante** (zoomé ou non) : pas de décalage horizontal du tracé au zoom.
 - **Projection** : tous les `draw*` utilisent `pad.l + ((v - x0) / xSpan) * gw`. Les outils reçoivent la fenêtre `vw = {x0, x1, yMin, yMax}` (`_condDataToPx/PxToData`, `_drawCondLines`, `_drawReticule`, `_drawTangentesMethode`, `_phPxToVPh`) ; les layouts `_phLayout`, `_sigmaLayout`, `_chartLayout` l'exposent.
-- **Conflits gérés** : molette uniquement au-dessus de la zone de tracé (marges = défilement de la page ; déjà dézoomé + molette vers le bas = défilement) ; un point de contrôle de droite σ prime sur le déplacement (`_condPointHit`) ; un glisser > 4 px annule le `click` suivant (placement de tangente / droite) ; courbe dérivée dessinée dans son propre repère 0–14 (indépendant du zoom Y) ; pas d'accrochage du survol 0,10 / 0,05 / 0,01 mL selon la largeur (`_hoverStep`).
+- **Conflits gérés** : molette uniquement au-dessus de la zone de tracé (marges = défilement de la page ; déjà dézoomé + molette vers le bas = défilement) ; un point de contrôle de droite σ prime sur le déplacement (`_poigneeSous`) ; un glisser > 4 px annule le `click` suivant (placement de tangente / droite) ; courbe dérivée dessinée dans son propre repère (indépendant du zoom Y) ; pas d'accrochage du survol 0,10 / 0,05 / 0,01 mL selon la largeur (`_hoverStep`).
 - **Tactile** : Pointer Events ; 2 doigts = pincement (zoom + déplacement), 1 doigt = déplacement quand zoomé. `touch-action: pan-y` hors zoom (la page défile), `none` zoomé.
-- **UI** : badge `.zoom-badge` sur la ligne du titre de l'axe X — indice « Molette : zoom » hors zoom, bouton « ⟲ Réinitialiser le zoom (×N) » zoomé.
+- **UI** : badge `.zoom-badge` sur la ligne du titre de l'axe X : indice « Molette : zoom » (« Deux doigts : zoom » au doigt), puis bouton « ⟲ Réinitialiser le zoom (×N) » une fois zoomé. Sa place est donnée par `_rangZoom` (graph.js).
 
 ---
 
@@ -465,10 +538,11 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 | `toggleCourbeDerivee()` | Affiche/masque la courbe dérivée dpH/dV. |
 | `toggleMethodeTangentes()` | Active/désactive la méthode des tangentes. |
 | `togglePhCursor()` | Active/désactive le curseur interactif sur le graphe pH. |
-| `updatePhAnalysisBtns()` | Met à jour l'état des boutons d'analyse du graphe pH. |
+| `updatePhAnalysisBtns()` | Éteint la zone de virage s'il n'y a plus d'indicateur. |
+| `_syncOutils()` / `_eteindreOutils()` | Allume les boutons des outils actifs ; les coupe tous au début d'un titrage. |
 | `_dphSmoothSeries(k0, k1, delta, sigma, vMax)` | dpH/dV lissée (gaussienne σ = 2 % de la largeur visible) aux nœuds k·δ : la vraie dérivée est un pic de quelques 10⁻³ mL, le lissage en fait une cloche centrée sur Veq. Normalisée sur le sommet à pH 5. |
-| `_computeDerivee(pts)` | Dérivée numérique dpH/dV sur un tableau de points (n'est plus utilisée pour l'affichage). |
-| `_drawTangentesMethode(...)` | Dessine les tangentes et leur intersection sur le canvas. |
+| `_drawDerivee(...)` / `_drawDeriveeEleve(...)` | dpH/dV **avec son signe** : ligne du zéro en pointillé, près du bas si le pic monte, près du haut s'il descend. Version élève : pentes du tableau, sur les deux graphes. |
+| `_drawTangentesMethode(...)` | Dessine les deux tangentes et la droite équidistante. Le résultat n'est **jamais marqué** : c'est à l'élève de le lire. |
 | `_phPxToVPh(mx, my)` | Convertit des coordonnées pixel en volume (hover graphe pH). |
 | `_phHandleTangenteClick(mx, my)` | Gestion du clic pour placer une tangente. |
 | `togglePhIndicateur()` | Affiche/masque les zones de virage des indicateurs sur le graphe pH. |
@@ -485,8 +559,7 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 | `_condLineClip(...)` | Clip une droite aux bornes du graphe. |
 | `_drawCondLines(...)` | Dessine les droites tracées. |
 | `_renderCondLine(...)` / `_renderCtrlPt(...)` | Rendu d'une droite et de ses points de contrôle. |
-| `_condLinesHandleClick/Mousedown/Mousemove/Mouseup(...)` | Gestion des interactions souris pour déplacer les droites. |
-| `_condLinesStartRaf()` / `_condLinesStopRaf()` | RAF dédié au rendu des droites interactives. |
+| `_condLinesHandleClick(...)` | Place les points des droites. Le déplacement, souris ou doigt, passe par `_poignees()` et `_poigneeSous(...)`, communs aux droites et aux tangentes. |
 
 ### Hover & réticule
 
@@ -496,9 +569,11 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 | `_drawReticule(ctx, ...)` | Dessine le réticule (croix) au point hover. |
 | `_niceStep(range, targetN)` | Calcule un pas d'axe "joli" (1, 2, 5 × puissance de 10). |
 | `_yScale(yMax)` | Détermine l'échelle Y adaptée. |
-| `_fmtY(v, scale)` | Formate une valeur Y pour l'affichage sur l'axe. |
+| `_nb(x, dec)` | Nombre à `dec` décimales, virgule en français. **Toute décimale affichée sur un graphe passe par là.** |
 | `_niceYRange(yMax)` | Calcule une plage Y arrondie. |
-| `_updateGraphBtnsSize()` | Redimensionne les boutons superposés aux graphes. |
+| `_cadreGraphe(canvas)` | Polices et marges. L'écriture dépend de la fenêtre (13 à 17 px), pas du graphe ; deux graphes affichés ont leurs axes alignés. |
+| `_rangerTete(idPanneau)` | Outils (ou légende) sur la ligne de titre s'ils tiennent, sinon derrière « Outils ▾ » ou « Légende ▾ ». |
+| `_drawSurvolLibre` / `_drawPointsLies` / `_pointLieMesure` | Le volume lu sur un graphe est mis en avant sur l'autre. |
 
 ### Points expérimentaux
 
@@ -527,14 +602,14 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 | `#sel-reaction` | Sélecteur de réaction (mode Principe) |
 | `#qty-titre-val` | Input quantité de réactif titré |
 | `#btn-prediction` | Bouton mode prédiction |
-| `#btn-comparaison` | Bouton cycle comparaison |
+| `#grp-comparaison` | Les trois boutons de comparaison |
 | `#test-progress-bar` | Barre de progression du quiz |
 | `#test-overlay` | Modale plein-écran (quiz) |
 | `#test-modal-content` | Contenu de la modale |
 | `#test-popup` | Popup bas d'écran (feedback réponse) |
 | `#test-popup-msg` | Message du popup |
 | `#test-popup-btns` | Boutons du popup |
-| `#btn-test-mode` | Bouton entrée/sortie mode test |
+| `#btn-test-mode` | Bouton « Se tester », puis « Quitter le test » |
 
 ### Mode Titrage
 
@@ -554,7 +629,11 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 | `#btn-vidage-auto` | Bouton vidage automatique |
 | `#titrage-equation-zone` | Zone équation de réaction |
 | `#sel-rxn-titrage` | Sélecteur de réaction (mode Titrage) |
-| `#sel-type-titrage` | Sélecteur type de titrage |
+| `#grp-type-titrage` | Boutons du type de suivi |
+| `#barre-afficher` | Barre « Affichage » et languette du panneau |
+| `#msg-annuler` | « Courbe effacée », avec Annuler |
+| `#panneau-test` | Données, tableau de mesures et réponses du test |
+| `#consigne-test` / `#fleche-consigne` | Consigne « À faire » et sa flèche |
 | `#ph-metre-display` | Affichage valeur pH dans le SVG |
 
 ### Graphes
@@ -583,8 +662,8 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 
 | Mode | viewBox |
 |---|---|
-| Colorimétrique / Conductimétrique | `42.02 -1.37 89.97 303.5` |
-| pH-métrique | `42.02 -1.37 157.98 303.5` (élargi à droite) |
+| Colorimétrique | `42.02 -1.37 89.97 303.5` |
+| pH-métrique / Conductimétrique | `42.02 -1.37 157.98 303.5` (élargi à droite, pour l'appareil) |
 
 Après chaque changement, les overlays positionnés en px sont resynchronisés (`_updateRobinetPosition`, `_updateLabelVolume`, `_updateBtnsPosition`, `_updateAmidonPosition`).
 
@@ -603,14 +682,25 @@ Après chaque changement, les overlays positionnés en px sont resynchronisés (
 
 ### Layout des graphes (`_applyChartsLayout`)
 
-| Mode | Toggle pH | Toggle n | Affichage |
-|---|---|---|---|
-| colorimétrique / conductimétrique | (masqué) | off | zone vide |
-| colorimétrique / conductimétrique | (masqué) | on  | n=f(V) plein écran |
-| pH-métrique | on  | off | pH=f(V) plein écran |
-| pH-métrique | off | on  | n=f(V) plein écran |
-| pH-métrique | on  | on  | pH (haut) + n (bas), 50/50 |
-| pH-métrique | off | off | zone vide |
+La courbe de mesure (pH ou σ) n'existe pas en colorimétrie ; les quantités sont disponibles partout.
+
+| Courbe de mesure | Quantités | Affichage |
+|---|---|---|
+| on | off | courbe seule |
+| off | on | n=f(V) seul |
+| on | on | courbe (haut) + n (bas), à parts égales |
+| off | off | bécher agrandi s'il est allumé, sinon « Choisir ce qu'il faut afficher » |
+
+### Agencement selon la fenêtre (`style.css`)
+
+| Fenêtre | Disposition |
+|---|---|
+| Large, ou basse | Trois colonnes : montage, zone centrale, panneau |
+| ≤ 1033 px de large et ≥ 701 px de haut | Montage au-dessus de la zone centrale, panneau à droite |
+| ≤ 500 px de large | Tout empilé, la page défile |
+
+Sous 700 px puis 500 px de haut, les espacements se resserrent. Saisies en 16 px au doigt
+sur téléphone, sinon l'iPhone zoome.
 
 ---
 
@@ -624,14 +714,14 @@ La zone de virage est affichée sur le graphe pH=f(V) comme un bandeau de couleu
 
 ## Mode "représentation des espèces chimiques" — détails
 
-Mode commun aux trois sous-modes du mode Titrage (colorimétrique, pH-métrique, conductimétrique). Activable via le bouton `#btn-toggle-especes` dans la section Options du panneau droit.
+Mode commun aux trois sous-modes du mode Titrage (colorimétrique, pH-métrique, conductimétrique). Activable via le bouton `#btn-toggle-especes` de la barre « Affichage ».
 
 ### Principe
 
 - Sphères colorées (rayon fixe `1.2` unités SVG) animées d'un mouvement brownien dans la burette (`#especes-burette`) et le bécher (`#especes-becher`), réutilisant les `clipPath` existants `#burette-interieur` et `#becher-interieur`.
 - Couleurs depuis `MOL_COLORS` et `MOL_BORDER_COLORS` (`data.js`), partagées avec le mode Principe.
 - Calibration : `N_TITRE_INIT = 20` sphères de titré au départ ; nombre de sphères de titrant à l'équivalence = `N_TITRE_INIT × coeffTitrant/coeffTitre`. D'où `V_par_sphère_titrant = Veq / N_titrant_eq` (mL).
-- À chaque versement, comparaison entre `state.titrageVverse` et `_especesVverseRef` : pour chaque quantum franchi, une sphère de titrant (et ses spectateurs au prorata de `coeffTitrant`) est mise en file d'éjection (cap `MAX_EJECT_PER_FRAME = 3` par frame).
+- À chaque versement, comparaison entre `state.titrageVverse` et `_especesVverseRef` : pour chaque quantum franchi, une sphère de titrant (et ses spectateurs au prorata de `coeffTitrant`) descend (au plus `MAX_TRANCHES_DESCENTE_PAR_FRAME` tranches par image).
 - Une sphère éjectée descend verticalement le long du filet (`x = 88.668`, vitesse `85` SVG/s) jusqu'à la surface du liquide bécher.
 - Une fois dans le bécher, une sphère de **titrant** cherche la sphère de **titré** la plus proche : les deux passent en `state='migration'` (easing `easeInOut`, durée `0.45 s`). Au contact (distance < 2R), suppression des deux et création des sphères-produits (`round(e.coeff / coeffTitre)` par produit) à la position de contact, avec `state='flash'` pendant `0.25 s` (opacité modulée).
 - Une sphère de titrant qui n'a pas de titré disponible (excès) reste en brownien dans le bécher.
@@ -639,7 +729,7 @@ Mode commun aux trois sous-modes du mode Titrage (colorimétrique, pH-métrique,
 
 ### Légende
 
-Section repliable `#especes-legende-section` intégrée à `#burette-box` (apparaît seulement quand le mode est actif). Pour chaque espèce : `[checkbox] [pastille colorée] [formule]`. Reconstruite à chaque changement de réaction ou de type de titrage.
+Section `#especes-legende-section`, sur une ou deux colonnes, intégrée à `#burette-box` (apparaît seulement quand le mode est actif). Pour chaque espèce : `[checkbox] [pastille colorée] [formule]`. Reconstruite à chaque changement de réaction ou de type de titrage.
 
 ### État
 
@@ -650,7 +740,6 @@ Section repliable `#especes-legende-section` intégrée à `#burette-box` (appar
 | `_especesSpheres` | Tableau plat des sphères vivantes |
 | `_especesVparSphere` | mL de titrant par sphère (recalculé à chaque init) |
 | `_especesVverseRef` | Dernier V_versé pris en compte pour la sync |
-| `_especesEjectQueue` | File d'attente des sphères à éjecter |
 | `_especesNextId` | Compteur d'uid pour les `<circle>` |
 
 ### Constantes
@@ -738,7 +827,7 @@ en sphères, pour rester cohérent avec `_creerTrancheSpheres` :
 | `_initEspeces()` | (Re)init `titrageEspecesVisible`, recalcule `_especesVparSphere`, vide les sphères |
 | `_genererSpheres()` | Génère titré + spectateurs initiaux dans le bécher et titrant + spectateurs dans la burette |
 | `_syncSpheresAvecVerse()` | Compare `titrageVverse` à `_especesVverseRef` et enfile les éjections |
-| `_especesEjecterSphere(item)` | Sélectionne la sphère la plus basse en burette et l'amorce en `state='descente'` |
+| `_especesAmorcerDescenteTranche(paquetId)` | Fait descendre ensemble toutes les sphères d'une tranche de titrant |
 | `_especesChercherTitre(sT, id)` | Sphère de titré la plus proche en `state='brownien'` |
 | `_especesReaction(sT, sR)` | Supprime titrant+titré, crée les produits (état flash) |
 | `_animEspeces(ts)` | Boucle RAF principale : dispatch selon `state` |
@@ -764,7 +853,7 @@ en sphères, pour rester cohérent avec `_creerTrancheSpheres` :
 |---|---|
 | `#especes-burette` | Groupe SVG des sphères de la burette (clippé) |
 | `#especes-becher` | Groupe SVG des sphères du bécher (clippé) |
-| `#btn-toggle-especes` | Bouton toggle dans la section Options |
+| `#btn-toggle-especes` | Bouton de la barre « Affichage » |
 | `#especes-legende-section` | Conteneur de la légende dans `#burette-box` |
 | `#especes-legende-list` | Liste des espèces avec checkboxes |
 
@@ -772,15 +861,13 @@ en sphères, pour rester cohérent avec `_creerTrancheSpheres` :
 
 ## Zoom bécher + graphes
 
-`toggleZoomBecher()` affiche `#zoom-becher-panel` (fond plein de `#titrage-charts-zone`) **sans toucher aux graphes** : zoom et graphes sont indépendants. Quand le zoom est actif, la classe `.avec-zoom` est posée sur `#titrage-charts-zone` et les panneaux graphes passent en incrustation (`position:absolute`), **ancrés sur le rectangle réel du SVG de zoom** (variables `--zx/--zy/--zw/--zh` posées par `_syncZoomOverlayVars`, rafraîchies par un `ResizeObserver`) : de 37,5 % à 98,5 % de la largeur du schéma (juste à droite du bécher), et en hauteur jusqu'à `--zbas` (juste au-dessus du boîtier de mesure : 0,70 en pH-métrie, 0,635 en conductimétrie, 0,70 en colorimétrie (pas d'appareil, mais même hauteur pour ne pas étirer le graphe) — fractions du viewBox du zoom, posées par `_syncZoomOverlayVars`, rappelée par `_applyChartsLayout`). Si pH/σ **et** n sont affichés, `_applyChartsLayout` ajoute `.deux-graphes` : ils sont empilés à parts égales. En incrustation :
-- la barre `#ph-analysis-btns` devient une liste déroulante ouverte par le petit bouton « Outils ▾ » (`#btn-outils-ph`), et la légende du graphe n une liste ouverte par « Légende ▾ » (`#btn-legende-n`) — `toggleMenuGraphe(id)`, un seul menu ouvert à la fois, clic extérieur = fermeture ;
-- `_chartCompact()` (graph.js) bascule les trois graphes en marges compactes `_compactPads()` : une seule ligne en haut (titre Y + unité sur la même ligne, `_drawYTitleCompact`, hauteur ≥ petit bouton de menu), une seule ligne en bas (titre « V versé (mL) » calé à droite sur la ligne des graduations, `_drawXAxisCompact`, graduations qui le chevauchent omises), padL/padR minimaux ; police proportionnelle au cadre `_compactFs(dim)` = 0,07 × min(W, H) bornée à [11, 18] px (titres : +1 px), pour suivre la taille du cadre du portable à la projection ; petits boutons et listes en `clamp()` jusqu'à 30 px de haut / 16–18 px de texte ; axe pH en 0/7/14 si le graphe est trop bas pour 8 étiquettes ; badge de zoom dans le coin haut droit du tracé, sans l'indice « Molette : zoom » ; `_updateGraphBtnsSize` ne rogne plus les boutons. Le câble sonde → appareil peut être masqué, le bécher et l'appareil restent visibles.
+`toggleZoomBecher()` affiche `#zoom-becher-panel` (fond plein de `#titrage-charts-zone`) **sans toucher aux graphes** : zoom et graphes sont indépendants. Quand le zoom est actif, la classe `.avec-zoom` est posée sur `#titrage-charts-zone` et les panneaux graphes passent en incrustation (`position:absolute`), **ancrés sur le rectangle réel du SVG de zoom** (variables `--zx/--zy/--zw/--zh` posées par `_syncZoomOverlayVars`, rafraîchies par un `ResizeObserver`) : de 37,5 % à 98,5 % de la largeur du schéma (juste à droite du bécher), et en hauteur jusqu'à `--zbas` (juste au-dessus du boîtier de mesure : 0,70 en pH-métrie, 0,635 en conductimétrie, 0,70 en colorimétrie (pas d'appareil, mais même hauteur pour ne pas étirer le graphe) — fractions du viewBox du zoom, posées par `_syncZoomOverlayVars`, rappelée par `_applyChartsLayout`). Si pH/σ **et** n sont affichés, `_applyChartsLayout` ajoute `.deux-graphes` : ils sont empilés à parts égales. Au-delà de 850 px disponibles (`.incrustation-large`), ils passent côte à côte. Empilés, ils ne descendent jamais sous une hauteur lisible : `#zoom-becher-panel` a une hauteur minimale et la zone défile. Seul, sans appareil ni graphe, le bécher agrandi est centré.
+
+Les outils et la légende suivent la même règle qu'en grand (`_rangerTete`) : sur la ligne de titre s'ils tiennent, sinon dans un menu (`toggleMenuGraphe(id)`, un seul ouvert à la fois, clic extérieur = fermeture). Le câble de la sonde peut être masqué, le bécher et l'appareil restent visibles.
 
 ---
 
 ## Hors-scope
 
 - Polyacides / acides faibles avec plusieurs pKa.
-- Titrage d'une base par un acide.
 - Export des données graphes (CSV / image).
-- Historique des mesures (tableau de points).
