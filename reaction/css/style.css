@@ -741,3 +741,22 @@ body:has(.btn-quitter-test) #btn-panneau { display: none; }
 @media (min-width: 501px) and (max-width: 900px) {
   body.sans-panneau #equation-zone { padding-left: 166px; padding-right: 40px; }
 }
+/* Petit écran couché : colonne des titres moins large, boutons − et + sans recouvrement */
+@media (min-width: 501px) and (max-width: 900px) {
+  #reaction-table :is(th.col-adv, td.td-adv) { width: 20% !important; }
+  .qty-cell-unit, .pred-widget-unit { display: none; }
+  .qty-cell-row, .pred-widget-row { gap: 1px; }
+  .qty-cell-btn, .pred-widget-btn { width: 20px; height: 24px; }
+  .qty-cell-input, .pred-widget-input { width: 22px; height: 24px; padding: 0; }
+}
+@media (max-width: 560px) {
+  .pred-widget-unit { display: none; }
+  .pred-widget-row, .qty-cell-row { gap: 0; }
+  .pred-widget-btn { width: 20px; height: 26px; }
+  .pred-widget-input { width: 20px; height: 26px; padding: 0; }
+  #reaction-table tr.row-qty td, #reaction-table tfoot tr.pred-row td { padding-left: 0; padding-right: 0; }
+}
+@media (min-width: 501px) and (max-width: 560px) {
+  .qty-cell-btn, .pred-widget-btn { width: 17px; }
+  .qty-cell-input, .pred-widget-input { width: 19px; }
+}

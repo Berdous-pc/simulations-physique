@@ -1084,5 +1084,16 @@ body.sans-panneau #panel { display: none; }
 }
 
 /* ── Réglages propres à cette page ── */
-/* Pendant le test, les réponses sont dans le panneau : il reste ouvert */
+/* Pendant le test, le panneau reste ouvert : il porte « Quitter le test » */
 body.test #btn-panneau { display: none; }
+/* Téléphone tenu droit : le panneau se réduit à ce qui sert pendant le test
+   (la comparaison pour le thème « Stabilité »), la place va aux réponses */
+@media (max-width: 500px) {
+  body.test main { grid-template-rows: minmax(0, 1fr) auto; }
+  body.test #left-col { height: auto; }
+  body.test #atom-zone { min-height: 190px; }
+  body.test #panel { max-height: 42vh; }
+  body.test .panel-tete, body.test #panel-body .sep { display: none; }
+  body.test #panel-body > .panel-section:has(.section-title) { display: none; }
+  body.test-stab #panel-body > .panel-section:has(#btn-comparer) { display: block; }
+}
