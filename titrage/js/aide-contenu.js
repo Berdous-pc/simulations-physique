@@ -44,7 +44,7 @@ function reglerPrincipeAide(r) {
   choisirAide('sel-reaction', r.rxn, onReactionChange);
   document.getElementById('qty-titre-val').value = r.n;
   _applyQteTitre(r.n);
-  while (state.comparaisonMode !== r.comparaison) cycleComparaison();
+  choisirComparaison(r.comparaison);
   requestAnimationFrame(fixAndRedraw);
 }
 

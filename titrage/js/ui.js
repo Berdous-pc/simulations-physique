@@ -37,21 +37,16 @@ function buildThead() {
   };
 
   const thLabel = mkTh(trad('Molécule'), 'col-label');
-  thLabel.style.width = '150px';
   row.appendChild(thLabel);
 
-  // titrant et titré : chacun 25% de la largeur restante, produit 50%
-  // On pose width en % sur chaque th — table-layout:fixed les respecte
+  // Largeurs des colonnes : cf. style.css (table-layout: fixed suit les en-têtes)
   const thTitrant = mkTh(trad('Réactif titrant — {a}', { a: rxn.titrant.formula }), 'col-titrant sep-tp');
-  thTitrant.style.width = '25%';
   row.appendChild(thTitrant);
 
   const thTitre = mkTh(trad('Réactif titré — {a}', { a: rxn.titre.formula }), 'col-titre sep-tp');
-  thTitre.style.width = '25%';
   row.appendChild(thTitre);
 
   const thProduit = mkTh(trad('Produits — {a} + {b}', { a: rxn.produits[0].formula, b: rxn.produits[1].formula }), 'col-produit');
-  thProduit.style.width = '50%';
   row.appendChild(thProduit);
 }
 
@@ -76,6 +71,13 @@ function buildTbody() {
   tbody.appendChild(tr);
 }
 
+/** « intitulé n(X) = 4 mol » : la valeur passe entière à la ligne ; si la colonne est
+ *  trop étroite, coupure avant le signe égal (jamais de « mol » ni de « : » isolé). */
+function _ligneQte(intitule, symbole, formule, n) {
+  return `${intitule.replace(' :', '\u00a0:')} <span class="valeur-qte"><span class="formule">${symbole}(${formule})</span> ${_egalMol(n)}</span>`;
+}
+function _egalMol(n) { return `<span class="formule">= ${n} mol</span>`; }
+
 function buildTfoot() {
   invalidateGeomCache();
   const rxn   = TITRAGE_REACTIONS[state.rxnIdx];
@@ -88,7 +90,6 @@ function buildTfoot() {
   // Colonne label
   const tdLbl = document.createElement('td');
   tdLbl.className = 'td-label';
-  tdLbl.style.width = '150px';
   tdLbl.innerHTML = `<span id="foot-avancement">x = 0 mol</span>`;
   tr.appendChild(tdLbl);
 
@@ -96,15 +97,15 @@ function buildTfoot() {
   const tdTit = document.createElement('td');
   tdTit.className = 'td-titrant sep-tp';
   tdTit.id = 'foot-titrant';
-  tdTit.innerHTML = `${trad('Quantité introduite :')} n(${rxn.titrant.formula}) = 0 mol`;
+  tdTit.innerHTML = _ligneQte(trad('Quantité introduite :'), 'n', rxn.titrant.formula, 0);
   tr.appendChild(tdTit);
 
   // Colonne titré
   const tdTitre = document.createElement('td');
   tdTitre.className = 'td-titre sep-tp';
   tdTitre.id = 'foot-titre';
-  tdTitre.innerHTML = `${trad('Quantité initiale :')} nᵢ(${rxn.titre.formula}) = ${state.niTitre} mol<br>`
-                    + `${trad('Quantité restante :')} n(${rxn.titre.formula}) = ${state.niTitre} mol`;
+  tdTitre.innerHTML = _ligneQte(trad('Quantité initiale :'), 'nᵢ', rxn.titre.formula, state.niTitre) + '<br>'
+                    + _ligneQte(trad('Quantité restante :'), 'n', rxn.titre.formula, state.niTitre);
   tr.appendChild(tdTitre);
 
   // Colonne produits (comparaison)
@@ -128,13 +129,13 @@ function updateTableFoot() {
 
   const tdTit = document.getElementById('foot-titrant');
   if (tdTit) {
-    tdTit.innerHTML = `${trad('Quantité introduite :')} n(${rxn.titrant.formula}) = ${state.nTitrantInjecte} mol`;
+    tdTit.innerHTML = _ligneQte(trad('Quantité introduite :'), 'n', rxn.titrant.formula, state.nTitrantInjecte);
   }
 
   const tdTitre = document.getElementById('foot-titre');
   if (tdTitre) {
-    tdTitre.innerHTML = `${trad('Quantité initiale :')} nᵢ(${rxn.titre.formula}) = ${state.niTitre} mol<br>`
-                      + `${trad('Quantité restante :')} n(${rxn.titre.formula}) = ${state.nTitreRestant} mol`;
+    tdTitre.innerHTML = _ligneQte(trad('Quantité initiale :'), 'nᵢ', rxn.titre.formula, state.niTitre) + '<br>'
+                      + _ligneQte(trad('Quantité restante :'), 'n', rxn.titre.formula, state.nTitreRestant);
   }
 
   rebuildCmpRow();
@@ -145,8 +146,6 @@ function updateTableFoot() {
 /* ══════════════════════════════════════════════════════════════════════════
    COMPARAISON
 ══════════════════════════════════════════════════════════════════════════ */
-const CMP_LABELS = [trad('Non'), trad('Comparaison brute'), trad('Comparaison avec coeff. stœch.')];
-
 function rebuildCmpRow() {
   const tdProd = document.getElementById('foot-produit');
   if (!tdProd) return;
@@ -176,24 +175,25 @@ function rebuildCmpRow() {
   if (state.comparaisonMode === 1) {
     // Comparaison brute : n(A) vs ni(B) — sans coefficients
     const op = nA < niB ? '<' : nA > niB ? '>' : '=';
-    tdProd.innerHTML = `n(${rxn.titrant.formula}) = ${nA} mol &nbsp;<strong>${op}</strong>&nbsp; nᵢ(${rxn.titre.formula}) = ${niB} mol` + equivMsg;
+    tdProd.innerHTML = `<span class="valeur-qte"><span class="formule">n(${rxn.titrant.formula})</span> ${_egalMol(nA)}</span> <strong class="cmp-signe">${op}</strong> <span class="valeur-qte"><span class="formule">nᵢ(${rxn.titre.formula})</span> ${_egalMol(niB)}</span>` + equivMsg;
   } else {
     // Mode 2 : avec coefficients stœchiométriques
     const ra = Number.isInteger(ratioA) ? ratioA : +ratioA.toFixed(3);
     const rb = Number.isInteger(ratioB) ? ratioB : +ratioB.toFixed(3);
     const op = ratioA < ratioB ? '<' : ratioA > ratioB ? '>' : '=';
-    const fracA = `<span class="cmp-frac"><span class="cmp-frac-num">n(${rxn.titrant.formula})</span><span class="cmp-frac-den">${a}</span></span> = ${ra} mol`;
-    const fracB = `<span class="cmp-frac"><span class="cmp-frac-num">nᵢ(${rxn.titre.formula})</span><span class="cmp-frac-den">${b}</span></span> = ${rb} mol`;
-    tdProd.innerHTML = `${fracA} &nbsp;<strong>${op}</strong>&nbsp; ${fracB}` + equivMsg;
+    const fracA = `<span class="valeur-qte"><span class="cmp-frac"><span class="cmp-frac-num">n(${rxn.titrant.formula})</span><span class="cmp-frac-den">${a}</span></span> ${_egalMol(String(ra).replace('.', I18n.virgule))}</span>`;
+    const fracB = `<span class="valeur-qte"><span class="cmp-frac"><span class="cmp-frac-num">nᵢ(${rxn.titre.formula})</span><span class="cmp-frac-den">${b}</span></span> ${_egalMol(String(rb).replace('.', I18n.virgule))}</span>`;
+    tdProd.innerHTML = `${fracA} <strong class="cmp-signe">${op}</strong> ${fracB}` + equivMsg;
   }
 }
 
-function cycleComparaison() {
-  state.comparaisonMode = (state.comparaisonMode + 1) % 3;
-  const lbl = document.getElementById('btn-comparaison-label');
-  if (lbl) lbl.textContent = CMP_LABELS[state.comparaisonMode];
-  const btn = document.getElementById('btn-comparaison');
-  if (btn) btn.classList.toggle('active', state.comparaisonMode > 0);
+/** mode : 0 = non, 1 = brute, 2 = avec les coefficients stœchiométriques */
+function choisirComparaison(mode) {
+  state.comparaisonMode = mode;
+  document.querySelectorAll('#grp-comparaison .btn').forEach((b, i) => {
+    b.classList.toggle('active', i === mode);
+    b.setAttribute('aria-pressed', i === mode);
+  });
   rebuildCmpRow();
   requestAnimationFrame(() => fixAndRedraw());
 }
@@ -811,7 +811,13 @@ function onReactionChange(val) {
 function updatePanelQtyLabel() {
   const rxn = TITRAGE_REACTIONS[state.rxnIdx];
   const lbl = document.getElementById('qty-panel-lbl');
-  if (lbl) lbl.textContent = `nᵢ(${rxn.titre.formula}) =`;
+  if (lbl) {
+    lbl.textContent = `nᵢ(${rxn.titre.formula}) =`;
+    // Longueur du texte : le style en déduit la taille, pour tenir sur la ligne
+    lbl.style.setProperty('--signes', lbl.textContent.length);
+  }
+  const nom = document.getElementById('nom-reaction');
+  if (nom) nom.textContent = rxn.label;
 }
 
 function changeQteTitre(delta) {
@@ -907,14 +913,7 @@ function togglePrediction() {
   btn.classList.toggle('active', state.predictionMode);
 
   // Remettre la comparaison sur "Non" quand on active le masque
-  if (state.predictionMode && state.comparaisonMode !== 0) {
-    state.comparaisonMode = 0;
-    const lbl = document.getElementById('btn-comparaison-label');
-    if (lbl) lbl.textContent = CMP_LABELS[0];
-    const btnCmp = document.getElementById('btn-comparaison');
-    if (btnCmp) btnCmp.classList.remove('active');
-    rebuildCmpRow();
-  }
+  if (state.predictionMode && state.comparaisonMode !== 0) choisirComparaison(0);
 
   updateTitreMask();
   if (!state.anim) fixAndRedraw();
@@ -981,12 +980,15 @@ function _updateQtyMask() {
   mask.innerHTML = `<span style="font-size:clamp(16px,2vw,28px);font-weight:900;color:#c07830;line-height:1;">?</span>`;
 }
 
+function _bloquerComparaison(bloque) {
+  document.querySelectorAll('#grp-comparaison .btn').forEach(b => { b.disabled = bloque; });
+}
+
 function _updateCmpMask() {
-  const mask   = document.getElementById('cmp-mask');
-  const btnCmp = document.getElementById('btn-comparaison');
+  const mask     = document.getElementById('cmp-mask');
   const disabled = state.predictionMode;
 
-  if (btnCmp) btnCmp.disabled = disabled;
+  _bloquerComparaison(disabled);
   if (!mask) return;
   if (!disabled) { mask.style.display = 'none'; return; }
   mask.style.display = 'flex';
@@ -1550,9 +1552,8 @@ function setTestUI(actif) {
   const btnPred = document.getElementById('btn-prediction');
   if (btnPred) btnPred.disabled = actif;
 
-  // Bouton comparaison bloqué (désactivé par predictionMode)
-  const btnCmp = document.getElementById('btn-comparaison');
-  if (btnCmp) btnCmp.disabled = actif;
+  // Comparaison bloquée (désactivée par predictionMode)
+  _bloquerComparaison(actif);
 
   // Bouton mode test → sortir
   const btnTest = document.getElementById('btn-test-mode');
@@ -1628,14 +1629,7 @@ function chargerReactionTest() {
     const btnPred = document.getElementById('btn-prediction');
     if (btnPred) btnPred.classList.add('active');
     // Désactiver la comparaison
-    if (state.comparaisonMode !== 0) {
-      state.comparaisonMode = 0;
-      const lbl = document.getElementById('btn-comparaison-label');
-      if (lbl) lbl.textContent = CMP_LABELS[0];
-      const btnCmp = document.getElementById('btn-comparaison');
-      if (btnCmp) btnCmp.classList.remove('active');
-      rebuildCmpRow();
-    }
+    if (state.comparaisonMode !== 0) choisirComparaison(0);
     requestAnimationFrame(updateTitreMask);
   }
 

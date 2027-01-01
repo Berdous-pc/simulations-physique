@@ -615,6 +615,16 @@ function getCanvasCellRect() {
 /* ══════════════════════════════════════════════════════════════════════════
    HAUTEUR CANVAS
 ══════════════════════════════════════════════════════════════════════════ */
+function _tableauEtroit() {
+  return document.getElementById('canvas-and-table').clientWidth < 560;
+}
+/** Espace entre deux molécules, en px : serré dans une case étroite ou basse. */
+function _ecartMolecules() {
+  if (document.getElementById('canvas-and-table').clientWidth < 360) return 3;
+  const cell = getCanvasCellRect();
+  return _tableauEtroit() || (cell && cell.h < 200) ? 4 : 8;
+}
+
 function fixCanvasRowHeight() {
   const wrap  = document.getElementById('canvas-and-table');
   const cell  = document.getElementById('canvas-cell');
@@ -628,10 +638,13 @@ function fixCanvasRowHeight() {
   if (tfoot && tfoot.style.display !== 'none') tfootH = tfoot.getBoundingClientRect().height;
   const fixedH = theadH + tfootH;
 
-  const MIN_CANVAS_CELL = Math.max(140, Math.round(window.innerHeight * 0.20));
+  // Tableau étroit : les colonnes perdent en largeur, la case gagne en hauteur
+  const partMin = _tableauEtroit() ? 0.30 : 0.20;
+  const MIN_CANVAS_CELL = Math.max(140, Math.round(window.innerHeight * partMin));
   const canvasCellH = Math.max(MIN_CANVAS_CELL, tableTargetH - fixedH);
   cell.style.height = canvasCellH + 'px';
-  wrap.style.height = (tableTargetH + 20) + 'px';
+  // Case au minimum : le tableau dépasse la hauteur visée, la zone de dessin le suit
+  wrap.style.height = Math.max(tableTargetH + 20, canvasCellH + fixedH + 36) + 'px';
   invalidateGeomCache();
 }
 
@@ -643,14 +656,14 @@ function fixCanvasRowHeight() {
 
 /**
  * Trouve le plus grand rayon r tel que `count` cercles tiennent dans (w × h).
- * Le rayon minimum retourné est 6px.
+ * Sous 6 px, uniquement si rien de plus grand ne tient.
  */
 function scaleForCircles(count, w, h, pad) {
   pad = pad || 8;
   if (count <= 0) return MOL_RADIUS;
   const availW = w - pad * 2;
   const availH = h - pad * 2;
-  for (let r = MOL_RADIUS * 2.5; r >= 6; r -= 0.5) {
+  for (let r = MOL_RADIUS * 2.5; r >= 2.5; r -= 0.5) {
     const cell = r * 2 + pad;
     if (cell > availW) continue;
     const cols = Math.max(1, Math.floor(availW / cell));
@@ -703,7 +716,7 @@ function initFixedPositions() {
   const cellRect = getCanvasCellRect();
   if (!cellRect || rects.length === 0 || cellRect.h < 20) return false;
 
-  const PAD = 8;
+  const PAD = _ecartMolecules();
   const hasCls = (r, c) => r.cls && r.cls.split(' ').includes(c);
   const colTitrant = rects.find(r => hasCls(r, 'col-titrant'));
   const colTitre   = rects.find(r => hasCls(r, 'col-titre'));
@@ -749,7 +762,7 @@ function computeLayout() {
   if (cellRect.h < 20) return null;
 
   const rxn = TITRAGE_REACTIONS[state.rxnIdx];
-  const PAD = 8;
+  const PAD = _ecartMolecules();
 
   // Les rects correspondent aux colonnes du thead :
   // 0 = label, 1 = titrant, 2 = titre, 3 = produit

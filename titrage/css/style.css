@@ -99,6 +99,8 @@ main {
   padding: 10px 0 8px;
   width: 100%;
   overflow: visible;
+  container-type: inline-size;
+  container-name: tableau;
 }
 
 #titre-mask {
@@ -186,10 +188,10 @@ main {
   overflow: hidden; white-space: normal; word-break: break-word; line-height: 1.2;
 }
 #titrage-table thead th:last-child { border-right: none; }
-#titrage-table thead th.col-label   { background: #f5f0e8; color: #7a8a96; width: 180px; }
-#titrage-table thead th.col-titrant { background: #e8f0fb; color: #2a6aaa; }
-#titrage-table thead th.col-titre   { background: #fef0e4; color: #c05820; }
-#titrage-table thead th.col-produit { background: #e8f5ee; color: #2a8a50; }
+#titrage-table thead th.col-label   { background: #f5f0e8; color: #7a8a96; width: clamp(64px, 17cqw, 150px); }
+#titrage-table thead th.col-titrant { background: #e8f0fb; color: #2a6aaa; width: 25%; }
+#titrage-table thead th.col-titre   { background: #fef0e4; color: #c05820; width: 25%; }
+#titrage-table thead th.col-produit { background: #e8f5ee; color: #2a8a50; width: 50%; }
 #titrage-table thead th.sep-tp      { border-right: 2px solid #b0a898; }
 
 /* ── Ligne molécules (canvas) ── */
@@ -222,6 +224,17 @@ main {
 #titrage-table tfoot td.td-titre   { background: #fef0e4; color: #c05820; }
 #titrage-table tfoot td.td-produit { background: #e8f5ee; color: #2a8a50; }
 #titrage-table tfoot td.sep-tp     { border-right: 2px solid #b0a898; }
+
+/* Tableau étroit (téléphone) : toute la largeur, réactifs élargis aux dépens des produits */
+@container tableau (max-width: 559px) {
+  #titrage-table { width: 98%; }
+  #titrage-table thead th.col-titrant, #titrage-table thead th.col-titre { width: 31%; }
+  #titrage-table thead th.col-produit { width: 38%; }
+  #titrage-table thead th, #titrage-table tfoot td { padding-left: 3px; padding-right: 3px; }
+  #titrage-table tr.row-canvas td.td-label { font-size: 9.5px; }
+}
+#titrage-table .valeur-qte { display: inline-block; }
+.cmp-signe { margin: 0 0.35em; }
 
 /* Ligne comparaison dans tfoot */
 #titrage-table tfoot tr.cmp-row td {
@@ -471,13 +484,12 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .btn-toggle-one.active { background: #fde8c8; color: #a04010; border-color: #d08040; font-weight: 700; }
 /* Ancre du masque #cmp-mask posé sur le bouton Comparaison */
 #cmp-btn-wrap { position: relative; }
-#btn-comparaison { line-height: 1.3; text-align: center; }
-#btn-comparaison #btn-comparaison-label { font-size: clamp(10px, 1vw, 12px); font-style: italic; font-weight: 700; display: block; margin-top: 2px; }
+/* Trois choix sur une ligne : le texte suit la largeur du panneau */
+#cmp-btn-wrap { container-type: inline-size; container-name: cmp; }
+#grp-comparaison .btn { font-size: clamp(11px, 5.6cqw, 14px); padding: 7px 2px; white-space: nowrap; }
 
-.reaction-select {
-  width: 100%; padding: 7px 8px; border: 1px solid #c8c0b4; border-radius: 5px;
-  font-size: clamp(12px, 1.15vw, 14px); background: #fff; color: #2c3e50; font-family: inherit; cursor: pointer;
-}
+#liste-reaction:has(:disabled) { opacity: 0.6; }
+#liste-reaction select:disabled { cursor: not-allowed; }
 
 /* Widget quantité titré dans le panel */
 #qty-titre-wrap {
@@ -488,10 +500,10 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
   container-name: qty;
 }
 .qty-panel-widget {
-  display: flex; flex-direction: row; align-items: center; gap: clamp(4px, 2cqw, 10px); flex-wrap: nowrap; width: auto;
+  display: flex; flex-direction: row; align-items: center; gap: clamp(3px, 2cqw, 10px); flex-wrap: wrap; width: auto;
 }
 .qty-panel-label {
-  font-size: clamp(11px, 7.6cqw, 32px); font-weight: 700; color: #c05820; white-space: nowrap; flex-shrink: 0;
+  font-size: clamp(11px, min(7.6cqw, calc(66cqw / var(--signes, 7))), 32px); font-weight: 700; color: #c05820; white-space: nowrap; flex-shrink: 0;
 }
 .qty-panel-row {
   display: flex; align-items: center; gap: clamp(2px, 1.5cqw, 8px); flex-shrink: 0;
@@ -515,7 +527,8 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .qty-cell-unit { font-size: clamp(11px, 7.6cqw, 32px); color: #5a6a78; white-space: nowrap; flex-shrink: 0; }
 
 /* ── Slider vitesse ── */
-.speed-slider-wrap { display: flex; flex-direction: column; gap: 4px; }
+.speed-slider-wrap { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.speed-slider-wrap label { font-size: clamp(12px, 1.2vw, 14px); font-weight: 600; color: #2c3e50; }
 .speed-slider {
   -webkit-appearance: none; appearance: none;
   width: 100%; height: 6px; border-radius: 3px;
@@ -608,18 +621,17 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 .btn-test-green { background: #2a8a50; color: #fff; }
 .btn-test-green:hover { background: #1a7040; }
 
-/* Barre de progression (dans #equation-zone, position absolute) */
+/* Progression du test : une ligne au-dessus de l'équation, jamais par-dessus */
 #test-progress-bar {
   display: none;
-  position: absolute;
-  left: 14px; top: 50%; transform: translateY(-50%);
-  font-size: 21px; font-weight: 700; color: #4a2a8a;
+  gap: 24px; justify-content: center;
+  margin-bottom: 6px;
+  font-size: clamp(13px, 1.5vw, 19px); font-weight: 700; color: #4a2a8a;
   line-height: 1.3;
-  pointer-events: none;
-  z-index: 10;
   white-space: nowrap;
 }
-#test-progress-bar.visible { display: block; }
+#test-progress-bar.visible { display: flex; }
+#equation-zone:has(#test-progress-bar.visible) { flex-direction: column; }
 
 /* Pop-up flottant saisie / résultat */
 #test-popup {
@@ -1933,6 +1945,8 @@ body.sans-panneau #btn-panneau svg { transform: scaleX(-1); }
 @media (max-height: 700px) {
   #titrage-equation-zone { --eq-max: 25; padding-top: 1px; padding-bottom: 1px; }
   .barre-afficher-rang   { padding-top: 4px; }
+  #section-principe .sep { margin: 5px 0; }
+  #section-principe .panel-section { margin-bottom: 6px; }
   #titrage-charts-zone   { padding-bottom: 7px; }
   .chart-panel           { padding-top: 4px; }
 }
@@ -1983,6 +1997,12 @@ body.sans-panneau #btn-panneau svg { transform: scaleX(-1); }
 
   #panel { overflow: visible; border-top: 1.5px solid #b0a898; font-size: 14px; }
   #panel-body { overflow: visible; }
+  /* Question du test : sur toute la largeur, et la page défile assez pour dégager les boutons */
+  #test-popup { right: 0; bottom: 10px; width: 94%; max-width: none; padding: 10px 12px; }
+  #test-popup-msg { font-size: 16px; }
+  #test-popup .btn-test-confirm { padding: 8px 18px; }
+  #popup-spacer { display: none; }
+  body:has(#test-popup.visible) main { padding-bottom: 150px; }
   #msg-annuler { position: fixed; bottom: 14px; }      /* visible aussi depuis les réglages */
 }
 

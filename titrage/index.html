@@ -473,14 +473,24 @@
 
         <div class="panel-section">
           <div class="section-title">Réaction de titrage</div>
-          <select class="reaction-select" id="sel-reaction" onchange="onReactionChange(this.value)"></select>
+          <!-- Comme pour la solution titrée : le nom s'écrit en entier, la liste
+               est posée dessus, transparente. -->
+          <div class="liste-nom" id="liste-reaction">
+            <div id="nom-reaction" aria-hidden="true"></div>
+            <select id="sel-reaction" aria-label="Réaction de titrage" onchange="onReactionChange(this.value)"></select>
+          </div>
         </div>
 
         <div class="sep"></div>
 
         <div class="panel-section">
-          <div class="section-title">Vitesse d'animation</div>
+          <div class="section-title">Actions</div>
+          <div class="btn-stack">
+            <button class="btn btn-primary" id="btn-avancer" onclick="avancerStep()">Augmenter l'avancement de 1 mol</button>
+            <button class="btn btn-raz" id="btn-raz" onclick="razPrincipe()">RAZ</button>
+          </div>
           <div class="speed-slider-wrap">
+            <label for="speed-slider">Vitesse d'animation</label>
             <input type="range" id="speed-slider" min="0" max="3" step="1" value="0" class="speed-slider">
             <div class="speed-labels" id="speed-labels">
               <span>×1</span><span>×2</span><span>×3</span><span>Instantané</span>
@@ -510,10 +520,14 @@
         <div class="sep"></div>
 
         <div class="panel-section">
-          <div class="section-title">Actions</div>
-          <div class="btn-stack">
-            <button class="btn btn-primary" id="btn-avancer" onclick="avancerStep()">Augmenter l'avancement de 1 mol</button>
-            <button class="btn btn-raz" id="btn-raz" onclick="razPrincipe()">RAZ</button>
+          <div class="section-title">Comparaison</div>
+          <div id="cmp-btn-wrap">
+            <div class="btn-group" id="grp-comparaison" role="group" aria-label="Comparaison">
+              <button class="btn btn-toggle-one active" aria-pressed="true"  onclick="choisirComparaison(0)">Non</button>
+              <button class="btn btn-toggle-one"        aria-pressed="false" onclick="choisirComparaison(1)">Brute</button>
+              <button class="btn btn-toggle-one"        aria-pressed="false" onclick="choisirComparaison(2)">Avec coefficients</button>
+            </div>
+            <div id="cmp-mask" style="display:none;"></div>
           </div>
         </div>
 
@@ -523,12 +537,6 @@
           <div class="section-title" data-repliable>Options</div>
           <div class="btn-stack">
             <button class="btn btn-toggle-one" id="btn-prediction" onclick="togglePrediction()">Cacher la quantité d'espèce titrée</button>
-            <div id="cmp-btn-wrap">
-              <button class="btn btn-toggle-one" id="btn-comparaison" onclick="cycleComparaison()">
-                Comparaison<br><span id="btn-comparaison-label">Non</span>
-              </button>
-              <div id="cmp-mask" style="display:none;"></div>
-            </div>
             <button class="btn btn-toggle-one" id="btn-show-one" onclick="toggleShowCoeffOne()">Afficher les coefficients 1</button>
           </div>
         </div>
