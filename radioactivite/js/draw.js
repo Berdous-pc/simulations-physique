@@ -68,6 +68,7 @@ function initCanvases() {
 ══════════════════════════════════════════════════ */
 
 function resizeCanvases() {
+  if (!continugraphCanvas) return;   // fenêtre redimensionnée avant la fin du chargement
   const dpr = window.devicePixelRatio || 1;
 
   const simArea = document.getElementById('sim-area');
