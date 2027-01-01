@@ -1075,13 +1075,13 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
    laisse toute la largeur à la scène, où apparaissent Pause et RAZ.
 ══════════════════════════════════════════════════════════════════ */
 
-#left-col  { position: relative; }   /* repère de la languette */
+main       { position: relative; }   /* repère de la languette */
 #anim-area { position: relative; }   /* repère de #commandes-scene */
 
 /* À 40 % de la hauteur : seul endroit du bord libre dans les trois onglets */
 #btn-panneau {
   position: absolute;
-  right: 0;
+  right: clamp(200px, 22vw, 300px);   /* largeur du panneau (cf. main) */
   top: 40%;
   z-index: 15;
   display: flex;
@@ -1115,41 +1115,50 @@ html:not(.sections-pretes) .section-title[data-repliable]:not([data-repliable="o
 }
 /* Vagues, graphe ouvert sur écran bas : un peu plus bas, sous les nombres de l'axe */
 @media (max-height: 500px) {
-  #left-col:not(.graph-hidden):has(.vagues-layout) #btn-panneau { top: 46%; }
+  #left-col:not(.graph-hidden):has(.vagues-layout) + #btn-panneau { top: 46%; }
 }
 body.sans-panneau #btn-panneau svg { transform: scaleX(-1); }
 body.sans-panneau main   { grid-template-columns: minmax(0, 1fr); }
 body.sans-panneau #panel { display: none; }
+body.sans-panneau #btn-panneau { right: 0; }
 
 /* ── Pause et RAZ dans la scène, panneau replié ──────
    Corde et Son : sous la box source, hors du canvas.
    Vagues : en bas à droite, la source étant posée sur le bassin. */
 #commandes-scene {
   display: none;
+  gap: 6px;
   position: absolute;
   left: 6px;
   bottom: 6px;
   z-index: 13;
-  background: rgba(255,255,255,0.93);
-  border: 1px solid #b9c1c9;
-  border-radius: 7px;
-  overflow: hidden;
 }
 body.sans-panneau #commandes-scene { display: flex; }
 #anim-area.vagues-layout #commandes-scene { left: auto; right: 20px; }   /* à l'écart de la languette */
+/* Mêmes couleurs que dans le panneau : Pause en orange, Reprendre en vert */
 #commandes-scene button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   padding: 0;
-  border: none;
-  background: transparent;
-  color: #3d4f5e;
+  border: 2px solid #fff;
+  border-radius: 9px;
+  box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+  background: #2a6aaa;
+  color: #fff;
   cursor: pointer;
   touch-action: manipulation;
+  transition: background 0.15s, transform 0.1s;
 }
+#commandes-scene button:hover  { background: #1a5a9a; }
+#commandes-scene button:active { transform: scale(0.94); }
+#commandes-scene button:focus-visible { outline: 2px solid #2a6aaa; outline-offset: 1px; }
+#commandes-scene #btn-scene-pause               { width: 56px; background: #c08020; }
+#commandes-scene #btn-scene-pause:hover         { background: #a06010; }
+#commandes-scene #btn-scene-pause.en-pause       { background: #2a8a50; }
+#commandes-scene #btn-scene-pause.en-pause:hover { background: #1a6a38; }
 /* Zone d'animation trop basse (téléphone couché, graphe ouvert) : plus de place
    sous la box source, les boutons passent sur la ligne des balises
    (classe posée par _applySourceScale, tube.js) */
@@ -1159,11 +1168,8 @@ body.sans-panneau #commandes-scene { display: flex; }
   left: calc(clamp(132px, 15vw, 212px) * var(--src-s) + 4px);
 }
 #anim-area.commandes-en-haut.src-hidden:not(.vagues-layout) #commandes-scene { left: 4px; }
-#anim-area.commandes-en-haut:not(.vagues-layout) #commandes-scene button { height: 30px; }
-#commandes-scene button + button { border-left: 1px solid #d8dde2; }
-#commandes-scene button:hover { background: #eaf1f7; }
-#commandes-scene button:focus-visible { outline: 2px solid #2a6aaa; outline-offset: -3px; }
-#commandes-scene svg { width: 18px; height: 18px; fill: currentColor; }
+#anim-area.commandes-en-haut:not(.vagues-layout) #commandes-scene button { height: 32px; }
+#commandes-scene svg { width: 20px; height: 20px; fill: currentColor; }
 #commandes-scene .ico-raz {
   fill: none;
   stroke: currentColor;
@@ -1174,6 +1180,50 @@ body.sans-panneau #commandes-scene { display: flex; }
 #btn-scene-pause .ico-lecture,
 #btn-scene-pause.en-pause .ico-pause { display: none; }
 #btn-scene-pause.en-pause .ico-lecture { display: inline; }
+
+/* ══════════════════════════════════════════════════════════════════
+   TÉLÉPHONE TENU DROIT
+   La scène en haut, le panneau en dessous sur toute la largeur. Entre les
+   deux, la languette devient une barre : repliée, la scène prend l'écran.
+══════════════════════════════════════════════════════════════════ */
+@media (max-width: 500px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 24px minmax(0, 1fr);
+  }
+  #left-col { height: 50vh; height: 50dvh; }
+  #left-col:not(.graph-hidden) { height: 66vh; height: 66dvh; }
+  body.sans-panneau main { grid-template-rows: minmax(0, 1fr) 24px; }
+  body.sans-panneau #left-col { height: auto; }
+
+  #btn-panneau {
+    position: relative;
+    right: auto;
+    top: auto !important;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    border: solid #c8c0b4;
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+  #btn-panneau::after { inset: -6px 0; }
+  #btn-panneau svg { width: 9px; height: 15px; transform: rotate(90deg); }   /* vers le bas : replier */
+  body.sans-panneau #btn-panneau svg { transform: rotate(-90deg); }
+
+  #anim-area { border-right: none; }
+  #anim-area:not(.vagues-layout) { grid-template-columns: calc(132px * var(--src-s)) minmax(0, 1fr); }
+  #anim-area.src-hidden:not(.vagues-layout) { grid-template-columns: 0 minmax(0, 1fr); }
+
+  /* Boutons du haut : toute la largeur, sur deux lignes dans Son */
+  #anim-area:not(.vagues-layout) #tube-top-btns { grid-column: 1 / -1; flex-wrap: wrap; }
+  .btn-tube-top { padding: 5px 8px; }
+
+  #panel { height: auto; min-height: 0; border-left: none; font-size: 14px; }
+  .panel-main-tab, #panel .param-row label, #panel .param-value,
+  #panel .btn-toggle-one, .btn-raz { font-size: 14px; }   /* pas la box source : trop étroite */
+  #panel .param-row input[type="range"] { min-height: 26px; }
+}
 
 /* ── Placeholder "À venir" ───────────────────────── */
 .coming-soon {

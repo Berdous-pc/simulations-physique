@@ -198,7 +198,7 @@ function scheduleResizeTube() {
 // Elle vaut exactement 1 dès que tout tient sans réduction — l'aspect grand
 // écran est alors celui d'origine au pixel près.
 
-var CMD_SCENE_H   = 50;     // hauteur de #commandes-scene, marges comprises (px)
+var CMD_SCENE_H   = 54;     // hauteur de #commandes-scene, marges comprises (px)
 var SRC_S_MIN     = 0.50;   // échelle minimale ; en dessous, la colonne est retirée
 var SRC_S_NOTITLE = 0.85;   // sous cette échelle, le titre « Source » est masqué
 
@@ -1320,6 +1320,10 @@ function _drawTubeRuler(ctx) {
     ctx.lineWidth   = 2;
     ctx.fillStyle   = RULER_COLOR;
 
+    // Tube étroit (téléphone tenu droit) : les nombres se toucheraient, on
+    // n'en écrit alors qu'un sur deux. Les traits restent tous là.
+    var unSurDeux = step / cmPerPx < ctx.measureText('40').width + 10;
+
     for (var cm = 0; cm <= xMaxCm + step * 0.01; cm += step) {
         var xc = sim.tubeLeft + cm / cmPerPx;
         if (xc > sim.tubeRight + 0.5) break;
@@ -1330,7 +1334,7 @@ function _drawTubeRuler(ctx) {
         ctx.stroke();
 
         // Label : "0" à l'origine, sinon valeur en cm
-        if (!labels) continue;
+        if (!labels || (unSurDeux && Math.round(cm / step) % 2)) continue;
         var lbl = cm === 0 ? '0' : cm.toFixed(0);
         if (labelFree(xc, ctx.measureText(lbl).width / 2))
             ctx.fillText(lbl, xc, yBase + tickMaj + 2);
