@@ -182,6 +182,7 @@
               <text xml:space="preserve" x="45.427" y="835.627"><tspan x="45.427" y="835.627">25</tspan></text>
             </g>
           </g>
+          <text id="becher-indicator" x="79.6" y="231.2">100 mL</text>
       </svg>
       <div id="robinet-cliquable" title="Hold down to open the tap" style="position:absolute;cursor:pointer;"></div>
       <div id="label-volume-verse">0.00 mL added</div>
@@ -190,22 +191,29 @@
       </div>
       <div id="burette-box">
         <div class="burette-box-title">Burette</div>
-        <button id="btn-reinit-titrage" class="schema-btn burette-box-btn-raz" onclick="reinitialiserTitrage()" title="Reset">↺ Reset</button>
-        <p class="burette-box-hint">Press the tap to empty the burette.</p>
-        <div class="burette-box-slider-wrap">
-          <label class="burette-box-slider-label">Flow rate</label>
-          <div class="speed-slider-wrap">
-            <input type="range" id="slider-debit" min="1" max="5" step="1" value="1" class="speed-slider debit-slider">
-            <div class="speed-labels" id="debit-labels">
-              <span class="active">×1</span><span>×2</span><span>×3</span><span>×4</span><span>×5</span>
-            </div>
-          </div>
-        </div>
+        <p class="burette-box-hint">Press the tap to add titrant.</p>
         <div class="burette-box-ajout-row">
           <button class="burette-box-btn-ajout" onclick="_verserVolume(0.5)">+ 0.5 mL</button>
           <button class="burette-box-btn-ajout" onclick="_verserVolume(1)">+ 1 mL</button>
         </div>
-        <button id="btn-vidage-auto" class="burette-box-btn-auto" onclick="toggleVidageAuto()">▶ Automatic delivery</button>
+        <div class="burette-box-auto-row">
+          <button id="btn-vidage-auto" class="burette-box-btn-auto" onclick="toggleVidageAuto()">▶ Automatic delivery</button>
+          <button id="btn-reinit-titrage" class="burette-box-btn-raz" onclick="reinitialiserTitrage()" title="Reset" aria-label="Reset">Reset</button>
+        </div>
+        <div class="burette-box-ligne" title="Flow rate">
+          <label for="slider-debit">Speed</label>
+          <input type="range" id="slider-debit" min="1" max="5" step="1" value="1" class="speed-slider" aria-label="Flow rate">
+          <span id="debit-valeur">×1</span>
+        </div>
+        <div class="burette-box-ligne" id="row-pas-acquisition">
+          <label for="sel-pas-acquisition">One point every</label>
+          <select id="sel-pas-acquisition" class="titrage-select" onchange="onPasAcquisitionChange(this.value)">
+            <option value="0.1">0.1 mL</option>
+            <option value="0.5">0.5 mL</option>
+            <option value="1.0" selected>1 mL</option>
+            <option value="2.0">2 mL</option>
+          </select>
+        </div>
         <div id="especes-legende-section" style="display:none;">
           <div class="especes-legende-title">Key to the species</div>
           <div class="especes-legende-body">
@@ -220,35 +228,53 @@
       <div id="titrage-equation-zone">
         <div id="titrage-equation-display"></div>
       </div>
+      <div id="barre-afficher">
+        <div class="barre-afficher-rang">
+          <span class="barre-afficher-titre">Display</span>
+          <button class="btn btn-toggle-one" id="btn-toggle-graph-ph" onclick="toggleGraphPH()" style="display:none;"><span class="nom-long">pH curve</span><span class="nom-court">pH</span></button>
+          <button class="btn btn-toggle-one" id="btn-toggle-graph-n" onclick="toggleGraphN()" title="Amounts in moles"><span class="nom-long">Amounts in moles</span><span class="nom-court">Amounts</span></button>
+          <button class="btn btn-toggle-one" id="btn-zoom-becher" onclick="toggleZoomBecher()" title="Enlarged beaker"><span class="nom-long">Enlarged beaker</span><span class="nom-court">Beaker</span></button>
+          <span class="barre-afficher-sep" id="sep-especes"></span>
+          <button class="btn btn-toggle-one" id="btn-toggle-especes" onclick="toggleEspeces()" title="Molecules and ions"><span class="nom-long">Molecules and ions</span><span class="nom-court">Molecules</span></button>
+          <button type="button" id="btn-panneau" onclick="basculerPanneau()" aria-expanded="true" title="Collapse the panel" aria-label="Collapse the panel"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="M1 1l4 4-4 4"/></svg></button>
+        </div>
+      </div>
       <div id="titrage-test-phe-msg" style="display:none;">
         pH at equivalence: pH<sub>E</sub> = <span id="titrage-test-phe-val">—</span>
       </div>
       <div id="titrage-charts-zone">
+        <p id="titrage-rien" style="display:none;">Choose what to display</p>
         <div id="titrage-chart-ph-panel" class="chart-panel" style="display:none;">
+          <div class="graphe-tete">
+          <span class="graphe-titre" id="titre-graphe-ph"></span>
           <button id="btn-outils-ph" class="btn-menu-compact" onclick="toggleMenuGraphe('ph-analysis-btns', event)"
                   title="Tools for analysing the graph">Tools ▾</button>
           <div id="ph-analysis-btns">
             <button class="ph-analysis-btn" id="btn-ph-cursor"
-                    onclick="togglePhCursor()" title="Free crosshair">+</button>
+                    onclick="togglePhCursor()" title="Read the coordinates of any point">Crosshair</button>
             <button class="ph-analysis-btn" id="btn-ph-indicateur"
-                    onclick="togglePhIndicateur()" disabled title="Colour the graph with the colours of the indicator">Indicator</button>
+                    onclick="togglePhIndicateur()" title="Colour the graph with the colours of the indicator">Transition range</button>
             <button class="ph-analysis-btn" id="btn-modeliser-courbe"
-                    onclick="toggleModelCourbe()" title="Join points">Join points</button>
+                    onclick="toggleModelCourbe()" title="Draw the theoretical curve">Theoretical curve</button>
             <button class="ph-analysis-btn" id="btn-tracer-droites"
-                    onclick="toggleTracerDroites()" style="display:none;" title="Draw lines">Draw lines</button>
+                    onclick="toggleTracerDroites()" style="display:none;" title="Draw two lines">Lines</button>
             <button class="ph-analysis-btn" id="btn-courbe-derivee"
-                    onclick="toggleCourbeDerivee()" disabled title="Derivative">Derivative</button>
+                    onclick="toggleCourbeDerivee()" title="Derivative dpH/dV">Derivative</button>
             <button class="ph-analysis-btn" id="btn-methode-tangentes"
-                    onclick="toggleMethodeTangentes()" disabled title="Tangents">Tangents</button>
+                    onclick="toggleMethodeTangentes()" title="Tangents">Tangents</button>
+          </div>
           </div>
           <div id="ph-reticule-tooltip"></div>
           <canvas id="titrage-chart-ph"></canvas>
         </div>
         <div id="titrage-chart-panel" class="chart-panel" style="display:none;">
+          <div class="graphe-tete">
+          <span class="graphe-titre" id="titre-graphe-n"></span>
           <button id="btn-legende-n" class="btn-menu-compact" onclick="toggleMenuGraphe('titrage-legende', event)"
                   title="Show / hide the key">Key ▾</button>
-          <canvas id="titrage-chart"></canvas>
           <div id="titrage-legende"></div>
+          </div>
+          <canvas id="titrage-chart"></canvas>
         </div>
         <div id="zoom-becher-panel" class="chart-panel" style="display:none;">
           <svg id="zoom-becher-svg" viewBox="68 169 135 110" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
@@ -273,41 +299,17 @@
           </svg>
         </div>
       </div>
-      <div id="titrage-test-panel" style="display:none;">
-        <div id="titrage-test-panel-header">
-          <span id="titrage-test-panel-title">📋 Results</span>
-          <span id="titrage-test-panel-minimize" title="Collapse / Enlarge">−</span>
-        </div>
-        <div id="titrage-test-panel-body">
-          <div class="titrage-test-row">
-            <label for="test-titrage-veq">Equivalence volume (mL)</label>
-            <input type="number" id="test-titrage-veq" step="0.1" min="0" placeholder="e.g. 12.5" />
-          </div>
-          <div class="titrage-test-row">
-            <label>Analyte concentration</label>
-            <div class="titrage-test-conc-row">
-              <span class="titrage-test-c">C =</span>
-              <input type="number" id="test-titrage-mantisse" step="0.1" min="0.1" max="9.9" placeholder="1.0" />
-              <span class="titrage-test-times">× 10</span>
-              <select id="test-titrage-exp">
-                <option value="-1">⁻¹</option>
-                <option value="-2" selected>⁻²</option>
-                <option value="-3">⁻³</option>
-                <option value="-4">⁻⁴</option>
-                <option value="-5">⁻⁵</option>
-              </select>
-              <span class="titrage-test-unit">mol/L</span>
-            </div>
-          </div>
-          <button class="titrage-test-btn-valider" onclick="validerReponseTestTitrage()">Check</button>
-          <div id="titrage-test-feedback"></div>
-          <div id="titrage-test-actions" style="display:none;">
-            <button class="titrage-test-btn-action btn-test-oui"   onclick="reessayerTestTitrage()">↻ Try again</button>
-            <button class="titrage-test-btn-action btn-test-oui"   onclick="autreTitrageTest()">⚙ Another titration</button>
-            <button class="titrage-test-btn-action btn-test-non"   onclick="quitterModeTestTitrage()">✕ Leave</button>
-          </div>
-        </div>
+      <div id="consigne-test" role="status" style="display:none;">
+        <strong>What to do</strong>
+        <ol id="consigne-test-etapes"></ol>
+        <button class="btn" onclick="fermerConsigneTest()">Got it</button>
       </div>
+      <svg id="fleche-consigne" aria-hidden="true" style="display:none;"><path class="trait"/><path class="pointe"/></svg>
+      <div id="msg-annuler" role="status" style="display:none;">
+        <span id="msg-annuler-texte"></span>
+        <button class="btn" onclick="annulerChangement()">Cancel</button>
+      </div>
+
     </div>
   </div>
   <div id="status-msg"></div>
@@ -354,14 +356,22 @@
 
         <div class="panel-section">
           <div class="section-title">Titration reaction</div>
-          <select class="reaction-select" id="sel-reaction" onchange="onReactionChange(this.value)"></select>
+          <div class="liste-nom" id="liste-reaction">
+            <div id="nom-reaction" aria-hidden="true"></div>
+            <select id="sel-reaction" aria-label="Titration reaction" onchange="onReactionChange(this.value)"></select>
+          </div>
         </div>
 
         <div class="sep"></div>
 
         <div class="panel-section">
-          <div class="section-title">Animation speed</div>
+          <div class="section-title">Actions</div>
+          <div class="btn-row" id="row-avancement">
+            <button class="btn btn-primary" id="btn-avancer" onclick="avancerStep()">Increase the extent by 1 mol</button>
+            <button class="btn btn-raz" id="btn-raz" onclick="razPrincipe()">Reset</button>
+          </div>
           <div class="speed-slider-wrap">
+            <label for="speed-slider">Animation speed</label>
             <input type="range" id="speed-slider" min="0" max="3" step="1" value="0" class="speed-slider">
             <div class="speed-labels" id="speed-labels">
               <span>×1</span><span>×2</span><span>×3</span><span>Instant</span>
@@ -385,106 +395,75 @@
             </div>
             <div id="qty-mask" style="display:none;"></div>
           </div>
-          <button class="btn btn-toggle-one" onclick="randomQteTitre()">Random value</button>
-        </div>
-
-        <div class="sep"></div>
-
-        <div class="panel-section">
-          <div class="section-title">Actions</div>
-          <div class="btn-stack">
-            <button class="btn btn-primary" id="btn-avancer" onclick="avancerStep()">Increase the extent by 1 mol</button>
-            <button class="btn btn-raz" id="btn-raz" onclick="razPrincipe()">Reset</button>
+          <div class="btn-row">
+            <button class="btn btn-toggle-one" id="btn-alea-qte" onclick="randomQteTitre()">Random</button>
+            <button class="btn btn-toggle-one" id="btn-prediction" onclick="togglePrediction()">Hide</button>
           </div>
         </div>
 
         <div class="sep"></div>
 
         <div class="panel-section">
-          <div class="section-title" data-repliable>Options</div>
-          <div class="btn-stack">
-            <button class="btn btn-toggle-one" id="btn-prediction" onclick="togglePrediction()">Hide the amount of analyte</button>
-            <div id="cmp-btn-wrap">
-              <button class="btn btn-toggle-one" id="btn-comparaison" onclick="cycleComparaison()">
-                Comparison<br><span id="btn-comparaison-label">Off</span>
-              </button>
-              <div id="cmp-mask" style="display:none;"></div>
+          <div class="section-title">Options</div>
+          <div class="sous-titre">Comparison</div>
+          <div id="cmp-btn-wrap">
+            <div class="btn-group" id="grp-comparaison" role="group" aria-label="Comparison">
+              <button class="btn btn-toggle-one active" aria-pressed="true"  onclick="choisirComparaison(0)">Off</button>
+              <button class="btn btn-toggle-one"        aria-pressed="false" onclick="choisirComparaison(1)">Simple</button>
+              <button class="btn btn-toggle-one"        aria-pressed="false" onclick="choisirComparaison(2)">With coefficients</button>
             </div>
-            <button class="btn btn-toggle-one" id="btn-show-one" onclick="toggleShowCoeffOne()">Show coefficients of 1</button>
+            <div id="cmp-mask" style="display:none;"></div>
           </div>
+          <button class="btn btn-toggle-one" id="btn-show-one" onclick="toggleShowCoeffOne()">Show coefficients of 1</button>
         </div>
 
         <div class="sep"></div>
         <div class="panel-section">
-          <button class="btn btn-test-mode" id="btn-test-mode" onclick="ouvrirConfirmTest()">⚙ Test mode</button>
+          <button class="btn btn-test-mode" id="btn-test-mode" onclick="ouvrirConfirmTest()">⚙ Test yourself</button>
         </div>
 
       </div>
       <div class="panel-main-section" id="section-titrage">
         <div class="panel-section">
-          <div class="section-title">Choosing the titration</div>
-
-          <div class="param-row">
-            <label for="sel-type-titrage">Type of titration</label>
-            <select id="sel-type-titrage" class="titrage-select">
-              <option value="colorimetrique" selected>Colour change</option>
-              <option value="phmetrique">pH</option>
-              <option value="conductimetrique">Conductivity</option>
-            </select>
-          </div>
-
-          <div class="param-row">
-            <label for="sel-rxn-titrage">Analyte solution</label>
-            <select id="sel-rxn-titrage" class="titrage-select" onchange="onTitrageRxnChange(this.value)"></select>
-          </div>
-
-          <div class="param-row">
-            <label>Titrant solution</label>
-            <span id="titrant-label">—</span>
+          <div class="section-title">Type of titration</div>
+          <div class="btn-group" id="grp-type-titrage">
+            <button class="btn btn-toggle-one active" id="btn-type-colorimetrique"   onclick="choisirTypeTitrage('colorimetrique')">Colour</button>
+            <button class="btn btn-toggle-one"        id="btn-type-phmetrique"       onclick="choisirTypeTitrage('phmetrique')">pH</button>
+            <button class="btn btn-toggle-one"        id="btn-type-conductimetrique" onclick="choisirTypeTitrage('conductimetrique')">Conductivity</button>
           </div>
         </div>
-
-        <div class="sep"></div>
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Settings</div>
-          <div class="param-row">
-            <label>C<sub>titrant</sub> (mol/L)</label>
-            <div class="conc-row">
-              <span class="conc-prefix">C =</span>
-                <input type="number" id="conc-titrante-mantisse" class="conc-mantisse" min="1" max="9.9" step="0.1" value="2.00">
-              <span class="conc-times">× 10</span>
-              <select id="conc-titrante-exp" class="conc-exp-sel">
-                <option value="-1">⁻¹</option>
-                <option value="-2" selected>⁻²</option>
-                <option value="-3">⁻³</option>
-                <option value="-4">⁻⁴</option>
-                <option value="-5">⁻⁵</option>
-              </select>
-              <span class="conc-unit">mol/L</span>
-            </div>
+        <div class="panel-section carte-solution carte-becher">
+          <div class="section-title">In the beaker: analyte</div>
+          <div class="liste-nom">
+            <div id="nom-titree" aria-hidden="true"></div>
+            <select id="sel-rxn-titrage" aria-label="Analyte solution" onchange="_changerReglage(() => onTitrageRxnChange(this.value))"></select>
           </div>
-          <div class="param-row" id="conc-titre-row">
-            <div id="conc-titre-maskable">
-              <label>C<sub>analyte</sub> (mol/L)</label>
+
+          <div id="conc-titre-maskable">
+            <div class="param-row param-ligne param-conc">
+              <label for="conc-titre-mantisse">Concentration <small>(mol/L)</small></label>
               <div class="conc-row">
-                <span class="conc-prefix">C =</span>
-                <input type="number" id="conc-titre-mantisse" class="conc-mantisse" min="1" max="9.9" step="0.1" value="1.00">
+                <input type="number" id="conc-titre-mantisse" class="conc-mantisse" min="1" max="9.99" step="0.1" value="5.00">
                 <span class="conc-times">× 10</span>
                 <select id="conc-titre-exp" class="conc-exp-sel">
                   <option value="-1">⁻¹</option>
-                  <option value="-2" selected>⁻²</option>
-                  <option value="-3">⁻³</option>
+                  <option value="-2">⁻²</option>
+                  <option value="-3" selected>⁻³</option>
                   <option value="-4">⁻⁴</option>
                   <option value="-5">⁻⁵</option>
                 </select>
-                <span class="conc-unit">mol/L</span>
               </div>
-              <div id="titrage-conc-mask" style="display:none;"></div>
             </div>
-            <button class="btn btn-toggle-one" id="btn-alea-titre" onclick="titrageConcAlea()">Random value</button>
+            <div id="titrage-conc-mask" style="display:none;"></div>
           </div>
-          <div class="param-row">
-            <label for="sel-v1">V<sub>1</sub> — analyte solution</label>
+          <div class="btn-row" id="row-conc-titre">
+            <button class="btn btn-toggle-one" id="btn-alea-titre" onclick="_changerReglage(titrageConcAlea)">Random</button>
+            <button class="btn btn-toggle-one" id="btn-cacher-titre" onclick="toggleCacherTitreTitrage()">Hide</button>
+            <div id="msg-alea-titre" role="status" style="display:none;">The titrant concentration has been adjusted too.</div>
+          </div>
+
+          <div class="param-row param-ligne">
+            <label for="sel-v1">Volume</label>
             <select id="sel-v1" class="titrage-select">
               <option value="5">5.00 mL</option>
               <option value="10">10.0 mL</option>
@@ -493,9 +472,8 @@
               <option value="50">50.0 mL</option>
             </select>
           </div>
-
-          <div class="param-row">
-            <label for="sel-veau">V<sub>water</sub> — distilled water</label>
+          <div class="param-row param-ligne">
+            <label for="sel-veau">Water added</label>
             <select id="sel-veau" class="titrage-select">
               <option value="0" selected>0 mL</option>
               <option value="10">10 mL</option>
@@ -505,35 +483,88 @@
               <option value="250">250 mL</option>
             </select>
           </div>
-          <div class="param-row becher-indicator-row">
-            <span id="becher-indicator" class="becher-indicator">Beaker used: 100 mL</span>
+        </div>
+        <div class="panel-section carte-solution carte-burette">
+          <div class="section-title">In the burette: titrant</div>
+          <div id="titrant-label">—</div>
+            <div class="param-row param-ligne param-conc">
+              <label for="conc-titrante-mantisse">Concentration <small>(mol/L)</small></label>
+              <div class="conc-row">
+                <input type="number" id="conc-titrante-mantisse" class="conc-mantisse" min="1" max="9.99" step="0.1" value="2.00">
+                <span class="conc-times">× 10</span>
+                <select id="conc-titrante-exp" class="conc-exp-sel">
+                  <option value="-1">⁻¹</option>
+                  <option value="-2" selected>⁻²</option>
+                  <option value="-3">⁻³</option>
+                  <option value="-4">⁻⁴</option>
+                  <option value="-5">⁻⁵</option>
+                </select>
+              </div>
+            </div>
+        </div>
+        <div id="panneau-test" style="display:none;">
+          <div class="panel-section">
+            <div class="section-title">Data</div>
+            <div class="test-solution test-titree">
+              <div class="test-nom" id="test-nom-titree"></div>
+              <div id="test-val-titree"></div>
+            </div>
+            <div class="test-solution test-titrante">
+              <div class="test-nom" id="test-nom-titrante"></div>
+              <div id="test-val-titrante"></div>
+            </div>
+            <div class="param-row param-ligne">
+              <label for="test-veau">Water added</label>
+              <select id="test-veau" class="titrage-select" onchange="changerEauTest(this.value)"></select>
+            </div>
+          </div>
+          <div class="panel-section" id="test-tableau">
+            <div class="section-title">Measurements
+              <span class="mes-actions">
+                <button type="button" id="btn-trier-mesures" onclick="trierMesures()" title="Sort the measurements by increasing volume">Sort</button>
+                <button type="button" id="btn-vider-mesures" onclick="viderMesures()">Clear</button>
+              </span>
+            </div>
+            <div class="mes-entete"><span>V (mL)</span><span id="mes-entete-y">pH</span></div>
+            <div id="mes-lignes" onkeydown="toucheMesures(event)"></div>
+          </div>
+
+          <div class="panel-section" id="test-reponses">
+            <div class="section-title">Answers</div>
+            <div class="test-champs">
+              <div class="param-row param-ligne">
+                <label for="test-titrage-veq">V<sub>eq</sub> <small>(mL)</small></label>
+                <input type="text" inputmode="decimal" autocomplete="off" id="test-titrage-veq" placeholder="e.g. 12.5">
+              </div>
+              <div class="param-row param-ligne">
+                <label for="test-titrage-mantisse">C <small>(mol/L)</small></label>
+                <div class="conc-row">
+                  <input type="text" inputmode="decimal" autocomplete="off" id="test-titrage-mantisse" class="conc-mantisse" placeholder="1.0">
+                  <span class="conc-times">× 10</span>
+                  <select id="test-titrage-exp" class="conc-exp-sel" aria-label="Power of ten">
+                    <option value="-1">⁻¹</option>
+                    <option value="-2" selected>⁻²</option>
+                    <option value="-3">⁻³</option>
+                    <option value="-4">⁻⁴</option>
+                    <option value="-5">⁻⁵</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div id="titrage-test-feedback" role="status"></div>
+            <button class="btn btn-primary" id="btn-test-valider" onclick="validerReponseTestTitrage()">Check</button>
+            <div class="btn-row" id="test-apres-erreur" style="display:none;">
+              <button class="btn btn-toggle-one" onclick="corrigerTestTitrage()">Correct it</button>
+              <button class="btn btn-toggle-one" onclick="voirReponseTestTitrage()">See the answer</button>
+            </div>
+            <div class="btn-row" id="titrage-test-actions" style="display:none;">
+              <button class="btn btn-toggle-one" onclick="reessayerTestTitrage()">↻ Try again</button>
+              <button class="btn btn-toggle-one" onclick="autreTitrageTest()">⚙ Another titration</button>
+            </div>
           </div>
         </div>
-
-        <div class="sep"></div>
-        <div class="panel-section">
-          <div class="section-title" data-repliable>Options</div>
-          <div class="param-row" id="row-pas-acquisition" style="display:none;">
-            <label for="sel-pas-acquisition">Volume between readings</label>
-            <select id="sel-pas-acquisition" class="titrage-select" onchange="onPasAcquisitionChange(this.value)">
-              <option value="0.1">0.1 mL</option>
-              <option value="0.5">0.5 mL</option>
-              <option value="1.0" selected>1.0 mL</option>
-              <option value="2.0">2.0 mL</option>
-            </select>
-          </div>
-          <div class="btn-stack">
-            <button class="btn btn-toggle-one" id="btn-toggle-graph-n" onclick="toggleGraphN()">Show amounts in moles</button>
-            <button class="btn btn-toggle-one active" id="btn-toggle-graph-ph" onclick="toggleGraphPH()" style="display:none;">Show the pH curve</button>
-            <button class="btn btn-toggle-one" id="btn-zoom-becher" onclick="toggleZoomBecher()">Zoom on beaker</button>
-            <button class="btn btn-toggle-one" id="btn-toggle-especes" onclick="toggleEspeces()">Show the chemical species</button>
-            <button class="btn btn-toggle-one" id="btn-cacher-titre" onclick="toggleCacherTitreTitrage()">Hide the analyte concentration</button>
-          </div>
-        </div>
-
-        <div class="sep"></div>
-        <div class="panel-section">
-          <button class="btn btn-test-mode" id="btn-test-titrage" onclick="ouvrirModalTestTitrage()">⚙ Test mode</button>
+        <div class="panel-section garde-test">
+          <button class="btn btn-test-mode" id="btn-test-titrage" onclick="ouvrirModalTestTitrage()">⚙ Test yourself</button>
         </div>
 
       </div>
@@ -555,6 +586,7 @@
 <script src="../../titrage/js/sim.js"></script>
 <script src="../../titrage/js/zoom.js"></script>
 <script src="../../titrage/js/graph.js"></script>
+<script src="../../titrage/js/mesures.js"></script>
 <script src="../../titrage/js/ui.js"></script>
 <script src="../../aide/aide.js"></script>
 <script src="../../titrage/js/aide-contenu.js"></script>

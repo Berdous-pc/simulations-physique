@@ -60,7 +60,7 @@ var CAPTURES_AIDE = [
     preparer() { reglerTitrageAide({ ...PH, n: true }); verser(15); },
     fleches: [[1, '#btn-toggle-graph-ph', 'haut'], [2, '#btn-toggle-graph-n', 'haut'], [3, '#btn-zoom-becher', 'haut'], [4, '#btn-toggle-especes', 'haut'], [5, '#btn-panneau', 'droite']] },
   { id: 'burette', largeur: 420, cadre: '#titrage-schema-zone', marge: 0, preparer() { reglerTitrageAide(PH); verser(6); }, attente: 500,
-    fleches: [[1, '#robinet-cliquable', 'gauche', 50], [2, '#label-volume-verse', 'haut', 40], [3, '.burette-box-btn-ajout:last-child', 'droite'], [4, '#btn-vidage-auto', 'gauche', 32], [5, '#btn-reinit-titrage', 'droite'], [6, '#slider-debit', 'gauche', 92], [7, '#sel-pas-acquisition', 'droite']] },
+    fleches: [[1, '#robinet-cliquable', 'gauche', 50], [2, '#label-volume-verse', 'haut', 40], [3, '.burette-box-btn-ajout:last-child', 'droite'], [4, '#btn-vidage-auto', 'gauche', 32], [5, '#btn-reinit-titrage', 'droite'], [6, 'label[for="slider-debit"]', 'gauche', 50], [7, '#sel-pas-acquisition', 'droite']] },
   { id: 'suivi-couleur', largeur: 700, cadre: '#sim-area-titrage', marge: 0, preparer() { reglerTitrageAide(DIIODE); verser(6); }, attente: 500,
     fleches: [[1, point(110, 655), 'gauche', 50], [2, '#btn-amidon', 'bas', 40], [3, point(640, 330), 'bas', 50], [4, '#titrage-legende', 'droite', 40]] },
   { id: 'suivi-ph', largeur: 700, haut: 680, cadre: '#sim-area-titrage', marge: 0,

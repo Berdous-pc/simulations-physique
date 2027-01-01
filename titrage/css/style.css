@@ -1005,6 +1005,8 @@ body.titrage-cond #conductimetre-svg {
   transition: background 0.1s, color 0.1s;
 }
 :lang(en) .ph-analysis-btn { padding: 0 6px; font-size: 12px; }
+/* « Measurements » à côté de « Sort » et « Clear » */
+:lang(en) #test-tableau .section-title { letter-spacing: 0.02em; }
 .ph-analysis-btn:hover:not(:disabled), .btn-menu-compact:hover { background: #ece8e0; color: #2c3e50; }
 .ph-analysis-btn.active               { background: #2a6aaa; color: #fff; border-color: #1a5a9a; }
 .ph-analysis-btn.active:hover         { background: #1a5a9a; color: #fff; }
@@ -1885,6 +1887,7 @@ body.sans-panneau #btn-panneau svg { transform: scaleX(-1); }
   #panel .sep     { margin: 5px 0; }
   .carte-solution { padding-top: 5px; padding-bottom: 5px; }
   .param-ligne    { margin-bottom: 4px; }
+  .carte-solution .param-ligne .titrage-select { min-width: 74px; }   /* « Eau ajoutée » à côté */
   .carte-solution .btn { min-height: 27px; }
   .btn-group .btn { padding-top: 5px; padding-bottom: 5px; }
   #panel .btn-test-mode, #panel .btn-quitter-test { padding-top: 7px; padding-bottom: 7px; }

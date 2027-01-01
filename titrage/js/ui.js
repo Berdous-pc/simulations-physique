@@ -4917,7 +4917,9 @@ function _proposerAnnuler(photo) {
   _photoAnnuler = photo;
   document.getElementById('msg-annuler-texte').textContent =
     photo.courbe ? trad('Courbe effacée') : trad('Titrage remis à zéro');
-  document.getElementById('msg-annuler').style.display = '';
+  const msg = document.getElementById('msg-annuler');
+  msg.querySelector('button').textContent = trad('Annuler{c}', { c: '' });   // « Undo », et non « Cancel »
+  msg.style.display = '';
   clearTimeout(_annulerTimer);
   _annulerTimer = setTimeout(_masquerAnnuler, 15000);
 }
@@ -5437,7 +5439,7 @@ function _afficherPanelTestTitrage() {
   };
   $('test-nom-titree').innerHTML   = _getRxnEntry().nomTitree || $('nom-titree').innerHTML;
   $('test-nom-titrante').innerHTML = $('titrant-label').innerHTML;
-  $('test-val-titree').textContent = `V = ${$('sel-v1').selectedOptions[0].textContent}  ;  C = ?`;
+  $('test-val-titree').textContent = `V = ${$('sel-v1').selectedOptions[0].textContent}${trad(' ;')} C = ?`;
   $('test-val-titrante').innerHTML = 'C = ' + conc(state.titrageConcTitrante);
   $('test-veau').replaceChildren(...[...$('sel-veau').options].map(o => o.cloneNode(true)));
   $('test-veau').value = $('sel-veau').value;
@@ -5561,7 +5563,7 @@ function validerReponseTestTitrage() {
 /** « Véq = 12,35 mL ; C = 1,2 × 10⁻² mol/L » */
 function _texteReponse() {
   const { mantisse, exp } = _getMantisseExp(titrageTestState.concTitreeCorrecte);
-  return `<span class="test-reponse">${trad('V<sub>éq</sub>')} = ${_nb(titrageTestState.veqCorrecte, 2)} mL</span> ; `
+  return `<span class="test-reponse">${trad('V<sub>éq</sub>')} = ${_nb(titrageTestState.veqCorrecte, 2)} mL</span>${trad(' ;')} `
        + `<span class="test-reponse">C = ${_nb(mantisse, 2)} × 10<sup>−${-exp}</sup> mol/L</span>`;
 }
 
