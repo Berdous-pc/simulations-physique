@@ -1187,8 +1187,9 @@ body.sans-panneau #left-col.anim-collapsed #anim-area { overflow: visible; borde
   cursor: pointer;
 }
 #btn-outils:hover, #btn-source-menu:hover { background: #dedad2; }
-/* Un outil est allumé dans le menu fermé */
-#tube-top-btns:has(.btn-tube-top.active) #btn-outils { background: #fde8c8; color: #7a3a10; border-color: #d0a060; }
+/* Un outil est allumé dans le menu fermé. Ne comptent ni les boutons des autres
+   onglets (masqués par setMainTab), ni le choix de la vue, qui n'est pas un outil allumé */
+#tube-top-btns:has(.btn-tube-top.active:not(#btn-view-coupe-vagues, [style*="display: none"])) #btn-outils { background: #fde8c8; color: #7a3a10; border-color: #d0a060; }
 #btn-outils[aria-expanded="true"], #btn-source-menu[aria-expanded="true"] { border-color: #2a6aaa; color: #2a6aaa; }
 
 .outils-menu #btn-outils { display: block; }
@@ -1218,6 +1219,8 @@ body.sans-panneau .outils-menu #outils-liste { right: calc(var(--fleche-l) + 6px
 }
 /* Un menu ouvert passe devant le séparateur et le graphe */
 #anim-area:is(.menu-outils, .menu-source, .menu-chrono) { z-index: 21; }
+/* Il peut aussi descendre sur le panneau, placé sous la scène au téléphone */
+#left-col:has(> .menu-outils, > .menu-source, > .menu-chrono) { overflow: visible; z-index: 21; }
 #anim-area.compact #anim-source-spacer { display: none; }
 #anim-area.compact #tube-canvas-wrap { grid-column: 1 / -1; grid-row: 2; }
 /* Graphe affiché : la place de ses nombres, pour que son 0 tombe sous celui du
@@ -1249,7 +1252,8 @@ body.sans-panneau .outils-menu #outils-liste { right: calc(var(--fleche-l) + 6px
 }
 body.sans-panneau #anim-area.compact #tube-top-btns { padding-right: calc(var(--fleche-l) + 6px); }
 /* Même habillage que dans les deux autres onglets : le menu est sur fond blanc */
-#anim-area.compact.vagues-layout #outils-liste .btn-tube-top:not(.active) {
+#anim-area.outils-menu.vagues-layout #outils-liste .btn-tube-top:not(.active),
+#anim-area.outils-menu.vagues-layout #outils-liste #btn-view-coupe-vagues {
   background: #ece8e0;
   color: #5a6a78;
   border-color: #c8c0b4;
