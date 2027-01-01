@@ -1570,18 +1570,17 @@ function setMainTab(tab) {
 }
 
 // ══════════════════════════════════════════════════════════════════════
-//  Panneau repliable — languette #btn-panneau, et commandes dans la scène
-//  (#commandes-scene) quand le panneau est replié
+//  Panneau repliable — #btn-panneau (ligne des onglets) le replie. Les
+//  commandes dans la scène (#commandes-scene) prennent alors le relais :
+//  Pause, RAZ et le bouton qui rouvre le panneau
 // ══════════════════════════════════════════════════════════════════════
 
 /** Replie ou rouvre le panneau. Les canvas suivent comme pour un
     redimensionnement de la fenêtre : l'animation continue. */
 function basculerPanneau() {
     var replie = document.body.classList.toggle('sans-panneau');
-    var b = document.getElementById('btn-panneau');
-    b.title = replie ? trad('Rouvrir le panneau') : trad('Réduire le panneau');
-    b.setAttribute('aria-label', b.title);
-    b.setAttribute('aria-expanded', String(!replie));
+    // Le bouton cliqué disparaît : le clavier passe à celui qui fait l'inverse
+    document.getElementById(replie ? 'btn-scene-panneau' : 'btn-panneau').focus();
     applySplitFrac(splitFrac);
     scheduleResizeTube();
 }
