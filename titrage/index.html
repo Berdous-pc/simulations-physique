@@ -312,8 +312,10 @@
         <p id="titrage-rien" style="display:none;">Choisir ce qu'il faut afficher</p>
         <!-- Graphique pH=f(V) — visible uniquement en mode pH-métrique -->
         <div id="titrage-chart-ph-panel" class="chart-panel" style="display:none;">
+          <div class="graphe-tete">
+          <span class="graphe-titre" id="titre-graphe-ph"></span>
           <!-- Outils du graphe : en barre si leurs noms tiennent, sinon derrière le menu
-               « Outils ▾ » (_rangerOutils, graph.js) -->
+               « Outils ▾ » (_rangerTete, graph.js) -->
           <button id="btn-outils-ph" class="btn-menu-compact" onclick="toggleMenuGraphe('ph-analysis-btns', event)"
                   title="Outils d'analyse du graphe">Outils ▾</button>
           <div id="ph-analysis-btns">
@@ -330,16 +332,20 @@
             <button class="ph-analysis-btn" id="btn-methode-tangentes"
                     onclick="toggleMethodeTangentes()" title="Méthode des tangentes">Tangentes</button>
           </div>
+          </div>
           <div id="ph-reticule-tooltip"></div>
           <canvas id="titrage-chart-ph"></canvas>
         </div>
         <!-- Graphique n=f(V) — masqué par défaut -->
         <div id="titrage-chart-panel" class="chart-panel" style="display:none;">
-          <!-- Bouton de légende déroulante (visible seulement en incrustation sur le zoom bécher) -->
+          <!-- Légende sur la ligne de titre si elle tient, sinon derrière « Légende ▾ » -->
+          <div class="graphe-tete">
+          <span class="graphe-titre" id="titre-graphe-n"></span>
           <button id="btn-legende-n" class="btn-menu-compact" onclick="toggleMenuGraphe('titrage-legende', event)"
                   title="Afficher / masquer la légende">Légende ▾</button>
-          <canvas id="titrage-chart"></canvas>
           <div id="titrage-legende"></div>
+          </div>
+          <canvas id="titrage-chart"></canvas>
         </div>
         <!-- Zoom bécher — masqué par défaut, actif si mode espèces + bouton zoom -->
         <div id="zoom-becher-panel" class="chart-panel" style="display:none;">

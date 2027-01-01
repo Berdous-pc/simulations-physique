@@ -110,7 +110,7 @@ Constat : l'encadré ne recouvre ni la zone centrale ni le montage (sept tailles
 - Axe des quantités calé sur le maximum réellement atteint, au lieu du double de la quantité initiale.
 - Même couleur pour une espèce dans l'équation et sur sa courbe ; couleurs bien différentes pour la dérivée et les tangentes.
 - Marge droite réduite (environ 60 px à récupérer).
-- Deux graphes affichés : axes des volumes alignés, textes de taille comparable, et **repère vertical commun au survol**.
+- Deux graphes affichés : axes des volumes alignés, textes de taille comparable, et points du même volume mis en avant sur les deux au survol (décision de l'étape 4 bis, à la place d'un trait vertical).
 
 **Utilisation**
 - Droites : rien ne s'affiche avant le premier clic ; chaque droite se corrige dès qu'elle est tracée.
@@ -246,7 +246,7 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Bécher agrandi seul, en couleur : centré dans la zone (sauf en test, à cause de la fenêtre Résultats, à revoir à l'étape 6).
 3. Encadré Burette (partie 4), outils et affichage des graphes (parties 5 et 5 bis) — **fait et validé le 1er janvier 2027**
    - « Annuler » reste proposé 15 secondes, ou jusqu'au versement suivant (`_changerReglage`, `annulerChangement`). Sans courbe affichée, le message est « Titrage remis à zéro ». Le bouton « Remise à zéro » ne le propose pas.
-   - Outils : en barre si leurs noms tiennent, sinon dans le menu « Outils ▾ » (`_rangerOutils`).
+   - Outils : en barre si leurs noms tiennent, sinon dans le menu « Outils ▾ » (`_rangerTete`).
    - Droites et tangentes se corrigent par leurs points, avec le même code (`_poignees`).
    - Encadré Burette resserré à la demande de l'auteur : 215 px de large, complet avec la légende pour toutes les réactions, de 1920 × 950 à 900 × 600. Indication raccourcie en « Appuyer sur le robinet pour verser. »
 4. Agencement selon la fenêtre et écran tactile (parties 7 et 7 bis) — **fait et validé le 1er janvier 2027**
@@ -261,6 +261,16 @@ Chaque étape est essayée à l'écran avant la suivante.
    - Pour l'étape 6 : sur petit écran, la fenêtre Résultats couvre le graphe (elle sera supprimée).
    - Textes nouveaux à traduire : « Réduire le panneau », « Rouvrir le panneau », « Deux doigts : zoom ».
    - À essayer par l'auteur sur une vraie tablette : essayé seulement avec des gestes simulés dans Chrome.
+4 bis. Graphes redessinés, à la demande de l'auteur — **fait, à valider**
+   - Deux graphes côte à côte dès que la zone fait 850 px de large, sinon l'un sous l'autre (CSS seul, `flex-wrap`).
+   - Bécher agrandi calé à gauche ; le graphe prend toute la largeur restante (`--gx`, `--gbas`). Zone trop basse pour deux graphes : elle défile.
+   - Un seul cadre fin, fond blanc, quadrillage clair. Écriture de 13 à 17 px selon la fenêtre, et non plus selon le graphe.
+   - Ligne de titre au-dessus du tracé (`.graphe-tete`) : grandeur et unité, puis outils ou légende ; menu si la ligne est trop étroite (`_rangerTete`).
+   - Légende : noms cliquables, rôle de l'espèce au survol ; classement réactifs, produits, spectatrices dans le menu.
+   - Pas de trait vertical commun (écarté par l'auteur) : le point lu est mis en avant, comme dans champ uniforme, et les points du même volume aussi sur l'autre graphe (`_drawPointsLies`).
+   - Les trois graphes partagent le même dessin (`_cadreGraphe`, `_drawGrille`, `_drawAxes`).
+   - Textes nouveaux à traduire : « Réactif », « Produit », « Espèce spectatrice ». Images de l'aide à refaire.
+   - Reste connu : vers 510 px de large (fenêtre haute), l'encadré Burette touche le bouton de l'indicateur et l'appareil.
 5. Onglet Principe (partie 6)
 6. Mode Test du titrage (partie 7 ter)
 7. Vérification complète (partie 10)

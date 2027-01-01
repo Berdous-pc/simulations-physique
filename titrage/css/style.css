@@ -912,61 +912,101 @@ body.titrage-cond #conductimetre-svg {
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: column;
+  flex-flow: row wrap;  /* deux graphes : côte à côte dès 850 px, sinon l'un sous l'autre */
+  gap: 10px;
+  padding: 5px 10px 10px;
+  box-sizing: border-box;
   overflow-y: auto;    /* scrollable quand le contenu dépasse (canvas min-height) */
   overflow-x: hidden;
 }
 
-/* Un panneau graphique = canvas + légende */
+/* Un graphe : ligne de titre (grandeur, outils ou légende), puis tracé */
 .chart-panel {
-  flex: 1;
-  min-height: min-content;  /* la zone ne défile que si un graphe devient illisible */
+  position: relative;       /* ancrage du repère de zoom */
+  flex: 1 1 410px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  padding: 4px 12px 12px;   /* haut réduit : la barre « Affichage » est juste au-dessus */
-  gap: 8px;
+  padding: 7px 10px 4px;
   box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #d8d1c5;
+  border-radius: 8px;
 }
-#titrage-charts-zone.deux-graphes:not(.avec-zoom) #titrage-chart-panel { padding-top: 12px; }
-
-/* Séparateur entre deux panneaux quand les deux sont actifs */
-.chart-panel + .chart-panel {
-  border-top: 1px solid #d0c8bc;
-}
-
-/* ── Barre de boutons analytiques pH — overlay dans le cadre graphe ── */
-#titrage-chart-ph-panel {
-  position: relative;   /* ancrage pour les boutons en overlay */
-}
-#ph-analysis-btns {
-  position: absolute;
-  top: 12px;
-  right: var(--bord-droit, 20px);   /* bord du tracé, posé par _rangerOutils */
-  display: flex;
-  gap: 5px;
-  z-index: 10;
-  flex-wrap: nowrap;
-}
-.ph-analysis-btn {
+.graphe-tete {
+  position: relative;       /* ancrage des menus */
+  flex: none;
+  display: flex; align-items: center; gap: 10px;
   height: 30px;
-  padding: 0 8px;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 30px;
-  font-family: inherit;
-  background: #e8e4de;
+}
+.graphe-titre { flex: none; font-size: clamp(14px, 1vw, 18px); color: #5a6a78; white-space: nowrap; }
+.graphe-titre b { font-size: 1.15em; color: #2c3e50; }
+
+/* Outils du graphe de pH ou de conductivité */
+#ph-analysis-btns { flex: none; display: flex; gap: 5px; margin-left: auto; }
+.ph-analysis-btn, .btn-menu-compact {
+  height: 28px;
+  padding: 0 9px;
+  font: 600 13px 'Segoe UI', Arial, sans-serif;
+  background: #faf8f4;
   color: #5a6a78;
-  border: 1px solid #b0a898;
+  border: 1px solid #d0c9bd;
   border-radius: 5px;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.1s, color 0.1s;
 }
 :lang(en) .ph-analysis-btn { padding: 0 6px; font-size: 12px; }
-.ph-analysis-btn:hover:not(:disabled) { background: #d0ccc4; color: #2c3e50; }
+.ph-analysis-btn:hover:not(:disabled), .btn-menu-compact:hover { background: #ece8e0; color: #2c3e50; }
 .ph-analysis-btn.active               { background: #2a6aaa; color: #fff; border-color: #1a5a9a; }
 .ph-analysis-btn.active:hover         { background: #1a5a9a; color: #fff; }
+
+/* Légende : noms cliquables, le rôle de l'espèce au survol */
+#titrage-legende { flex: none; display: flex; gap: 5px; margin-left: auto; }
+.chart-legend-row, .chart-legend-cell-items, .chart-legend-items { display: contents; }
+.chart-legend-cell-label { display: none; }
+.chart-legend-item {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 9px;
+  box-sizing: border-box;
+  font-size: 14px;
+  border: 1px solid #d0c9bd; border-radius: 5px;
+  background: #faf8f4;
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.chart-legend-item:hover { background: #ece8e0; }
+.chart-legend-item:has(:focus-visible) { outline: 2px solid #2a6aaa; outline-offset: 1px; }
+.chart-legend-item input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+.chart-legend-swatch { width: 16px; height: 4px; border-radius: 2px; flex: none; }
+.chart-legend-text   { font-weight: 700; line-height: 1; }
+/* Espèce masquée : trait creux, nom estompé */
+.chart-legend-item.unchecked { background: transparent; border-style: dashed; }
+.chart-legend-item.unchecked .chart-legend-swatch,
+.chart-legend-item.unchecked .chart-legend-text { opacity: 0.45; }
+
+/* Ligne trop étroite : outils et légende dans un menu déroulant */
+.btn-menu-compact { display: none; margin-left: auto; }
+.tete-menu .btn-menu-compact { display: block; }
+.tete-menu #ph-analysis-btns, .tete-menu #titrage-legende {
+  display: none;
+  position: absolute; top: 32px; right: 0; z-index: 40;
+  flex-direction: column; gap: 4px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #b0a898; border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18);
+}
+.tete-menu #ph-analysis-btns.ouverte, .tete-menu #titrage-legende.ouverte { display: flex; }
+.tete-menu .ph-analysis-btn { text-align: left; }
+.tete-menu .chart-legend-cell-label { display: block; font-size: 12px; color: #7a8a96; margin-top: 2px; }
+.tete-menu .chart-legend-items { display: flex; flex-wrap: wrap; gap: 4px; }
+.tete-serree .graphe-tete      { gap: 4px; }
+.tete-serree .graphe-titre     { font-size: 11px; }
+.tete-serree .btn-menu-compact { padding: 0 4px; font-size: 12px; }
+/* Un outil est actif derrière le menu fermé */
+.tete-menu:has(.ph-analysis-btn.active) #btn-outils-ph { background: #2a6aaa; color: #fff; border-color: #1a5a9a; }
+
 /* Bulle tooltip réticule libre graphe pH */
 #ph-reticule-tooltip {
   display: none;
@@ -983,124 +1023,15 @@ body.titrage-cond #conductimetre-svg {
   line-height: 1.6;
 }
 
-/* Canvas graphique — prend tout l'espace restant après la légende */
-#titrage-chart {
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-/* Légende — hauteur naturelle, le panel scroll si nécessaire */
-#titrage-legende {
-  width: 100%;
-  flex-shrink: 0;
-  overflow: visible;
-  display: table;
-  border-collapse: collapse;
-  font-size: clamp(13px, 1.4vw, 18px);
-  background: rgba(255,255,255,0.55);
-  border-radius: 6px;
-  border: 1px solid #e0dcd4;
-}
-
-/* Séparateur entre deux panneaux quand les deux sont actifs */
-.chart-panel + .chart-panel {
-  border-top: 1px solid #d0c8bc;
-}
-
-/* Canvas graphique — prend tout l'espace disponible dans le panneau */
+/* Tracé : prend tout l'espace restant */
 #titrage-chart,
 #titrage-chart-ph {
   display: block;
   flex: 1 1 0;
   min-height: 170px;        /* en dessous, un graphe ne se lit plus */
+  min-width: 0;
   width: 100%;
-  background: #fdf8f0;
-  border-radius: 8px;
-  box-shadow: 0 0 0 2px #2a6aaa, 0 2px 10px rgba(0,0,0,.10);
 }
-
-/* ── Légende — tableau 3×2 ── */
-#titrage-legende {
-  width: 100%;
-  flex-shrink: 0;
-  display: table;
-  border-collapse: collapse;
-  font-size: clamp(13px, 1.4vw, 18px);
-  background: rgba(255,255,255,0.55);
-  border-radius: 6px;
-  border: 1px solid #e0dcd4;
-  overflow: hidden;
-}
-
-.chart-legend-row {
-  display: table-row;
-}
-.chart-legend-row:not(:last-child) .chart-legend-cell {
-  border-bottom: 1px solid #e0dcd4;
-}
-
-/* Colonne gauche : label de la section */
-.chart-legend-cell-label {
-  display: table-cell;
-  vertical-align: middle;
-  white-space: nowrap;
-  padding: 6px 12px 6px 8px;
-  font-size: clamp(10px, 1.0vw, 13px);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  color: #8a8278;
-  width: 1%;
-  border-right: 1px solid #e0dcd4;
-}
-
-/* Colonne droite : items */
-.chart-legend-cell-items {
-  display: table-cell;
-  vertical-align: middle;
-  padding: 5px 6px 5px 10px;
-}
-.chart-legend-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-
-.chart-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  font-size: inherit;
-  border-radius: 14px;
-  padding: 3px 10px 3px 7px;
-  background: rgba(255,255,255,0.7);
-  border: 1.5px solid #e0dcd4;
-  user-select: none;
-  transition: background .12s, border-color .12s;
-  white-space: nowrap;
-}
-.chart-legend-item:hover { background: #fff; border-color: #b0a898; }
-.chart-legend-item.unchecked { opacity: 0.40; }
-
-.chart-legend-item input[type="checkbox"] {
-  width: clamp(11px, 1.1vw, 15px);
-  height: clamp(11px, 1.1vw, 15px);
-  cursor: pointer;
-  flex-shrink: 0;
-  margin: 0;
-}
-.chart-legend-swatch {
-  width: clamp(16px, 1.6vw, 24px);
-  height: clamp(4px, 0.4vw, 6px);
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-.chart-legend-text {
-  font-weight: 700;
-  line-height: 1;
-}
-
 
 /* ── Masque "réactif titré caché" — mode Titrage ── */
 #titrage-conc-mask {
@@ -1453,150 +1384,46 @@ body:not(.titrage-ph):not(.titrage-cond) #row-pas-acquisition { display: none; }
   align-items: center;
   justify-content: center;
   background: #f5f1ea;
-  border: 2px solid #4a90d9;
-  border-radius: 6px;
-  margin: 8px;
+  border: 1px solid #d8d1c5;
+  border-radius: 8px;
+  margin: 5px 10px 10px;
   box-sizing: border-box;
   padding: 0;        /* pas de padding : le SVG remplit tout */
-}
-/* ── Graphes en incrustation sur le zoom bécher ──
-   Ancrés sur le SCHÉMA (pas sur la zone) : --zx/--zy/--zw/--zh sont le
-   rectangle réel du SVG de zoom dans #titrage-charts-zone (posés par
-   _syncZoomOverlayVars). Les graphes occupent la partie droite du schéma,
-   juste à droite du bécher et au-dessus du boîtier de mesure ; deux graphes
-   sont empilés. Seul le câble de la sonde peut être masqué. */
-#titrage-charts-zone.avec-zoom {
   overflow: hidden;
 }
-/* --zbas : fraction de la hauteur du schéma où s'arrêtent les graphes,
-   juste au-dessus du boîtier de mesure (dépend du mode, posée par JS). */
+/* ── Graphes en incrustation sur le bécher agrandi ──
+   À droite du bécher (--gx) jusqu'au bord de la zone, et au-dessus du boîtier de
+   mesure (--gbas), posés par _syncZoomOverlayVars. Seul le câble de la sonde peut
+   être masqué. Deux graphes : empilés, ou côte à côte s'il y a la place. */
+#titrage-charts-zone.avec-zoom {
+  overflow: hidden auto;
+  --gh: calc(var(--gbas, 60%) - 13px);
+}
 #titrage-charts-zone.avec-zoom #titrage-chart-ph-panel,
 #titrage-charts-zone.avec-zoom #titrage-chart-panel {
   position: absolute;
-  left:   calc(var(--zx, 0px) + var(--zw, 100%) * 0.375);
-  width:  calc(var(--zw, 100%) * 0.61);
-  top:    calc(var(--zy, 0px) + var(--zh, 100%) * 0.01);
-  height: calc(var(--zh, 100%) * (var(--zbas, 0.6) - 0.01));
-  min-height: 0;
-  flex: none;
+  left: var(--gx, 40%); right: 18px;
+  top: 13px; height: var(--gh); min-height: 0;
   z-index: 30;
-  background: rgba(250, 249, 246, 0.96);   /* fond graphes, quasi opaque */
-  border: 1.5px solid #b0a898;
-  border-radius: 6px;
-  padding: 3px;
-  box-sizing: border-box;
 }
-#titrage-charts-zone.avec-zoom.deux-graphes #titrage-chart-ph-panel,
-#titrage-charts-zone.avec-zoom.deux-graphes #titrage-chart-panel {
-  height: calc(var(--zh, 100%) * (var(--zbas, 0.6) - 0.022) / 2);
+#titrage-charts-zone.avec-zoom #titrage-chart-ph-panel:has(.ouverte) { z-index: 31; }   /* menu par-dessus l'autre graphe */
+#titrage-charts-zone.avec-zoom.deux-graphes:not(.incrustation-large) #titrage-chart-ph-panel,
+#titrage-charts-zone.avec-zoom.deux-graphes:not(.incrustation-large) #titrage-chart-panel {
+  height: calc((var(--gh) - 6px) / 2);
 }
-#titrage-charts-zone.avec-zoom.deux-graphes #titrage-chart-panel {
-  top: calc(var(--zy, 0px) + var(--zh, 100%) * (0.022 + (var(--zbas, 0.6) - 0.022) / 2));
-  border-top: 1.5px solid #b0a898;
+#titrage-charts-zone.avec-zoom.deux-graphes:not(.incrustation-large) #titrage-chart-panel {
+  top: calc(13px + (var(--gh) + 6px) / 2);
 }
-/* Cadre déjà fourni par le panneau : pas de double bordure bleue */
+#titrage-charts-zone.avec-zoom.deux-graphes.incrustation-large #titrage-chart-ph-panel { right: calc((100% - var(--gx) - 18px) / 2 + 21px); }
+#titrage-charts-zone.avec-zoom.deux-graphes.incrustation-large #titrage-chart-panel    { left: calc(var(--gx) + (100% - var(--gx) - 18px) / 2 + 3px); }
 #titrage-charts-zone.avec-zoom #titrage-chart,
-#titrage-charts-zone.avec-zoom #titrage-chart-ph {
-  min-height: 0;
-  box-shadow: none;
-  border-radius: 4px;
-}
-/* Menus compacts (« Outils ▾ » du graphe pH/σ, « Légende ▾ » du graphe n) :
-   un seul petit bouton dans le coin haut droit, sur la ligne du titre de
-   l'axe Y — la barre de boutons et la légende deviennent des listes
-   déroulantes. Hors incrustation, ces boutons n'existent pas. */
-.btn-menu-compact { display: none; }
-#titrage-charts-zone.avec-zoom .btn-menu-compact {
-  display: inline-flex;
-  align-items: center;
-  position: absolute;
-  top: 4px;
-  right: 5px;
-  z-index: 35;
-  height: clamp(18px, 1.5vw, 30px);
-  padding: 0 clamp(5px, 0.5vw, 12px);
-  font: 700 clamp(11px, 0.85vw, 16px) 'Segoe UI', Arial, sans-serif;
-  color: #5a6a78;
-  background: #e8e4de;
-  border: 1px solid #b0a898;
-  border-radius: 4px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-#titrage-charts-zone.avec-zoom .btn-menu-compact:hover { background: #d0ccc4; color: #2c3e50; }
+#titrage-charts-zone.avec-zoom #titrage-chart-ph { min-height: 0; }
 
-/* Liste déroulante commune (outils du graphe pH/σ, légende du graphe n) */
-#titrage-charts-zone.avec-zoom #ph-analysis-btns,
-#titrage-charts-zone.avec-zoom #titrage-legende {
-  display: none;
-  position: absolute;
-  top: calc(clamp(18px, 1.5vw, 30px) + 8px);
-  right: 6px;
-  width: max-content;
-  max-width: calc(100% - 12px);
-  z-index: 40;
-  background: #fff;
-  border: 1.5px solid #b0a898;
-  border-radius: 6px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.2);
-}
-#titrage-charts-zone.avec-zoom #ph-analysis-btns.ouverte {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  padding: 5px;
-}
-#titrage-charts-zone.avec-zoom #ph-analysis-btns .ph-analysis-btn {
-  height: auto;
-  line-height: 1.3;
-  padding: 4px 10px;
-  font-size: clamp(11px, 0.95vw, 17px);
-  text-align: left;
-}
-/* Graphe trop étroit pour la barre d'outils : même menu, à la taille de la page */
-#titrage-chart-ph-panel.outils-menu .btn-menu-compact {
-  display: block;
-  position: absolute;
-  top: 12px; right: var(--bord-droit, 20px);
-  z-index: 35;
-  height: 30px; padding: 0 12px;
-  font: 700 13px 'Segoe UI', Arial, sans-serif;
-  color: #5a6a78; background: #e8e4de;
-  border: 1px solid #b0a898; border-radius: 5px;
-  cursor: pointer; white-space: nowrap;
-}
-#titrage-chart-ph-panel.outils-menu .btn-menu-compact:hover { background: #d0ccc4; color: #2c3e50; }
-#titrage-chart-ph-panel.outils-menu #ph-analysis-btns {
-  display: none;
-  top: 46px;
-  z-index: 40;
-  flex-direction: column; gap: 4px; padding: 5px;
-  background: #fff; border: 1.5px solid #b0a898; border-radius: 6px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.2);
-}
-#titrage-chart-ph-panel.outils-menu #ph-analysis-btns.ouverte { display: flex; }
-#titrage-chart-ph-panel.outils-menu .ph-analysis-btn { text-align: left; }
-/* Un outil est actif derrière le menu fermé */
-#titrage-chart-ph-panel:has(.ph-analysis-btn.active) #btn-outils-ph { background: #2a6aaa; color: #fff; border-color: #1a5a9a; }
-#titrage-charts-zone.avec-zoom #titrage-legende.ouverte {
-  display: table;
-  font-size: clamp(11px, 1vw, 18px);
-}
+/* Zone basse : elle défile plutôt que d'écraser les deux graphes */
+#titrage-charts-zone.avec-zoom.deux-graphes #zoom-becher-panel { min-height: 430px; }
 
-#zoom-becher-svg {
-  /* viewBox fixe = "68 168 135 110" (ratio 135/110). On force le SVG à
-     conserver ce ratio quelle que soit la fenêtre, en occupant la dimension
-     limitante du panel. Évite les bandes vides et la sensation que la zone
-     visible change avec la fenêtre. */
-  display: block;
-  aspect-ratio: 135 / 110;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  background: transparent;
-}
+/* Le schéma remplit le cadre, calé en bas : au-dessus du bécher, la burette continue */
+#zoom-becher-svg { display: block; width: 100%; height: 100%; }
 
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -2013,10 +1840,9 @@ body.titrage-cond #btn-ph-indicateur {
 #msg-annuler .btn:hover { background: #fde8c8; }
 
 /* ── Zoom molette des graphes : indice + bouton de réinitialisation ── */
-#titrage-chart-panel { position: relative; }   /* ancrage du badge du graphe n=f(V) */
 .zoom-badge {
   position: absolute;
-  transform: translate(-100%, -50%);   /* aligné à droite de la ligne du titre de l'axe X */
+  transform: translateY(-50%);         /* au début de la ligne du titre de l'axe X */
   z-index: 10;
   margin: 0;
   padding: 2px 9px;
@@ -2028,6 +1854,7 @@ body.titrage-cond #btn-ph-indicateur {
   cursor: pointer;
   white-space: nowrap;
 }
+.zoom-badge--coin { transform: translate(-100%, -50%); }   /* graphe bas : coin du tracé */
 .zoom-badge:hover { background: #d0ccc4; }
 .zoom-badge--hint {                    /* hors zoom : simple indice discret, non cliquable */
   background: none;
@@ -2106,10 +1933,8 @@ body.sans-panneau #btn-panneau svg { transform: scaleX(-1); }
 @media (max-height: 700px) {
   #titrage-equation-zone { --eq-max: 25; padding-top: 1px; padding-bottom: 1px; }
   .barre-afficher-rang   { padding-top: 4px; }
-  .chart-panel           { padding-bottom: 7px; gap: 5px; }
-  .chart-legend-cell-label { padding-top: 2px; padding-bottom: 2px; }
-  .chart-legend-cell-items { padding-top: 2px; padding-bottom: 2px; }
-  .chart-legend-item       { padding-top: 1px; padding-bottom: 1px; }
+  #titrage-charts-zone   { padding-bottom: 7px; }
+  .chart-panel           { padding-top: 4px; }
 }
 @media (max-height: 500px) {                /* téléphone horizontal */
   #svg-stage { padding-left: 24px; }        /* place du volume versé */
@@ -2154,6 +1979,7 @@ body.sans-panneau #btn-panneau svg { transform: scaleX(-1); }
   #titrage-chart-ph-panel, #titrage-charts-zone.avec-zoom { height: calc(55vh - 92px); height: calc(55dvh - 92px); min-height: 250px; }
   #titrage-chart { flex: none; height: 250px; }
   #titrage-charts-zone.avec-zoom #titrage-chart { flex: 1 1 0; height: auto; }
+  #titrage-charts-zone.avec-zoom.deux-graphes { height: 520px; }
 
   #panel { overflow: visible; border-top: 1.5px solid #b0a898; font-size: 14px; }
   #panel-body { overflow: visible; }

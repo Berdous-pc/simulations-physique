@@ -182,12 +182,12 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
 
   const b = _zoomBadgeFor(canvas);
   if (!b) return;
-  // Place à droite du titre de l'axe X, centré sur la même ligne. Un texte qui n'y
-  // tient pas est raccourci ; l'indice de zoom disparaît. En incrustation
-  // sur le bécher agrandi : toujours court.
+  // Place à gauche du titre de l'axe X, sur la même ligne. Un texte qui n'y
+  // tient pas est raccourci ; l'indice de zoom disparaît. Graphe
+  // bas (fst = 0) : dans le coin du tracé, toujours court.
   const ctx = canvas.getContext('2d');
   const large = (txt, font) => { ctx.save(); ctx.font = font; const w = ctx.measureText(txt).width; ctx.restore(); return w; };
-  const place = fst ? gw / 2 - large(trad('V versé (mL)'), `bold ${fst}px 'Segoe UI', Arial, sans-serif`) / 2 - 10 : 0;
+  const place = fst ? gw - large(trad('V versé (mL)'), `600 ${fst}px 'Segoe UI', Arial, sans-serif`) - 10 : 0;
   const tient = txt => large(txt, "600 12px 'Segoe UI', Arial, sans-serif") + 22 <= place;
   if (zoomed) {
     // Un seul facteur s'ils sont proches ; sinon « X ×a · Y ×b »
@@ -202,7 +202,8 @@ function _zoomAfterDraw(canvas, pad, gw, rowY, view, xFull, yFactor, fst) {
     b.classList.add('zoom-badge--hint');
   }
   b.style.display = (!zoomed && !tient(b.textContent)) ? 'none' : '';
-  b.style.left = (canvas.offsetLeft + pad.l + gw) + 'px';
+  b.classList.toggle('zoom-badge--coin', !fst);
+  b.style.left = (canvas.offsetLeft + pad.l + (fst ? 0 : gw - 4)) + 'px';
   b.style.top  = (canvas.offsetTop + rowY) + 'px';
 }
 

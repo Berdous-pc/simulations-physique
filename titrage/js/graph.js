@@ -22,7 +22,7 @@ let _chartLayout   = null;  // layout du dernier dessin n=f(V) : { pad, gw, gh, 
 /** Nombre à `dec` décimales, avec la virgule en français. */
 function _nb(x, dec) { return I18n.decimal(x.toFixed(dec)); }
 
-/** Deux graphes affichés l'un sous l'autre (ou empilés sur le bécher agrandi) ? */
+/** Les deux graphes sont-ils affichés ? */
 function _deuxGraphes() {
   const z = document.getElementById('titrage-charts-zone');
   return !!(z && z.classList.contains('deux-graphes'));
@@ -47,33 +47,108 @@ function _couleurEspece(id) {
 }
 
 /**
- * Polices et marges d'un graphe. Deux graphes affichés partagent la même police
- * et la même marge gauche : leurs axes des volumes sont alignés.
+ * Polices et marges d'un graphe. L'écriture dépend de la fenêtre (13 à 17 px), pas
+ * de la taille du graphe. Deux graphes affichés ont les mêmes marges : l'un sous
+ * l'autre, leurs axes des volumes sont alignés.
+ * `bas` : graphe peu élevé, le titre de l'axe X passe sur la ligne des graduations.
  */
 function _cadreGraphe(canvas) {
-  const W = canvas.clientWidth, H = canvas.clientHeight;
-  const estN = canvas.id === 'titrage-chart';
-  const cpt  = _chartCompact();
+  const estN  = canvas.id === 'titrage-chart';
+  const autre = document.getElementById(estN ? 'titrage-chart-ph' : 'titrage-chart');
+  const H   = Math.min(canvas.clientHeight, _deuxGraphes() && autre.clientHeight || Infinity);
+  const bas = H < 230;
+  const fs  = Math.max(13, Math.min(17, Math.round(window.innerWidth * 0.0088)));
   // Largeur des étiquettes de l'axe Y, en nombre de caractères (constante : pas de décalage au zoom)
   const genre = estN ? 'n' : state.titrageType === 'conductimetrique' ? 'sigma' : 'ph';
-  let car = (cpt ? { ph: 2.2, sigma: 3.0, n: 2.8 } : { ph: 2.6, sigma: 3.4, n: 3.4 })[genre];
-  let dim = Math.min(W, H);
-  if (_deuxGraphes()) {
-    car = cpt ? 3.0 : 3.4;
-    const autre = document.getElementById(estN ? 'titrage-chart-ph' : 'titrage-chart');
-    if (autre.clientHeight) dim = (dim + Math.min(autre.clientWidth, autre.clientHeight)) / 2;
-  }
-  const fs  = cpt ? _compactFs(dim) : Math.max(12, Math.round(dim * 0.040));   // graduations
-  const fst = cpt ? fs + 1          : Math.max(13, Math.round(dim * 0.044));   // titres
-  const etiq = Math.round(fs * car);
-  const pad = cpt ? _compactPads(fs, fst, etiq, estN ? 'btn-legende-n' : 'btn-outils-ph') : {
-    // Titre de l'axe Y sur deux lignes ; au-dessus de pH et σ, les outils (8 + 30 px)
-    t: Math.max(2 + fst + 2 + fs + 4, estN ? 0 : 44),
-    r: Math.round(fs * 1.4),                       // demi-étiquette de l'axe X, ou le « 0 » de la dérivée
-    b: 4 + 6 + fs + 6 + fst + 4,                   // tick, étiquette, titre
-    l: etiq + 4 + 7 + Math.round(fst * 0.3),
+  const car   = _deuxGraphes() ? 2.8 : { ph: 2.2, sigma: 2.8, n: 2.8 }[genre];
+  const pad = {
+    t: Math.round(fs * 0.7),                       // demi-étiquette de l'axe Y
+    r: Math.round(fs * 1.1),                       // demi-étiquette de l'axe X, ou le « 0 » de la dérivée
+    b: 6 + fs + 4 + (bas ? 0 : 4 + fs + 2),        // graduations, puis titre
+    l: Math.round(fs * car) + 8,
   };
-  return { cpt, fs, fst, pad };
+  return { bas, fs, pad };
+}
+
+/** Grandeur et unité, sur la ligne de titre au-dessus du graphe. */
+function _titreGraphe(id, grandeur, unite) {
+  const el = document.getElementById(id);
+  const txt = grandeur + (unite ? ` (${unite})` : '');
+  if (el.textContent === txt) return;
+  el.innerHTML = `<b>${grandeur}</b>` + (unite ? ` (${unite})` : '');
+}
+
+/** Efface le graphe : tout est sur le fond blanc du panneau. */
+function _drawFond(ctx, W, H) {
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+}
+
+/** Quadrillage clair, à chaque graduation. */
+function _drawGrille(ctx, pad, gw, gh, vw, xStep, yStep) {
+  ctx.save();
+  ctx.lineWidth   = 1;
+  ctx.strokeStyle = '#ebe7df';
+  ctx.beginPath();
+  for (const x of _tickValues(vw.x0, vw.x1, xStep)) {
+    const px = Math.round(pad.l + ((x - vw.x0) / (vw.x1 - vw.x0)) * gw) + 0.5;
+    ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + gh);
+  }
+  for (const y of _tickValues(vw.yMin, vw.yMax, yStep)) {
+    const py = Math.round(pad.t + gh - ((y - vw.yMin) / (vw.yMax - vw.yMin)) * gh) + 0.5;
+    ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + gw, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Axes, graduations et titre « V versé (mL) » calé à droite. Sur un graphe bas, le
+ * titre partage la ligne des graduations : celles qu'il toucherait ne sont pas écrites.
+ * @param {(y:number) => string} fmtY  étiquette d'une graduation de l'axe Y
+ */
+function _drawAxes(ctx, { bas, fs, pad }, gw, gh, vw, xStep, yStep, fmtY) {
+  ctx.save();
+  ctx.strokeStyle = '#8a949e';
+  ctx.lineWidth   = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + gh);
+  ctx.lineTo(pad.l + gw, pad.t + gh);
+  ctx.stroke();
+
+  // Titre de l'axe X
+  const police = "'Segoe UI', Arial, sans-serif";
+  const yRang  = pad.t + gh + 6;
+  const titre  = trad('V versé (mL)');
+  ctx.textAlign    = 'right';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle    = '#2c3e50';
+  ctx.font         = `600 ${fs}px ${police}`;
+  ctx.fillText(titre, pad.l + gw, bas ? yRang : yRang + fs + 6);
+  const xMax = bas ? pad.l + gw - ctx.measureText(titre).width - 8 : Infinity;
+
+  // Étiquettes
+  ctx.font      = `${fs}px ${police}`;
+  ctx.fillStyle = '#5a6a78';
+  ctx.textAlign = 'center';
+  for (const x of _tickValues(vw.x0, vw.x1, xStep)) {
+    const px = pad.l + ((x - vw.x0) / (vw.x1 - vw.x0)) * gw;
+    const t  = _fmtXTick(x, xStep);
+    if (px + ctx.measureText(t).width / 2 < xMax) ctx.fillText(t, px, yRang);
+  }
+  ctx.textAlign    = 'right';
+  ctx.textBaseline = 'middle';
+  for (const y of _tickValues(vw.yMin, vw.yMax, yStep)) {
+    ctx.fillText(y ? fmtY(y) : '0', pad.l - 7, pad.t + gh - ((y - vw.yMin) / (vw.yMax - vw.yMin)) * gh);
+  }
+  ctx.restore();
+}
+
+/** Repère du zoom : à gauche, sur la ligne du titre de l'axe X ; graphe bas : dans le tracé. */
+function _rangZoom({ bas, fs, pad }, gh) {
+  return bas ? pad.t + 14 : pad.t + gh + 12 + Math.round(fs * 1.5);
 }
 
 /** Le point (x, y) du canvas est-il dans le cadre du graphe ? */
@@ -81,17 +156,45 @@ function _dansCadre(pad, gw, gh, x, y) {
   return x >= pad.l - 0.5 && x <= pad.l + gw + 0.5 && y >= pad.t - 0.5 && y <= pad.t + gh + 0.5;
 }
 
-/* ── Repère commun : le volume survolé sur un graphe est marqué sur les deux ── */
-let _vSurvol = null;   // mL, ou null
+/* ── Points liés : le point lu sur un graphe met en avant, sur l'autre, ceux du même volume ── */
+let _vSurvol = null;   // volume lu, en mL, ou null
 
-function _drawRepere(ctx, pad, gw, gh, vw) {
-  if (_vSurvol === null || !_deuxGraphes() || _vSurvol < vw.x0 || _vSurvol > vw.x1) return;
-  const x = pad.l + ((_vSurvol - vw.x0) / (vw.x1 - vw.x0)) * gw;
+/** Point mis en avant : disque de la couleur de la courbe, cerclé de blanc. */
+function _drawPointVif(ctx, x, y, color) {
   ctx.save();
-  ctx.strokeStyle = 'rgba(160, 64, 16, 0.55)';
-  ctx.lineWidth   = 1.2;
-  ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + gh); ctx.stroke();
+  ctx.fillStyle   = color;
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+  ctx.lineWidth   = 2;
+  ctx.shadowColor = 'rgba(0,0,0,0.4)';
+  ctx.shadowBlur  = 5;
+  ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.stroke();
   ctx.restore();
+}
+
+/** Points du volume lu sur l'autre graphe. `points` : [{ v, y, color }] */
+function _drawPointsLies(ctx, pad, gw, gh, vw, points) {
+  if (_vSurvol === null || !_deuxGraphes()) return;
+  for (const p of points) {
+    const x = pad.l + ((p.v - vw.x0) / (vw.x1 - vw.x0)) * gw;
+    const y = pad.t + gh - ((p.y - vw.yMin) / (vw.yMax - vw.yMin)) * gh;
+    if (_dansCadre(pad, gw, gh, x, y)) _drawPointVif(ctx, x, y, p.color);
+  }
+}
+
+/** Point du graphe de pH ou de σ au volume lu : sur la courbe modélisée si elle est
+ *  affichée, sinon la mesure la plus proche (jamais un point que l'élève n'a pas). */
+function _pointLieMesure() {
+  const v = _vSurvol;
+  if (v === null || v > (state.titrageVverse ?? 0) + 1e-9) return [];
+  const cond  = state.titrageType === 'conductimetrique';
+  const color = cond ? '#2a8a50' : '#2a6aaa';
+  if (_phShowModelCourbe) return [{ v, y: cond ? calcSigmaAtVolume(v) : calcPHAtVolume(v), color }];
+  let m = null;
+  for (const p of cond ? _sigmaExpPoints : _phExpPoints) if (!m || Math.abs(p.v - v) < Math.abs(m.v - v)) m = p;
+  return m ? [{ v: m.v, y: cond ? m.sigma : m.ph, color }] : [];
 }
 
 /** Consigne d'un tracé en cours, en haut du graphe (sur deux lignes au besoin). */
@@ -379,7 +482,7 @@ function drawTitrageSigmaGraph() {
   const yFit  = yz.zoomed;                  // graduations adaptées à l'échelle affichée
   const yMin = yz.lo, yMax = yz.hi;
 
-  const { cpt, fs, fst, pad } = _cadreGraphe(canvas);
+  const cadre = _cadreGraphe(canvas), { bas, fs, pad } = cadre;
   const gw = W - pad.l - pad.r;
   const gh = H - pad.t - pad.b;
   if (gw < 40 || gh < 40) return;
@@ -388,99 +491,19 @@ function drawTitrageSigmaGraph() {
   const vw = { x0, x1, yMin, yMax };
   _sigmaLayout = { pad, gw, gh, xFull, yFull, vw, W, H };
   _phLayout = _sigmaLayout;
-  _rangerOutils(fs);
+  _titreGraphe('titre-graphe-ph', 'σ', 'mS/cm');
+  _rangerTete('titrage-chart-ph-panel');
 
-  const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 80)));
+  const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 55)));
   const xStep   = _niceStep(xSpan, nTicksX);
   if (yFit) yStep = _niceStep(yMax - yMin, Math.max(3, Math.min(6, Math.round(gh / 60))));
+  while ((yMax - yMin) / yStep * (fs + 4) > gh) yStep *= 2;   // graphe bas : étiquettes espacées
 
-  // ── Effacement + fond ──
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#fdf8f0';
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(pad.l, pad.t, gw, gh);
-
-  // ── Grille ──
-  ctx.save();
-  ctx.strokeStyle = '#ece8e2';
-  ctx.lineWidth   = 1;
-  for (const x of _tickValues(x0, x1, xStep)) {
-    const px = pad.l + ((x - x0) / xSpan) * gw;
-    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + gh); ctx.stroke();
-  }
-  for (const y of _tickValues(yMin, yMax, yStep)) {
-    if (y <= yMin + yStep * 1e-6 || y >= yMax - yStep * 1e-6) continue;
-    const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
-    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + gw, py); ctx.stroke();
-  }
-  ctx.restore();
-
-  // ── Axes ──
-  ctx.save();
-  ctx.strokeStyle = '#2d3748';
-  ctx.lineWidth   = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(pad.l, pad.t);
-  ctx.lineTo(pad.l, pad.t + gh);
-  ctx.lineTo(pad.l + gw, pad.t + gh);
-  ctx.stroke();
-  ctx.restore();
-
-  // ── Ticks + labels axe X ──
-  if (cpt) {
-    _drawXAxisCompact(ctx, pad, gw, gh, x0, xSpan, xStep, x1, fs, fst);
-  } else {
-  ctx.save();
-  ctx.fillStyle    = '#4a5568';
-  ctx.font         = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'top';
-  ctx.strokeStyle  = '#4a5568';
-  ctx.lineWidth    = 1;
-  for (const x of _tickValues(x0, x1, xStep)) {
-    const px = pad.l + ((x - x0) / xSpan) * gw;
-    ctx.beginPath(); ctx.moveTo(px, pad.t + gh); ctx.lineTo(px, pad.t + gh + 4); ctx.stroke();
-    ctx.fillText(_fmtXTick(x, xStep), px, pad.t + gh + 6);
-  }
-  ctx.font      = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle = '#2d3748';
-  const titleXY = pad.t + gh + 4 + 6 + fs + 6;
-  ctx.fillText(trad('V versé (mL)'), pad.l + gw / 2, titleXY);
-  ctx.restore();
-  }
-
-  // ── Ticks + labels axe Y ──
-  ctx.save();
-  ctx.fillStyle    = '#4a5568';
-  ctx.font         = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.textAlign    = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.strokeStyle  = '#4a5568';
-  ctx.lineWidth    = 1;
-  // Format des labels Y : nombre de décimales adapté au pas
+  // ── Fond, grille et axes ──
+  _drawFond(ctx, W, H);
+  _drawGrille(ctx, pad, gw, gh, vw, xStep, yStep);
   const decY = _decForStep(yStep);
-  for (const y of _tickValues(yMin, yMax, yStep)) {
-    const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
-    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l - 4, py); ctx.stroke();
-    ctx.fillText(y ? _nb(y, decY) : '0', pad.l - (cpt ? 5 : 7), py);
-  }
-  ctx.restore();
-
-  // ── Label axe Y : "σ" + unité ──
-  if (cpt) _drawYTitleCompact(ctx, pad, fs, fst, 'σ', '(mS/cm)');
-  else {
-  ctx.save();
-  ctx.textAlign    = 'left';
-  ctx.textBaseline = 'top';
-  ctx.font         = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle    = '#2d3748';
-  ctx.fillText('σ', pad.l, 2);
-  ctx.font      = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle = '#4a5568';
-  ctx.fillText('(mS/cm)', pad.l, 2 + fst + 2);
-  ctx.restore();
-  }
+  _drawAxes(ctx, cadre, gw, gh, vw, xStep, yStep, y => _nb(y, decY));
 
   // ── Courbe modélisée σ (optionnelle) ──
   if (_phShowModelCourbe && pts.length >= 2) {
@@ -489,7 +512,7 @@ function drawTitrageSigmaGraph() {
     ctx.rect(pad.l, pad.t, gw, gh);
     ctx.clip();
     ctx.strokeStyle = 'rgba(42,138,80,0.45)';
-    ctx.lineWidth   = Math.max(1.2, W * 0.003);
+    ctx.lineWidth   = 2.2;
     ctx.lineJoin    = 'round';
     ctx.lineCap     = 'round';
     ctx.beginPath();
@@ -560,15 +583,7 @@ function drawTitrageSigmaGraph() {
     _drawCondLines(ctx, pad, gw, gh, vw, fs);
   }
 
-  // ── Bordure ──
-  ctx.save();
-  ctx.strokeStyle = '#b0a898';
-  ctx.lineWidth   = 1;
-  ctx.strokeRect(pad.l, pad.t, gw, gh);
-  ctx.restore();
-
-  // En incrustation, le titre X occupe la ligne des graduations : badge dans le coin haut droit du tracé
-  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor, cpt ? 0 : fst);
+  _zoomAfterDraw(canvas, pad, gw, _rangZoom(cadre, gh), view, xFull, yz.factor, bas ? 0 : fs);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -929,8 +944,10 @@ function _drawExpCross(ctx, cx, cy, r, color, lw) {
  * entier, même sur un axe (point V = 0).
  */
 function _drawMesures(ctx, pad, gw, gh, vw, mesures, champ, color, W, H) {
-  const r  = Math.max(2, Math.round(Math.min(W, H) * 0.008));   // demi-longueur
-  const lw = Math.max(1.0, Math.min(W, H) * 0.0025);
+  // Demi-longueur : 5 px, moins si les mesures sont serrées, pour que les croix ne se touchent pas
+  const ecart = mesures.length > 1 ? (mesures[1].v - mesures[0].v) * gw / (vw.x1 - vw.x0) : 99;
+  const r  = Math.max(2, Math.min(Math.min(W, H) < 260 ? 4 : 5, ecart * 0.42));
+  const lw = r < 3 ? 1.3 : 1.8;
   for (const p of mesures) {
     const { x, y } = _condDataToPx(p.v, p[champ], pad, gw, gh, vw);
     if (_dansCadre(pad, gw, gh, x, y)) _drawExpCross(ctx, x, y, r, color, lw);
@@ -1044,11 +1061,11 @@ function _samplePhCurve(vMax) {
   return _phCourbeCache.pts;
 }
 
-/** Volume sous le pointeur, pour le repère commun (sans point de courbe à lire). */
+/** Points liés : effacés tant qu'aucun point n'est lu ; avec le réticule, ils suivent le pointeur. */
 function _drawSurvolLibre(pad, gw, gh, vw) {
   if (!_phChartHover) return;
   const { mx, my } = _phChartHover;
-  _vSurvol = _dansCadre(pad, gw, gh, mx, my) ? vw.x0 + ((mx - pad.l) / gw) * (vw.x1 - vw.x0) : null;
+  _vSurvol = _phCursorActive && _dansCadre(pad, gw, gh, mx, my) ? vw.x0 + ((mx - pad.l) / gw) * (vw.x1 - vw.x0) : null;
 }
 
 /**
@@ -1056,7 +1073,7 @@ function _drawSurvolLibre(pad, gw, gh, vw) {
  * Utilisé par les deux graphes (pH et σ).
  */
 function _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, color, W, H) {
-  _vSurvol = vw.x0 + ((bx - pad.l) / gw) * (vw.x1 - vw.x0);   // le repère commun suit le point lu
+  _vSurvol = vw.x0 + ((bx - pad.l) / gw) * (vw.x1 - vw.x0);   // pour les points liés de l'autre graphe
   ctx.save();
   ctx.setLineDash([4, 4]);
   ctx.strokeStyle = 'rgba(60,60,60,0.45)';
@@ -1065,13 +1082,11 @@ function _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, color, W, H) {
   ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(pad.l, by);      ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.fillStyle = color;
-  ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.stroke();
+  _drawPointVif(ctx, bx, by, color);
 
-  const ttFs = Math.max(11, Math.round(Math.min(W, H) * 0.038));
-  ctx.font = `bold ${ttFs}px 'Segoe UI', Arial, sans-serif`;
+  let ttFs = Math.max(13, Math.min(16, Math.round(Math.min(W, H) * 0.038))) + 1;
+  do { ttFs--; ctx.font = `bold ${ttFs}px 'Segoe UI', Arial, sans-serif`; }   // graphe étroit : écriture réduite
+  while (ttFs > 10 && ctx.measureText(label).width > gw - 12);
   const lw2  = ctx.measureText(label).width;
   const pad2 = 6;
   const ttW  = lw2 + pad2 * 2;
@@ -1101,7 +1116,7 @@ function _drawHoverTooltip(ctx, pad, gw, gh, vw, bx, by, label, color, W, H) {
  * @param {string} unitLabel  - "pH" ou "σ (mS/cm)" selon le mode
  */
 function _drawReticule(ctx, pad, gw, gh, vw, W, H, unitLabel) {
-  if (!_phChartHover || !(_phCursorActive || _outilEnTrace())) _drawRepere(ctx, pad, gw, gh, vw);
+  if (!_phChartHover) _drawPointsLies(ctx, pad, gw, gh, vw, _pointLieMesure());
   const tooltip = document.getElementById('ph-reticule-tooltip');
   if (_phCursorActive && _phChartHover && tooltip) {
     const { mx, my } = _phChartHover;
@@ -1118,7 +1133,7 @@ function _drawReticule(ctx, pad, gw, gh, vw, W, H, unitLabel) {
       ctx.restore();
       const vCur   = vw.x0 + ((mx - pad.l) / gw) * (vw.x1 - vw.x0);
       const yCur   = vw.yMin + (1 - (my - pad.t) / gh) * (vw.yMax - vw.yMin);
-      const ttFs   = Math.max(11, Math.round(Math.min(W, H) * 0.038));
+      const ttFs   = Math.max(13, Math.min(16, Math.round(Math.min(W, H) * 0.038)));
       tooltip.style.fontSize = ttFs + 'px';
       tooltip.innerHTML = `V = ${_nb(vCur, 2)} mL<br>${unitLabel} = ${_nb(yCur, 2)}`;
       tooltip.style.display = 'block';
@@ -1139,24 +1154,20 @@ function _drawReticule(ctx, pad, gw, gh, vw, W, H, unitLabel) {
 }
 
 /**
- * Outils du graphe : en barre si tous les noms tiennent à côté du titre de
- * l'axe Y, sinon dans le menu « Outils ▾ » (toujours le cas sur le bécher agrandi).
+ * Ligne de titre d'un graphe : ses outils, ou sa légende, à droite de la grandeur
+ * s'ils tiennent ; sinon dans un menu (« Outils ▾ », « Légende ▾ »), resserré au besoin.
  */
-let _outilsCle = '';   // dernière situation mesurée : rien à refaire à chaque dessin
-function _rangerOutils(fs) {
-  const panel = document.getElementById('titrage-chart-ph-panel');
-  const barre = document.getElementById('ph-analysis-btns');
-  const btns  = [...barre.children].filter(b => b.style.display !== 'none');
-  // À gauche : « pH », ou « σ » et « (mS/cm) »
-  const place = Math.round(_phLayout.gw - fs * (state.titrageType === 'conductimetrique' ? 4.5 : 1.8));
-  const cle   = [_chartCompact(), place, btns.length, state.titrageType].join();
-  if (cle === _outilsCle) return;
-  _outilsCle = cle;
-  panel.style.setProperty('--bord-droit', (12 + _phLayout.pad.r) + 'px');
-  panel.classList.remove('outils-menu');
-  if (_chartCompact()) return;
-  const largeur = btns.reduce((s, b) => s + b.offsetWidth, 0) + 5 * (btns.length - 1);
-  panel.classList.toggle('outils-menu', largeur > place);
+const _tetesRangees = {};   // dernière situation mesurée : rien à refaire à chaque dessin
+function _rangerTete(idPanneau) {
+  const panel = document.getElementById(idPanneau);
+  const tete  = panel.querySelector('.graphe-tete');
+  const cle   = tete.clientWidth + tete.textContent + state.titrageType;
+  if (cle === _tetesRangees[idPanneau]) return;
+  _tetesRangees[idPanneau] = cle;
+  panel.classList.remove('tete-menu', 'tete-serree');
+  ['tete-menu', 'tete-serree'].forEach(c => {
+    if (tete.scrollWidth > tete.clientWidth) panel.classList.add(c);
+  });
 }
 
 function drawTitragePhGraph() {
@@ -1205,15 +1216,16 @@ function drawTitragePhGraph() {
   const yFit  = yz.zoomed;                  // graduations adaptées à l'échelle affichée
   const yMin = yz.lo, yMax = yz.hi;
 
-  const { cpt, fs, fst, pad } = _cadreGraphe(canvas);
+  const cadre = _cadreGraphe(canvas), { bas, fs, pad } = cadre;
   const gw = W - pad.l - pad.r;
   const gh = H - pad.t - pad.b;
   if (gw < 40 || gh < 40) return;
   const vw = { x0, x1, yMin, yMax };
   _phLayout = { pad, gw, gh, W, H, xFull, yFull, vw };
-  _rangerOutils(fs);
+  _titreGraphe('titre-graphe-ph', 'pH');
+  _rangerTete('titrage-chart-ph-panel');
 
-  const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 80)));
+  const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 55)));
   const xStep   = _niceStep(xSpan, nTicksX);
   // Axe Y : graduations entières par pas de 2 (0, 2, 4, …, 14) ; en zoom, pas "joli".
   // Graphe trop bas pour 8 étiquettes lisibles (incrustation) : 0, 7, 14.
@@ -1222,12 +1234,8 @@ function drawTitragePhGraph() {
     : (gh >= 7 * (fs + 3) ? 2 : 7);
   const decY = _decForStep(yStep);
 
-  // ── Effacement + fond ──
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#fdf8f0';
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(pad.l, pad.t, gw, gh);
+  // ── Fond, grille et axes ──
+  _drawFond(ctx, W, H);
 
   // ── Fond indicateur coloré (optionnel) ──
   // 3 rectangles plats : zone acide, zone de virage (intermédiaire), zone basique.
@@ -1269,18 +1277,8 @@ function drawTitragePhGraph() {
   }
 
   // ── Grille ──
+  _drawGrille(ctx, pad, gw, gh, vw, xStep, yStep);
   ctx.save();
-  ctx.strokeStyle = '#ece8e2';
-  ctx.lineWidth   = 1;
-  for (const x of _tickValues(x0, x1, xStep)) {
-    const px = pad.l + ((x - x0) / xSpan) * gw;
-    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + gh); ctx.stroke();
-  }
-  for (const y of _tickValues(yMin, yMax, yStep)) {
-    if (y <= yMin + yStep * 1e-6 || y >= yMax - yStep * 1e-6) continue;
-    const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
-    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + gw, py); ctx.stroke();
-  }
   // Ligne pH=7 en pointillé léger pour la neutralité
   if (7 > yMin && 7 < yMax) {
     const py7 = pad.t + gh - ((7 - yMin) / (yMax - yMin)) * gh;
@@ -1332,62 +1330,7 @@ function drawTitragePhGraph() {
   }
 
   // ── Axes ──
-  ctx.save();
-  ctx.strokeStyle = '#2d3748';
-  ctx.lineWidth   = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(pad.l, pad.t);
-  ctx.lineTo(pad.l, pad.t + gh);
-  ctx.lineTo(pad.l + gw, pad.t + gh);
-  ctx.stroke();
-  ctx.restore();
-
-  // ── Ticks + labels axe X ──
-  if (cpt) {
-    _drawXAxisCompact(ctx, pad, gw, gh, x0, xSpan, xStep, x1, fs, fst);
-  } else {
-  ctx.save();
-  ctx.fillStyle    = '#4a5568';
-  ctx.font         = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'top';
-  ctx.strokeStyle  = '#4a5568';
-  ctx.lineWidth    = 1;
-  for (const x of _tickValues(x0, x1, xStep)) {
-    const px = pad.l + ((x - x0) / xSpan) * gw;
-    ctx.beginPath(); ctx.moveTo(px, pad.t + gh); ctx.lineTo(px, pad.t + gh + 4); ctx.stroke();
-    ctx.fillText(_fmtXTick(x, xStep), px, pad.t + gh + 6);
-  }
-  ctx.font      = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle = '#2d3748';
-  const titleXY = pad.t + gh + 4 + 6 + fs + 6;
-  ctx.fillText(trad('V versé (mL)'), pad.l + gw / 2, titleXY);
-  ctx.restore();
-  }
-
-  // ── Ticks + labels axe Y ──
-  ctx.save();
-  ctx.fillStyle    = '#4a5568';
-  ctx.font         = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.textAlign    = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.strokeStyle  = '#4a5568';
-  ctx.lineWidth    = 1;
-  for (const y of _tickValues(yMin, yMax, yStep)) {
-    const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
-    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l - 4, py); ctx.stroke();
-    ctx.fillText(y ? _nb(y, decY) : '0', pad.l - (cpt ? 5 : 7), py);
-  }
-  ctx.restore();
-
-  // ── Label axe Y : "pH" ──
-  ctx.save();
-  ctx.textAlign    = 'left';
-  ctx.textBaseline = 'top';
-  ctx.font         = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle    = '#2d3748';
-  ctx.fillText('pH', pad.l, 2);
-  ctx.restore();
+  _drawAxes(ctx, cadre, gw, gh, vw, xStep, yStep, y => _nb(y, decY));
 
   // ── Courbe modélisée (optionnelle, activée par "Modéliser la courbe") ──
   // Tracée sous les croix expérimentales pour ne pas les masquer.
@@ -1397,7 +1340,7 @@ function drawTitragePhGraph() {
     ctx.rect(pad.l, pad.t, gw, gh);
     ctx.clip();
     ctx.strokeStyle = 'rgba(42,106,170,0.45)';
-    ctx.lineWidth   = Math.max(1.2, W * 0.003);
+    ctx.lineWidth   = 2.2;
     ctx.lineJoin    = 'round';
     ctx.lineCap     = 'round';
     ctx.beginPath();
@@ -1472,97 +1415,7 @@ function drawTitragePhGraph() {
   // ── Réticule libre ──
   _drawReticule(ctx, pad, gw, gh, vw, W, H, 'pH');
 
-  // ── Bordure ──
-  ctx.save();
-  ctx.strokeStyle = '#b0a898';
-  ctx.lineWidth   = 1;
-  ctx.strokeRect(pad.l, pad.t, gw, gh);
-  ctx.restore();
-
-  // En incrustation, le titre X occupe la ligne des graduations : badge dans le coin haut droit du tracé
-  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor, cpt ? 0 : fst);
-}
-
-/** Vrai quand les graphes sont incrustés sur le zoom bécher (cadre réduit :
- *  marges internes resserrées, police avec un plancher plus lisible). */
-function _chartCompact() {
-  const z = document.getElementById('titrage-charts-zone');
-  return !!(z && z.classList.contains('avec-zoom'));
-}
-
-/**
- * Police des graduations en incrustation : proportionnelle au cadre
- * (dim = plus petite dimension du canvas), bornée entre 11 px (lisible sur
- * petite fenêtre) et 18 px (projection sur grand écran). Le coefficient est
- * plus fort qu'en pleine zone (0,04) car le cadre incrusté est bien plus petit.
- */
-function _compactFs(dim) {
-  return Math.min(18, Math.max(11, Math.round(dim * 0.07)));
-}
-
-/**
- * Marges compactes communes aux trois graphes en incrustation :
- *  - padT : une seule ligne (titre Y + unité sur la même ligne), et au moins
- *    la hauteur du petit bouton de menu (« Outils ▾ » / « Légende ▾ ») ;
- *  - padB : une seule ligne (graduations X + titre X sur la même ligne) ;
- *  - padL : étiquettes Y + tick + petit écart ; padR : demi-étiquette X.
- */
-function _compactPads(fs, fst, tickLabelW, btnId) {
-  const btn  = document.getElementById(btnId);
-  const hBtn = btn ? btn.offsetHeight : 20;
-  return {
-    t: Math.max(2 + fst + 4, 3 + hBtn + 3),
-    r: Math.round(fs * 1.2),
-    b: 4 + 3 + fs + 3,
-    l: tickLabelW + 4 + 5,
-  };
-}
-
-/**
- * Axe X compact : graduations, et titre « V versé (mL) » calé à droite sur
- * la MÊME ligne que les graduations (gain d'une ligne de hauteur). Les
- * graduations qui chevaucheraient le titre ne sont pas écrites.
- */
-function _drawXAxisCompact(ctx, pad, gw, gh, x0, xSpan, xStep, x1, fs, fst) {
-  const yRow  = pad.t + gh + 4 + 3;
-  const titre = trad('V versé (mL)');
-  ctx.save();
-  ctx.font = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  const xTitre = pad.l + gw - ctx.measureText(titre).width - 6;   // bord gauche du titre
-  ctx.fillStyle    = '#2d3748';
-  ctx.textAlign    = 'right';
-  ctx.textBaseline = 'top';
-  ctx.fillText(titre, pad.l + gw, yRow);
-
-  ctx.font         = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle    = '#4a5568';
-  ctx.strokeStyle  = '#4a5568';
-  ctx.lineWidth    = 1;
-  ctx.textAlign    = 'center';
-  for (const x of _tickValues(x0, x1, xStep)) {
-    const px = pad.l + ((x - x0) / xSpan) * gw;
-    ctx.beginPath(); ctx.moveTo(px, pad.t + gh); ctx.lineTo(px, pad.t + gh + 4); ctx.stroke();
-    const lbl = _fmtXTick(x, xStep);
-    if (px + ctx.measureText(lbl).width / 2 < xTitre) ctx.fillText(lbl, px, yRow);
-  }
-  ctx.restore();
-}
-
-/** Titre de l'axe Y compact : grandeur en gras + unité sur la même ligne. */
-function _drawYTitleCompact(ctx, pad, fs, fst, grandeur, unite) {
-  ctx.save();
-  ctx.textAlign    = 'left';
-  ctx.textBaseline = 'top';
-  ctx.font         = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle    = '#2d3748';
-  ctx.fillText(grandeur, pad.l, 2);
-  if (unite) {
-    const w = ctx.measureText(grandeur).width;
-    ctx.font      = `${fs}px 'Segoe UI', Arial, sans-serif`;
-    ctx.fillStyle = '#4a5568';
-    ctx.fillText(unite, pad.l + w + 5, 2 + (fst - fs));
-  }
-  ctx.restore();
+  _zoomAfterDraw(canvas, pad, gw, _rangZoom(cadre, gh), view, xFull, yz.factor, bas ? 0 : fs);
 }
 
 /** Synchronise la taille du canvas pH avec son CSS et redessine. */
@@ -1626,7 +1479,7 @@ function initPhChartCanvas() {
   canvas.addEventListener('mousemove', e => {
     _phChartHover = pos(e);
     _drawMainGraph();
-    if (_deuxGraphes()) drawTitrageGraph();      // repère commun
+    if (_deuxGraphes()) drawTitrageGraph();      // points liés
   });
   canvas.addEventListener('mouseleave', () => {
     _phChartHover = null;
@@ -1818,7 +1671,7 @@ function drawTitrageGraph() {
     if (_chartVisible[e.id]) (_chartPoints[e.id] || []).forEach(p => { yMax = Math.max(yMax, p.n); });
   });
   yMax = 1.04 * (yMax || state.titrageConcTitree * state.titrageV1 / 1000 || 0.001);
-  const { cpt, fs, fst, pad } = _cadreGraphe(canvas);
+  const cadre = _cadreGraphe(canvas), { bas, fs, pad } = cadre;
   const nTicksY = Math.max(3, Math.min(5, Math.round((H - pad.t - pad.b) / 70)));
   const palier  = _niceStep(yMax, nTicksY);
   yMax = Math.ceil(yMax / palier - 1e-6) * palier;
@@ -1836,103 +1689,19 @@ function drawTitrageGraph() {
   if (gw < 40 || gh < 40) return;
 
   // ── Nombre de graduations (peu !) ──
-  const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 80)));
+  const nTicksX = Math.max(3, Math.min(6, Math.round(gw / 55)));
   const xStep   = _niceStep(xSpan, nTicksX);
   const yStep   = +(_niceStep((yMax - yMin) / yScale, nTicksY) * yScale).toPrecision(6);
   const vw      = { x0, x1, yMin, yMax };
   _chartLayout  = { pad, gw, gh, xFull, yFull, vw };
+  _titreGraphe('titre-graphe-n', 'n', yUnit);
+  _rangerTete('titrage-chart-panel');
 
-  // ── Effacement ──
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#fdf8f0';
-  ctx.fillRect(0, 0, W, H);
-
-  // ── Fond zone graphique ──
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(pad.l, pad.t, gw, gh);
-
-  // ── Grille légère ──
-  ctx.save();
-  ctx.strokeStyle = '#ece8e2';
-  ctx.lineWidth   = 1;
-  for (const x of _tickValues(x0, x1, xStep)) {
-    const px = pad.l + ((x - x0) / xSpan) * gw;
-    ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + gh); ctx.stroke();
-  }
-  for (const y of _tickValues(yMin, yMax, yStep)) {
-    if (y <= yMin + yStep * 1e-6) continue;
-    const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
-    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + gw, py); ctx.stroke();
-  }
-  ctx.restore();
-
-  // ── Axes ──
-  ctx.save();
-  ctx.strokeStyle = '#2d3748';
-  ctx.lineWidth   = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(pad.l, pad.t);
-  ctx.lineTo(pad.l, pad.t + gh);
-  ctx.lineTo(pad.l + gw, pad.t + gh);
-  ctx.stroke();
-  ctx.restore();
-
-  // ── Ticks + labels axe X ──
-  if (cpt) {
-    _drawXAxisCompact(ctx, pad, gw, gh, x0, xSpan, xStep, x1, fs, fst);
-  } else {
-  ctx.save();
-  ctx.fillStyle    = '#4a5568';
-  ctx.font         = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'top';
-  ctx.strokeStyle  = '#4a5568';
-  ctx.lineWidth    = 1;
-  for (const x of _tickValues(x0, x1, xStep)) {
-    const px = pad.l + ((x - x0) / xSpan) * gw;
-    ctx.beginPath(); ctx.moveTo(px, pad.t + gh); ctx.lineTo(px, pad.t + gh + 4); ctx.stroke();
-    ctx.fillText(_fmtXTick(x, xStep), px, pad.t + gh + 6);
-  }
-  // Titre axe X : tick(4) + gap(6) + label(fs) + gap(6) + centré sur fst
-  ctx.font      = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle = '#2d3748';
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'top';
-  const titleXY = pad.t + gh + 4 + 6 + fs + 6;
-  ctx.fillText(trad('V versé (mL)'), pad.l + gw / 2, titleXY);
-  ctx.restore();
-  }
-
-  // ── Ticks + labels axe Y ──
-  ctx.save();
-  ctx.fillStyle    = '#4a5568';
-  ctx.font         = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.textAlign    = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.strokeStyle  = '#4a5568';
-  ctx.lineWidth    = 1;
-  for (const y of _tickValues(yMin, yMax, yStep)) {
-    const py = pad.t + gh - ((y - yMin) / (yMax - yMin)) * gh;
-    ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l - 4, py); ctx.stroke();
-    ctx.fillText(!y ? '0' : _nb(y / yScale, _decForStep(+(yStep / yScale).toPrecision(6))), pad.l - (cpt ? 5 : 7), py);
-  }
-  ctx.restore();
-
-  // ── Label axe Y : "n" + unité dans pad.t, alignés à gauche sur l'axe Y ──
-  // (en incrustation : sur une seule ligne, « n (×10⁻⁴ mol) »)
-  if (cpt) _drawYTitleCompact(ctx, pad, fs, fst, 'n', '(' + yUnit + ')');
-  else {
-  ctx.save();
-  ctx.textAlign    = 'left';
-  ctx.textBaseline = 'top';
-  ctx.font         = `bold ${fst}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle    = '#2d3748';
-  ctx.fillText('n', pad.l, 2);
-  ctx.font      = `${fs}px 'Segoe UI', Arial, sans-serif`;
-  ctx.fillStyle = '#4a5568';
-  ctx.fillText(yUnit, pad.l, 2 + fst + 2);
-  ctx.restore();
-  }
+  // ── Fond, grille et axes ──
+  _drawFond(ctx, W, H);
+  _drawGrille(ctx, pad, gw, gh, vw, xStep, yStep);
+  const decY = _decForStep(+(yStep / yScale).toPrecision(6));
+  _drawAxes(ctx, cadre, gw, gh, vw, xStep, yStep, y => _nb(y / yScale, decY));
 
   // ── Courbes ──
   _chartEspeces.forEach(e => {
@@ -1942,7 +1711,7 @@ function drawTitrageGraph() {
     const color = _couleurEspece(e.id);
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.lineWidth   = Math.max(1.2, W * 0.003);
+    ctx.lineWidth   = 2.5;
     ctx.lineJoin    = 'round';
     ctx.lineCap     = 'round';
     ctx.shadowBlur  = 0;
@@ -1963,6 +1732,7 @@ function drawTitrageGraph() {
 
   // ── Hover : snap sur grille dense 0.10 mL (indépendant de la granularité versée) ──
   if (_chartHover) {
+    _vSurvol = null;                 // posé par l'étiquette si un point est lu
     const { mx, my } = _chartHover;
     if (mx >= pad.l - 10 && mx <= pad.l + gw + 10 &&
         my >= pad.t  - 10 && my <= pad.t  + gh + 10) {
@@ -1973,7 +1743,6 @@ function drawTitrageGraph() {
       // Snap au multiple de 0.10 mL (0.05 / 0.01 en zoom) le plus proche dans la fenêtre
       const STEP  = _hoverStep(xSpan);
       const vSnap = Math.max(x0, Math.min(x1, Math.round(vMouse / STEP) * STEP));
-      _vSurvol = Math.max(x0, Math.min(x1, vMouse));
 
       // Calculer les valeurs de toutes les espèces à ce volume
       const vals = _calcPointAt(vSnap);
@@ -2014,17 +1783,13 @@ function drawTitrageGraph() {
       } // fin else (vSnap <= vTracé)
     }
   }
-  _drawRepere(ctx, pad, gw, gh, vw);
+  if (!_chartHover && _vSurvol !== null && _vSurvol <= (state.titrageVverse ?? 0) + 1e-9) {
+    const vals = _calcPointAt(_vSurvol);
+    _drawPointsLies(ctx, pad, gw, gh, vw, _chartEspeces.filter(e => _chartVisible[e.id])
+      .map(e => ({ v: _vSurvol, y: vals[e.id] ?? 0, color: _couleurEspece(e.id) })));
+  }
 
-  // ── Bordure ──
-  ctx.save();
-  ctx.strokeStyle = '#b0a898';
-  ctx.lineWidth   = 1;
-  ctx.strokeRect(pad.l, pad.t, gw, gh);
-  ctx.restore();
-
-  // En incrustation, le titre X occupe la ligne des graduations : badge dans le coin haut droit du tracé
-  _zoomAfterDraw(canvas, pad, gw, cpt ? pad.t + 12 : pad.t + gh + 4 + 6 + fs + 6 + fst / 2, view, xFull, yz.factor, cpt ? 0 : fst);
+  _zoomAfterDraw(canvas, pad, gw, _rangZoom(cadre, gh), view, xFull, yz.factor, bas ? 0 : fs);
 }
 
 /* ── Légende ────────────────────────────────────────────────────────────── */
@@ -2035,9 +1800,9 @@ function buildChartLegende() {
   container.innerHTML = '';
 
   const groupes = [
-    { label: trad('Réactifs'),             roles: ['titree', 'titrante', 'reactif'] },
-    { label: trad('Produits'),             roles: ['produit', 'precipite'] },
-    { label: trad('Espèces spectatrices'), roles: ['spectateur'] },
+    { label: trad('Réactifs'),             nom: trad('Réactif'),            roles: ['titree', 'titrante', 'reactif'] },
+    { label: trad('Produits'),             nom: trad('Produit'),            roles: ['produit', 'precipite'] },
+    { label: trad('Espèces spectatrices'), nom: trad('Espèce spectatrice'), roles: ['spectateur'] },
   ];
 
   groupes.forEach(groupe => {
@@ -2065,6 +1830,7 @@ function buildChartLegende() {
 
       const lbl = document.createElement('label');
       lbl.className = 'chart-legend-item' + (checked ? '' : ' unchecked');
+      lbl.title     = groupe.nom;
 
       const cb = document.createElement('input');
       cb.type    = 'checkbox';
@@ -2073,9 +1839,6 @@ function buildChartLegende() {
         _chartVisible[e.id] = cb.checked;
         lbl.classList.toggle('unchecked', !cb.checked);
         drawTitrageGraph();
-        // La hauteur de la légende peut changer (retour à la ligne des items) :
-        // resynchroniser la taille du canvas au prochain frame.
-        requestAnimationFrame(_syncCanvasSize);
       });
 
       const swatch = document.createElement('span');
@@ -2152,7 +1915,7 @@ function initChartCanvas() {
     const scY = canvas.clientHeight / r.height;
     _chartHover = { mx: (e.clientX - r.left) * scX, my: (e.clientY - r.top) * scY };
     drawTitrageGraph();
-    if (_deuxGraphes()) _drawMainGraph();        // repère commun
+    if (_deuxGraphes()) _drawMainGraph();        // points liés
   });
   canvas.addEventListener('mouseleave', () => {
     _chartHover = null;
@@ -2329,7 +2092,7 @@ function _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse) {
     // Plancher de 1 pH/mL : tant que le saut n'est pas atteint, la dérivée reste petite.
     const maxD  = Math.max(1, _dphMaxSmooth(dSigma, xFull * 0.04, vVerse));
     const ech   = gh * 0.36 / maxD;
-    ctx.lineWidth = Math.max(1.4, gw * 0.0022);
+    ctx.lineWidth = 2;
     ctx.lineJoin  = ctx.lineCap = 'round';
     ctx.beginPath(); ctx.rect(pad.l, pad.t, gw, gh); ctx.clip();
     ctx.beginPath();

@@ -724,7 +724,7 @@ function toggleGraphPH() {
  *  - mode pH-métrique :
  *      pH actif seul          → pH prend toute la place
  *      n actif seul           → n prend toute la place
- *      pH + n actifs          → split 50/50 (haut pH, bas n) avec scroll si trop petit
+ *      pH + n actifs          → côte à côte si la zone est large, sinon l'un sous l'autre
  *      aucun                  → zone vide
  *  - mode conductimétrique : idem mais avec σ=f(V) à la place de pH=f(V)
  *    (le même canvas #titrage-chart-ph est réutilisé ; le draw est aiguillé
@@ -743,7 +743,9 @@ function _applyChartsLayout() {
   // Bécher agrandi seul, sans appareil de mesure ni graphe à sa droite : centré
   // (sauf en test, où la fenêtre Résultats occupe la droite)
   const seul = !showN && state.titrageType === 'colorimetrique' && !titrageTestState.actif;
-  document.getElementById('zoom-becher-svg').setAttribute('viewBox', seul ? '29 169 135 110' : '68 169 135 110');
+  const svgZoom = document.getElementById('zoom-becher-svg');
+  svgZoom.setAttribute('viewBox', seul ? '29 169 135 110' : '68 169 135 110');
+  svgZoom.setAttribute('preserveAspectRatio', seul ? 'xMidYMax meet' : 'xMinYMax meet');
 
   _syncBarreAfficher();
   phPanel.style.display = showMain ? 'flex' : 'none';
@@ -772,10 +774,6 @@ function _applyChartsLayout() {
   if (btnsAnalyse) {
     btnsAnalyse.style.display = (state.titrageType === 'colorimetrique') ? 'none' : '';
   }
-
-  // Chacun part de sa hauteur minimale (canvas lisible + légende) et reçoit la
-  // même part du reste : deux graphes ont donc la même hauteur.
-  phPanel.style.flex = nPanel.style.flex = '1 1 auto';
 
   // Initialiser les canvas si nouvellement visibles
   if (showMain) {
@@ -4712,7 +4710,7 @@ function toggleZoomBecher() {
   const zone  = document.getElementById('titrage-charts-zone');
 
   // Le zoom reste indépendant des graphes : ceux-ci passent simplement en
-  // incrustation (coin haut droit) grâce à la classe .avec-zoom.
+  // incrustation (à droite du bécher) grâce à la classe .avec-zoom.
   if (panel) panel.style.display = state.titrageZoomBecher ? '' : 'none';
   if (zone)  zone.classList.toggle('avec-zoom', state.titrageZoomBecher);
   _fermerMenusGraphe();
@@ -4722,27 +4720,23 @@ function toggleZoomBecher() {
 }
 
 /**
- * Pose sur #titrage-charts-zone le rectangle réel du SVG de zoom
- * (--zx, --zy, --zw, --zh, en px) : les graphes en incrustation sont
- * positionnés par rapport au schéma (bécher), pas par rapport à la zone.
+ * Bécher agrandi, calé à gauche : pose sur #titrage-charts-zone la place laissée aux
+ * graphes, à droite du bécher (--gx) et au-dessus du boîtier de mesure (--gbas), en px.
  */
 function _syncZoomOverlayVars() {
   const zone = document.getElementById('titrage-charts-zone');
   const svg  = document.getElementById('zoom-becher-svg');
   if (!zone || !svg || !state.titrageZoomBecher) return;
+  const m = svg.getScreenCTM();
+  if (!m || !m.a) return;
   const zr = zone.getBoundingClientRect();
-  const sr = svg.getBoundingClientRect();
-  if (sr.width < 1 || sr.height < 1) return;
-  // Bas des graphes = juste au-dessus du boîtier de mesure, en fraction de la
-  // hauteur du viewBox du zoom (y de 169 à 279) : haut du pH-mètre y = 249,
-  // du conductimètre y = 242. En colorimétrie, pas d'appareil, mais on garde
-  // la même hauteur qu'en pH-métrie (sinon le graphe est trop étiré).
-  const ZBAS = { phmetrique: 0.70, conductimetrique: 0.635, colorimetrique: 0.70 };
-  zone.style.setProperty('--zbas', ZBAS[state.titrageType] ?? 0.635);
-  zone.style.setProperty('--zx', (sr.left - zr.left) + 'px');
-  zone.style.setProperty('--zy', (sr.top  - zr.top)  + 'px');
-  zone.style.setProperty('--zw', sr.width  + 'px');
-  zone.style.setProperty('--zh', sr.height + 'px');
+  // En unités du schéma : bord droit du bécher, haut du pH-mètre et du conductimètre.
+  // En colorimétrie, pas d'appareil, mais même hauteur (sinon le graphe est trop étiré).
+  const gx = m.a * 118.6 + m.e - zr.left;
+  const yBas = state.titrageType === 'conductimetrique' ? 238.8 : 246;
+  zone.style.setProperty('--gx',   gx + 'px');
+  zone.style.setProperty('--gbas', (m.d * yBas + m.f - zr.top + zone.scrollTop) + 'px');
+  zone.classList.toggle('incrustation-large', zr.width - gx >= 850);   // deux graphes côte à côte
 }
 
 /** Masque ou rouvre le panneau de commande (languette au bout de la barre « Affichage »). */
@@ -4764,7 +4758,7 @@ function _initZoomOverlayObserver() {
 }
 
 /**
- * Menus déroulants des graphes en incrustation : « Outils ▾ » (liste des
+ * Menus déroulants des graphes trop étroits : « Outils ▾ » (liste des
  * boutons d'analyse #ph-analysis-btns) et « Légende ▾ » (#titrage-legende).
  * Un seul menu ouvert à la fois.
  */
