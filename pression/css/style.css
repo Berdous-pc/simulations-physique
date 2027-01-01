@@ -1548,3 +1548,9 @@ body.sans-panneau #commandes-scene { display: flex; }
   body:not(.sans-panneau) #tf-graph-col { flex-basis: 65%; }
   body:not(.sans-panneau) #tf-sim-area { min-height: 30%; }
 }
+/* « Collisions », plus long que « Chocs », en entier sur téléphone */
+@media (max-width: 500px) {
+  html[lang="en"] #it-chocs { width: 18em; }
+  html[lang="en"] .it-col-chocs-lbl { width: 34%; }
+  html[lang="en"] .it-col-chocs-val { width: 66%; }
+}

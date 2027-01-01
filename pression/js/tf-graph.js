@@ -1443,7 +1443,9 @@ function _tfgDessinerDiag(o, d, mes) {
   var hLeg = _tfgLegende(c, d, ML, 4, W - ML - MR, fs - 1, false);
   var MT = Math.round(hLeg + 8);
   var pw = W - ML - MR, ph = H - MT - MB;
-  if (pw < 60 || ph < 40 || e.length === 0) return;
+  // Encart très bas (petit téléphone) : la légende laisse sa place au tracé
+  if (ph < 40) { hLeg = 0; MT = 8; ph = H - MT - MB; }
+  if (pw < 60 || ph < 30 || e.length === 0) return;
   var x0 = ML, y0 = MT;
 
   var nX = Math.max(2, Math.floor(pw / (fs * 6))), nY = Math.max(2, Math.floor(ph / (fs * 2.6)));
@@ -1649,7 +1651,7 @@ function _tfgDessinerDiag(o, d, mes) {
   // transformations usuelles (basse pression à petit volume, basse
   // température), et légende fixe au-dessus du tracé
   if (!defM) _tfgEtiquette(c, D.nd, x0 + 8, y0 + ph - fs, fs, TF_G_ND, 'left');
-  _tfgLegende(c, d, x0, 4, pw, fs - 1, true);
+  if (hLeg) _tfgLegende(c, d, x0, 4, pw, fs - 1, true);
 
   var gl = g.glisse;
 

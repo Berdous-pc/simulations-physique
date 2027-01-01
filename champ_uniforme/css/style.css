@@ -1356,4 +1356,4 @@ body.sans-panneau #commandes-scene { display: flex; }
   body.sans-panneau .scene-grp .mot { display: inline; }
 }
 /* La flèche prend un peu de place : titres des onglets gardés sur une ligne */
-@media (min-width: 1000px) { .panel-main-tab { padding-left: 1px; padding-right: 1px; font-size: clamp(12px, 1.1vw, 14.5px); letter-spacing: -0.1px; } }
+@media (min-width: 1000px) { .panel-main-tab { flex: 1 1 auto; padding-left: 1px; padding-right: 1px; font-size: clamp(12px, 1.1vw, 14px); letter-spacing: -0.1px; } }

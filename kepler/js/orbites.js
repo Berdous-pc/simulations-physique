@@ -863,6 +863,39 @@ function drawCeinture(ctx, sx, sy, W, H) {
   ctx.globalAlpha = 1;
 }
 
+// Noms des corps de la 3e loi : chacun en haut à droite de son point, sauf
+// s'il recouvrait un nom déjà posé ; il prend alors la première place libre
+// autour du point. Il la garde tant qu'elle convient et ne revient à sa place
+// habituelle qu'une fois celle-ci bien dégagée : pas de clignotement quand
+// deux corps se croisent.
+var _placeNoms = {};
+function poserNoms(ctx, noms, occupe, fs, font) {
+  ctx.font = font;
+  noms.forEach(function (n) {
+    var l = ctx.measureText(n.txt).width, d = n.r + 4, g = n.x + d, q = n.x - d - l;
+    // À droite d'abord, sur deux hauteurs : à gauche, le nom semblerait
+    // désigner le corps voisin quand ils sont alignés
+    var places = [[g, n.y - d], [g, n.y + d], [g, n.y - d - fs * 1.1], [g, n.y + d + fs * 1.1],
+                  [q, n.y - d], [q, n.y + d]];
+    function libre(p, marge) {
+      return occupe.every(function (b) {
+        return p[0] - marge > b.x2 || p[0] + l + marge < b.x1 ||
+               p[1] - fs / 2 - marge > b.y2 || p[1] + fs / 2 + marge < b.y1;
+      });
+    }
+    var i = _placeNoms[n.txt] || 0;
+    if (i && libre(places[0], 10)) i = 0;
+    else if (!libre(places[i], 0)) {
+      i = 0;
+      for (var k = 0; k < places.length; k++) if (libre(places[k], 1)) { i = k; break; }
+    }
+    _placeNoms[n.txt] = i;
+    var p = places[i];
+    occupe.push({ x1: p[0], x2: p[0] + l, y1: p[1] - fs / 2, y2: p[1] + fs / 2 });
+    texteHalo(ctx, n.txt, p[0], p[1], n.couleur, font, 'left');
+  });
+}
+
 function drawSys3() {
   var canvas = document.getElementById('canvas-sys3');
   if (!sizeCanvas(canvas)) return;
@@ -958,6 +991,7 @@ function drawSys3() {
   }
 
   // ── Corps en orbite (teintes couleurClair : fond sombre) ──
+  var noms = [];
   sys.corps.forEach(function (cps) {
     // Tous alignés à t = 0, sauf phase M0 explicite (ex. ISS/Hubble : sans
     // décalage, deux orbites aussi proches se superposeraient exactement au
@@ -971,10 +1005,14 @@ function drawSys3() {
     var rDot = Math.min(cps.rayon, Math.max(1.5, cps.a * s * 0.25));
     drawCorps(ctx, px, py, rDot, cps);
     if (sys3.showNoms && cps.a * s > 26) {
-      texteHalo(ctx, cps.nom, px + rDot + 4, py - rDot - 4,
-                cps.couleurClair, fontNom, 'left');
+      noms.push({ txt: cps.nom, x: px, y: py, r: rDot, couleur: cps.couleurClair });
     }
   });
+  if (sys3.showNoms) {
+    ctx.font = fontNom;
+    var demi = ctx.measureText(sys.attracteur.nom).width / 2, yNom = fy + fsNom * 1.9;
+    poserNoms(ctx, noms, [{ x1: fx - demi, x2: fx + demi, y1: yNom - fsNom / 2, y2: yNom + fsNom / 2 }], fsNom, fontNom);
+  }
 
   var dec = (sys.uniteT === trad('an') && sys3.t < 10) ? 2 : 1;
   drawTemps(ctx, W, H, fmtFr(sys3.t, dec) + ' ' + sys.uniteT);
