@@ -538,7 +538,6 @@ Zoom molette (ou pincement) et déplacement au glisser sur les trois graphes
 | `toggleCourbeDerivee()` | Affiche/masque la courbe dérivée dpH/dV. |
 | `toggleMethodeTangentes()` | Active/désactive la méthode des tangentes. |
 | `togglePhCursor()` | Active/désactive le curseur interactif sur le graphe pH. |
-| `updatePhAnalysisBtns()` | Éteint la zone de virage s'il n'y a plus d'indicateur. |
 | `_syncOutils()` / `_eteindreOutils()` | Allume les boutons des outils actifs ; les coupe tous au début d'un titrage. |
 | `_dphSmoothSeries(k0, k1, delta, sigma, vMax)` | dpH/dV lissée (gaussienne σ = 2 % de la largeur visible) aux nœuds k·δ : la vraie dérivée est un pic de quelques 10⁻³ mL, le lissage en fait une cloche centrée sur Veq. Normalisée sur le sommet à pH 5. |
 | `_drawDerivee(...)` / `_drawDeriveeEleve(...)` | dpH/dV **avec son signe** : ligne du zéro en pointillé, près du bas si le pic monte, près du haut s'il descend. Version élève : pentes du tableau, sur les deux graphes. |
@@ -708,7 +707,7 @@ sur téléphone, sinon l'iPhone zoome.
 
 Chaque indicateur a une zone de virage `[pHmin, pHmax]` avec une couleur acide et une couleur basique.
 `_couleurIndicateur(indic)` : retourne la couleur interpolée selon le pH courant.
-La zone de virage est affichée sur le graphe pH=f(V) comme un bandeau de couleur semi-transparent (activé par `togglePhIndicateur()`).
+La zone de virage est affichée sur le graphe pH=f(V) comme un bandeau de couleur semi-transparent (activé par `togglePhIndicateur()`). Sans indicateur, le graphe affiche « Choisir un indicateur coloré » ; le bandeau apparaît dès le choix. Éteinte à l'entrée d'un test.
 
 ---
 

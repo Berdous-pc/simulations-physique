@@ -92,7 +92,7 @@ Constat : l'encadré ne recouvre ni la zone centrale ni le montage (sept tailles
 
 - Noms entiers si la place le permet, sinon tout passe dans le menu « Outils ▾ », qui existe déjà avec le bécher agrandi. Plus de nom coupé (c'est le cas aujourd'hui dès 1440 px).
 - Dérivée et Tangentes toujours disponibles, hors test comme en test : elles travaillent sur la partie de la courbe déjà tracée. Aucun message ne doit trahir l'équivalence.
-- « Zone de virage » sans indicateur choisi : ouvre le tableau des indicateurs, puis colorie le graphe.
+- « Zone de virage » sans indicateur choisi : message « Choisir un indicateur coloré » dans le graphe, sans ouvrir le tableau (changé par l'auteur après la publication). La notion « Choix d'un indicateur coloré » part avec la zone de virage activée.
 - Consigne écrite sur le graphe pendant un tracé : « Cliquer sur la courbe pour placer la première tangente », puis « Placer la seconde tangente ». Même principe pour les droites.
 
 ## 5 bis. Affichage et utilisation des graphes [validé]

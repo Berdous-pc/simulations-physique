@@ -7,7 +7,7 @@ const pause = ms => new Promise(z => setTimeout(z, ms));
 // Verse n mL d'un coup, avec les points des graphes
 function verser(n) {
   for (let i = 1; i <= n; i++) { for (let j = 0; j < 10; j++) ajouterTitrant(0.1); _pushChartPointAt(i); }
-  drawTitrageGraph(); _drawMainGraph(); updatePhAnalysisBtns();
+  drawTitrageGraph(); _drawMainGraph();
 }
 // Verse n mL par le vidage automatique : les espèces ont le temps de réagir
 async function verserVite(n) {

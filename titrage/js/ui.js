@@ -2306,7 +2306,6 @@ function ajouterTitrant(mL) {
   _updateLabelVolume();
   _updatePhDisplay();
   pushChartPoint();
-  if (state.titrageType === 'phmetrique') updatePhAnalysisBtns();
   // Mode "représentation des espèces" : enfiler les sphères à éjecter
   if (state.titrageShowEspeces && typeof _syncSpheresAvecVerse === 'function') {
     _syncSpheresAvecVerse();
@@ -2483,7 +2482,6 @@ function reinitialiserTitrage() {
   updateLiquides();
   _updateLabelVolume();
   _updatePhDisplay();
-  updatePhAnalysisBtns();
   // Mode "représentation des espèces" : régénérer les sphères pour les
   // nouvelles concentrations / volume / Veq.
   if (typeof _especesRebuild === 'function') _especesRebuild();
@@ -3292,11 +3290,9 @@ function _indicCellCouleur(coul, label) {
 function choisirIndicateur(idx) {
   fermerConsigneTest();
   state.titrageIndicateur = idx;
-  if (_colorierApresChoix) _allumerZoneVirage(true);
   fermerModalIndicateur();
   _updateIndicateurBtn();
   updateLiquides();
-  if (typeof updatePhAnalysisBtns === 'function') updatePhAnalysisBtns();
   if (typeof _drawMainGraph       === 'function') _drawMainGraph();
 }
 
@@ -3306,13 +3302,11 @@ function retirerIndicateur() {
   fermerModalIndicateur();
   _updateIndicateurBtn();
   updateLiquides();
-  if (typeof updatePhAnalysisBtns === 'function') updatePhAnalysisBtns();
   if (typeof _drawMainGraph       === 'function') _drawMainGraph();
 }
 
 /** Ferme la modal sans changer la sélection. */
 function fermerModalIndicateur() {
-  _colorierApresChoix = false;
   const overlay = document.getElementById('indicateur-overlay');
   if (overlay) overlay.style.display = 'none';
 }
@@ -5449,6 +5443,7 @@ function _afficherPanelTestTitrage() {
   $('test-titrage-exp').value      = '-2';
   titrageTestState.erreurs = 0;
   _etapeReponse('saisie');
+  _allumerZoneVirage(false);
   if (modeEleve()) { _eteindreOutils(); initMesures(); }
   $('panel-body').scrollTop = 0;
 }
@@ -5690,7 +5685,6 @@ function quitterModeTestTitrage() {
     state.titrageIndicateur = null;
     _updateIndicateurBtn();
     updateLiquides();
-    if (typeof updatePhAnalysisBtns === 'function') updatePhAnalysisBtns();
     if (typeof _drawMainGraph       === 'function') _drawMainGraph();
   }
 

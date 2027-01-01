@@ -197,8 +197,9 @@ function _pointLieMesure() {
   return m ? [{ v: m.v, y: cond ? m.sigma : m.ph, color }] : [];
 }
 
-/** Consigne d'un tracé en cours, en haut du graphe (sur deux lignes au besoin). */
-function _drawConsigne(ctx, pad, gw, fs, texte) {
+/** Consigne en haut du graphe (sur deux lignes au besoin), à `dy` px du bord. Renvoie la
+ *  place prise, pour en écrire une autre dessous. */
+function _drawConsigne(ctx, pad, gw, fs, texte, dy = 5) {
   ctx.save();
   // Police réduite jusqu'à 11 px pour tenir sur une ligne
   let f = Math.max(11, Math.min(15, fs + 1)) + 1;
@@ -214,12 +215,13 @@ function _drawConsigne(ctx, pad, gw, fs, texte) {
   const xc = pad.l + gw / 2, h = lignes.length * (f + 4) + 6;
   ctx.fillStyle   = 'rgba(253, 232, 200, 0.94)';
   ctx.strokeStyle = '#d08040';
-  ctx.beginPath(); ctx.roundRect(xc - w / 2, pad.t + 5, w, h, 5); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(xc - w / 2, pad.t + dy, w, h, 5); ctx.fill(); ctx.stroke();
   ctx.fillStyle    = '#a04010';
   ctx.textAlign    = 'center';
   ctx.textBaseline = 'middle';
-  lignes.forEach((l, i) => ctx.fillText(l, xc, pad.t + 9 + (i + 0.5) * (f + 4)));
+  lignes.forEach((l, i) => ctx.fillText(l, xc, pad.t + dy + 4 + (i + 0.5) * (f + 4)));
   ctx.restore();
+  return dy + h + 4;
 }
 
 function _niceStep(range, targetN) {
@@ -1450,8 +1452,14 @@ function drawTitragePhGraph() {
     else             _drawDerivee(ctx, pad, gw, gh, vw, fs, xFull, vVerse);
   }
 
+  // ── Zone de virage demandée sans indicateur ──
+  let dy;
+  if (_phShowIndicateur && state.titrageIndicateur === null) {
+    dy = _drawConsigne(ctx, pad, gw, fs, trad('Choisir un indicateur coloré'));
+  }
+
   // ── Méthode des tangentes ──
-  if (_phShowTangentes) _drawTangentesMethode(ctx, pad, gw, gh, vw, fs);
+  if (_phShowTangentes) _drawTangentesMethode(ctx, pad, gw, gh, vw, fs, dy);
 
   // ── Droites (mode Test : les outils sont les mêmes sur les deux graphes) ──
   if (_condLinesActive) _drawCondLines(ctx, pad, gw, gh, vw, fs);
@@ -2055,17 +2063,11 @@ function toggleModelCourbe() {
   _drawMainGraph();
 }
 
-/** « Zone de virage » : colorie le graphe pH selon l'indicateur choisi, ou le fait
- *  d'abord choisir dans le tableau. */
-let _colorierApresChoix = false;
+/** « Zone de virage » : colorie le graphe pH selon l'indicateur choisi. Sans indicateur,
+ *  le graphe demande d'en choisir un. */
 function togglePhIndicateur() {
   if (state.titrageType !== 'phmetrique') return;   // canvas partagé avec σ = f(V)
   _fermerMenusGraphe();
-  if (state.titrageIndicateur === null) {
-    ouvrirModalIndicateur();
-    _colorierApresChoix = true;
-    return;
-  }
   _allumerZoneVirage(!_phShowIndicateur);
   _drawMainGraph();
 }
@@ -2075,10 +2077,6 @@ function _allumerZoneVirage(oui) {
   _syncOutils();
 }
 
-/** Indicateur retiré : plus de zone de virage à montrer. */
-function updatePhAnalysisBtns() {
-  if (state.titrageIndicateur === null && _phShowIndicateur) _allumerZoneVirage(false);
-}
 
 /** Bascule l'affichage de dpH/dV. */
 function toggleCourbeDerivee() {
@@ -2263,14 +2261,14 @@ function _dphMaxSmooth(sigma, vMin, vMax) {
  *             médiatrice/courbe pour lire Veq via le tooltip de point courant.
  * ───────────────────────────────────────────────────────────────────────── */
 
-function _drawTangentesMethode(ctx, pad, gw, gh, vw, fs) {
+function _drawTangentesMethode(ctx, pad, gw, gh, vw, fs, dy) {
   const phase = _phTanCtx.phase;
   if (phase === 1 || phase === 2) {
     _drawConsigne(ctx, pad, gw, fs,
       modeEleve() && !_courbeLisse() ? trad('Il faut au moins trois points') :
       !modeEleve() && !(state.titrageVverse > 0) ? trad('Verser d\'abord de la solution titrante') :
       phase === 1 ? trad('Cliquer sur la courbe pour placer la première tangente')
-                  : trad('Placer la seconde tangente'));
+                  : trad('Placer la seconde tangente'), dy);
   }
 
   // Helpers de conversion (V, pH) ↔ pixels canvas

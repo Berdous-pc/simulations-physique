@@ -67,6 +67,7 @@ function reglerTitrageAide(r) {
   choisirAide('sel-pas-acquisition', (r.pas || 1).toFixed(1), onPasAcquisitionChange);
   curseurAide('slider-debit', 1);
   if (state.titrageIndicateur !== null) retirerIndicateur();
+  _allumerZoneVirage(!!r.virage);
   basculeAide(document.getElementById('btn-cacher-titre').classList.contains('active'), false, toggleCacherTitreTitrage);
   basculeAide(state.titrageShowGraphN, r.n, toggleGraphN);
   if (r.type !== 'colorimetrique') {
@@ -161,11 +162,11 @@ const NOTIONS_AIDE = [
       'Acide éthanoïque titré par la soude',
       'Volume équivalent : 12 mL',
       'Bécher agrandi, avec la courbe de pH',
-      'Aucun indicateur choisi'
+      'Zone de virage activée, aucun indicateur choisi'
     ],
-    note: 'Cliquer sur Ajouter un indicateur coloré, à côté du bécher. L\'outil Zone de virage colorie ensuite le graphe.',
+    note: 'Cliquer sur Ajouter un indicateur coloré, à côté du bécher : le graphe prend ses teintes.',
     panneauEnHaut: true,
-    illustrer() { reglerTitrageAide({ type: 'phmetrique', rxn: 1, titrante: [1, -2], titree: [6, -3], pas: 0.5, zoom: true }); }
+    illustrer() { reglerTitrageAide({ type: 'phmetrique', rxn: 1, titrante: [1, -2], titree: [6, -3], pas: 0.5, zoom: true, virage: true }); }
   },
   {
     // 250 mL d'eau : dilution négligeable, les deux portions sont presque droites.
@@ -299,7 +300,7 @@ const RUBRIQUES_AIDE = [
       <p data-fleche="1"><strong>pH-mètre</strong> : il affiche deux tirets quand l'électrode ne trempe pas dans la solution.</p>
       <p data-fleche="2"><strong>Indicateur coloré</strong> : il se choisit dans un tableau. Le bécher prend sa teinte.</p>
       <p data-fleche="3"><strong>Lire un point quelconque</strong> : un réticule suit la souris, ou le doigt.</p>
-      <p data-fleche="4"><strong>Zone de virage</strong> : le graphe prend les teintes de l'indicateur choisi.</p>
+      <p data-fleche="4"><strong>Zone de virage</strong> : le graphe prend les teintes de l'indicateur choisi. Sans indicateur, un message demande d'en choisir un.</p>
       <p data-fleche="5"><strong>Modéliser la courbe</strong> : la courbe théorique s'ajoute aux points.</p>
       <p data-fleche="6"><strong>Courbe dérivée</strong> : elle est tracée avec son signe.</p>
       <p data-fleche="7"><strong>Méthode des tangentes</strong> : placer la première tangente d'un clic, puis la seconde.</p>`
