@@ -629,6 +629,10 @@ aide/
 Quatrième exception : le dossier racine **`i18n/`**, chargé par les pages qui ont une version anglaise. Le français sert de clé (`trad('…')`), et la page `en/<adresse>/index.html` est **fabriquée** par `i18n/generer.py` : ne jamais la modifier. **Après toute modification d'une page listée dans `i18n/pages.json`, relancer `python i18n/generer.py <page>`** et traduire ce qu'il signale. Méthode complète : `i18n/METHODE.md`.
 
 
+### Recherche de l'accueil (`accueil/`)
+
+Cinquième dossier racine commun : **`accueil/`** lit les notions de toutes les pages pour la recherche de la page d'accueil. Les simulations n'en chargent rien. **Après toute modification d'une notion : `python accueil/indexer.py <page>`** (voir §9).
+
 ### Règles générales
 
 - **Ordre de chargement JS** : `sim.js` → fichiers métier → `ui.js`. Tous les fichiers utilisent le scope global (pas de modules ES) — l'ordre est donc critique.
@@ -823,13 +827,41 @@ Bouton « Tout afficher » (`#btn-reset-filters`) décoche toutes les cases et v
 
 ### Recherche (`accueil/`)
 
-- `accueil/recherche.js` : filtre les cartes (titre, thème, niveaux, description) et liste au-dessus d'elles les notions de l'aide, qui ouvrent la simulation déjà réglée (`?notion=`, `?topic=`). Se combine aux cases cochées (**ET**). Une carte reste visible si l'une de ses notions est trouvée.
-- Tous les mots sont exigés, **en début de mot** (« onde » ne doit pas trouver « seconde »), sans accents, majuscules ni pluriels. Mots-outils (« de », « la »…) ignorés.
-- Notions : mot dans le titre d'abord, puis dans les mots-clés, puis dans le résumé. 6 au plus (3 sur téléphone), le reste derrière « Voir toutes les notions ».
-- `accueil/notions-fr.js` et `notions-en.js` : index **fabriqués** par `accueil/indexer.py`, chargés au premier usage du champ. Ne jamais les modifier. **Après toute modification d'une notion ou de sa traduction : `python accueil/indexer.py <page>`** (`--verifier` pour contrôler sans écrire).
-- Une page sans notion est trouvée par les mots-clés (`motsCles`) de son mode d'emploi.
-- Un onglet de carte doit porter dans son adresse le même nom que dans `onglets` des notions ; sinon la notion va à la carte sans onglet de la page, et l'indexeur s'arrête s'il n'y en a pas.
-- Aucun texte affiché dans `recherche.js` : ils sont dans `index.html`, traduits par `generer.py`.
+Le champ trouve deux choses : les **cartes** de l'accueil, qu'il filtre pendant la frappe, et les **notions** de l'aide (§10), listées au-dessus des cartes sous « Explorer une notion ». Un clic sur une notion ouvre la simulation déjà réglée (`?notion=`, `?topic=` en anglais).
+
+```
+accueil/
+├── recherche.js   ← champ, comparaison des mots, liste des notions, surlignage
+├── indexer.py     ← fabrique les deux index (outil local, jamais chargé par le site)
+├── notions-fr.js  ← index français, FABRIQUÉ : ne jamais le modifier
+└── notions-en.js  ← index anglais, FABRIQUÉ : ne jamais le modifier
+```
+
+**Emplacement.** Au-dessus des cartes, aligné sur elles. Téléphone debout (≤ 500 px) : à gauche de « Filtrer », sur la même ligne. Écartés : le panneau de filtres (étroit, replié au téléphone) et une icône loupe (un clic de plus). Champ en 16 px, sinon l'iPhone zoome ; il ne prend jamais le focus tout seul.
+
+**Règles de recherche.**
+- Tous les mots sont exigés, **en début de mot** : « onde » ne doit pas trouver « seconde ». L'aide, elle, cherche n'importe où dans le mot.
+- Sans accents, majuscules ni pluriels. Mots-outils (« de », « la »…) et lettres seules ignorés.
+- Carte : titre, thème, niveaux, description. Elle reste aussi visible si l'une de ses notions est trouvée.
+- Notion : mot dans le titre d'abord, puis dans les mots-clés ou le titre de la carte, puis dans le résumé ou les niveaux. À égalité, le mot entier passe avant le début de mot (« pH » avant « phase »).
+- 6 notions au plus (3 sur téléphone), le reste derrière « Voir toutes les notions ».
+- Se combine aux cases cochées (**ET**) : niveaux de la notion, discipline et thème de sa carte.
+- Croix, Échap et « Tout afficher » vident le champ. Entrée : premier résultat au clavier, clavier rangé au téléphone.
+
+**L'index.** Charger les `aide-contenu.js` de toutes les pages sur l'accueil serait trop lourd (390 Ko). `indexer.py` ouvre donc chaque page de `i18n/pages.json` dans Chrome sans fenêtre, en français et en anglais, lit ses notions déjà traduites et n'en garde que l'utile (40 Ko par langue) : lien, carte, titre, mots-clés et famille, résumé, niveaux. `recherche.js` le charge quand on touche le champ ; s'il manque, les cartes restent trouvées. Les textes des cartes n'y sont pas : ils sont lus sur l'accueil.
+- Une page sans notion y met les `motsCles` de son mode d'emploi, rattachés à ses cartes (« Chasles » trouve Vecteurs).
+- La carte d'une notion est celle dont l'adresse porte le nom de son premier `onglets` (`refraction/#prisme`), sinon la carte sans onglet de la page. L'indexeur s'arrête s'il n'y en a aucune.
+
+**Entretien.** L'index est une copie, il ne se met pas à jour seul. **Après toute modification d'une notion, de sa traduction, ou de l'adresse d'une carte** (Python d'Anaconda) :
+
+```
+python accueil/indexer.py refraction     une page (sans argument : toutes, environ 5 s)
+python accueil/indexer.py --verifier     contrôler sans écrire
+```
+
+`i18n/generer.py` signale une notion absente de l'index, mais pas un texte modifié : seul `--verifier` le voit. Un mot évident ne trouve pas une notion : l'ajouter à ses `motsCles`, puis relancer l'indexeur.
+
+`recherche.js` ne contient aucun texte affiché : ils sont dans `index.html`, traduits par `generer.py` (`i18n/accueil-en.js`).
 
 ### Tri alphabétique automatique (thème, puis titre)
 
@@ -1038,6 +1070,7 @@ Un clic sur une notion dans l'index **ouvre sa fiche**, sans rien appliquer.
 - **Graphes** : affichés d'emblée s'ils servent à comprendre directement le phénomène. S'ils ne font que renforcer dans un second temps, déplier leur section sans les afficher. Exemple : en lumière blanche, l'écran est visible, la section du bouton qui sépare les taches est dépliée, et le graphe est éteint.
 - **Le prof lance lui-même l'animation.** Chaque notion laisse la simulation **à l'arrêt à t = 0**, ou la source **prête mais non activée**, comme le bouton Activer d'Ondes. Cela vaut aussi pour les bassins d'ondes de surface. « Mise en place » le dit : « Animation à l'arrêt, prête à être lancée. » ou « … prête : elle part au clic sur Activer. ». Le prof présente d'abord le montage, puis montre l'arrivée de l'onde. De même, quand un bouton fait le geste clé, comme « Décomposer » en lumière blanche, la notion le laisse prêt sans le presser.
 - **Lien direct vers une notion** : `<page>/?notion=<id>`, et `en/<adresse>/?topic=<idEn>` en anglais. Chaque carte et chaque fiche ont un bouton « Copier le lien ». Chaque notion porte donc un `id` français et un `idEn` anglais : mots du programme, sans accents, compréhensibles seuls, avec l'onglet à la fin si la notion existe dans plusieurs (`retard-son`, `retard-corde`). **Ne jamais changer un `id` ni un `idEn` déjà en ligne** : des profs ont partagé ces liens. `i18n/generer.py` signale un `idEn` oublié ou un nom en double.
+- **Recherche de l'accueil** : elle trouve aussi les notions. Après en avoir ajouté, modifié ou retiré une : `python accueil/indexer.py <page>` (voir §9).
 - Dans `Aide.init` : `ouvrirOnglet` (fonction qui affiche un onglet) si la page a des onglets. Son `init()` doit démarrer à `DOMContentLoaded` au plus tard, **jamais à `load`** : cet événement attend le script de statistiques, parfois plusieurs secondes. Dans le `<head>`, après `aide.css`, la ligne `notion-attendue` (la copier de `refraction/index.html`) masque la page jusqu'au réglage. Ces liens ne vont pas dans `sitemap.xml` et ne changent pas l'adresse `canonical`.
 - Circuits électriques : les liens de circuits (`#p=…`, `#c=…`) sont indépendants. Charger ou copier un circuit retire `?notion=` de l'adresse.
 - **Pas de spoil** : ne pas prérégler ce que les élèves doivent trouver. Exemple : le graphe de la troisième loi de Kepler s'ouvre sur T en fonction de a, jamais sur T² et a³. Le résumé de la carte ne donne pas non plus la réponse. En interférences, ni zones ni repères de points constructifs ou destructifs quand les élèves doivent les découvrir.
