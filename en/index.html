@@ -80,14 +80,108 @@
     /* ── Layout principal : panel gauche + grille ──── */
     .page-body {
       flex: 1;
-      display: flex;
-      align-items: flex-start;
-      gap: clamp(14px, 2vw, 28px);
+      display: grid;
+      grid-template: 'filtres recherche' auto 'filtres cartes' 1fr / auto minmax(0, 1fr);
+      column-gap: clamp(14px, 2vw, 28px);
     }
+
+    /* ── Recherche (accueil/recherche.js) ──────────── */
+    #recherche {
+      grid-area: recherche;
+      position: relative;
+      max-width: 560px;
+      margin-bottom: clamp(10px, 1.5vw, 20px);
+    }
+    #recherche > svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      margin-top: -9px;
+      color: #7a8a96;
+      pointer-events: none;
+    }
+    #champ-recherche {
+      display: block;
+      width: 100%;
+      height: 44px;
+      padding: 0 44px 0 40px;
+      font: 16px 'Segoe UI', Arial, sans-serif;   /* en dessous de 16 px, l'iPhone zoome quand on touche le champ */
+      color: #2c3e50;
+      background: #fff;
+      border: 1.5px solid #c8c0b4;
+      border-radius: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+      text-overflow: ellipsis;
+    }
+    #champ-recherche::placeholder { color: #7a8a96; opacity: 1; }
+    #champ-recherche::-webkit-search-cancel-button { display: none; }
+    #champ-recherche:focus { outline: 2px solid #2a6aaa; outline-offset: -1px; }
+    #btn-effacer-recherche {
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 44px;
+      height: 44px;
+      font-size: 22px;
+      line-height: 1;
+      color: #7a8a96;
+      background: none;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    #btn-effacer-recherche:hover { color: #2c3e50; }
+    #btn-effacer-recherche[hidden] { display: none; }
+
+    /* Notions de l'aide trouvées, au-dessus des cartes */
+    #notions-trouvees { margin-bottom: clamp(14px, 2vw, 24px); }
+    #notions-trouvees h2 {
+      font-size: clamp(14px, 1.3vw, 16px);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    #liste-notions {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+      gap: 8px;
+    }
+    .notion {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      min-height: 44px;
+      padding: 8px 12px;
+      background: #fdf8f0;
+      border: 1.5px solid #c8c0b4;
+      border-left: 4px solid currentColor;        /* couleur de la discipline */
+      border-radius: 8px;
+      text-decoration: none;
+    }
+    .notion:hover { background: #fff; }
+    .notion-titre { font-size: 14px; font-weight: 600; line-height: 1.3; color: #2c3e50; }
+    .notion-page  { font-size: 12px; color: #5a6a78; }
+    #btn-plus-notions {
+      margin-top: 8px;
+      min-height: 36px;
+      padding: 0 4px;
+      font: 600 14px 'Segoe UI', Arial, sans-serif;
+      color: #2a6aaa;
+      background: none;
+      border: none;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    #btn-plus-notions[hidden] { display: none; }
+    ::highlight(recherche) { background-color: #fde8a0; }
 
     /* ── Panel de filtres ──────────────────────────── */
     #filter-panel {
-      flex-shrink: 0;
+      grid-area: filtres;
+      align-self: start;
       width: clamp(160px, 18vw, 220px);
       background: #fdf8f0;
       border: 1.5px solid #c8c0b4;
@@ -194,8 +288,8 @@
 
     /* ── Grille de cartes ──────────────────────────── */
     main {
-      flex: 1;
-      min-width: 0; /* empêche le débordement flex */
+      grid-area: cartes;
+      min-width: 0; /* empêche le débordement de la grille */
     }
 
     .cards-grid {
@@ -421,6 +515,7 @@
     #btn-filtres { display: none; }
     @media (max-width: 500px) {
       #btn-filtres {
+        grid-area: bouton;
         display: flex; align-items: center; justify-content: center; gap: 6px;
         min-height: 44px; padding: 0 14px;
         background: #fdf8f0; color: #2c3e50;
@@ -431,8 +526,12 @@
       #btn-filtres[aria-expanded="true"]::after { transform: rotate(180deg); }
       #btn-filtres[aria-expanded="false"] + #filter-panel { display: none; }
       #nb-filtres:not(:empty) { min-width: 22px; padding: 1px 6px; border-radius: 11px; background: #2a6aaa; color: #fff; font-size: 13px; }
-      .page-body { flex-direction: column; align-items: stretch; }
-      #filter-panel { position: static; width: auto; gap: 12px; }
+      .page-body { grid-template: 'recherche bouton' auto 'filtres filtres' auto 'cartes cartes' 1fr / minmax(0, 1fr) auto; column-gap: 8px; }
+      #recherche { max-width: none; margin-bottom: 0; }
+      #champ-recherche { padding-left: 36px; }
+      #recherche > svg { left: 11px; }
+      main { margin-top: 14px; }
+      #filter-panel { position: static; width: auto; gap: 12px; margin-top: 10px; }
       .filter-group { flex-flow: row wrap; gap: 2px 14px; }
       .filter-group-title { flex: 1 0 100%; margin-bottom: 2px; }
       .filter-label { min-width: 0; min-height: 32px; font-size: 13px; }
@@ -499,6 +598,13 @@
   <div class="page-body">
 
     
+    
+    <div id="recherche" role="search">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+      <input type="search" id="champ-recherche" placeholder="Search…" aria-label="Search for a simulation or a concept" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="btn-effacer-recherche" aria-label="Clear search" hidden>×</button>
+    </div>
+
     
     <button type="button" id="btn-filtres" aria-expanded="false" aria-controls="filter-panel"><span>Filter</span> <span id="nb-filtres"></span></button>
     <aside id="filter-panel">
@@ -580,9 +686,15 @@
 
     
     <main>
+      <section id="notions-trouvees" hidden>
+        <h2>Explore a concept</h2>
+        <div id="liste-notions"></div>
+        <button type="button" id="btn-plus-notions" hidden><span>Show all concepts</span> (<span id="nb-notions"></span>)</button>
+      </section>
+
       <div class="cards-grid">
 
-        <div id="no-results">No simulation matches the selected filters.</div>
+        <div id="no-results" role="status">No simulation matches your search or the selected filters.</div>
 
         
         <a class="card theme-maths"
@@ -1280,6 +1392,7 @@
   </footer>
 
   <script src="../i18n/i18n.js"></script>
+  <script src="../accueil/recherche.js"></script>
   <script>
   // ═══════════════════════════════════════════════════
   //  Page d'accueil — filtres
@@ -1363,10 +1476,16 @@
         const themeOk = activeThemes.length === 0
                      || activeThemes.includes(cardTheme);
 
-        const visible = levelOk && disciplineOk && themeOk;
+        const visible = levelOk && disciplineOk && themeOk && RechercheAccueil.carteOk(card);
         card.classList.toggle('hidden', !visible);
         if (visible) visibleCount++;
       });
+
+      // Notions trouvées : leurs propres niveaux, la discipline et le thème de leur carte
+      RechercheAccueil.afficherNotions(n =>
+           (activeLevels.length === 0      || n.niveaux.some(l => activeLevels.includes(l)))
+        && (activeDisciplines.length === 0 || activeDisciplines.includes(n.carte.dataset.discipline))
+        && (activeThemes.length === 0      || activeThemes.includes(n.carte.dataset.theme)));
 
       noResults.style.display = visibleCount === 0 ? 'block' : 'none';
       // Nombre de filtres actifs, rappelé sur le bouton du téléphone
@@ -1382,10 +1501,12 @@
 
     btnReset.addEventListener('click', function () {
       checkboxes.forEach(cb => { cb.checked = false; });
+      RechercheAccueil.vider();
       applyFilters();
     });
 
     // État initial
+    RechercheAccueil.installer(applyFilters);
     applyFilters();
   })();
   </script>

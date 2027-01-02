@@ -200,6 +200,9 @@ def controler_source(page, langues):
             if not en: r.append('notion sans idEn : ' + id_)
             noms += {id_, en}
         if noms and "classList.add('notion-attendue')" not in s: r.append('à ajouter dans <head> : script notion-attendue (voir refraction/index.html)')
+        index = lire('accueil', 'notions-fr.js')      # recherche de l'accueil
+        if any('"%s/?notion=%s"' % (page, x) not in index for x in re.findall(r"\bid: '([\w-]+)', idEn:", aide)):
+            r.append('notion absente de la recherche : python accueil/indexer.py ' + page)
         r += ['deux notions de même nom : ' + x for x in sorted(set(noms)) if noms.count(x) > 1]
     urls = {l: url_page(page, l, a) for l, a in [('fr', ''), *langues.items()]}
     urls['x-default'] = urls.get('en', urls['fr'])

@@ -12,7 +12,10 @@ I18n.ajouter({
   "Optique": "Optics",
   "Tout afficher": "Show all",
   "Filtrer": "Filter",
-  "Aucune simulation ne correspond aux filtres sélectionnés.": "No simulation matches the selected filters.",
+  "Aucune simulation ne correspond à la recherche ou aux filtres sélectionnés.": "No simulation matches your search or the selected filters.",
+  "Rechercher une simulation ou une notion": "Search for a simulation or a concept",
+  "Effacer la recherche": "Clear search",
+  "Voir toutes les notions": "Show all concepts",
 
   // ── Cartes ──
   "Interférences 1D": "Sound wave interference in 1D",

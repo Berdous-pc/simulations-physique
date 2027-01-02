@@ -772,12 +772,12 @@ Toute page **HTML autonome** destinée à être publiée (page d'accueil `index.
 
 ## 9. Page d'accueil (`index.html`)
 
-Le fichier `site/index.html` est la **page d'accueil** du site. C'est un fichier HTML autonome (pas de dépendances externes).
+Le fichier `site/index.html` est la **page d'accueil** du site. C'est un fichier HTML autonome, à part `i18n/i18n.js` (menu de langue) et `accueil/recherche.js` (recherche).
 
 ### Structure
 
 - **Layout** : `flex-column` sur `body` (`min-height: 100vh`, repli `min-height: 100dvh`) — scroll autorisé (contrairement aux simulations).
-- **Deux zones** côte à côte : panel de filtres à gauche (`<aside>`) + grille de cartes à droite (`<main>`).
+- **Grille CSS** (`.page-body`) : panel de filtres à gauche (`<aside>`), champ de recherche puis cartes (`<main>`) à droite. Téléphone debout (≤ 500 px) : recherche et bouton « Filtrer » sur une ligne, puis filtres dépliés, puis cartes.
 - **Footer fixe en bas** de page (Mathieu Berdous · CC BY-NC 4.0).
 
 ### Cartes (`<a class="card">`)
@@ -819,7 +819,17 @@ Trois groupes de checkboxes (**toutes décochées par défaut**) :
 
 Logique : cocher une case **restreint** l'affichage. Une catégorie sans aucune case cochée n'impose aucune contrainte (rien de coché ⇒ toutes les cartes visibles) ; sinon **OU au sein d'une catégorie**, **ET entre catégories**.
 
-Bouton « Tout afficher » (`#btn-reset-filters`) décoche toutes les cases.
+Bouton « Tout afficher » (`#btn-reset-filters`) décoche toutes les cases et vide la recherche.
+
+### Recherche (`accueil/`)
+
+- `accueil/recherche.js` : filtre les cartes (titre, thème, niveaux, description) et liste au-dessus d'elles les notions de l'aide, qui ouvrent la simulation déjà réglée (`?notion=`, `?topic=`). Se combine aux cases cochées (**ET**). Une carte reste visible si l'une de ses notions est trouvée.
+- Tous les mots sont exigés, **en début de mot** (« onde » ne doit pas trouver « seconde »), sans accents, majuscules ni pluriels. Mots-outils (« de », « la »…) ignorés.
+- Notions : mot dans le titre d'abord, puis dans les mots-clés, puis dans le résumé. 6 au plus (3 sur téléphone), le reste derrière « Voir toutes les notions ».
+- `accueil/notions-fr.js` et `notions-en.js` : index **fabriqués** par `accueil/indexer.py`, chargés au premier usage du champ. Ne jamais les modifier. **Après toute modification d'une notion ou de sa traduction : `python accueil/indexer.py <page>`** (`--verifier` pour contrôler sans écrire).
+- Une page sans notion est trouvée par les mots-clés (`motsCles`) de son mode d'emploi.
+- Un onglet de carte doit porter dans son adresse le même nom que dans `onglets` des notions ; sinon la notion va à la carte sans onglet de la page, et l'indexeur s'arrête s'il n'y en a pas.
+- Aucun texte affiché dans `recherche.js` : ils sont dans `index.html`, traduits par `generer.py`.
 
 ### Tri alphabétique automatique (thème, puis titre)
 
@@ -922,7 +932,8 @@ Chaque fonction de bascule d'onglet (`setOnglet`/`setMainTab`/`setModePrincipal`
 8. Barre du bas « Accueil / ? Aide » et `js/aide-contenu.js` : mode d'emploi et notions à explorer (voir §10)
 9. **Traduire la page en anglais** : suivre « Traduire une nouvelle page » dans `i18n/METHODE.md` (adresse, `trad`, dictionnaire, images d'aide, contrôle)
 10. Après toute modification de l'accueil : `python i18n/generer.py accueil`, qui refait l'accueil anglais
-11. Refaire le contrôle des tailles sur la page anglaise (textes souvent plus longs ou plus courts) et ouvrir l'aide sur téléphone
+11. Ajouter la page à la recherche de l'accueil : `python accueil/indexer.py <page>` (voir §9)
+12. Refaire le contrôle des tailles sur la page anglaise (textes souvent plus longs ou plus courts) et ouvrir l'aide sur téléphone
 
 ### Modifier une page existante
 

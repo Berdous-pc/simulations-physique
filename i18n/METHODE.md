@@ -25,6 +25,7 @@ en/<adresse>/     ← page FABRIQUÉE (ne jamais la modifier) et ses images d'ai
 2. Traduire dans `<page>/i18n/en.js` les textes signalés « sans traduction », relancer. Avant de retirer une traduction signalée « inutile », chercher le texte dans la page : dans `ondes/`, `diffraction/` et `radioactivite/`, des textes rangés dans des constantes sont signalés à tort. De même, « à passer par trad() » relève parfois un commentaire ou un identifiant (DEL, ECS, HO⁻).
 3. Si une zone montrée dans l'aide a changé d'aspect : `python aide/captures.py <page> --langue en`.
 4. `python i18n/controler.py <page>` : aucune erreur, aucun texte français.
+5. Si une notion de l'aide ou sa traduction a changé : `python accueil/indexer.py <page>` (recherche de l'accueil).
 
 ## Écrire du code traduisible
 
