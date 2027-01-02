@@ -774,3 +774,41 @@ body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(-
 @media (max-width: 500px), (max-height: 500px) {
   #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }
 }
+
+/* Petit écran : chaque zone à une taille lisible, la colonne défile.
+   Dés, graphe puis tableau ; ou graphe, échantillon puis légende */
+@media (max-width: 500px), (max-height: 500px) {
+  #left-col { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  #left-splitter { display: none; }
+  #left-top, #left-bottom { flex: none !important; }   /* efface un partage réglé au séparateur */
+  #left-top { height: 235px; }
+  #left-bottom { height: auto; min-height: 0; overflow: visible; }
+  #graph-area, #legend-area, #continu-bottom-area { flex: none; overflow: visible; }
+  #graph-wrap { flex: none; height: 240px; box-sizing: border-box; }
+  #table-wrap { max-height: none; overflow: visible; }
+  #table-wrap table th { position: static; }
+  #recipient-wrap { box-sizing: border-box; height: 300px; }
+  #graph-canvas, #auto-graph-canvas, #continu-graph-canvas { touch-action: pan-y !important; }
+  /* le doigt trace le cadre de zoom */
+  #auto-graph-area:has(#btn-zoom-auto.active) canvas, #continu-graph-area:has(#btn-zoom-continu.active) canvas { touch-action: none !important; }
+}
+@media (max-width: 500px) {
+  #graph-wrap { order: -1; border-bottom: 1px solid #c8c0b4; }
+  #table-wrap { flex: none; border: none; padding: 6px 8px 12px; }
+  #continu-bottom-area { flex-direction: column; }
+  #recipient-wrap { width: 100%; border-right: none; border-bottom: 1px solid #c8c0b4; }
+  #recipient-label { font-size: 13px; }
+  #recipient-info-row { flex-flow: row wrap; justify-content: center; }
+  #recipient-time { width: auto; flex: 1 1 auto; padding: 0 6px; font-size: 13px; height: 26px; line-height: 26px; }
+  #recipient-stats { flex: 3 1 auto; width: auto; flex-direction: row; }
+  #recipient-stats .recipient-stat { flex: 1 1 auto; padding: 0 4px; }
+}
+@media (max-height: 500px) and (min-width: 501px) {
+  #left-top { height: 210px; }
+  #graph-wrap { height: 220px; flex: 1 1 0; }
+  #graph-area { align-items: flex-start; }
+  #recipient-wrap { width: 56%; height: 260px; }
+  #recipient-info-row { flex-wrap: wrap; justify-content: center; }
+  #recipient-time { flex: 1 1 100%; }
+  #recipient-stats .recipient-stat { flex: 1 1 auto; font-size: 12px; padding: 0 4px; }
+}

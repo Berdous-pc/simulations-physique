@@ -193,7 +193,7 @@ function _drawMolecules(s) {
     if (!any) continue;
     ctx.fillStyle = SPECIES_COLORS[key].fill;
     ctx.fill();
-    ctx.stroke();
+    if (r >= 3.5) ctx.stroke();   // minuscule : le contour noir mangerait la couleur
   }
 }
 

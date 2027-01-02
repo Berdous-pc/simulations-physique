@@ -14,14 +14,19 @@
   /* ══ Réglages propres à cette page ══
      COMMANDES : bouton du panneau, type (lecture, raz, rembobiner, recul,
        avance, annuler, refaire ou texte), libellé et couleur pour le type texte.
+     si : condition de plus pour montrer le bouton.
      PLACES : zone de la scène et coin où poser les boutons (la première
        zone affichée), avec un décalage éventuel en pixels. */
+  function enTest() { return !!panel.querySelector('.btn-quitter-test'); }
+  var quitter = { type: 'texte', couleur: 'quitter', texte: function () { return trad('Quitter'); }, si: enTest };
   var COMMANDES = [
     { bouton: '#btn-tester', type: 'texte', couleur: 'vert', texte: function () { return trad('Tester'); } },
     { bouton: '#btn-raz-eq', type: 'raz' },
     { bouton: '#btn-reagir-max', type: 'texte', couleur: 'vert', texte: function () { return trad('Réagir'); } },
-    { bouton: '#btn-reagir-step', type: 'texte', texte: function () { return trad('+ 1 mol'); } },
-    { bouton: '#btn-raz-lim', type: 'raz' }
+    { bouton: '#btn-reagir-step', type: 'texte', texte: function () { return trad('+ 1 mol'); }, si: function () { return !enTest(); } },
+    { bouton: '#btn-raz-lim', type: 'raz' },
+    Object.assign({ bouton: '#btn-test-mode-eq' }, quitter),
+    Object.assign({ bouton: '#btn-test-mode-lim' }, quitter)
   ];
   var PLACES = [
     { zone: '#equation-zone', coin: 'haut-gauche' }
@@ -65,7 +70,7 @@
     if (!replie()) return;
     doubles.forEach(function (d) {
       var s = d.source, texte = s.textContent.replace(/\s+/g, ' ').trim();
-      d.b.hidden = !affiche(s);
+      d.b.hidden = !affiche(s) || !!(d.c.si && !d.c.si());
       d.b.disabled = s.disabled;
       d.b.classList.toggle('active', s.classList.contains('active'));
       if (s.classList.contains('btn-green')) d.b.classList.add('vert'); else if (!d.c.couleur) d.b.classList.remove('vert');

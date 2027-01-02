@@ -194,6 +194,7 @@ function drawSphere(ctx, x, y, r, fill, stroke, widthMul) {
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = fill;
   ctx.fill();
+  if (r < 3.5 && !stroke) return;   // minuscule : le contour noir mangerait la couleur
   ctx.lineWidth = Math.max(0.75, r * 0.18) * (widthMul || 1);
   ctx.strokeStyle = stroke || '#1a1a1a';
   ctx.stroke();

@@ -133,5 +133,6 @@ I18n.ajouter({
   "Rouvrir le panneau": "Open the panel",
   "Réagir": "React",
   "Tester": "Test",
-  "+ 1 mol": "+ 1 mol"
+  "+ 1 mol": "+ 1 mol",
+  "Quitter": "Leave"
 });

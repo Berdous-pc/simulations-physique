@@ -158,6 +158,8 @@ function chevauche(a, b) {
 //  Disposition des graphes affichés, dans un seul canevas
 //  1 graphe : toute la zone. 2 graphes : l'un sous l'autre. 3 graphes :
 //  x(t) sur toute la largeur en haut, vₓ(t) et aₓ(t) côte à côte dessous.
+//  Petit écran, plusieurs graphes : le premier à côté de la piste ; les autres
+//  dessous, en faisant défiler la colonne (côte à côte, téléphone couché).
 // ══════════════════════════════════════════════════════════════════════
 
 var ORDRE_GRAPHES = ['x', 'v', 'a'];
@@ -166,15 +168,40 @@ function graphesVisibles() {
   return ORDRE_GRAPHES.filter(function (m) { return sim.graphes[m]; });
 }
 
-// L'alignement voiture ↔ point de courbe n'existe que si x(t) est seul :
-// c'est alors lui qui occupe la hauteur sur laquelle la piste est calée.
+// L'alignement voiture ↔ point de courbe n'existe que si x(t) est seul à côté
+// de la piste : c'est alors lui qui occupe la hauteur sur laquelle elle est calée.
 function xSeul() {
   var l = graphesVisibles();
-  return l.length === 1 && l[0] === 'x';
+  return l[0] === 'x' && (l.length === 1 || !!compact);
+}
+
+// Petit écran et plusieurs graphes : hauteur du premier (celle de la piste) et
+// largeur de la piste, posée par-dessus le canevas des graphes ; null sinon.
+var compact = null;
+function majCompact() {
+  var n = graphesVisibles().length, col = document.getElementById('left-col');
+  var droit = window.innerWidth <= 500;
+  compact = null;
+  if (n > 1 && (droit || window.innerHeight <= 500)) {
+    var st = getComputedStyle(col), libre = col.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
+    compact = { h1: Math.round(Math.max(200, Math.min(libre - 44, 380))), suite: droit ? 230 : 220, droit: droit };
+    compact.total = compact.h1 + compact.suite * (droit ? n - 1 : 1);
+  }
+  col.classList.toggle('plusieurs', !!compact);
+  col.style.setProperty('--h-total', compact ? compact.total + 'px' : '');
+  col.style.setProperty('--h-piste', compact ? compact.h1 + 'px' : '');
+  if (compact) compact.piste = document.getElementById('wrap-piste').offsetWidth;
 }
 
 function disposition(W, H) {
   var l = graphesVisibles();
+  if (compact) {
+    var suite = l.slice(1), lg = compact.droit ? W : Math.round(W / suite.length);
+    return [{ mode: l[0], ox: 0, oy: 0, w: W - compact.piste, h: compact.h1 }].concat(suite.map(function (m, k) {
+      return compact.droit ? { mode: m, ox: 0, oy: compact.h1 + k * compact.suite, w: W, h: compact.suite }
+                           : { mode: m, ox: k * lg, oy: compact.h1, w: lg, h: H - compact.h1 };
+    }));
+  }
   if (l.length === 1) return [{ mode: l[0], ox: 0, oy: 0, w: W, h: H }];
   if (l.length === 2) {
     var h2 = Math.round(H / 2);
@@ -200,6 +227,7 @@ var panneaux = [];
 var geoPiste = null;
 
 function calcGeoPiste(W, H) {
+  if (compact) { W -= compact.piste; H = compact.h1; }
   var padT = Math.max(26, Math.min(48, H * 0.09));
   var padB = Math.max(26, Math.min(46, H * 0.09));
   geoPiste = { padT: padT, plotH: H - padT - padB, s: echelleTexte(W, H) };
@@ -420,7 +448,7 @@ function dessineChronometre(ctx, g) {
   var bx = g.yAxeX + 58 * s;
   var by = Math.max(g.padT + 8 * s, g.boiteTitreY.y2 + 6 * s);
   // Graphe étroit (téléphone) : sous les boutons Tangente / réticule
-  var boutons = document.querySelector('.canvas-btn, #btn-tangente');
+  var boutons = document.getElementById('graph-btns');
   if (boutons && bx + w > boutons.offsetLeft - 4) by = Math.max(by, boutons.offsetTop + boutons.offsetHeight + 6);
 
   ctx.fillStyle = 'rgba(255,255,255,0.94)';

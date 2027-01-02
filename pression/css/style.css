@@ -1572,3 +1572,38 @@ body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(-
 @media (max-width: 500px), (max-height: 500px) {
   #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }
 }
+
+/* Téléphone droit : les deux tableaux toujours côte à côte, « Chocs » en entier */
+@media (max-width: 500px) {
+  #info-panel { flex-wrap: nowrap; width: 100%; }
+  #it-macro { flex: 14 1 0; width: 0; }
+  #it-chocs, html[lang="en"] #it-chocs { flex: 17 1 0; width: 0; }
+  .it-col-chocs-lbl, html[lang="en"] .it-col-chocs-lbl { width: 34%; }
+  .it-col-chocs-val, html[lang="en"] .it-col-chocs-val { width: 66%; }
+  #info-panel .it-lbl { padding: 0.3em 0.4em; overflow: visible; }
+}
+/* Transformations, petit écran : graphes assez hauts, la colonne défile */
+@media (max-width: 500px), (max-height: 500px) {
+  #tf-graph-col .tf-graphe { flex: none; height: 230px; }
+  #tf-graph-col #tf-temps-zone, #tf-graph-col #tf-bilans-zone { height: 300px; }
+  .tf-split-h { flex: 0 0 8px; pointer-events: none; }
+  .tf-split-h::after { display: none; }
+  .tf-graphe canvas { touch-action: pan-y !important; }
+  .tf-graphe:has([id^="tf-btn-zoom"].active) canvas { touch-action: none !important; }   /* le doigt trace le cadre de zoom */
+  .tf-barre-vues .tf-graphe-btns button { height: 30px; }
+}
+@media (max-width: 500px) {
+  #tf-left-col { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  #tf-left-col:not(.tf-sans-encart) #tf-sim-area { flex: none; height: max(230px, 46%); min-height: 0; }
+  #tf-graph-col, body:not(.sans-panneau) #tf-graph-col, body.sans-panneau #tf-graph-col { flex: none; }
+}
+@media (min-width: 501px) and (max-height: 500px) {
+  #tf-graph-col { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  .tf-barre-vues { flex-wrap: wrap; gap: 3px; }
+  .tf-barre-vues .tf-choix-vues { display: contents; }   /* les boutons passent à la ligne avec « Options » */
+  #tf-left-col .tf-barre-vues .tf-choix-vues button { border: 1px solid #b0a898; border-radius: 5px; }
+  #tf-left-col .tf-barre-vues .tf-choix-vues button.active { border-color: #1a5a9a; }
+  .tf-graphe-barre { flex-wrap: wrap; }
+  .tf-graphe-titre { flex: 1 0 100%; }
+  .tf-barre-vues .tf-graphe-btns button { padding: 0 4px; font-size: 11px; }
+}

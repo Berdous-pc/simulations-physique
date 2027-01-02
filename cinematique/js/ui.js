@@ -185,6 +185,7 @@ function majBtnGraphes() {
   ORDRE_GRAPHES.forEach(function (k) {
     _el('btn-mode-' + k).classList.toggle('active', sim.graphes[k]);
   });
+  majCompact();
   requestDraw();
 }
 
@@ -322,6 +323,7 @@ function razTout() {
 // ══════════════════════════════════════════════════════════════════════
 
 function resizeAll() {
+  majCompact();
   sizeCanvas(_el('canvas-graph'));
   sizeCanvas(_el('canvas-piste'));
   requestDraw();

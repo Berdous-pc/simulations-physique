@@ -222,6 +222,9 @@ function getSepX() {
 /* ══════════════════════════════════════════════════════════════════════════
    LAYOUT TABLEAU + CANVAS
 ══════════════════════════════════════════════════════════════════════════ */
+// Téléphone tenu droit : molécules nombreuses plus petites, pour limiter le défilement
+function echelleMin() { return window.innerWidth <= 500 ? MIN_MOL_SC * 0.6 : MIN_MOL_SC; }
+
 function fixCanvasRowHeight(mode) {
   const wrap  = document.getElementById('canvas-and-table');
   const cell  = document.getElementById('canvas-cell');
@@ -235,6 +238,12 @@ function fixCanvasRowHeight(mode) {
   // (à l'équilibrage, la zone de transition vient encore dessous)
   const basse = window.innerHeight <= 480;
   let tableTargetH = Math.round(window.innerHeight * (basse ? 0.34 : 0.55));
+  // Téléphone droit : équation, tableau et zone de transition tiennent ensemble
+  // au-dessus du panneau ; les molécules se réduisent à la place qui reste
+  const droit  = window.innerWidth <= 500 && !basse;
+  const placeH = droit ? document.getElementById('sim-area').clientHeight
+                       - document.getElementById('equation-zone').offsetHeight : 0;
+  if (droit) tableTargetH = Math.round(mode === 'lim' ? placeH - 38 : placeH * (1 - FRAC_MID_H_EQ) - 68);
 
   const theadH = thead ? thead.getBoundingClientRect().height : 0;
   const rowQtyEl = document.querySelector('#table-tbody tr.row-qty');
@@ -245,7 +254,7 @@ function fixCanvasRowHeight(mode) {
   }
   const fixedH = theadH + rowQtyH + tfootH;
 
-  let MIN_CANVAS_CELL = Math.max(basse ? 78 : 120, Math.round(window.innerHeight * 0.15));
+  let MIN_CANVAS_CELL = Math.max(basse || droit ? 78 : 120, droit ? 0 : Math.round(window.innerHeight * 0.15));
 
   if (mode === 'lim') {
     const colRects = getColRects(true);
@@ -268,7 +277,7 @@ function fixCanvasRowHeight(mode) {
       const count   = counts[i] || 0;
       if (!formula || count <= 0 || rect.w <= 0) return;
       const r0 = getBoundingRadius(formula);
-      const cell_size = r0 * MIN_MOL_SC * 2 + pad;
+      const cell_size = r0 * echelleMin() * 2 + pad;
       const cols_n    = Math.max(1, Math.floor(rect.w / cell_size));
       const rows_n    = Math.ceil(count / cols_n);
       const needH     = rows_n * cell_size + pad * 2;
@@ -287,7 +296,7 @@ function fixCanvasRowHeight(mode) {
   if (mode === 'lim') {
     totalH = tableTargetH + 18 + 20;
   } else {
-    const estMidH = Math.round(window.innerHeight * FRAC_MID_H_EQ);
+    const estMidH = Math.round((droit ? placeH : window.innerHeight) * FRAC_MID_H_EQ);
     totalH = tableTargetH + 18 + 30 + estMidH + 20;
   }
   wrap.style.height = totalH + 'px';
@@ -855,7 +864,7 @@ function calcScalesFixed(rxn, qtesRInit, nMax) {
     const w = rect.w - pad * 2;
     const h = cellRect.h - pad * 2;
     const sc = scaleFor(formula, count, w, h, 10);
-    return Math.max(MIN_MOL_SC, sc);
+    return Math.max(echelleMin(), sc);
   });
 }
 

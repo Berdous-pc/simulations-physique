@@ -76,22 +76,23 @@ function resizeCanvases() {
   diceCanvas.height = simArea.clientHeight;
 
   const gw = document.getElementById('graph-wrap');
-  const gCssW = gw.clientWidth  - 16;
-  const gCssH = gw.clientHeight - 30;
+  // Taille réelle du canvas (le titre au-dessus peut passer sur deux lignes)
+  const gCssW = graphCanvas.clientWidth  || gw.clientWidth  - 16;
+  const gCssH = graphCanvas.clientHeight || gw.clientHeight - 30;
   graphCanvas.width  = Math.round(gCssW * dpr);
   graphCanvas.height = Math.round(gCssH * dpr);
   graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const agArea = document.getElementById('auto-graph-area');
-  const agCssW = agArea.clientWidth  - 16;
-  const agCssH = agArea.clientHeight - 16;
+  const agCssW = autoGraphCanvas.clientWidth  || agArea.clientWidth  - 16;
+  const agCssH = autoGraphCanvas.clientHeight || agArea.clientHeight - 16;
   autoGraphCanvas.width  = Math.round(agCssW * dpr);
   autoGraphCanvas.height = Math.round(agCssH * dpr);
   autoGraphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const cgArea = document.getElementById('continu-graph-area');
-  const cgCssW = cgArea.clientWidth  - 16;
-  const cgCssH = cgArea.clientHeight - 16;
+  const cgCssW = continugraphCanvas.clientWidth  || cgArea.clientWidth  - 16;
+  const cgCssH = continugraphCanvas.clientHeight || cgArea.clientHeight - 16;
   continugraphCanvas.width  = Math.round(cgCssW * dpr);
   continugraphCanvas.height = Math.round(cgCssH * dpr);
   continugraphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -442,6 +443,14 @@ function drawHoverInfo(ctx, hover, pts, maxI, maxN, ax, color, yLabelPrefix) {
 function drawGraphLibre() {
   const W = graphCanvas.clientWidth, H = graphCanvas.clientHeight;
   const ctx = graphCtx;
+  // Le tableau, en s'allongeant, peut réduire le graphe : sans ce recalage,
+  // l'ancien « Lancer i » restait affiché sous le nouveau
+  const dpr = window.devicePixelRatio || 1;
+  if (W && H && (graphCanvas.height !== Math.round(H * dpr) || graphCanvas.width !== Math.round(W * dpr))) {
+    graphCanvas.width  = Math.round(W * dpr);
+    graphCanvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
   ctx.clearRect(0, 0, W, H);
   if (state.tableRows.length === 0) return;
   const pts  = [state.nDiceLibre, ...state.tableRows.map(r => r.grises)];
