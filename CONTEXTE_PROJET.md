@@ -104,7 +104,7 @@ Solutions essayées et refusées : languette au bord de la scène, panneau en ti
 Bloc « IPHONE ET TACTILE » en fin de `style.css`, à copier avec les deux lignes du `<head>` (`viewport-fit=cover` et le petit script `data-encoche`) :
 
 - **Encoche** : téléphone couché, la page va jusqu'aux bords (`--bord-g`, `--bord-d`) ; sans cela, Safari laisse une bande vide.
-- **Barre de défilement** : téléphone couché, Safari la décale de la largeur de l'encoche, jusqu'au milieu du panneau. Le bloc CSS la masque et `js/defilement.js` (à copier, chargé en dernier) dessine la sienne au bord de la zone.
+- **Barre de défilement** : téléphone couché, Safari la décale de la largeur de l'encoche, jusqu'au milieu du panneau. Le bloc CSS la masque et `js/defilement.js` (à copier, chargé après `panneau-repliable.js`) dessine la sienne au bord de la zone.
 - **Canvas qui remplit une zone : en `position: absolute`**, jamais dans le flux. Sinon Safari agrandit la zone avec le canvas à chaque redimensionnement.
 - **Double appui** : `touch-action: manipulation` sur `html` et sur les boutons, sinon la page zoome. Ne pas interdire le zoom à deux doigts.
 - **Champs et listes à 16 px** au moins sur petit écran, sinon Safari zoome à l'ouverture.
@@ -572,7 +572,9 @@ nom-simulation/
     ├── circuit.js   ← rendu canvas principal + interactions
     ├── graph.js     ← graphes interactifs (zoom/pan/réticule)
     ├── ui.js        ← contrôles UI + boucle d'animation
-    └── panneau-repliable.js  ← flèches du panneau, commandes dans la scène (chargé après ui.js, cf. §3)
+    ├── doigt.js     ← seulement si le code n'écoute que la souris ou la molette (cf. §3)
+    ├── panneau-repliable.js  ← flèches du panneau, commandes dans la scène (chargé après ui.js, cf. §3)
+    └── defilement.js  ← barre de défilement au bon endroit, iPhone couché (chargé après panneau-repliable.js)
 ```
 
 > **Référence d'architecture** : les dossiers `ondes/` et `champ_uniforme/` sont la référence pour toute nouvelle simulation (patterns les plus à jour : deep-linking par `#hash`, graphes interactifs, splitters). Consulter `ondes/ARCHITECTURE.md` avant de créer une nouvelle page.
@@ -943,6 +945,7 @@ L'ancien bandeau « Informations » était illisible : tout le mode d'emploi au 
 ### Fenêtre
 
 - Grande, centrée, sur un fond assombri.
+- **Recherche prête à l'ouverture à l'ordinateur seulement.** Au doigt, c'est la fenêtre qui reçoit le focus : le clavier du téléphone ne s'ouvre que si l'on touche le champ.
 - **Page entièrement inerte** tant que l'aide est ouverte : aucun clic, aucune touche, aucun raccourci n'atteint la simulation.
 - **Pause automatique** à l'ouverture, reprise à la fermeture, sauf si la simulation était déjà en pause.
 - **Pages à onglets : une aide par onglet.** L'index, les notions et le titre ne concernent que l'onglet affiché. Le titre de la fenêtre est « Aide — <titre de l'onglet> ».

@@ -18,6 +18,9 @@ equilibre/
     ├── frise.js            ← propre à cette page (axe Qr)
     ├── ui.js
     ├── aide-contenu.js     ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
+    ├── doigt.js            ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js       ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -643,3 +646,17 @@ index.html
 *après* lui) et `syncUIToSim()` (dans `ui.js`) derrière des gardes
 `typeof … === 'function'` : ces appels n'ont lieu qu'à l'exécution, jamais au
 chargement, mais la garde évite tout piège si l'ordre des `<script>` change.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer et RAZ, en bas à droite. Téléphone droit : dans la barre du bas.
+- **Colonne défilante** : graphes de 215 px, légende au-dessus du tracé. Glisser verticalement sur un graphe fait défiler (`pan-y`).
+- **Récipient** : canvas en `position: absolute` (sinon Safari agrandit la zone à chaque redimensionnement), marge réduite de `MARGIN` à `MARGIN_PETIT` sur petit écran.
+- **Deux simulations : les deux récipients ont exactement la même taille**, à toutes les tailles de fenêtre. Le volume change la fréquence des chocs, donc la cinétique : sans cela, la comparaison serait faussée. Sur petit écran, `.sim-area` a une hauteur fixe (215 px) alignée sur son graphe.
+- **Suivi des tailles** : un `ResizeObserver` (fin de `init()`, `ui.js`) redimensionne récipients et graphes dès que leur zone change, et pas seulement la fenêtre.
+- **Téléphone couché, panneau replié** : avec une simulation, seule la colonne du graphe et de la frise défile ; avec deux, toute la colonne. Elle s'arrête toujours au-dessus des commandes.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

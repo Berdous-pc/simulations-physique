@@ -24,6 +24,8 @@ doppler/
     ├── dessus.js    onglet Effet Doppler : état simV, modèle, rendu, oscilloscopes, interactions
     ├── ui.js        onglets, lecture / étapes, curseurs, démonstration écrite, resize
     ├── aide-contenu.js  notions et mode d'emploi, une aide par onglet (fenêtre commune aide/aide.js)
+    ├── panneau-repliable.js flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js    barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  copie de refraction/ (chargé en dernier)
 ```
 
@@ -317,3 +319,14 @@ que `initDessus()`, `resizeDessus()` et `vdArreter()` (changement d'onglet).
 
 Restent à faire : carte(s) sur la page d'accueil avec aperçu, entrée dans
 `sitemap.xml`.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Principe : étape précédente, Lecture, étape suivante, RAZ ; Effet Doppler : Pause / Lancer et RAZ, en bas au centre. Téléphone droit : dans la barre du bas.
+- Une ligne est réservée en bas pour les commandes, sous l'axe des temps (onglet Principe).
+- Rotation du téléphone : un `ResizeObserver` (`ui.js`) redessine la scène, car Safari annonce parfois l'ancienne taille.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

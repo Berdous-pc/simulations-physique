@@ -27,6 +27,8 @@ atome/
     ├── test.js      ← mode test (quiz)
     ├── test-telephone.js ← mode test sur petit écran (disposition, pavé de touches)
     ├── aide-contenu.js ← mode d'emploi illustré (fenêtre commune `../aide/`)
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js     ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -360,3 +362,14 @@ pop-up de correction, score final, 2 essais (1 pt puis 0,5 pt).
 ## Extensions prévues (discutées avec l'auteur, non implémentées)
 
 - Deep-linking `#hash` (élément sélectionné, élément comparé).
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : aucune (version courte de `panneau-repliable.js`).
+- Test sur petit écran : `js/test-telephone.js`, voir « Mode test ».
+- Téléphone droit : cases du tableau périodique plus basses, la hauteur va au schéma.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

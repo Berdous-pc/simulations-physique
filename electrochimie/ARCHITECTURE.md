@@ -24,6 +24,8 @@ electrochimie/
     ├── pile-loupe.js        ← onglet Pile : loupes (électrodes, pont salin ou membrane, fil)
     ├── ui.js                ← onglets, panneau, équations, redimensionnement, boucle RAF
     ├── aide-contenu.js      ← notions et mode d'emploi (fenêtre commune `../aide/`)
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js        ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  ← copie conforme (pression/)
 ```
 
@@ -146,3 +148,13 @@ Choix de l'utilisateur : un cycle « comme Oxydoréduction », mais les électro
 - Canvas redimensionné via `ResizeObserver` sur `#sim-area` (le bloc des équations change sa hauteur) + `resize` de la fenêtre, avec `devicePixelRatio`.
 - Boucle RAF : `dtReel` (lame) et `dtSim = dtReel × vitesse` (transformation, loupe) ; en pause, rendu seulement si `sim.needsRedraw`.
 - Raccourcis (deux onglets) : Espace = pause, R = RAZ de l'onglet affiché.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Oxydoréduction : Plonger, Pause / Lancer et RAZ ; Pile : Pause / Lancer et RAZ, en haut à gauche, sous le Δt. Téléphone droit : dans la barre du bas.
+- Disposition commune, sans réglage propre à la page.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

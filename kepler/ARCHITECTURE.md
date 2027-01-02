@@ -22,6 +22,9 @@ kepler/
     ├── graph.js     ← graphe T/a de la 3ᵉ loi (sélecteurs d'axes, tooltip)
     ├── ui.js        ← onglets, contrôles, boucle RAF
     ├── aide-contenu.js ← notions et mode d'emploi de la fenêtre d'aide (../aide/aide.js)
+    ├── doigt.js        ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js   ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -133,3 +136,15 @@ boucle RAF (`loop()` de `ui.js`), les autres restent figées.
   les cas la barre d'échelle choisit une longueur « ronde » de 60–160 px.
 - Le graphe de la 3ᵉ loi n'est **pas** redessiné par la boucle RAF (il est
   statique) : uniquement sur changement de système, d'axes ou de fenêtre.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer et RAZ de la loi affichée, et Balayer (2ᵉ loi), en bas à droite. Téléphone droit : dans la barre du bas.
+- 3ᵉ loi, téléphone droit : le graphe garde 290 px de haut et la vue défile.
+- 3ᵉ loi, panneau replié, plus de 500 px de large : une ligne est réservée en bas pour les commandes.
+- Sur le graphe, les noms de points trop proches sont masqués ; la bulle d'un point donne aussi ceux qui se confondent avec lui.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

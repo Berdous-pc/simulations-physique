@@ -20,6 +20,9 @@ refraction/
     ├── prisme.js    rendu canvas de l'onglet Prisme + glisser-déposer
     ├── ui.js        onglets, panneau, afficheurs, resize, init
     ├── aide-contenu.js  notions et mode d'emploi de la fenêtre d'aide (../aide/aide.js)
+    ├── doigt.js         gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js    barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  copie de titrage/ : sections Affichage et Mesures repliables (chargé en dernier)
 ```
 
@@ -249,3 +252,13 @@ C'est au second dioptre que le zoom montre la séparation des couleurs
   pliée au chargement** (`js/sections-repliables.js`, copie de `titrage/`) ;
   plus de bouton « Afficher les mesures ». Une grandeur par ligne (`.ro-line`) : la valeur passe sous son
   libellé plutôt que de déborder quand le panneau est étroit.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : aucune (version courte de `panneau-repliable.js`).
+- Disposition commune, sans réglage propre à la page.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

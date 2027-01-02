@@ -11,6 +11,9 @@ Page de mécanique, niveau Terminale, sans onglets. Un canon placé au sommet d'
 | `js/sim.js` | constantes, état `sim`, relief de la montagne, calcul des tirs, échelle de la vue |
 | `js/scene.js` | dessin sur `#canvas-scene` : ciel, Terre, montagne, canon, trajectoires, vecteurs |
 | `js/ui.js` | tirs et tirs précédents, réglages, zoom, boucle de rendu ; chargé avant l'aide |
+| `js/doigt.js` | gestes au doigt pour le code qui n'écoute que la souris ou la molette |
+| `js/panneau-repliable.js` | flèches du panneau, commandes dans la scène (panneau replié) |
+| `js/defilement.js` | barre de défilement au bon endroit, iPhone couché |
 | `js/aide-contenu.js` | mode d'emploi (pas de notion) |
 | `aide-captures.js` | images fléchées de l'aide (outil local) |
 | `terre.png` | carte de la Terre, copie de celle de `kepler/` |
@@ -51,3 +54,13 @@ Changer un réglage ou relancer après une chute garde la trajectoire (`archiveT
 ## Identifiants du panneau
 
 `btn-play`, `btn-raz`, `btn-effacer`, `sl-speed`, `lbl-speed`, `sl-H` / `num-H`, `sl-alpha` / `num-alpha`, `sl-v0` / `num-v0`, `ck-reperes`, `reperes`, `rep-orbite`, `rep-liberation`, `btn-centre-canon`, `btn-centre-boulet`, `sl-zoom`, `ck-vecV`, `ck-vecA`, `ck-vecF`.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer et RAZ, en bas au centre de la scène. Téléphone droit : dans la barre du bas.
+- Disposition commune, sans réglage propre à la page (seul le texte des boutons « segmentés » est réduit, téléphone couché).
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

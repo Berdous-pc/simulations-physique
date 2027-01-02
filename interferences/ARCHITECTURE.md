@@ -20,6 +20,9 @@ interferences/
     ├── principe.js  ← onglet "Interférences en 1D" (état, physique et rendu propres — mode 1D)
     ├── temporel.js  ← onglet "Interférences en 1D", représentation Temporelle (graphes y(t) figés)
     ├── ui.js
+    ├── doigt.js     ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  ← copie de refraction/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -1357,8 +1360,6 @@ n'importe quel slider pour la fluidité) :
 
 ## Écarts connus par rapport à CONTEXTE_PROJET.md
 
-- Aucune fonctionnalité de détection téléphone/orientation (pas d'overlay de rotation, pas de
-  media query dédiée) : choix assumé pour cette page, comme `diffraction/`.
 - Onglet « Interférences en 1D » : le **mode 1D est implémenté** (`js/principe.js`) ; le **mode 2D** du
   sélecteur reste un placeholder (icône + texte « Simulation à venir »), câblé dans
   `setPrincipeMode()` en attendant son contenu — il n'affecte ni « Ondes de surface » ni
@@ -1366,3 +1367,15 @@ n'importe quel slider pour la fluidité) :
 - Formes d'ouverture limitées à fente verticale et trou circulaire (pas de fente horizontale,
   trou carré ou fil, contrairement à `diffraction/`) — limitation assumée, cf. §Périmètre
   physique.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Interférences en 1D : Pause / Lancer et RAZ, curseur Δt (vue temporelle) ; Ondes de surface : Pause / Lancer et RAZ, en bas à droite de la scène. Téléphone droit : dans la barre du bas.
+- **Graphe affiché** (classe `.avec-graphe`) : la colonne défile, la scène d'abord, puis un graphe de 290 px au plus. Séparateur masqué. Glisser verticalement sur le graphe fait défiler (`pan-y`).
+- **Différence de marche, téléphone droit** (`.avec-marche`) : la figure en haut, le schéma dessous.
+- **Vue temporelle, panneau replié, plus de 500 px de large** : 52 px réservés en bas pour le curseur Δt.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

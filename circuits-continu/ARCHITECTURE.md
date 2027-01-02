@@ -387,6 +387,9 @@ circuits-continu/
     ├── prereglages.js       ← (fait)
     ├── ui.js                ← panneau, boucle d'animation, deep-linking
     ├── export-image.js      ← Exporter sous forme d'image (aperçu, PNG, PDF)
+    ├── aide-contenu.js      ← notions et mode d'emploi (fenêtre commune `../aide/`)
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js        ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js
 ```
 
@@ -439,3 +442,13 @@ Chaque palier se termine par un commit sur la branche `circuits-continu`.
 - **Chronomètre** affichant le temps écoulé depuis la dernière manœuvre, pour mesurer τ à la main.
 - ~~**Taille de la grille** et zoom sur petit écran~~ : grille 40 × 30, vue ajustée, zoom et déplacement (20 décembre).
 - **Tactile** : gestes de l'éditeur au doigt sur tablette, à essayer dès le palier 2.
+
+---
+
+## 13. Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer, Annuler et Refaire, en haut au centre. Téléphone droit : dans la barre du bas.
+- Disposition commune, sans réglage propre à la page. Les gestes de l'éditeur sont en `pointer*` (voir §4).
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

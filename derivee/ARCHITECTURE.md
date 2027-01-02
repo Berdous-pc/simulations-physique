@@ -49,6 +49,9 @@ derivee/
     ├── fusee.js       ← panneau du décollage (fusée, sol, alignement)
     ├── ui.js          ← contrôles du panneau, animation, boucle
     ├── aide-contenu.js ← notions et mode d'emploi (fenêtre commune `../aide/`)
+    ├── doigt.js        ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js   ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -419,3 +422,13 @@ Règles : `CONTEXTE_PROJET.md` §10. Deux notions et six rubriques.
   du pas, sinon `chronoRecale()` retouche Δt.
 - Pause : le vol et l'animation « Δt → 0 » sont arrêtés à l'ouverture de l'aide ;
   seuls ceux qui tournaient repartent.
+
+---
+
+## 10. Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Δt → 0, curseur Δt ; onglet fusée : Rembobiner, Pause / Lancer et RAZ, en haut au centre. Téléphone droit : dans la barre du bas.
+- Δt est un curseur (`type: 'curseur'` dans `COMMANDES`) : réglage indispensable, il reste accessible panneau replié.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

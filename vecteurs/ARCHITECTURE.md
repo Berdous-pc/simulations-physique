@@ -18,7 +18,10 @@ Page sans onglet : un plan Oxy où l'on trace, modifie, additionne et décompose
 | `js/questions.js` | Tirage des questions (`THEMES`, `tireSerie`) ; ne touche pas à la page |
 | `js/test.js` | Déroulé du mode test : question, correction, score |
 | `js/ui.js` | Panneau, clavier, boucle de rendu |
+| `js/panneau-repliable.js` | flèches du panneau, commandes dans la scène (panneau replié) |
+| `js/defilement.js` | barre de défilement au bon endroit, iPhone couché |
 | `js/aide-contenu.js` | Mode d'emploi. Aucune notion à illustrer : la page se règle en un ou deux gestes |
+| `js/sections-repliables.js` | sections du panneau repliables (chargé en dernier) |
 | `aide-captures.js` | Images de l'aide, pour `aide/captures.py` |
 | `i18n/en.js` | Textes anglais |
 
@@ -71,3 +74,14 @@ Comparer et Décomposer : une seule section ouverte à la fois, ses tracés sont
 - `planTest` (plan.js) porte les réglages du plan pendant le test ; `null` en dehors. Le plan de l'élève est rendu à la sortie.
 - **Ajouter une question** : écrire une fonction dans la liste du thème (`Q_…`), en gardant cinq places, dans l'ordre de difficulté. Le format est décrit en tête de `questions.js`.
 - Mélange : au hasard, tous les thèmes avant d'en reprendre un, puis bilan par thème.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : + Vecteur et Annuler, en bas à droite. Téléphone droit : dans la barre du bas.
+- Disposition commune, sans réglage propre à la page.
+- Mode test : le champ de réponse n'est activé d'office qu'à la souris (`test.js`) : au doigt, le clavier du téléphone surgirait.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

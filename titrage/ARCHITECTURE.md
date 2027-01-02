@@ -24,6 +24,8 @@ titrage/
     ├── graph.js     ← graphes n=f(V), pH=f(V), σ=f(V), hover, points expérimentaux, outils
     ├── mesures.js   ← « Se tester » : tableau de valeurs de l'élève, courbe lisse, correction
     ├── ui.js        ← interface complète : modes Principe & Titrage, « Se tester »
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js ← barre de défilement au bon endroit, iPhone couché
     └── aide-contenu.js ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
 ```
 
@@ -870,3 +872,15 @@ Les outils et la légende suivent la même règle qu'en grand (`_rangerTete`) : 
 
 - Polyacides / acides faibles avec plusieurs pKa.
 - Export des données graphes (CSV / image).
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : onglet Principe : + 1 mol et RAZ, en haut à gauche, devant l'équation. Téléphone droit : dans la barre du bas.
+- Téléphone droit : la page défile ; panneau replié, c'est la scène.
+- Pendant « Se tester », le panneau reste ouvert : les réponses s'y donnent.
+- Le curseur n'est placé d'office dans un champ de réponse qu'à la souris (`_pretASaisir()`, `ui.js`) : au doigt, le clavier du téléphone surgirait.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

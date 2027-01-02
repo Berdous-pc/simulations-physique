@@ -1036,8 +1036,8 @@ html:is([data-encoche="gauche"], [data-encoche="droite"]) ::-webkit-scrollbar { 
   .frise-formulas { padding: 6px 8px; }
 }
 
-/* TÃ©lÃ©phone couchÃ©, une simulation, panneau repliÃ© : seule la colonne du graphe et de
-   la frise dÃ©file, au-dessus des commandes ; le rÃ©cipient garde toute la hauteur */
+/* Téléphone couché, une simulation, panneau replié : seule la colonne du graphe et de
+   la frise défile, au-dessus des commandes ; le récipient garde toute la hauteur */
 @media (min-width: 501px) and (max-height: 500px) {
   body.sans-panneau:not(.duo) #left-col { overflow: hidden; }
   body.sans-panneau:not(.duo) .graph-area { height: calc(100dvh - 64px); min-height: 0; align-self: start; justify-content: flex-start; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }

@@ -35,6 +35,8 @@ cinematique/
     ├── graph.js  ← graphe, chronomètre, tangentes, réticule
     ├── piste.js  ← piste vue du dessus et voitures
     ├── ui.js     ← panneau, animation, boucle
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js ← barre de défilement au bon endroit, iPhone couché
     └── aide-contenu.js ← notion et mode d'emploi (fenêtre commune `../aide/`, dernier)
 ```
 
@@ -171,3 +173,13 @@ Règles : `CONTEXTE_PROJET.md` §10. Une seule notion et quatre rubriques.
   valeurs choisies par l'utilisateur. La voiture 3 plafonne à 42,6 m et la course
   s'achève à 42 m : garder la piste à 40 m.
 - Pause : `togglePlay()` à l'ouverture de l'aide, si la course est lancée.
+
+---
+
+## 8. Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Rembobiner, Pause / Lancer et RAZ, en bas à gauche. Téléphone droit : dans la barre du bas.
+- Plusieurs graphes affichés (`majCompact()` dans `graph.js`, classe `#left-col.plusieurs`) : x(t) reste à côté de la piste, les autres graphes sont dessous et la colonne défile. Hauteurs posées par les variables `--h-total` et `--h-piste`.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

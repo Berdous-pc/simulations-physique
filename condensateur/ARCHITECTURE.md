@@ -17,6 +17,9 @@ condensateur/
     ├── graph.js
     ├── ui.js
     ├── aide-contenu.js         ← notion à explorer et mode d'emploi (fenêtre commune `../aide/`)
+    ├── doigt.js                ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js    ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js           ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js   ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -501,3 +504,16 @@ index.html
 ```
 
 > Tous les fichiers JS utilisent le scope global (pas de modules ES). L'ordre de chargement est donc critique et doit être respecté.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Charge, Décharge, Pause / Lancer et RAZ, près du circuit. Téléphone droit : dans la barre du bas.
+- **Graphes affichés** : la colonne défile, le circuit d'abord, puis les deux graphes l'un sous l'autre, chacun sous sa ligne de commandes. Séparateur masqué.
+- **Téléphone couché, panneau replié, avec graphes** : le circuit et ses quatre boutons (sur une ligne, dessous) occupent la moitié gauche et restent en vue ; les graphes défilent dans la moitié droite, sur toute la hauteur.
+- **Téléphone couché, panneau replié, sans graphe** : Charge, Décharge, puis Pause et RAZ côte à côte, en bas à gauche. Sur une fenêtre étroite, `#circuit-area` prend une `margin-left` calculée, juste assez pour que le circuit ne passe pas sous les boutons. Ce calcul suppose un circuit 1,22 fois plus large que haut : le revoir si `buildPoints()` change de proportions.
+- **Gestes sur un graphe** : `pan-y` (glisser verticalement fait défiler), `none` quand l'outil zoom est allumé.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

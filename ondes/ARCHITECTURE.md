@@ -21,6 +21,8 @@ ondes/
     ├── graph.js     graphes — Son et Corde, + chrome commun aux 3 onglets
     ├── vagues.js    état + physique + rendu + graphes — Vagues (autonome)
     ├── ui.js        boucle d'animation, contrôles, onglets
+    ├── scene-compacte.js menu « Outils » et barre de la petite scène
+    ├── defilement.js barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  copie de titrage/ : sections du panneau repliables (chargé en dernier)
 ```
 
@@ -1855,3 +1857,14 @@ index.html
   cohérentes entre elles (`c = √(T/μ)` exact).
 - Le mode `'both'` ne peut pas aligner l'origine des graphes sur la source,
   les deux graphes n'occupant chacun qu'une demi-largeur.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer et RAZ, dans la barre de la scène. Téléphone droit : dans la barre du bas.
+- Petite scène : `js/scene-compacte.js` (barre à taille normale et menu « Outils »), voir `css/style.css`.
+- Le repli du panneau est dans `ui.js` : cette page, la première équipée, n'a pas de `panneau-repliable.js`.
+- **Chargement** : `defilement.js` en dernier.

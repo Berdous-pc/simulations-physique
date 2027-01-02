@@ -24,6 +24,9 @@ pression/
     ├── tf-ui.js             ← onglet Transformations : panneau et boucle
     ├── ui.js                ← onglets, boucle et initialisation de l'onglet Pression
     ├── aide-contenu.js      ← notions et mode d'emploi (fenêtre commune `../aide/`)
+    ├── doigt.js             ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js        ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js   ← copie de titrage/, sections du panneau repliables
 ```
 
@@ -524,3 +527,15 @@ Panneau (refonte R1, PLAN §10.3) :
 - Lancer : volume → `tfLancerVerin` ; masse ou P_air → `tfAppliquer` puis `tfSetTenu(false)` ; température → `tfAppliquer`, piston inchangé.
 
 `tfInit()` est appelée par `ui.js`.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer et RAZ de l'onglet affiché, en colonne, en bas à droite de la scène. Téléphone droit : dans la barre du bas.
+- Téléphone droit : les deux tableaux (macroscopique et « Chocs ») restent côte à côte.
+- Transformations : graphes de 230 px (300 px pour le temps et les bilans), la colonne défile ; téléphone couché, seule celle des graphes défile. Séparateurs horizontaux inactifs.
+- Gestes sur un graphe : `pan-y`, et `none` quand l'outil zoom est allumé.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

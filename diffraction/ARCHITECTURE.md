@@ -18,6 +18,9 @@ diffraction/
     ├── graph.js
     ├── surfaces.js  ← onglet "Ondes de surface" (état, rendu et graphe(s) propres)
     ├── ui.js
+    ├── doigt.js     ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -772,8 +775,16 @@ index.html
 
 ## Écarts connus par rapport à CONTEXTE_PROJET.md
 
-- Aucune fonctionnalité de détection téléphone/orientation (pas d'overlay de rotation, pas de
-  media query dédiée) : choix assumé pour cette page.
 - Onglet principal « Ondes de surface » (`#surfaces-area`, `js/surfaces.js`) : entièrement
   implémenté (cf. §`js/surfaces.js`), pas un placeholder — n'affecte pas l'onglet « Ondes
   lumineuses » documenté ci-dessus, les deux onglets ne partageant que `setMainTab()`.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer et RAZ (Ondes de surface), en bas à droite de la scène. Téléphone droit : dans la barre du bas.
+- **Graphe affiché** (classe `.avec-graphe`) : la colonne défile, la scène d'abord, puis un graphe de 290 px au plus. Séparateur masqué. Glisser verticalement sur le graphe fait défiler (`pan-y`).
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

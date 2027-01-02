@@ -20,6 +20,8 @@ reaction/
     ├── sim.js          État global, canvas, géométrie, layout, rendu
     ├── ui.js           Tableau HTML, onglets, animations, mode test, init
     ├── aide-contenu.js Mode d'emploi illustré (fenêtre commune `../aide/`)
+    ├── panneau-repliable.js flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js   barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  Copie de titrage/ : sections Options du panneau repliables
 ```
 
@@ -308,3 +310,14 @@ init()    // peuple les selects, appelle buildXxx, lance fixAndRedraw
 - Code commenté en français avec bandeaux `══════`.
 - Le canvas (`#mol-canvas`, `position:absolute`, `z-index:0`) est superposé derrière le tableau (`#reaction-table`, `z-index:1`), tous deux dans `#canvas-and-table` (`position:relative`).
 - `#sim-area` a `overflow-y: auto` pour scroller sur très petit écran.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Équation : Tester, RAZ ; Réactif limitant : Réagir, + 1 mol (hors test), RAZ ; pendant un test : Quitter, en haut à gauche, devant l'équation. Téléphone droit : dans la barre du bas.
+- Pendant un test, le panneau ne se replie que sur petit écran (500 px ou moins en largeur ou en hauteur) ; « Quitter » passe alors dans la scène (option `si` de `COMMANDES`).
+- Téléphone droit : équation, tableau et zone de transition tiennent ensemble ; `echelleMin()` (`sim.js`) réduit les molécules nombreuses.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

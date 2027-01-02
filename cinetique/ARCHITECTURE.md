@@ -17,6 +17,9 @@ cinetique/
     ├── graph.js
     ├── ui.js
     ├── aide-contenu.js     ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
+    ├── doigt.js            ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js       ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -347,10 +350,11 @@ aux valeurs par défaut (50/50, 300 K).
 
 **Chargé après `sim.js`.** `attachCanvas(s)` relie l'instance à son canvas
 (`#recipient-canvas-<index>`). `resizeRecipient(s)` calque `pression/js/recipient.js` :
-récipient rectangulaire occupant toute la zone utile (moins une marge fixe `MARGIN`),
+récipient rectangulaire occupant toute la zone utile (moins une marge : `MARGIN`,
+ou `MARGIN_PETIT` sur téléphone),
 4 parois fermées (pas de piston). `s.molRadius` et `s.v0px` recalculés à chaque resize,
 avec rescale des vitesses existantes si `s.v0px` change. `resizeAll()` (branché sur
-l'événement `resize` de la fenêtre, anti-rebond RAF) boucle sur `activeSims()`.
+l'événement `resize` de la fenêtre et sur un `ResizeObserver`, anti-rebond RAF) boucle sur `activeSims()`.
 `drawSphere()` dessine chaque molécule (disque uni + contour), couleur selon
 `SPECIES_COLORS[type]` ; ses paramètres `stroke`/`widthMul` sont optionnels et ne
 servent qu'au catalyseur (contour clair épais, cf. `CATA_COLOR`).
@@ -505,3 +509,17 @@ Trois optimisations, motivées par des ralentissements observés à fort N :
    frame : évite 4 écritures DOM par frame et les recalculs de mise en page associés.
 
 Le rendu du récipient (`drawScene`), lui, reste à 60 fps — c'est l'animation elle-même.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Pause / Lancer et RAZ, en bas à droite. Téléphone droit : dans la barre du bas.
+- **Colonne défilante** : graphes de 215 px, légende au-dessus du tracé. Glisser verticalement sur un graphe fait défiler (`pan-y`).
+- **Récipient** : canvas en `position: absolute` (sinon Safari agrandit la zone à chaque redimensionnement), marge réduite de `MARGIN` à `MARGIN_PETIT` sur petit écran.
+- **Deux simulations : les deux récipients ont exactement la même taille**, à toutes les tailles de fenêtre. Le volume change la fréquence des chocs, donc la cinétique : sans cela, la comparaison serait faussée. Sur petit écran, `.sim-area` a une hauteur fixe (215 px) alignée sur son graphe.
+- **Suivi des tailles** : un `ResizeObserver` (fin de `init()`, `ui.js`) redimensionne récipients et graphes dès que leur zone change, et pas seulement la fenêtre.
+- **Téléphone couché** : avec une simulation, le récipient reste en vue pendant le défilement ; avec deux, panneau replié, la colonne s'arrête au-dessus des commandes.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

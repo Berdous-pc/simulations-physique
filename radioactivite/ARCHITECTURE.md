@@ -16,6 +16,9 @@ radioactivite/
     ├── draw.js             ← canvas : dés, graphes, échantillon, légendes
     ├── ui.js               ← initialisation, commandes du panneau, souris, animation
     ├── aide-contenu.js     ← notions à explorer et mode d'emploi (fenêtre commune `../aide/`)
+    ├── doigt.js            ← gestes au doigt pour le code qui n'écoute que la souris ou la molette
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js       ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js  ← sections du panneau repliables (chargé en dernier)
 ```
 
@@ -80,3 +83,15 @@ courbes de son onglet, car elles se retracent en un clic.
 | Continu | Constante radioactive | λ = 0,1 s⁻¹ sur 4 t½ tracée ; λ = 0,2 s⁻¹ sur 8 t½ prête à être ajoutée |
 | Continu | Activité d'un échantillon | λ = 0,1 s⁻¹, 5 t½, tangente ; axe en secondes pour comparer la pente à A en s⁻¹ |
 | Continu | Datation au carbone 14 | carbone 14, 6 t½, réticule |
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Discret : Lancer tous, Lancer les gris, RAZ ; continu : Simuler ; Pause / Lancer, en haut à droite du graphe ou de la légende. Téléphone droit : dans la barre du bas.
+- Chaque zone a une taille lisible et la colonne défile, séparateur masqué. Téléphone droit : dés, graphe, tableau ; ou graphe, échantillon, légende.
+- Les canvas prennent leur taille affichée réelle (`draw.js`) : le tableau qui s'allonge peut réduire le graphe, qui serait sinon mal effacé.
+- Gestes sur un graphe : `pan-y`, et `none` quand l'outil zoom est allumé.
+- **Chargement** : `doigt.js`, `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.

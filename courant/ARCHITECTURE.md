@@ -16,6 +16,8 @@ courant/
     ├── fil.js              ← rendu canvas
     ├── ui.js               ← contrôles + boucle d'animation
     ├── aide-contenu.js     ← mode d'emploi illustré (fenêtre commune `../aide/`)
+    ├── panneau-repliable.js ← flèches du panneau, commandes dans la scène (panneau replié)
+    ├── defilement.js       ← barre de défilement au bon endroit, iPhone couché
     └── sections-repliables.js ← copie de titrage/, sections du panneau repliables (chargé en dernier)
 ```
 
@@ -323,3 +325,13 @@ l'autre (libre, recapturé, en vol d'un atome à l'autre) ; « Suivre une lacune
 2. **À tout réglage** : le nombre d'électrons vaut `nSites` et la charge de
    chaque ion vaut `+` (cf. « Neutralité du fil »). La somme des charges est
    nulle quelle que soit la taille de la fenêtre.
+
+---
+
+## Téléphone et tactile
+
+Règles communes : `CONTEXTE_PROJET.md` §3. Propre à cette page :
+
+- **Commandes dans la scène, panneau replié** : Ouvrir / Fermer le circuit, Pause / Lancer et RAZ, en bas à droite. Téléphone droit : dans la barre du bas.
+- Téléphone couché, panneau replié : une ligne est réservée en bas pour les commandes.
+- **Chargement** : `panneau-repliable.js` puis `defilement.js`, après les scripts de la page et avant `../aide/aide.js`.
