@@ -125,7 +125,7 @@ I18n.ajouter({
   "<strong>Satellite géostationnaire</strong> : cette case existe pour les satellites terrestres.": "<strong>Geostationary satellite</strong>: this box is available for Earth satellites.",
   "<strong>Grandeurs des axes</strong> : T, T² ou T³ en ordonnée, a, a² ou a³ en abscisse.": "<strong>Quantities on the axes</strong>: T, T² or T³ on the vertical axis, a, a² or a³ on the horizontal axis.",
   "<strong>Modélisation linéaire</strong>": "<strong>Linear fit</strong>",
-  "<strong>Nom d'un point</strong> : il s'affiche au passage de la souris.": "<strong>Name of a point</strong>: hover over it to see its name.",
+  "<strong>Nom d'un point</strong> : il s'affiche au passage de la souris. Les noms de points trop proches sont masqués : zoomer pour les lire.": "<strong>Name of a point</strong>: hover over it to see its name. Names of points too close together are hidden: zoom in to read them.",
   "<strong>Zoomer</strong> : tourner la molette sur le graphe. Un double-clic ramène au graphe complet.": "<strong>Zoom</strong>: scroll over the graph. A double-click returns to the full graph.",
   "<strong>Demi-grand axe et période de chaque astre</strong>": "<strong>Semi-major axis and period of each body</strong>",
 

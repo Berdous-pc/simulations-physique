@@ -66,11 +66,13 @@ Posé sur toutes les pages en janvier 2027. Pages modèles : `canon-newton/` (la
 
 Les deux sont dans le bloc « PANNEAU REPLIABLE » en fin de `style.css` ; le téléphone droit dans `@media (max-width: 500px)`. Écrire `minmax(0, 1fr)`, jamais `1fr` seul, pour la colonne ou la ligne d'un canvas : sinon il refuse de rétrécir.
 
+**Plusieurs zones sur petit écran** (500 px ou moins en largeur **ou** en hauteur) : ne pas tasser la scène, les graphes et les tableaux dans la hauteur de l'écran. Chaque zone prend une **taille fixe lisible** (graphe : 215 à 290 px de haut, légende hors du tracé) et la **colonne de gauche défile** (`overflow-y: auto`). L'ordre suit l'usage : ce qui bouge, puis le graphe, puis le tableau ou la légende. Un séparateur n'y sert plus à rien : le masquer. Modèles : `radioactivite/`, `equilibre/`, `cinematique/` (premier graphe à côté de la piste, les autres dessous).
+
 #### Panneau repliable (toutes les pages)
 
 - **`#btn-panneau`** replie : au bout de la barre d'onglets, ou de `.panel-tete` (titre + flèche) sur une page sans onglets. **`#btn-deplier`** rouvre : premier niveau de `<main>`, **au même endroit**. Même dessin partout, sans arrondi ; flèches tournées vers le bas et vers le haut au téléphone droit.
 - **Panneau replié, seules les commandes importantes** restent dans la scène (`#commandes-scene`) : Pause / Lancer, RAZ, rarement une ou deux de plus. Elles sont au même endroit dans tous les onglets de la page et ne couvrent rien d'utile. Seul Pause / Lancer est coloré, RAZ reste beige. Au téléphone droit, elles vont dans la barre du bas, centrées en hauteur.
-- **`js/panneau-repliable.js`** : ne régler que `COMMANDES` et `PLACES` en tête de fichier. Chaque commande double un bouton du panneau (même action, même état). Une page sans commande utile prend la version courte d'`atome/`.
+- **`js/panneau-repliable.js`** : ne régler que `COMMANDES` et `PLACES` en tête de fichier. Chaque commande double un bouton du panneau (même action, même état). Une page sans commande utile prend la version courte d'`atome/`. Un réglage indispensable panneau replié (Δt) prend le type `curseur` (`interferences/`, `derivee/`). `si` ajoute une condition d'affichage (« Quitter » pendant le test, `reaction/`).
 - Aucun éclair blanc à la bascule (le script s'en charge) : le vérifier.
 - Pas de rubrique à ce sujet dans l'aide.
 
@@ -81,6 +83,7 @@ Solutions essayées et refusées : languette au bord de la scène, panneau en ti
 - **Toute action possible à la souris l'est au doigt** : glisser un objet, lire une courbe, zoomer, déplacer la vue, remettre à zéro. Rien ne dépend du seul survol, de la molette ou du clic droit.
 - **Nouvelle page : événements `pointer…`** (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`) avec `setPointerCapture`, jamais `mouse…` seuls. Code existant qui n'écoute que la souris ou la molette : ajouter `js/doigt.js` (modèle : `condensateur/`), un doigt y vaut la souris, deux doigts la molette, toucher deux fois un double-clic.
 - **`touch-action: none`** sur tout ce qui se glisse (canvas, séparateur), sinon c'est la page qui défile ; `manipulation` sur les boutons. Un canvas qu'on ne touche jamais garde le défilement normal.
+- **Graphe dans une colonne qui défile** : `touch-action: pan-y`. Glisser verticalement fait défiler, toucher ou glisser horizontalement agit sur le graphe ; `none` seulement pendant que l'outil zoom est allumé (le doigt trace le cadre).
 - **Cible d'environ 40 px** pour les boutons de la scène, 26 px de haut au moins pour un curseur. Un objet petit (balise, point, séparateur) garde son dessin mais reçoit une **zone de saisie plus large** : `@media (pointer: coarse)` en CSS, rayon de capture plus grand en JS.
 - **Clavier du téléphone** : il couvre la moitié de l'écran. Zone numérique en `inputmode="decimal"` ou `"numeric"` ; si plusieurs saisies s'enchaînent devant un schéma, préférer un pavé de touches dans la page (`atome/js/test-telephone.js`).
 
@@ -91,6 +94,18 @@ Solutions essayées et refusées : languette au bord de la scène, panneau en ti
 - Le bouton « Outils » n'est coloré que si un outil **de l'onglet affiché** est allumé. Un choix de vue ne compte pas.
 - **Le schéma d'abord** : la place gagnée va à la scène ; les légendes et valeurs se logent dans ses coins vides plutôt que dans une bande à part.
 - **Mesurer le conteneur, pas la fenêtre** : dès qu'un bloc n'occupe qu'une colonne, ses seuils s'écrivent en `@container`, pas en `@media (max-width)`. Un seuil en largeur de fenêtre devient faux dès qu'on change la largeur d'une colonne.
+
+#### iPhone (Safari)
+
+Bloc « IPHONE ET TACTILE » en fin de `style.css`, à copier avec les deux lignes du `<head>` (`viewport-fit=cover` et le petit script `data-encoche`) :
+
+- **Encoche** : téléphone couché, la page va jusqu'aux bords (`--bord-g`, `--bord-d`) ; sans cela, Safari laisse une bande vide.
+- **Double appui** : `touch-action: manipulation` sur `html` et sur les boutons, sinon la page zoome. Ne pas interdire le zoom à deux doigts.
+- **Champs et listes à 16 px** au moins sur petit écran, sinon Safari zoome à l'ouverture.
+- **Police plus large** : l'iPhone n'a pas Segoe UI. Vérifier les textes serrés avec Arial.
+- **Pas de plein écran** (`requestFullscreen` absent) : prévoir l'équivalent en pleine page (`dissolution/`).
+- **`ctx.filter` n'existe pas** : dessiner les flous avec un dégradé.
+- **Rotation** : Safari annonce parfois l'ancienne taille. Redessiner avec un `ResizeObserver` sur la scène, posé à la fin de l'initialisation ; donner au canvas sa taille affichée réelle (`clientWidth`, `clientHeight`), et l'ajuster aussi quand un voisin change de taille.
 
 #### « Se tester » sur téléphone
 

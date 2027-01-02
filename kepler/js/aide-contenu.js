@@ -226,7 +226,7 @@ const RUBRIQUES_AIDE = [
     html: `
       <p data-fleche="1"><strong>Grandeurs des axes</strong> : T, T² ou T³ en ordonnée, a, a² ou a³ en abscisse.</p>
       <p data-fleche="2"><strong>Modélisation linéaire</strong></p>
-      <p data-fleche="3"><strong>Nom d'un point</strong> : il s'affiche au passage de la souris.</p>
+      <p data-fleche="3"><strong>Nom d'un point</strong> : il s'affiche au passage de la souris. Les noms de points trop proches sont masqués : zoomer pour les lire.</p>
       <p><strong>Zoomer</strong> : tourner la molette sur le graphe. Un double-clic ramène au graphe complet.</p>`
   },
   {

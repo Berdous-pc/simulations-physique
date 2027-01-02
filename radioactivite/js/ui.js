@@ -73,6 +73,7 @@ function init() {
 // Pas l'événement load : il attendrait le script de statistiques
 window.addEventListener('DOMContentLoaded', init);
 window.addEventListener('resize', () => {
+  if (!diceCanvas) return;   // fenêtre redimensionnée avant la fin du chargement
   resizeCanvases();
   drawDice(); drawGraphLibre(); drawGraphAuto(); drawGraphContinu(); drawRecipient();
 });

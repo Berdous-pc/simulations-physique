@@ -39,6 +39,7 @@ var _geo = null;
 // transformation pour continuer à dessiner en pixels CSS.
 // Renvoie false si le canvas est masqué (clientWidth nul) : rien à dessiner.
 function sizeCanvas(canvas) {
+  if (!canvas) return false;   // fenêtre redimensionnée avant la fin du chargement
   var dpr = window.devicePixelRatio || 1;
   var w = canvas.clientWidth, h = canvas.clientHeight;
   if (!w || !h) return false;

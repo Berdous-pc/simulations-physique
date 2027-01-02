@@ -812,3 +812,5 @@ body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(-
   #recipient-time { flex: 1 1 100%; }
   #recipient-stats .recipient-stat { flex: 1 1 auto; font-size: 12px; padding: 0 4px; }
 }
+
+@media (max-height: 500px) { #continu-time-display { white-space: normal; } }

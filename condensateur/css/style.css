@@ -693,3 +693,10 @@ body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(-
   #commandes-scene.en-colonne button { width: auto; min-width: 74px; }
   body.sans-panneau #graph-area { margin-left: 182px; }
 }
+
+/* Très petit téléphone : les quatre boutons tiennent à côté de la flèche */
+@media (max-width: 345px) {
+  #commandes-scene { gap: 3px; left: 3px !important; }
+  #commandes-scene button { min-width: 40px; padding: 0 7px; font-size: 12px; }
+  #commandes-scene .cmd-lecture, #commandes-scene .cmd-raz { width: 42px; padding: 0; }
+}

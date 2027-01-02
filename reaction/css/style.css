@@ -796,3 +796,7 @@ body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(-
 @media (min-width: 501px) and (max-height: 500px) {
   body.sans-panneau:has(.btn-quitter-test) #equation-zone { padding-left: 226px; }
 }
+
+@media (min-width: 501px) and (max-width: 600px) { #reaction-table thead th.col-adv { font-size: 11px; padding-left: 2px; padding-right: 2px; } }
+
+@media (min-width: 501px) and (max-width: 600px) { #reaction-table td.row-label, .foot-row-label { font-size: 9px; letter-spacing: -0.2px; } }
