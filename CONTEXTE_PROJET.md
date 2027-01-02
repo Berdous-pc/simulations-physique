@@ -89,7 +89,7 @@ Solutions essayées et refusées : languette au bord de la scène, panneau en ti
 - **`touch-action: none`** sur tout ce qui se glisse (canvas, séparateur), sinon c'est la page qui défile ; `manipulation` sur les boutons. Un canvas qu'on ne touche jamais garde le défilement normal.
 - **Graphe dans une colonne qui défile** : `touch-action: pan-y`. Glisser verticalement fait défiler, toucher ou glisser horizontalement agit sur le graphe ; `none` seulement pendant que l'outil zoom est allumé (le doigt trace le cadre).
 - **Cible d'environ 40 px** pour les boutons de la scène, 26 px de haut au moins pour un curseur. Un objet petit (balise, point, séparateur) garde son dessin mais reçoit une **zone de saisie plus large** : `@media (pointer: coarse)` en CSS, rayon de capture plus grand en JS.
-- **Clavier du téléphone** : il couvre la moitié de l'écran. Zone numérique en `inputmode="decimal"` ou `"numeric"` ; si plusieurs saisies s'enchaînent devant un schéma, préférer un pavé de touches dans la page (`atome/js/test-telephone.js`).
+- **Clavier du téléphone** : il couvre la moitié de l'écran. Il ne s'ouvre que si l'on touche un champ : tout `focus()` automatique sur un champ est réservé à la souris (`matchMedia('(hover: hover) and (pointer: fine)')`). Zone numérique en `inputmode="decimal"` ou `"numeric"` ; si plusieurs saisies s'enchaînent devant un schéma, préférer un pavé de touches dans la page (`atome/js/test-telephone.js`).
 
 #### Petite scène
 

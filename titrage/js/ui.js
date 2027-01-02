@@ -1646,6 +1646,12 @@ function chargerReactionTest() {
   _afficherPopupSaisie(rxn);
 }
 
+/** Place le curseur dans un champ du test, à l'ordinateur seulement : au doigt, le clavier
+    du téléphone surgirait devant la question sans qu'on ait touché le champ. */
+function _pretASaisir(champ) {
+  if (champ && window.matchMedia('(hover: hover) and (pointer: fine)').matches) champ.focus();
+}
+
 function _afficherPopupSaisie(rxn) {
   const labelFormule = rxn.titre.formula;
   const msgHtml = trad('Quelle est la quantité initiale de réactif titré <strong>{a}</strong> ?', { a: labelFormule });
@@ -1662,7 +1668,7 @@ function _afficherPopupSaisie(rxn) {
   requestAnimationFrame(() => {
     const inp = document.getElementById('test-input-qty');
     if (inp) {
-      inp.focus();
+      _pretASaisir(inp);
       inp.addEventListener('keydown', function handler(e) {
         if (e.key === 'Enter') { inp.removeEventListener('keydown', handler); validerReponseTest(); }
       });
@@ -1675,7 +1681,7 @@ function validerReponseTest() {
 
   const inp = document.getElementById('test-input-qty');
   const valSaisie = inp ? Math.round(parseFloat(inp.value)) : null;
-  if (valSaisie === null || isNaN(valSaisie)) { if (inp) inp.focus(); return; }   // rien de saisi
+  if (valSaisie === null || isNaN(valSaisie)) { _pretASaisir(inp); return; }   // rien de saisi
   testState.reponduCette = true;
 
   const bonne = state.niTitre;
@@ -5564,7 +5570,7 @@ function _texteReponse() {
 
 function corrigerTestTitrage() {
   _etapeReponse('saisie');
-  document.getElementById('test-titrage-veq').focus();
+  _pretASaisir(document.getElementById('test-titrage-veq'));
 }
 
 function voirReponseTestTitrage() {

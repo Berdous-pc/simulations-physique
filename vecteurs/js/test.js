@@ -134,7 +134,8 @@ function chargerQuestion() {
   cacherRetour();
   majSuivi();
   dimensionne(); cadre();
-  if (q.type === 'saisie') $('rep0').focus();
+  // Au doigt, le clavier surgirait devant la question sans qu'on ait touché le champ
+  if (q.type === 'saisie' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) $('rep0').focus();
   requestDraw();
 }
 
