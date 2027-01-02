@@ -1023,6 +1023,12 @@ html { --bord-g: env(safe-area-inset-left, 0px); --bord-d: env(safe-area-inset-r
 html[data-encoche="gauche"] { --bord-d: min(env(safe-area-inset-right, 0px), 10px); }
 html[data-encoche="droite"] { --bord-g: min(env(safe-area-inset-left, 0px), 10px); }
 body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(--bord-d); }
+/* Téléphone couché, Safari décale ses barres de défilement de la largeur de l'encoche,
+   jusqu'au milieu du panneau : on les remplace par la nôtre (js/defilement.js) */
+html:is([data-encoche="gauche"], [data-encoche="droite"]) * { scrollbar-width: none !important; }
+html:is([data-encoche="gauche"], [data-encoche="droite"]) ::-webkit-scrollbar { display: none; }
+#barre-defilement { position: fixed; z-index: 9999; width: 3px; border-radius: 2px; background: rgba(0,0,0,0.45); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+#barre-defilement.visible { opacity: 1; }
 /* En dessous de 16 px, l'iPhone zoome sur la page quand on ouvre un champ */
 @media (max-width: 500px), (max-height: 500px) {
   #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }

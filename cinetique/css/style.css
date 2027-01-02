@@ -74,8 +74,12 @@ body:not(.duo) .duo-only { display: none; }
   box-shadow: 0 1px 4px rgba(0,0,0,0.08);
 }
 
+/* En absolu : la taille du canvas ne doit jamais agir sur celle de la zone
+   (Safari agrandissait le récipient à chaque redimensionnement) */
 .sim-area canvas {
   display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }
@@ -675,6 +679,12 @@ html { --bord-g: env(safe-area-inset-left, 0px); --bord-d: env(safe-area-inset-r
 html[data-encoche="gauche"] { --bord-d: min(env(safe-area-inset-right, 0px), 10px); }
 html[data-encoche="droite"] { --bord-g: min(env(safe-area-inset-left, 0px), 10px); }
 body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(--bord-d); }
+/* Téléphone couché, Safari décale ses barres de défilement de la largeur de l'encoche,
+   jusqu'au milieu du panneau : on les remplace par la nôtre (js/defilement.js) */
+html:is([data-encoche="gauche"], [data-encoche="droite"]) * { scrollbar-width: none !important; }
+html:is([data-encoche="gauche"], [data-encoche="droite"]) ::-webkit-scrollbar { display: none; }
+#barre-defilement { position: fixed; z-index: 9999; width: 3px; border-radius: 2px; background: rgba(0,0,0,0.45); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+#barre-defilement.visible { opacity: 1; }
 /* En dessous de 16 px, l'iPhone zoome sur la page quand on ouvre un champ */
 @media (max-width: 500px), (max-height: 500px) {
   #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }
@@ -692,13 +702,20 @@ body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(-
   #left-col { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
   .graph-area, .view-body, .frise-block { overflow: visible; min-height: max-content; }
   body.duo #left-col { grid-auto-rows: max-content; grid-template-rows: none; }
-  body.duo .sim-area { min-height: 215px; }
-  body.duo .sim-area canvas { position: absolute; inset: 0; }
+  /* Deux simulations : deux récipients de même volume, alignés sur leur graphe.
+     La première ligne est plus haute (équation) : son récipient ne doit pas l'être */
+  body.duo .sim-area { height: 215px; align-self: end; }
   body.duo .graph-area { justify-content: flex-end; }
   body.duo .view-body { flex: none; }
 }
 @media (max-width: 500px) {
-  body:not(.duo) #left-col { grid-template-rows: minmax(150px, 1fr) auto; }
+  body:not(.duo) #left-col { grid-template-rows: minmax(clamp(190px, 34vh, 300px), 1fr) max-content; }
+}
+/* Téléphone couché, deux simulations, panneau replié : la colonne s'arrête au-dessus
+   des commandes, qui ne couvrent ainsi aucun graphe */
+@media (min-width: 501px) and (max-height: 500px) {
+  body.duo.sans-panneau #left-col { padding-bottom: 10px; margin-bottom: 48px; }
+  body.duo.sans-panneau #commandes-scene { top: auto !important; bottom: 5px; }
 }
 /* Téléphone couché, une simulation : le récipient reste en vue quand la colonne défile */
 @media (min-width: 501px) and (max-height: 500px) {

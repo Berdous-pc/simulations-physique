@@ -16,6 +16,8 @@
 
 // ── Marges visuelles du récipient dans le canvas ──────────────────────
 var MARGIN = 24;       // px — marge autour du récipient
+var MARGIN_PETIT = 8;  // px — la même sur téléphone : la place va au récipient
+var PETIT_ECRAN = window.matchMedia('(max-width: 500px), (max-height: 500px)');
 var WALL_THICK = 6;    // épaisseur des parois (px)
 
 // Associe à l'instance son canvas et son contexte 2D.
@@ -49,10 +51,11 @@ function resizeRecipient(s) {
   s.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   // ── Récipient : occupe toute la zone utile, moins les marges ──
-  var rx1 = MARGIN;
-  var rx2 = s.cw - MARGIN;
-  var ry1 = MARGIN;
-  var ry2 = s.ch - MARGIN;
+  var marge = PETIT_ECRAN.matches ? MARGIN_PETIT : MARGIN;
+  var rx1 = marge;
+  var rx2 = s.cw - marge;
+  var ry1 = marge;
+  var ry2 = s.ch - marge;
 
   // Ancienne zone intérieure, mémorisée avant écrasement : les positions des
   // molécules sont en pixels du canvas, elles doivent donc être transposées

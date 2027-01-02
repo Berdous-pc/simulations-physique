@@ -252,7 +252,17 @@ function init() {
   // 5. Synchroniser l'UI
   syncUIToSim();
 
-  // 6. Lancer la boucle RAF
+  // 6. Suivre la taille réelle de chaque zone, et pas seulement celle de la
+  //    fenêtre : sans cela, un récipient ou un graphe agrandi par la mise en
+  //    page (téléphone, légende sur deux lignes) garderait un dessin étiré.
+  if (window.ResizeObserver) {
+    var suivi = new ResizeObserver(function () { resizeAll(); resizeChartAll(); });
+    sims.forEach(function (s) {
+      [s.canvas.parentElement, s.chartCanvas].forEach(function (z) { if (z) suivi.observe(z); });
+    });
+  }
+
+  // 7. Lancer la boucle RAF
   requestAnimationFrame(loop);
 }
 

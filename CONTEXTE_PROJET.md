@@ -68,6 +68,10 @@ Les deux sont dans le bloc « PANNEAU REPLIABLE » en fin de `style.css` ; le t�
 
 **Plusieurs zones sur petit écran** (500 px ou moins en largeur **ou** en hauteur) : ne pas tasser la scène, les graphes et les tableaux dans la hauteur de l'écran. Chaque zone prend une **taille fixe lisible** (graphe : 215 à 290 px de haut, légende hors du tracé) et la **colonne de gauche défile** (`overflow-y: auto`). L'ordre suit l'usage : ce qui bouge, puis le graphe, puis le tableau ou la légende. Un séparateur n'y sert plus à rien : le masquer. Modèles : `radioactivite/`, `equilibre/`, `cinematique/` (premier graphe à côté de la piste, les autres dessous).
 
+**Téléphone couché, panneau replié** : la scène et ses commandes restent en vue dans une moitié, les graphes défilent dans l'autre (`condensateur/`). Ne jamais réserver une marge vide à côté de la scène pour les boutons.
+
+**Deux simulations comparées** : leurs deux scènes ont exactement la même taille, à toutes les tailles de fenêtre (le volume du récipient change la cinétique : `equilibre/`, `cinetique/`).
+
 #### Panneau repliable (toutes les pages)
 
 - **`#btn-panneau`** replie : au bout de la barre d'onglets, ou de `.panel-tete` (titre + flèche) sur une page sans onglets. **`#btn-deplier`** rouvre : premier niveau de `<main>`, **au même endroit**. Même dessin partout, sans arrondi ; flèches tournées vers le bas et vers le haut au téléphone droit.
@@ -100,6 +104,8 @@ Solutions essayées et refusées : languette au bord de la scène, panneau en ti
 Bloc « IPHONE ET TACTILE » en fin de `style.css`, à copier avec les deux lignes du `<head>` (`viewport-fit=cover` et le petit script `data-encoche`) :
 
 - **Encoche** : téléphone couché, la page va jusqu'aux bords (`--bord-g`, `--bord-d`) ; sans cela, Safari laisse une bande vide.
+- **Barre de défilement** : téléphone couché, Safari la décale de la largeur de l'encoche, jusqu'au milieu du panneau. Le bloc CSS la masque et `js/defilement.js` (à copier, chargé en dernier) dessine la sienne au bord de la zone.
+- **Canvas qui remplit une zone : en `position: absolute`**, jamais dans le flux. Sinon Safari agrandit la zone avec le canvas à chaque redimensionnement.
 - **Double appui** : `touch-action: manipulation` sur `html` et sur les boutons, sinon la page zoome. Ne pas interdire le zoom à deux doigts.
 - **Champs et listes à 16 px** au moins sur petit écran, sinon Safari zoome à l'ouverture.
 - **Police plus large** : l'iPhone n'a pas Segoe UI. Vérifier les textes serrés avec Arial.
