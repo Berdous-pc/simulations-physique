@@ -701,6 +701,13 @@ html:is([data-encoche="gauche"], [data-encoche="droite"]) ::-webkit-scrollbar { 
   body.sans-panneau .graph-ctrl-col:not(#graph-ctrl-col2) { padding-right: 32px; }   /* la flèche du panneau */
   body.sans-panneau .graph-wrap { height: calc(100dvh - 58px); min-height: 200px; }
   body.sans-panneau #left-col:not(.graph-off) ~ #commandes-scene.en-colonne { flex-direction: row; justify-content: center; left: 0 !important; top: auto !important; bottom: 5px; width: 50%; }
+  /* Sans graphe : Charge et Décharge au-dessus de Pause et RAZ, mêmes largeurs. Sur une
+     fenêtre étroite, le circuit se décale juste assez pour ne pas passer dessous
+     (il est 1,22 fois plus large que haut) */
+  body.sans-panneau #left-col.graph-off { background: #fdf8f0; }
+  body.sans-panneau #left-col.graph-off #circuit-area { margin-left: clamp(0px, 330px + 122vh - 100vw + var(--bord-g) + var(--bord-d), 160px); }
+  body.sans-panneau #left-col.graph-off ~ #commandes-scene.en-colonne { display: grid; grid-template-columns: 66px 80px; gap: 5px; left: 5px !important; top: auto !important; bottom: 6px; }
+  #left-col.graph-off ~ #commandes-scene.en-colonne button { width: 100%; min-width: 0; padding: 0 4px; }
 }
 
 /* Très petit téléphone : les quatre boutons tiennent à côté de la flèche */
