@@ -339,14 +339,15 @@ function resizeAll() {
 }
 
 var _resizePending = false;
-window.addEventListener('resize', function () {
+function _prevoirResize() {
   if (_resizePending) return;
   _resizePending = true;
   requestAnimationFrame(function () {
     _resizePending = false;
     resizeAll();
   });
-});
+}
+window.addEventListener('resize', _prevoirResize);
 
 // ══════════════════════════════════════════════════════════════════════
 //  Initialisation
@@ -367,6 +368,8 @@ function init() {
 
   setMainTab(activeTab);
   majTemps();
+  // Téléphone tourné : Safari prévient avant d'avoir fini de changer la taille de la page
+  if (window.ResizeObserver) new ResizeObserver(_prevoirResize).observe(document.getElementById('left-col'));
 }
 
 // Pas l'événement load : il attendrait le script de statistiques

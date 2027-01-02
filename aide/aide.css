@@ -52,6 +52,13 @@
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 
+/* Panneau étroit (téléphone couché, petite tablette) : le bouton de langue reste entier */
+@media (min-width: 501px) and (max-width: 1000px) {
+  .panel-pied { gap: 4px; padding-left: 5px; padding-right: 5px; }
+  .panel-pied-btn { padding-left: 3px; padding-right: 3px; white-space: nowrap; }
+  .panel-pied-langue { padding-left: 5px; padding-right: 5px; gap: 4px; }
+}
+
 /* ── Invitation à ouvrir l'aide (première visite) ── */
 .aide-invitation {
   flex-shrink: 0;

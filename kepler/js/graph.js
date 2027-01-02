@@ -132,6 +132,10 @@ function drawGraph3() {
   ctx.fillStyle = '#5a6a78';
   var stepX = tickStep(xRange);
   var stepY = tickStep(yRange);
+  // Graphe étroit ou plat : moins de graduations, pour que les nombres ne se touchent pas
+  var largeur = ctx.measureText(fmtTick(stepX * Math.floor(xRange / stepX) / divX, stepX / divX)).width + 10;
+  while (stepX * 2 < xRange && stepX / xRange * plotW < largeur) stepX *= 2;
+  while (stepY * 2 < yRange && stepY / yRange * plotH < 18) stepY *= 2;
   ctx.strokeStyle = '#e8e5de';
   ctx.lineWidth = 1;
   var v;
@@ -181,7 +185,7 @@ function drawGraph3() {
   ctx.fillStyle = '#2c3e50';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(yLab + ' (' + _puissanceTxt(expY) + yUnit + ')', Math.max(8, x0 - 50), padT - 16);
+  ctx.fillText(yLab + ' (' + _puissanceTxt(expY) + yUnit + ')', W < 300 ? 8 : Math.max(8, x0 - 50), padT - 16);
   ctx.textAlign = 'right';
   ctx.fillText(xLab + ' (' + _puissanceTxt(expX) + xUnit + ')', W - padR, y0 + 50);
 
@@ -252,11 +256,15 @@ function drawGraph3() {
     ctx.strokeStyle = 'rgba(44,62,80,0.45)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+    _pts3.push({ px: px, py: py, pt: pt, visible: px >= x0 && px <= W - padR && py >= padT && py <= y0 });
+    // Points confondus : pas de nom (il en désignerait plusieurs) ; le survol,
+    // le toucher ou le zoom les distinguent
+    if (pts.some(function (o) { return o !== pt && Math.hypot(gx(o.x) - px, gy(o.y) - py) < 10; })) return;
     // Étiquette : à droite du point, sauf près du bord droit ou du haut
-    var alignDroite = px > W - padR - 80;
     var dy = py < padT + 22 ? 17 : -10;
     var txt = pt.corps.nom;
     var tw = ctx.measureText(txt).width;
+    var alignDroite = px > W - padR - 80 && (px - 10 - tw > x0 || px + 10 + tw > W - padR);
     var x1 = alignDroite ? px - 10 - tw : px + 10;
     var x2 = alignDroite ? px - 10 : px + 10 + tw;
     // Écarte verticalement (par pas de 15 px) tant que ça chevauche une
@@ -274,7 +282,6 @@ function drawGraph3() {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = pt.corps.couleur;
     ctx.fillText(txt, px + (alignDroite ? -10 : 10), py + dy);
-    _pts3.push({ px: px, py: py, pt: pt, visible: px >= x0 && px <= W - padR && py >= padT && py <= y0 });
   });
   ctx.restore();
 }
@@ -330,9 +337,14 @@ function initGraph3Tooltip() {
 
     var sys = SYSTEMES[sys3.sysIdx];
     var xLab = labelPow('a', sys3.axeX), yLab = labelPow('T', sys3.axeY);
-    tip.textContent = best.pt.corps.nom + trad(' :') + ' ' +
-      xLab + ' = ' + fmtSmart(best.pt.x) + ' ' + labelPow(sys.uniteA, sys3.axeX) + trad(' ;') + ' ' +
-      yLab + ' = ' + fmtSmart(best.pt.y) + ' ' + labelPow(sys.uniteT, sys3.axeY);
+    // Une ligne par point, ceux qui se confondent avec le plus proche compris
+    tip.textContent = _pts3.filter(function (e) {
+      return e.visible && Math.hypot(e.px - best.px, e.py - best.py) < 10;
+    }).map(function (e) {
+      return e.pt.corps.nom + trad(' :') + ' ' +
+        xLab + ' = ' + fmtSmart(e.pt.x) + ' ' + labelPow(sys.uniteA, sys3.axeX) + trad(' ;') + ' ' +
+        yLab + ' = ' + fmtSmart(e.pt.y) + ' ' + labelPow(sys.uniteT, sys3.axeY);
+    }).join('\n');
     tip.style.display = 'block';
     // Position : au-dessus du curseur, rabattue si elle sort du cadre
     var wrap = canvas.parentElement;

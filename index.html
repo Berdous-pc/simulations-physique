@@ -412,9 +412,24 @@
       padding-left: clamp(16px, 2.5vw, 28px);
     }
 
-    /* Téléphone vertical : filtres en lignes au-dessus des cartes, qui prennent
-       toute la largeur */
+    /* Toucher deux fois un bouton ne zoome plus la page */
+    html { touch-action: manipulation; }
+
+    /* Téléphone vertical : filtres derrière un bouton, au-dessus des cartes, qui
+       prennent toute la largeur */
+    #btn-filtres { display: none; }
     @media (max-width: 500px) {
+      #btn-filtres {
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+        min-height: 44px; padding: 0 14px;
+        background: #fdf8f0; color: #2c3e50;
+        border: 1.5px solid #c8c0b4; border-radius: 10px;
+        font: 700 15px 'Segoe UI', Arial, sans-serif; cursor: pointer;
+      }
+      #btn-filtres::after { content: '▾'; transition: transform 0.15s; }
+      #btn-filtres[aria-expanded="true"]::after { transform: rotate(180deg); }
+      #btn-filtres[aria-expanded="false"] + #filter-panel { display: none; }
+      #nb-filtres:not(:empty) { min-width: 22px; padding: 1px 6px; border-radius: 11px; background: #2a6aaa; color: #fff; font-size: 13px; }
       .page-body { flex-direction: column; align-items: stretch; }
       #filter-panel { position: static; width: auto; gap: 12px; }
       .filter-group { flex-flow: row wrap; gap: 2px 14px; }
@@ -485,6 +500,8 @@
     <!-- ══════════════════════════════════════════════
          PANEL DE FILTRES
     ══════════════════════════════════════════════ -->
+    <!-- Téléphone tenu droit : les filtres se déroulent sous ce bouton -->
+    <button type="button" id="btn-filtres" aria-expanded="false" aria-controls="filter-panel"><span>Filtrer</span> <span id="nb-filtres"></span></button>
     <aside id="filter-panel">
 
       <!-- Niveau -->
@@ -1471,6 +1488,8 @@
     const checkboxes   = document.querySelectorAll('#filter-panel input[type="checkbox"]');
     const cards        = document.querySelectorAll('.cards-grid .card');
     const noResults    = document.getElementById('no-results');
+    const btnFiltres   = document.getElementById('btn-filtres');
+    const nbFiltres    = document.getElementById('nb-filtres');
 
     // ── Lecture de l'état courant des filtres ────────
     function getActiveValues(filterName) {
@@ -1515,10 +1534,16 @@
       });
 
       noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+      // Nombre de filtres actifs, rappelé sur le bouton du téléphone
+      nbFiltres.textContent = (activeLevels.length + activeDisciplines.length + activeThemes.length) || '';
     }
 
     // ── Événements ──────────────────────────────────
     checkboxes.forEach(cb => cb.addEventListener('change', applyFilters));
+
+    btnFiltres.addEventListener('click', function () {
+      btnFiltres.setAttribute('aria-expanded', btnFiltres.getAttribute('aria-expanded') !== 'true');
+    });
 
     btnReset.addEventListener('click', function () {
       checkboxes.forEach(cb => { cb.checked = false; });

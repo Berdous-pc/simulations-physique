@@ -2495,6 +2495,7 @@ function syncSurfGraphUI() {
     var sceneEl  = document.getElementById('surf-scene-area');
     if (!splitter || !graphEl || !sceneEl) return;
     splitter.style.display = visible ? '' : 'none';
+    graphEl.parentElement.classList.toggle('avec-graphe', visible);
     graphEl.style.display  = visible ? 'flex' : 'none';
     sceneEl.style.flex   = visible ? '' : '1';
     sceneEl.style.height = '';

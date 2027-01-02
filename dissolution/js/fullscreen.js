@@ -9,17 +9,29 @@
    contrôle inférieure (lecture/pause, timing, sortie), qui s'estompe après
    quelques secondes d'inactivité de la souris comme dans un lecteur vidéo. */
 
+/* L'iPhone ne met que les vidéos en plein écran : l'animation y remplit alors
+   toute la page (classe plein-page), avec la même barre de contrôle. */
+let _fsPage = false;
+function _fsActif() {
+  return _fsPage || document.fullscreenElement === document.getElementById('anim-canvas-wrap');
+}
+function _fsPleinePage(actif) {
+  _fsPage = actif;
+  document.getElementById('anim-canvas-wrap').classList.toggle('plein-page', actif);
+  _fsChange();
+}
+
 function toggleFullscreen() {
   const wrap = document.getElementById('anim-canvas-wrap');
-  if (document.fullscreenElement) {
-    document.exitFullscreen();
-  } else {
-    wrap.requestFullscreen();
-  }
+  if (_fsActif()) { exitFullscreenAnim(); return; }
+  if (!wrap.requestFullscreen) { _fsPleinePage(true); return; }
+  const p = wrap.requestFullscreen();
+  if (p && p.catch) p.catch(() => _fsPleinePage(true));
 }
 
 function exitFullscreenAnim() {
-  if (document.fullscreenElement) document.exitFullscreen();
+  if (_fsPage) _fsPleinePage(false);
+  else if (document.fullscreenElement) document.exitFullscreen();
 }
 
 let _fsFadeTimer = null;
@@ -33,9 +45,9 @@ function _fsArmFadeTimer() {
   }, 1000);
 }
 
-document.addEventListener('fullscreenchange', () => {
+function _fsChange() {
   const wrap = document.getElementById('anim-canvas-wrap');
-  const isFs = document.fullscreenElement === wrap;
+  const isFs = _fsActif();
   wrap.classList.toggle('is-fullscreen', isFs);
   if (isFs) {
     _fsShowControls();
@@ -48,7 +60,9 @@ document.addEventListener('fullscreenchange', () => {
      le changement de taille du conteneur en plein écran doit redéclencher
      cette mise à l'échelle, comme un simple redimensionnement de fenêtre. */
   resize();
-});
+}
+document.addEventListener('fullscreenchange', _fsChange);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && _fsPage) exitFullscreenAnim(); });
 
 window.addEventListener('DOMContentLoaded', () => {
   const wrap = document.getElementById('anim-canvas-wrap');
@@ -57,7 +71,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // Souris qui bouge ou doigt qui touche : les commandes réapparaissent
   ['pointermove', 'pointerdown'].forEach(type => wrap.addEventListener(type, () => {
-    if (document.fullscreenElement !== wrap) return;
+    if (!_fsActif()) return;
     _fsShowControls();
     _fsArmFadeTimer();
   }));
@@ -66,13 +80,13 @@ window.addEventListener('DOMContentLoaded', () => {
      seul le déplacement hors de la barre relance le compte à rebours. */
   controls.addEventListener('mouseenter', () => clearTimeout(_fsFadeTimer));
   controls.addEventListener('mouseleave', () => {
-    if (document.fullscreenElement === wrap) _fsArmFadeTimer();
+    if (_fsActif()) _fsArmFadeTimer();
   });
 
   /* Clic dans la zone d'animation (hors barre de contrôle) : joue/pause,
      comme la plupart des lecteurs vidéo en plein écran. */
   canvas.addEventListener('click', () => {
-    if (document.fullscreenElement !== wrap) return;
+    if (!_fsActif()) return;
     togglePause();
     _fsFlashCenterIcon(state.paused ? '⏸' : '▶');
   });

@@ -402,7 +402,15 @@ function boucle(ts) {
 
 function init() {
   // Suit aussi la hauteur prise par la question du mode test
-  new ResizeObserver(() => { dimensionne(); montreBulle(); }).observe(_el('plan'));
+  let debout = null;
+  new ResizeObserver(() => {
+    dimensionne();
+    // Téléphone tourné : recadrer, des vecteurs seraient sortis du plan
+    const petit = Math.min(innerWidth, innerHeight) <= 500, sens = innerHeight > innerWidth;
+    if (petit && debout !== null && sens !== debout) cadre();
+    debout = sens;
+    montreBulle();
+  }).observe(_el('plan'));
   dimensionne();
   ouverture();
   majAffichage();

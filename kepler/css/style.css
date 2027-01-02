@@ -196,7 +196,7 @@ main {
   border-radius: 5px;
   padding: 5px 10px;
   pointer-events: none;
-  white-space: nowrap;
+  white-space: pre;      /* une ligne par point confondu */
   z-index: 5;
 }
 
@@ -808,3 +808,35 @@ body.sans-panneau #commandes-scene { display: flex; }
 /* 3ᵉ loi, graphe affiché : une ligne en bas pour les commandes */
 @media (min-width: 501px) { body.sans-panneau .tab-view.duo:not(.no-graph) { padding-bottom: 46px; } }
 @media (max-width: 500px) { .tab-view.duo:not(.no-graph) { grid-template-rows: 45fr 55fr; } }
+
+/* ══════════════════════════════════════════════════════════════════
+   IPHONE ET TACTILE
+══════════════════════════════════════════════════════════════════ */
+/* Toucher deux fois un bouton ne zoome plus la page (deux doigts : toujours
+   possible), et Safari ne grossit pas les textes téléphone couché */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:where(button, a, label, input, select, summary, .btn) { touch-action: manipulation; }
+/* Téléphone couché : la page va jusqu'aux bords de l'écran, sauf sous
+   l'encoche ; de l'autre côté, il suffit d'éviter l'arrondi de l'écran */
+html { --bord-g: env(safe-area-inset-left, 0px); --bord-d: env(safe-area-inset-right, 0px); }
+html[data-encoche="gauche"] { --bord-d: min(env(safe-area-inset-right, 0px), 10px); }
+html[data-encoche="droite"] { --bord-g: min(env(safe-area-inset-left, 0px), 10px); }
+body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(--bord-d); }
+/* En dessous de 16 px, l'iPhone zoome sur la page quand on ouvre un champ */
+@media (max-width: 500px), (max-height: 500px) {
+  #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }
+}
+
+/* Petit écran : le bouton et le choix de l'abscisse dégagent les titres des axes */
+@media (max-width: 500px), (max-height: 500px) {
+  #btn-model-lin-3 { top: 4px; right: 4px; padding: 5px 8px; font-size: 12px; }
+  .axis-sel-x { left: 90px; transform: none; }
+  .axis-sel-x button { padding: 6px 9px; }
+  #graph3-tooltip { font-size: 12px; }
+}
+@media (max-width: 500px) {        /* graphe assez haut pour être lu : la colonne défile */
+  #view-troisieme-loi:not(.no-graph) { grid-template-rows: max(190px, 42%) 290px; overflow-y: auto; overscroll-behavior: contain; }
+  #view-troisieme-loi:not(.no-graph) #canvas-graph3 { touch-action: pan-y !important; }
+}
+@media (min-width: 501px) and (max-height: 500px) { .axis-sel-x { left: 54px; } .axis-sel-x button { padding: 6px 7px; } }
+@media (min-width: 501px) and (max-height: 500px) { body.sans-panneau #btn-model-lin-3 { right: calc(var(--fleche-l) + 6px); } }

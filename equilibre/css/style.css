@@ -969,3 +969,21 @@ body.sans-panneau #commandes-scene { display: flex; }
 }
 /* Deux simulations : une ligne en bas pour les commandes */
 @media (min-width: 501px) { body.duo.sans-panneau #left-col { padding-bottom: 50px; } body.duo.sans-panneau .graph-area { padding-bottom: 0; } }
+
+/* ══════════════════════════════════════════════════════════════════
+   IPHONE ET TACTILE
+══════════════════════════════════════════════════════════════════ */
+/* Toucher deux fois un bouton ne zoome plus la page (deux doigts : toujours
+   possible), et Safari ne grossit pas les textes téléphone couché */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:where(button, a, label, input, select, summary, .btn) { touch-action: manipulation; }
+/* Téléphone couché : la page va jusqu'aux bords de l'écran, sauf sous
+   l'encoche ; de l'autre côté, il suffit d'éviter l'arrondi de l'écran */
+html { --bord-g: env(safe-area-inset-left, 0px); --bord-d: env(safe-area-inset-right, 0px); }
+html[data-encoche="gauche"] { --bord-d: min(env(safe-area-inset-right, 0px), 10px); }
+html[data-encoche="droite"] { --bord-g: min(env(safe-area-inset-left, 0px), 10px); }
+body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(--bord-d); }
+/* En dessous de 16 px, l'iPhone zoome sur la page quand on ouvre un champ */
+@media (max-width: 500px), (max-height: 500px) {
+  #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }
+}

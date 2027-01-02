@@ -13,12 +13,14 @@
 
   /* ══ Réglages propres à cette page ══
      COMMANDES : bouton du panneau, type (lecture, raz, rembobiner, recul,
-       avance, annuler, refaire ou texte), libellé et couleur pour le type texte.
+       avance, annuler, refaire, texte ou curseur), libellé et couleur pour le
+       type texte ; nom, élément portant la valeur et unité pour un curseur.
      PLACES : zone de la scène et coin où poser les boutons (la première
        zone affichée), avec un décalage éventuel en pixels. */
   var COMMANDES = [
     { bouton: '#btn-playpause-prin', type: 'lecture' },
     { bouton: '[onclick="resetPrincipe()"]', type: 'raz' },
+    { bouton: '#sl-dt-temp', type: 'curseur', nom: 'Δt', valeur: '#lbl-dt-temp', unite: ' ms' },
     { bouton: '#btn-playpause-surf', type: 'lecture' },
     { bouton: '[onclick="razSurfaces()"]', type: 'raz' }
   ];
@@ -50,10 +52,29 @@
     return true;
   }
 
+  /* Curseur : même réglage que celui du panneau, avec son nom et sa valeur */
+  function doubleCurseur(c, source) {
+    var b = document.createElement('label');
+    b.className = 'cmd-curseur';
+    b.innerHTML = '<span></span><input type="range"><output></output>';
+    b.children[0].textContent = c.nom;
+    b.children[1].addEventListener('input', function () {
+      source.value = this.value;
+      source.dispatchEvent(new Event('input', { bubbles: true }));
+      synchroniser();
+    });
+    barre.appendChild(b);
+    return b;
+  }
+
   var doubles = [];
   COMMANDES.forEach(function (c) {
     var source = panel.querySelector(c.bouton);
     if (!source) return;
+    if (c.type === 'curseur') {
+      doubles.push({ b: doubleCurseur(c, source), source: source, c: c, valeur: panel.querySelector(c.valeur) });
+      return;
+    }
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'cmd-' + c.type + (c.couleur ? ' ' + c.couleur : '');
@@ -68,6 +89,14 @@
     doubles.forEach(function (d) {
       var s = d.source, texte = s.textContent.replace(/\s+/g, ' ').trim();
       d.b.hidden = !affiche(s);
+      if (d.c.type === 'curseur') {
+        var i = d.b.children[1];
+        ['min', 'max', 'step'].forEach(function (a) { i[a] = s[a]; });
+        i.value = s.value;
+        i.disabled = s.disabled;
+        d.b.children[2].textContent = d.valeur.textContent + (d.c.unite || '');
+        return;
+      }
       d.b.disabled = s.disabled;
       d.b.classList.toggle('active', s.classList.contains('active'));
       if (s.classList.contains('btn-green')) d.b.classList.add('vert'); else if (!d.c.couleur) d.b.classList.remove('vert');
@@ -174,7 +203,7 @@
   }
   new MutationObserver(prevoir).observe(panel, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'disabled', 'hidden'] });
   doubles.forEach(function (d) {
-    new MutationObserver(prevoir).observe(d.source, { subtree: true, childList: true, characterData: true });
+    new MutationObserver(prevoir).observe(d.valeur || d.source, { subtree: true, childList: true, characterData: true });
   });
   window.addEventListener('resize', function () { requestAnimationFrame(placer); });
   if (window.ResizeObserver) {

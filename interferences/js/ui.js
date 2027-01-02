@@ -210,6 +210,7 @@ function syncGraphIntensiteUI() {
   const sceneEl = document.getElementById('scene-area');
   splitter.style.display = visible ? 'block' : 'none';
   graphEl.style.display = visible ? 'flex' : 'none';
+  graphEl.parentElement.classList.toggle('avec-graphe', visible);
   sceneEl.style.flex = visible ? '' : '1';
   sceneEl.style.height = '';
   graphEl.style.flex = '';

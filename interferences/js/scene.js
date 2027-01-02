@@ -2398,7 +2398,7 @@ function fracXVueEcran(x_m) {
 // ─────────────────────────────────────────────────────────────────────
 function resizeScene() {
   const area = document.getElementById('scene-area');
-  const w = area.clientWidth, h = area.clientHeight;
+  const w = area.clientWidth, h = canvasEl.clientHeight;   // figure moins haute que la zone avec le schéma de marche, au téléphone
   if (w === 0 || h === 0) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr);

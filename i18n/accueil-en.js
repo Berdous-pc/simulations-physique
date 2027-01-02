@@ -11,6 +11,7 @@ I18n.ajouter({
   "Ondes": "Waves",
   "Optique": "Optics",
   "Tout afficher": "Show all",
+  "Filtrer": "Filter",
   "Aucune simulation ne correspond aux filtres sélectionnés.": "No simulation matches the selected filters.",
 
   // ── Cartes ──

@@ -744,3 +744,37 @@ body.sans-panneau #commandes-scene { display: flex; }
 @media (min-width: 501px) { body.sans-panneau #view-buttons { right: calc(var(--fleche-l) + 10px); } }
 /* La flèche prend un peu de place : titres des onglets gardés sur une ligne */
 @media (min-width: 1000px) { .panel-main-tab { padding-left: 1px; padding-right: 1px; font-size: clamp(12px, 1.1vw, 14.5px); letter-spacing: -0.1px; } }
+
+/* ══════════════════════════════════════════════════════════════════
+   IPHONE ET TACTILE
+══════════════════════════════════════════════════════════════════ */
+/* Toucher deux fois un bouton ne zoome plus la page (deux doigts : toujours
+   possible), et Safari ne grossit pas les textes téléphone couché */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:where(button, a, label, input, select, summary, .btn) { touch-action: manipulation; }
+/* Téléphone couché : la page va jusqu'aux bords de l'écran, sauf sous
+   l'encoche ; de l'autre côté, il suffit d'éviter l'arrondi de l'écran */
+html { --bord-g: env(safe-area-inset-left, 0px); --bord-d: env(safe-area-inset-right, 0px); }
+html[data-encoche="gauche"] { --bord-d: min(env(safe-area-inset-right, 0px), 10px); }
+html[data-encoche="droite"] { --bord-g: min(env(safe-area-inset-left, 0px), 10px); }
+body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(--bord-d); }
+/* En dessous de 16 px, l'iPhone zoome sur la page quand on ouvre un champ */
+@media (max-width: 500px), (max-height: 500px) {
+  #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }
+}
+
+/* Petit écran, graphe affiché : la colonne défile, la scène d'abord, puis un graphe
+   assez haut pour être lu (glisser sur la scène agit sur la scène) */
+@media (max-width: 500px), (max-height: 500px) {
+  #left-col:has(.avec-graphe) { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  #left-col > .avec-graphe { flex: none; }
+  .avec-graphe #scene-area, .avec-graphe #surf-scene-area { flex: none !important; height: calc((100dvh - 54px) * 0.38) !important; min-height: 190px; }
+  .avec-graphe #graph-area, .avec-graphe #surf-graph-area { flex: none !important; height: 290px !important; }
+  .avec-graphe #left-splitter, .avec-graphe #surf-splitter { display: none !important; }
+  .avec-graphe :is(#graph-intensity, #surf-graph-canvas) { touch-action: pan-y !important; }
+  #graph-time-control { gap: 4px 8px; flex-wrap: wrap; }
+}
+@media (min-width: 501px) and (max-height: 500px) {
+  .avec-graphe #scene-area, .avec-graphe #surf-scene-area { height: calc(100dvh - 84px) !important; }
+  .avec-graphe #graph-area, .avec-graphe #surf-graph-area { height: min(290px, 92dvh) !important; }
+}

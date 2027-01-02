@@ -273,6 +273,11 @@ class EditeurCircuit {
     for (const el of this.circuit.elements) for (const q of bornesDe(el)) pts.push(q);
     for (const n of this.circuit.noeuds || []) pts.push(n.p);
     let x0 = 0, x1 = this.grille.x, y0 = 0, y1 = this.grille.y;
+    // Téléphone : grille vide montrée en partie (cadre minimal), sinon ses cases seraient minuscules
+    if (!pts.length && Math.min(window.innerWidth, window.innerHeight) <= 500) {
+      const [l, t] = w >= h ? EDITEUR.CADRE_MIN : EDITEUR.CADRE_MIN.slice().reverse();
+      x0 = (x1 - l) / 2; x1 = x0 + l; y0 = (y1 - t) / 2; y1 = y0 + t;
+    }
     if (pts.length) {
       const m = EDITEUR.MARGE_AJUSTER;
       x0 = Math.min(...pts.map(q => q[0])) - m; x1 = Math.max(...pts.map(q => q[0])) + m;

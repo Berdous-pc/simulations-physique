@@ -323,8 +323,11 @@ const _TITRAGE_VIEWBOX = {
 
 let _vueFamille = null;   // 'couleur' ou 'courbe' : famille du dernier suivi affiché
 
-/** Bécher agrandi (colorimétrie) ou courbe de mesure seule (pH, conductimétrie). */
+/** Bécher agrandi (colorimétrie) ou courbe de mesure seule (pH, conductimétrie).
+ *  Téléphone tenu droit : pas de bécher agrandi au départ, il répéterait le montage
+ *  juste au-dessus et repousserait les réglages ; le bouton « Bécher » l'affiche. */
 function _vueParDefaut(couleur) {
+  if (window.innerWidth <= 500) couleur = false;
   state.titrageShowGraphPH = state.titrageShowGraphSigma = true;
   if (state.titrageZoomBecher !== couleur) toggleZoomBecher();
   else _applyChartsLayout();

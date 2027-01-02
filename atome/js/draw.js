@@ -782,27 +782,24 @@ function blendHexColors(colors) {
   return 'rgb(' + r + ',' + g + ',' + b + ')';
 }
 
-/* Le navigateur sait-il flouter via ctx.filter ? Safari l'ignore sans
-   erreur. Test par le rendu, pas par la propriété : un navigateur qui
-   ignore ctx.filter la crée comme simple propriété JS et la relit telle quelle. */
-var _canvasFilterOk = null;
-function canvasFilterOk() {
-  if (_canvasFilterOk === null) {
-    var t = document.createElement('canvas').getContext('2d');
-    t.filter = 'blur(2px)';
-    t.fillRect(4, 4, 1, 1);
-    _canvasFilterOk = t.getImageData(3, 4, 1, 1).data[3] > 0;
-  }
-  return _canvasFilterOk;
-}
-
 /* Halos diffus englobant chaque couche (regroupe les sous-couches de
    même n), dessinés avant les cercles pour rester en arrière-plan.
-   Sans ctx.filter (Safari), le flou passe par l'ombre portée : gaussienne
-   elle aussi, d'écart-type shadowBlur / 2 en pixels physiques, comme
-   blur(). L'anneau est tracé hors du canvas et seule son ombre, décalée
-   d'autant, retombe à sa place — fidèle car chaque halo est d'une seule couleur. */
+   L'anneau au bord flou est un dégradé radial, qui suit le profil d'un flou
+   gaussien d'écart-type HALO_BLUR_PX (en pixels physiques) : ctx.filter
+   n'existe pas dans Safari, et son secours par l'ombre portée y donnait des
+   couleurs bien trop foncées. */
 var HALO_BLUR_PX = 6;
+
+/* Part de l'anneau [inner, outer] vue à la distance r du centre, après flou */
+function _haloPart(r, inner, outer, sigma) {
+  function cumul(x) {              // loi normale cumulée, approchée à mieux que 1 %
+    var t = 1 / (1 + 0.33267 * Math.abs(x));
+    var q = Math.exp(-x * x / 2) / 2.50663 * t * (0.43618 + t * (-0.12017 + t * 0.93730));
+    return x > 0 ? 1 - q : q;
+  }
+  return cumul((r - inner) / sigma) - cumul((r - outer) / sigma);
+}
+
 function drawShellHalos(cx, cy, shells, radii, rStep) {
   var groups = {};
   var order = [];
@@ -816,26 +813,22 @@ function drawShellHalos(cx, cy, shells, radii, rStep) {
   });
 
   var pad = rStep * 0.32;
+  var sigma = HALO_BLUR_PX / _ctx.getTransform().a;
   _ctx.save();
   order.forEach(function (n) {
     var grp = groups[n];
-    var inner = Math.max(0, grp.min - pad);
-    var outer = grp.max + pad;
+    var inner = Math.max(0, grp.min - pad), outer = grp.max + pad;
     var col = shellHaloColor(n);
-    var shift = 0;
-    if (canvasFilterOk()) {
-      _ctx.filter = 'blur(' + HALO_BLUR_PX + 'px)';
-    } else {
-      shift = _w + 2 * outer + 8 * HALO_BLUR_PX;
-      _ctx.shadowColor = col;
-      _ctx.shadowBlur = 2 * HALO_BLUR_PX;
-      _ctx.shadowOffsetX = shift * _ctx.getTransform().a;   /* en px physiques */
+    var r0 = Math.max(0, inner - 3 * sigma), r1 = outer + 3 * sigma;
+    var degrade = _ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
+    for (var k = 0; k <= 32; k++) {
+      var opacite = k === 32 ? 0 : 0.16 * _haloPart(r0 + (r1 - r0) * k / 32, inner, outer, sigma);
+      degrade.addColorStop(k / 32, col.replace('rgb(', 'rgba(').replace(')', ',' + opacite.toFixed(4) + ')'));
     }
-    _ctx.globalAlpha = 0.16;
-    _ctx.fillStyle = col;
+    _ctx.fillStyle = degrade;
     _ctx.beginPath();
-    _ctx.arc(cx - shift, cy, outer, 0, 2 * Math.PI);
-    _ctx.arc(cx - shift, cy, inner, 0, 2 * Math.PI, true);
+    _ctx.arc(cx, cy, r1, 0, 2 * Math.PI);
+    _ctx.arc(cx, cy, r0, 0, 2 * Math.PI, true);
     _ctx.fill('evenodd');
   });
   _ctx.restore();

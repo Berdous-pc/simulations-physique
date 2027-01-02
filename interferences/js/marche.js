@@ -68,6 +68,9 @@ function syncBoutonMarche() {
 
 function syncMarcheUI() {
   document.getElementById('btn-marche').classList.toggle('active', marcheActive);
+  const zone = document.getElementById('scene-area'), avant = canvasEl.clientHeight;
+  zone.classList.toggle('avec-marche', marcheActive);     // téléphone droit : schéma sous la figure
+  if (canvasEl.clientHeight !== avant) resizeScene();
   document.getElementById('readout-marche').style.display = marcheActive ? '' : 'none';
   if (!marcheActive) canvasEl.style.cursor = '';
   updateReadoutMarche();
@@ -189,7 +192,7 @@ function dessinerMarche() {
   if (!marcheActive) return;
 
   // ── Axe x de l'écran, sous la figure pour ne pas la masquer ; O au centre ──
-  const xM = fracXVueEcran(marcheX) * W, yM = H / 2, yAxe = yM + 40;
+  const xM = fracXVueEcran(marcheX) * W, yM = canvasEl.clientHeight / 2, yAxe = yM + 40;
   const xO = fracXVueEcran(0) * W;
   const bord = Math.min(W - 34, fracXVueEcran(sim.screenHalfWidth) * W);  // zoom : reste dans le cadre
   const debut = Math.max(10, fracXVueEcran(-sim.screenHalfWidth) * W);
@@ -218,10 +221,10 @@ function dessinerMarche() {
 
 // ── Encart : S₁, S₂, l'écran, les deux trajets et δ ───────────────────
 function dessinerEncartMarche(gc, W, H) {
-  const marge = 10;
-  const h = Math.max(120, Math.min(400, H * 0.42));
-  const w = Math.min(h * 1.25, W - 2 * marge);
-  const x0 = marge, y0 = H - marge - h;
+  const marge = 10, libre = H - canvasEl.clientHeight;   // place sous la figure (téléphone droit)
+  const h = libre > 120 ? libre - 2 * marge : Math.max(120, Math.min(400, H * 0.42));
+  const w = Math.min(h * (libre > 120 ? 1.8 : 1.25), W - 2 * marge);
+  const x0 = libre > 120 ? (W - w) / 2 : marge, y0 = H - marge - h;
   marcheEncart = { x: x0, y: y0, w, h };
   const fs = Math.max(11, Math.min(17, h * 0.058));
 

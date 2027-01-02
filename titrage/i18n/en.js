@@ -42,7 +42,7 @@ I18n.ajouter({
   "Réaction de titrage": "Titration reaction",
   "Vitesse d'animation": "Animation speed",
   "Instantané": "Instant",
-  "Quantité de solution titrée": "Amount of analyte",
+  "Quantité d'espèce titrée": "Amount of analyte",
   "mol": "mol",
   "Actions": "Actions",
   "Augmenter l'avancement de 1 mol": "Increase the extent by 1 mol",

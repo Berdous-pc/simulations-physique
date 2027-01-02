@@ -8,6 +8,9 @@
        en continu (valeur : coefficient de l'exponentielle du zoom) ;
      - cran   : même geste quand la molette zoome par crans (valeur :
        facteur d'un cran).
+   Graphe placé dans une colonne qui défile (touch-action: pan-y dans la
+   feuille de style) : glisser verticalement fait défiler, glisser
+   horizontalement ou toucher agit sur le graphe.
    Seuls les réglages en bas du fichier sont propres à la page.
    Auteur : Mathieu Berdous — berdouspc.com
    ══════════════════════════════════════════════════════════════════ */
@@ -23,6 +26,7 @@
     var el = document.querySelector(selecteur);
     if (!el) return;
     el.style.touchAction = 'none';      // le geste revient à l'objet, pas au défilement de la page
+    function defile() { return getComputedStyle(el).touchAction === 'pan-y'; }
 
     /* ── Deux doigts : molette ── */
     var ecart = 0, reste = 0;
@@ -64,12 +68,13 @@
     if (o.souris) {
       var depart = null, pincement = false;
       el.addEventListener('touchstart', function (e) {
-        e.preventDefault();               // pas de souris simulée en plus par le navigateur
+        var t = e.touches[0], seul = e.touches.length === 1, attente = seul && defile();
+        if (!attente) e.preventDefault(); // pas de souris simulée en plus par le navigateur
         e.stopImmediatePropagation();
-        var t = e.touches[0];
-        if (e.touches.length === 1) {
-          depart = { x: t.clientX, y: t.clientY, bouge: false };
+        if (seul) {
+          depart = { x: t.clientX, y: t.clientY, bouge: false, attente: attente };
           pincement = false;
+          if (attente) return;            // défilement, glisser ou simple toucher ? la suite le dira
           souris(el, 'mousemove', t.clientX, t.clientY);
           souris(el, 'mousedown', t.clientX, t.clientY);
         } else if (e.touches.length === 2 && (o.zoom || o.cran)) {
@@ -80,8 +85,15 @@
         }
       }, { passive: false, capture: true });
       el.addEventListener('touchmove', function (e) {
-        e.preventDefault();
         e.stopPropagation();
+        if (depart && depart.attente && !pincement) {
+          var dx = Math.abs(e.touches[0].clientX - depart.x), dy = Math.abs(e.touches[0].clientY - depart.y);
+          if (dx < 6 || dx < dy) return;  // vertical : le navigateur fait défiler la colonne
+          depart.attente = false;
+          souris(el, 'mousemove', depart.x, depart.y);
+          souris(el, 'mousedown', depart.x, depart.y);
+        }
+        if (e.cancelable) e.preventDefault();
         if (pincement) { if (e.touches.length === 2) pince(e.touches[0], e.touches[1]); return; }
         var t = e.touches[0];
         if (depart && Math.hypot(t.clientX - depart.x, t.clientY - depart.y) > 8) depart.bouge = true;
@@ -91,6 +103,12 @@
         e.stopPropagation();
         if (e.touches.length || pincement || !depart) return;
         var t = e.changedTouches[0];
+        if (e.cancelable) e.preventDefault();
+        if (depart.attente) {
+          if (e.type !== 'touchend') { depart = null; return; }      // la colonne a défilé
+          souris(el, 'mousemove', t.clientX, t.clientY);
+          souris(el, 'mousedown', t.clientX, t.clientY);
+        }
         souris(el, 'mouseup', t.clientX, t.clientY);
         if (!depart.bouge && e.type === 'touchend') {
           souris(el, 'click', t.clientX, t.clientY);

@@ -652,3 +652,44 @@ body.sans-panneau #commandes-scene { display: flex; }
   #panel .param-row label, #panel .param-value, #panel .btn { font-size: 14px; }
   #panel input[type="range"] { min-height: 26px; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   IPHONE ET TACTILE
+══════════════════════════════════════════════════════════════════ */
+/* Toucher deux fois un bouton ne zoome plus la page (deux doigts : toujours
+   possible), et Safari ne grossit pas les textes téléphone couché */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+:where(button, a, label, input, select, summary, .btn) { touch-action: manipulation; }
+/* Téléphone couché : la page va jusqu'aux bords de l'écran, sauf sous
+   l'encoche ; de l'autre côté, il suffit d'éviter l'arrondi de l'écran */
+html { --bord-g: env(safe-area-inset-left, 0px); --bord-d: env(safe-area-inset-right, 0px); }
+html[data-encoche="gauche"] { --bord-d: min(env(safe-area-inset-right, 0px), 10px); }
+html[data-encoche="droite"] { --bord-g: min(env(safe-area-inset-left, 0px), 10px); }
+body { box-sizing: border-box; padding-left: var(--bord-g); padding-right: var(--bord-d); }
+/* En dessous de 16 px, l'iPhone zoome sur la page quand on ouvre un champ */
+@media (max-width: 500px), (max-height: 500px) {
+  #panel input:is([type="number"], [type="text"]), #panel select { font-size: 16px; }
+}
+
+/* Petit écran : la colonne défile, le circuit d'abord, puis les deux graphes l'un
+   sous l'autre, chacun sous sa ligne de commandes */
+@media (max-width: 500px), (max-height: 500px) {
+  #left-col:not(.graph-off) { background: #fdf8f0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+  #left-col:not(.graph-off) #circuit-area { flex: none !important; height: max(200px, 46%) !important; }
+  #left-splitter { display: none; }
+  #graph-area { flex: none !important; height: auto !important; overflow: visible; }
+  #graph-time-control, .graph-graphs-row { display: contents; }
+  .graph-ctrl-col { order: 1; flex: none; padding: 5px 8px; background: #f0ede8; border-bottom: 1px solid #c8c0b4; --gctl-h: 32px; }
+  .graph-wrap { order: 2; flex: none; height: clamp(210px, 42vh, 300px); margin: 6px 8px 8px; }
+  #graph-ctrl-col2 { order: 3; border-top: 1px solid #c8c0b4; }
+  .graph-wrap:last-child { order: 4; }
+  .graph-wrap canvas { touch-action: pan-y !important; }
+  #graph-area:has(#btn-graph-zoom.active) canvas { touch-action: none !important; }   /* le doigt dessine le cadre de zoom */
+}
+/* Téléphone couché, panneau replié : Charge et Décharge au-dessus de Pause et RAZ,
+   dans un coin que les graphes laissent libre */
+@media (min-width: 501px) and (max-height: 500px) {
+  body.sans-panneau #commandes-scene.en-colonne { display: grid; grid-template-columns: auto auto; left: 6px !important; top: auto !important; bottom: 6px; }
+  #commandes-scene.en-colonne button { width: auto; min-width: 74px; }
+  body.sans-panneau #graph-area { margin-left: 182px; }
+}

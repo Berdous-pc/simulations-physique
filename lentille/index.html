@@ -7,7 +7,18 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- iPhone couché : de quel côté est l'encoche ? (marges réservées en fin de style.css) -->
+  <script>
+    (function () {
+      function encoche() {
+        var a = window.orientation;
+        document.documentElement.dataset.encoche = a === 90 ? 'gauche' : a === -90 ? 'droite' : '';
+      }
+      encoche();
+      window.addEventListener('orientationchange', encoche);
+    })();
+  </script>
   <title>Simulation — Lentille mince convergente</title>
   <meta name="author" content="Mathieu Berdous">
   <meta name="copyright" content="Mathieu Berdous — CC BY-NC 4.0">

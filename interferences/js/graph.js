@@ -455,7 +455,16 @@ function drawIntensityGraph() {
   gc.fillRect(0, 0, w, h);
 
   // ── Grille + graduations X (cm) ──
-  const xStepM = niceStep((xMax - xMin) * 100, 6) / 100;
+  // Graphe étroit : « cm » écrit une seule fois au bout de l'axe, puis moins de
+  // graduations, tant que les nombres se toucheraient
+  gc.font = '12px monospace';
+  let nX = 6, unite = ' cm', xStepM = niceStep((xMax - xMin) * 100, nX) / 100;
+  const xLong = Math.max(Math.abs(xMin), Math.abs(xMax));
+  const seTouchent = () => xStepM / (xMax - xMin) * gw < gc.measureText(formatFr(-xLong * 100, 1) + unite).width + 6;
+  if (seTouchent()) {
+    unite = '';
+    while (nX > 1 && seTouchent()) xStepM = niceStep((xMax - xMin) * 100, --nX) / 100;
+  }
   const xFirst = Math.ceil(xMin / xStepM) * xStepM;
   gc.strokeStyle = '#e0dcd6';
   gc.lineWidth = 1;
@@ -467,11 +476,13 @@ function drawIntensityGraph() {
     const px = toX(x);
     if (px < pad.l - 1 || px > pad.l + gw + 1) continue;
     gc.beginPath(); gc.moveTo(px, pad.t); gc.lineTo(px, pad.t + gh); gc.stroke();
-    gc.fillText(formatFr(x * 100, 1) + ' cm', px, pad.t + gh + 4);
+    gc.fillText(formatFr(x * 100, 1) + unite, px, pad.t + gh + 4);
   }
+  if (!unite) { gc.textAlign = 'right'; gc.fillText('x (cm)', pad.l + gw, pad.t + gh + 17); }
 
   // ── Grille + graduations Y (intensité normalisée) ──
-  const yStep = niceStep(yMax - yMin, 4);
+  let nY = 4, yStep = niceStep(yMax - yMin, nY);
+  while (nY > 1 && yStep / (yMax - yMin) * gh < 14) yStep = niceStep(yMax - yMin, --nY);
   const yFirst = Math.ceil(yMin / yStep) * yStep;
   gc.textAlign = 'right';
   gc.textBaseline = 'middle';
