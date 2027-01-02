@@ -224,6 +224,8 @@
   color: #2c3e50;
 }
 .aide-champ:focus { outline: 2px solid #2a6aaa; outline-offset: -1px; }
+@media (pointer: coarse) { .aide-champ { font-size: 16px; } }   /* en dessous, l'iPhone zoome quand on touche le champ */
+.aide-fenetre:focus { outline: none; }
 
 .aide-liste {
   flex: 1;

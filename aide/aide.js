@@ -145,6 +145,7 @@ const Aide = (function () {
     fond.hidden = true;
     const fenetre = el('div', 'aide-fenetre');
     fenetre.setAttribute('role', 'dialog');
+    fenetre.tabIndex = -1;
     fenetre.setAttribute('aria-modal', 'true');
     fenetre.setAttribute('aria-labelledby', 'aide-titre');
 
@@ -589,7 +590,10 @@ const Aide = (function () {
     prechargerImages();
     const voulu = [id, selection].find(x => x && entrees.some(e => e.id === x));
     afficher(voulu || entrees[0].id, true);
-    champ.focus({ preventScroll: true });
+    // Prêt à chercher à l'ordinateur. Au doigt, le champ ferait surgir le clavier du
+    // téléphone sans qu'on l'ait touché : c'est la fenêtre qui reçoit le focus.
+    const souris = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    (souris ? champ : fond.firstElementChild).focus({ preventScroll: true });
   }
 
   function fermerAide() {
